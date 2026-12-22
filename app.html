@@ -465,6 +465,9 @@ const DICT = {
     'plan.min':'min','plan.m':'m','plan.rest':'rest','plan.reps':'reps','plan.dist':'distance',
     'plan.noVideo':'No video this session.','plan.markDone':'Mark session done','plan.done':'Completed',
     'plan.intensity':'Intensity guide','plan.baseline':'Starting measurements','plan.retest':'Re-test','plan.dryland':'Dry-land',
+    'meas.title':'The 4-week check','meas.sub':'The same tests in week 1 and again in weeks 4, 8 and 12. The number is yours, so progress is measured, not assumed.',
+    'meas.base':'Week 1','meas.latest':'Latest','meas.diff':'Change','meas.save':'Save','meas.saved':'Saved',
+    'meas.week':'measured in week','meas.empty':'No measurements yet.','meas.first':'Record your week-1 numbers now.',
     'prog.title':'Your numbers','prog.best':'Best pace','prog.total':'Metres logged','prog.logged':'Swims logged',
     'prog.next':'Next session','prog.report':'Weekly report',
     'log.title':'Log this swim','log.dist':'Distance (m)','log.time':'Time mm:ss','log.rpe':'Effort 1-10',
@@ -532,6 +535,9 @@ const DICT = {
     'plan.min':'دقيقة','plan.m':'م','plan.rest':'راحة','plan.reps':'تكرار','plan.dist':'مسافة',
     'plan.noVideo':'مفيش فيديو في الجلسة دي.','plan.markDone':'سجّل الجلسة','plan.done':'مكتملة',
     'plan.intensity':'دليل الشدة','plan.baseline':'قياسات البداية','plan.retest':'إعادة القياس','plan.dryland':'خارج الماء',
+    'meas.title':'قياس كل ٤ أسابيع','meas.sub':'نفس الاختبارات في الأسبوع الأول ثم في الأسابيع ٤ و٨ و١٢. الرقم بتاعك أنت، فالتقدم بيتقاس مش بيتفترض.',
+    'meas.base':'الأسبوع الأول','meas.latest':'آخر قياس','meas.diff':'الفرق','meas.save':'احفظ','meas.saved':'اتحفظ',
+    'meas.week':'اتقاس في أسبوع','meas.empty':'مفيش قياسات لسه.','meas.first':'سجّل أرقام الأسبوع الأول دلوقتي.',
     'prog.title':'أرقامك','prog.best':'أفضل سرعة','prog.total':'متر مسجل','prog.logged':'سباحات مسجلة',
     'prog.next':'الجلسة الجاية','prog.report':'تقرير الأسبوع',
     'log.title':'سجّل السباحة دي','log.dist':'المسافة (م)','log.time':'الوقت د:ث','log.rpe':'المجهود ١-١٠',
@@ -677,6 +683,55 @@ function fmtPace(sec){
 function totalMetres(){ return state.results.reduce((a,r) => a + (r.distance_m||0), 0); }
 function weekMetres(w){ return state.results.filter(r => r.week_no === w).reduce((a,r) => a + (r.distance_m||0), 0); }
 function resultFor(w,s){ return state.results.filter(r => r.week_no === w && r.session_no === s).slice(-1)[0]; }
+function planTests(){ return (state.plan && state.plan.baseline && state.plan.baseline.tests) || []; }
+function unitFor(test){
+  const how = ((test && test.how && test.how.en) || '').toLowerCase();
+  if (/second/.test(how)) return 's';
+  if (/metre|meter/.test(how)) return 'm';
+  return '';
+}
+function measFor(no){ return (state.meas || []).filter(m => m.test_no === no).sort((a,b) => a.week_no - b.week_no); }
+function measBase(no){ return measFor(no)[0]; }
+function measLatest(no){ const a = measFor(no); return a[a.length - 1]; }
+function fmtNum(v){ const n = Number(v); return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+function measCard(){
+  const tests = planTests();
+  if (!tests.length) return '';
+  const rows = tests.map((x, i) => {
+    const no = i + 1, u = unitFor(x), b = measBase(no), l = measLatest(no);
+    const delta = (b && l && measFor(no).length > 1) ? (Number(l.value_num) - Number(b.value_num)) : null;
+    const sign = delta === null ? '' : (delta > 0 ? '+' : '') + fmtNum(delta) + (u ? ' ' + u : '');
+    return `<div style="display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)">
+      <div><div class="small" style="font-weight:700">${esc(pick(x.name))}</div>
+        <div class="tiny muted">${b ? t('meas.base') + ': ' + fmtNum(b.value_num) + (u ? ' ' + u : '') : t('meas.first')}</div></div>
+      <div style="text-align:end"><div class="tiny muted">${t('meas.latest')}</div><b>${l ? fmtNum(l.value_num) + (u ? ' ' + u : '') : '-'}</b></div>
+      <div style="text-align:end;min-width:74px"><div class="tiny muted">${t('meas.diff')}</div><b style="color:${delta === null ? 'var(--muted)' : (delta < 0 ? 'var(--aqua-2)' : '#B26A00')}">${delta === null ? '-' : sign}</b></div>
+      <div class="row" style="gap:6px"><input id="measIn${no}" type="number" step="0.1" placeholder="-" style="width:74px;padding:8px;border-radius:9px;border:1px solid var(--line)">
+        <button class="btn ghost sm" data-save-meas="${no}">${t('meas.save')}</button></div>
+    </div>`;
+  }).join('');
+  return `<div class="card pad reveal" style="margin-top:16px">
+    <div class="between"><b style="font-size:15px">${t('meas.title')}</b><span class="chip grey">${t('meas.week')} ${currentWeek()}</span></div>
+    <p class="small muted" style="margin-top:6px">${t('meas.sub')}</p>
+    <div style="margin-top:10px">${rows}</div>
+  </div>`;
+}
+async function saveMeasurement(no){
+  const el = $('#measIn' + no);
+  const v = el ? Number(el.value) : NaN;
+  if (!v && v !== 0) return toast(t('meas.empty'));
+  const uid = state.session.user.id;
+  const week = currentWeek();
+  const test = planTests()[no - 1];
+  const { data, error } = await supabase.from('measurements').upsert({
+    user_id: uid, plan_slug: state.plan.slug, week_no: week, test_no: no,
+    value_num: v, unit: unitFor(test)
+  }, { onConflict: 'user_id,plan_slug,week_no,test_no' }).select().maybeSingle();
+  if (error) return toast(t('err.generic'));
+  state.meas = (state.meas || []).filter(m => !(m.week_no === week && m.test_no === no)).concat([data]);
+  toast(t('meas.saved')); render();
+}
+
 function chartSVG(){
   const weeksN = 8, data = [];
   for (let i = 0; i < weeksN; i++) { const w = i + 1; data.push({ w, m: weekMetres(w) }); }
@@ -731,12 +786,13 @@ async function chooseTrack(slug){
 
 async function loadAll(){
   const uid = state.session.user.id;
-  const [{ data: prof, error: profErr }, { data: logs }, { data: vids }, { data: adj }, { data: res }, planRes] = await Promise.all([
+  const [{ data: prof, error: profErr }, { data: logs }, { data: vids }, { data: adj }, { data: res }, { data: meas }, planRes] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
     supabase.from('session_logs').select('*').eq('user_id', uid),
     supabase.from('video_requests').select('*').eq('user_id', uid).order('submitted_at', { ascending: false }),
     supabase.from('week_adjustments').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
     supabase.from('session_results').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
+    supabase.from('measurements').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
     loadPlanIndex().catch(() => null)
   ]);
   state.planIndex = planRes;
@@ -752,7 +808,7 @@ async function loadAll(){
     }
     state.profile = data || { id: uid, full_name: meta.full_name || '', email: state.session.user.email, started_on: todayISO(), plan_slug: 'freestyle-foundation-12w', is_coach: false };
   } else state.profile = prof;
-  state.logs = logs || []; state.videos = vids || []; state.adjustments = adj || []; state.results = res || [];
+  state.logs = logs || []; state.videos = vids || []; state.adjustments = adj || []; state.results = res || []; state.meas = meas || [];
   if (state.profile.is_coach) await loadCoachQueue();
 }
 async function loadCoachQueue(){
@@ -899,6 +955,7 @@ function renderDashboard(){
       </div>
     </div>
   </div>
+  ${measCard()}
   ${adj ? `<div class="card pad reveal" style="margin-top:16px;border-color:rgba(47,211,198,.45);background:linear-gradient(180deg,#F1FBFA,#fff)">
       <div class="row"><span class="chip aqua">${t('dash.coachNote')}</span></div>
       <p style="margin-top:10px;font-size:14.5px;white-space:pre-line">${esc(adj.body)}</p></div>` : ''}
@@ -1421,6 +1478,20 @@ function renderReport(){
         <div class="small" style="font-weight:800">${t('rep.gate')}</div><div class="small" style="margin-top:4px">${esc(pick(wk.gate))}</div>
       </div>
       ${adj ? `<div style="margin-top:12px"><div class="small" style="font-weight:800">${t('rep.coach')}</div><div class="small" style="margin-top:4px;white-space:pre-line">${esc(adj.body)}</div></div>` : ''}
+      ${planTests().length ? `<div style="margin-top:16px">
+        <div class="small" style="font-weight:800">${t('meas.title')}</div>
+        <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px">
+          <thead><tr style="color:#5B7086"><th style="text-align:start;padding:4px 0"></th><th style="text-align:start">${t('meas.base')}</th><th style="text-align:start">${t('meas.latest')}</th><th style="text-align:start">${t('meas.diff')}</th></tr></thead>
+          <tbody>${planTests().map((x, i) => {
+            const no = i + 1, u = unitFor(x), b = measBase(no), l = measLatest(no);
+            const d = (b && l && measFor(no).length > 1) ? Number(l.value_num) - Number(b.value_num) : null;
+            return `<tr><td style="padding:3px 0">${esc(pick(x.name))}</td>
+              <td>${b ? fmtNum(b.value_num) + (u ? ' ' + u : '') : '-'}</td>
+              <td>${l ? fmtNum(l.value_num) + (u ? ' ' + u : '') : '-'}</td>
+              <td>${d === null ? '-' : (d > 0 ? '+' : '') + fmtNum(d) + (u ? ' ' + u : '')}</td></tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>` : ''}
       <div class="small muted" style="margin-top:18px">${t('rep.footer')}</div>
     </div>
     <div class="row no-print" style="margin-top:16px;gap:10px">
@@ -1435,7 +1506,7 @@ function renderReport(){
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print]');
+  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas]');
   if (!el) return;
   const d = el.dataset;
   if (d.track) return chooseTrack(d.track);
@@ -1459,6 +1530,7 @@ document.addEventListener('click', (e) => {
   if (d.saveResult) return saveResult(d.saveResult);
   if (d.report) return renderReport();
   if (d.print) return window.print();
+  if (d.saveMeas) return saveMeasurement(Number(d.saveMeas));
   if ('closeModal' in d) return closeModal();
 });
 document.addEventListener('submit', (e) => {
