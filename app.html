@@ -464,6 +464,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = 'https://sxznuhmkcndifpktwlho.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uHLU-2QHm2AgPldu0IuhAw_2Mzls6vQ';
+const FUNCS = SUPABASE_URL + '/functions/v1';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
 });
@@ -530,6 +531,16 @@ const DICT = {
     'watch.b2':'The same steps feed the pool board today and a watch app later.',
     'watch.b3':'No export promise is made until it is tested on real hardware.',
     'watch.board':'Use the pool board now',
+    'watch.on':'Connected','watch.off':'Not connected',
+    'watch.lead':'Connect your watch and your own swims land here by themselves: distance, time, heart rate and the date. Nothing to type.',
+    'watch.free':'Free, and your permission only','watch.freeNote':'You sign in on the watch maker\'s own page and allow access. No fee, no company account, no card. You can disconnect any time and the link is deleted.',
+    'watch.region':'Where is your COROS account registered?','watch.r.us':'United States and other regions','watch.r.eu':'Europe','watch.r.cn':'Mainland China',
+    'watch.connect':'Connect COROS','watch.sync':'Sync now','watch.syncing':'Syncing…','watch.disconnect':'Disconnect',
+    'watch.linked':'Watch connected. Pulling your swims…','watch.synced':'Synced.','watch.err':'Could not open the connection. Try again.',
+    'watch.none':'Connected, but no swims came back yet. Wear the watch for a session, sync the COROS app, then press Sync now.',
+    'watch.lastSync':'Last sync','watch.never':'not synced yet','watch.weekShort':'W',
+    'watch.soon':'Polar comes next. Garmin, Apple Watch and the Chinese watches need a paid program or a company account, so they stay off.',
+    'watch.meters':'metres from the watch this week',
     'coach.title':'Coach review','coach.sub':'Videos waiting for a written reply.','coach.athletes':'Athletes','coach.athletesSub':'This week for every member: sessions done, metres logged and the change on the first measurement test.','coach.noAthletes':'No athletes yet.',
     'coach.open':'Open video','coach.reply':'Your reply','coach.adjust':'Note for the swimmer this week (optional)',
     'coach.send':'Send reply','coach.sent':'Reply sent.','coach.none':'No videos waiting.',
@@ -601,6 +612,16 @@ const DICT = {
     'watch.b2':'نفس الخطوات بتشغّل بوردة السباحة دلوقتي، وتشغّل تطبيق الساعة بعدين.',
     'watch.b3':'مفيش وعد بتصدير ملف لحد ما يتجرب على جهاز حقيقي.',
     'watch.board':'استخدم بوردة السباحة دلوقتي',
+    'watch.on':'متوصّلة','watch.off':'مش متوصّلة',
+    'watch.lead':'وصّل ساعتك وجيماتك تنزل هنا لوحدها: المسافة، الوقت، النبض، والتاريخ. من غير ما تكتب حاجة.',
+    'watch.free':'ببلاش وبإذنك انت بس','watch.freeNote':'انت بتسجّل دخول على صفحة الشركة نفسها وبتوافق على الوصول. مفيش فلوس، مفيش شركة، مفيش كارت. وتقدر تفصل في أي وقت والربط بيتمسح.',
+    'watch.region':'حساب COROS بتاعك مسجّل فين؟','watch.r.us':'أمريكا ودول تانية','watch.r.eu':'أوروبا','watch.r.cn':'الصين',
+    'watch.connect':'وصّل COROS','watch.sync':'زامن دلوقتي','watch.syncing':'بيزامن…','watch.disconnect':'افصل',
+    'watch.linked':'الساعة اتوصّلت. بنجيب جيماتك…','watch.synced':'تمت المزامنة.','watch.err':'مش قادر أفتح الربط. جرّب تاني.',
+    'watch.none':'متوصّلة، بس مفيش جيمات رجعت لسه. البس الساعة في تمرين، زامن تطبيق COROS، وبعدها اضغط زامن دلوقتي.',
+    'watch.lastSync':'آخر مزامنة','watch.never':'لسه ما زامنتش','watch.weekShort':'أ',
+    'watch.soon':'Polar هي اللي بعدها. Garmin وApple Watch والساعات الصينية محتاجين برنامج مدفوع أو شركة، فمش داخلين.',
+    'watch.meters':'متر من الساعة الأسبوع ده',
     'coach.title':'مراجعة المدرب','coach.sub':'فيديوهات مستنية رد مكتوب.','coach.athletes':'السباحين','coach.athletesSub':'أسبوع كل مشترك: الجلسات اللي خلصها، الأمتار، والفرق في أول اختبار قياس.','coach.noAthletes':'مفيش سباحين لسه.',
     'coach.open':'افتح الفيديو','coach.reply':'ردك','coach.adjust':'ملاحظة للسباح الأسبوع ده (اختياري)',
     'coach.send':'ابعت الرد','coach.sent':'الرد اتبعت.','coach.none':'مفيش فيديوهات مستنية.',
@@ -849,13 +870,15 @@ async function chooseTrack(slug){
 
 async function loadAll(){
   const uid = state.session.user.id;
-  const [{ data: prof, error: profErr }, { data: logs }, { data: vids }, { data: adj }, { data: res }, { data: meas }, planRes] = await Promise.all([
+  const [{ data: prof, error: profErr }, { data: logs }, { data: vids }, { data: adj }, { data: res }, { data: meas }, { data: wc }, { data: wa }, planRes] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
     supabase.from('session_logs').select('*').eq('user_id', uid),
     supabase.from('video_requests').select('*').eq('user_id', uid).order('submitted_at', { ascending: false }),
     supabase.from('week_adjustments').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
     supabase.from('session_results').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
     supabase.from('measurements').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
+    supabase.from('watch_connections').select('id,provider,region,status,last_sync_at,last_error,created_at').eq('user_id', uid).maybeSingle(),
+    supabase.from('watch_activities').select('id,provider_activity_id,sport_code,started_on,distance_m,duration_s,avg_hr,week_no').eq('user_id', uid).order('started_on', { ascending: false }).limit(200),
     loadPlanIndex().catch(() => null)
   ]);
   state.planIndex = planRes;
@@ -872,6 +895,7 @@ async function loadAll(){
     state.profile = data || { id: uid, full_name: meta.full_name || '', email: state.session.user.email, started_on: todayISO(), plan_slug: 'freestyle-foundation-12w', is_coach: false };
   } else state.profile = prof;
   state.logs = logs || []; state.videos = vids || []; state.adjustments = adj || []; state.results = res || []; state.meas = meas || [];
+  state.watch = wc || null; state.watchActs = wa || [];
   if (state.profile.is_coach) { await loadCoachQueue(); await loadCoachAthletes(); }
 }
 async function loadCoachAthletes(){
@@ -1380,21 +1404,106 @@ async function sendFeedback(id){
 }
 
 /* ---------------- watch ---------------- */
+function watchWeekMetres(w){
+  return (state.watchActs || []).filter(a => a.week_no === w).reduce((sum, a) => sum + (a.distance_m || 0), 0);
+}
+function fmtDur(sec){
+  if (!sec) return '-';
+  const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60);
+  return h ? numFmt(h) + ':' + String(m).padStart(2,'0') : numFmt(m) + (state.lang === 'ar' ? 'د' : 'm');
+}
 function renderWatch(){
   const el = $('#view-watch');
-  el.innerHTML = `
-  <div class="section-head reveal" style="margin-top:0"><h2 style="font-size:26px">${t('watch.title')}</h2><span class="chip grey">${t('watch.locked')}</span></div>
-  <div class="lock-card reveal">
-    <div class="lk">⌚</div>
-    <div><b>Apple Watch</b><p class="small muted" style="margin-top:6px;max-width:60ch">${t('watch.body')}</p></div>
+  const c = state.watch;
+  const head = `<div class="section-head reveal" style="margin-top:0"><h2 style="font-size:26px">${t('watch.title')}</h2><span class="chip ${c ? '' : 'grey'}">${c ? t('watch.on') : t('watch.off')}</span></div>`;
+
+  if (!c) {
+    el.innerHTML = head + `
+    <div class="card pad reveal" style="margin-top:14px">
+      <div class="small muted" style="max-width:62ch">${t('watch.lead')}</div>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <label class="small" for="watchRegion" style="font-weight:700">${t('watch.region')}</label>
+        <select id="watchRegion" class="inp" style="max-width:280px">
+          <option value="us">${t('watch.r.us')}</option>
+          <option value="eu">${t('watch.r.eu')}</option>
+          <option value="cn">${t('watch.r.cn')}</option>
+        </select>
+      </div>
+      <button class="btn" style="margin-top:14px" data-watch-connect="coros">${t('watch.connect')}</button>
+      <div class="small muted" style="margin-top:14px"><b>${t('watch.free')}</b> — ${t('watch.freeNote')}</div>
+    </div>
+    <div class="card pad reveal" style="margin-top:14px"><div class="small muted">${t('watch.soon')}</div></div>`;
+    return;
+  }
+
+  const acts = (state.watchActs || []).slice().sort((a,b) => String(b.started_on).localeCompare(String(a.started_on)));
+  const cw = currentWeek();
+  const rows = acts.slice(0, 40).map(a => `<div class="meas-row">
+      <div class="meas-name"><div class="small" style="font-weight:700">${esc(a.started_on)}</div>
+        <div class="small muted">${a.week_no ? t('watch.weekShort') + ' ' + numFmt(a.week_no) : ''}</div></div>
+      <div class="small" style="text-align:end">${a.distance_m ? numFmt(a.distance_m) + ' ' + t('plan.m') : '-'} · ${fmtDur(a.duration_s)}${a.avg_hr ? ' · ' + numFmt(a.avg_hr) + ' bpm' : ''}</div>
+    </div>`).join('');
+
+  el.innerHTML = head + `
+  <div class="card pad reveal" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+      <div><b>COROS</b>
+        <div class="small muted" style="margin-top:4px">${t('watch.lastSync')}: ${c.last_sync_at ? esc(String(c.last_sync_at).slice(0,10)) : t('watch.never')}</div>
+        ${c.last_error ? `<div class="small" style="color:#B4432F;margin-top:4px">${esc(c.last_error)}</div>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm" data-watch-sync="1">${t('watch.sync')}</button>
+        <button class="btn ghost sm" data-watch-off="1">${t('watch.disconnect')}</button>
+      </div>
+    </div>
+    <div class="small" style="margin-top:14px;font-weight:800">${numFmt(watchWeekMetres(cw))} ${t('watch.meters')}</div>
   </div>
   <div class="card pad reveal" style="margin-top:14px">
-    <div class="small" style="font-weight:800">${t('watch.built')}</div>
-    <ul style="margin:10px 0 0;padding-inline-start:18px;font-size:14px;color:#243B52">
-      <li>${t('watch.b1')}</li><li>${t('watch.b2')}</li><li>${t('watch.b3')}</li>
-    </ul>
-    <button class="btn" style="margin-top:14px" data-nav-go="plan">${t('watch.board')}</button>
+    ${rows || `<div class="small muted">${t('watch.none')}</div>`}
   </div>`;
+}
+async function watchConnect(){
+  const region = ($('#watchRegion') || {}).value || 'us';
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return toast(t('err.generic'));
+  const btn = $('[data-watch-connect]'); if (btn) { btn.disabled = true; btn.textContent = t('watch.syncing'); }
+  try {
+    const r = await fetch(FUNCS + '/watch/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+      body: JSON.stringify({ provider: 'coros', region })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!j.url) throw new Error(j.error || 'no url');
+    location.href = j.url;
+  } catch (err) {
+    toast(t('watch.err'));
+    if (btn) { btn.disabled = false; btn.textContent = t('watch.connect'); }
+  }
+}
+async function watchSync(){
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return;
+  const btn = $('[data-watch-sync]'); if (btn) { btn.disabled = true; btn.textContent = t('watch.syncing'); }
+  try {
+    const r = await fetch(FUNCS + '/watch/sync', { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token } });
+    if (!r.ok) throw new Error('sync');
+    const { data: wa } = await supabase.from('watch_activities')
+      .select('id,provider_activity_id,sport_code,started_on,distance_m,duration_s,avg_hr,week_no')
+      .eq('user_id', session.user.id).order('started_on', { ascending: false }).limit(200);
+    state.watchActs = wa || [];
+    const { data: wc } = await supabase.from('watch_connections')
+      .select('id,provider,region,status,last_sync_at,last_error,created_at').eq('user_id', session.user.id).maybeSingle();
+    state.watch = wc || null;
+    renderWatch(); toast(t('watch.synced'));
+  } catch (err) { toast(t('watch.err')); renderWatch(); }
+}
+async function watchDisconnect(){
+  if (!confirm(t('watch.disconnect') + '?')) return;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return;
+  try { await fetch(FUNCS + '/watch/disconnect', { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token } }); } catch (e) {}
+  state.watch = null; state.watchActs = []; renderWatch();
 }
 
 /* ---------------- modal + board styles ---------------- */
@@ -1627,7 +1736,7 @@ function renderReport(){
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas]');
+  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off]');
   if (!el) return;
   const d = el.dataset;
   if (d.track) return chooseTrack(d.track);
@@ -1653,6 +1762,9 @@ document.addEventListener('click', (e) => {
   if (d.print) return window.print();
   if (d.saveMeas) return saveMeasurement(Number(d.saveMeas));
   if (d.scrollMeas) { const c = $('#measCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (d.watchConnect) return watchConnect();
+  if (d.watchSync) return watchSync();
+  if ('watchOff' in d) return watchDisconnect();
   if ('closeModal' in d) return closeModal();
 });
 document.addEventListener('submit', (e) => {
@@ -1703,6 +1815,13 @@ heroMotion();
     try { await loadAll(); await purgeExpired(); showApp(); }
     catch (err) { console.error(err); showAuth(); }
   } else showAuth();
+  const wq = new URLSearchParams(location.search).get('watch');
+  if (wq && state.session) {
+    history.replaceState({}, '', location.pathname);
+    nav('watch');
+    if (wq === 'connected') { toast(t('watch.linked')); watchSync(); }
+    else if (wq === 'error') toast(t('watch.err'));
+  }
   supabase.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_IN' && session) {
       if (state.session && state.profile && state.session.user.id === session.user.id) return;
