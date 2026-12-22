@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SWIM EGYPT ONLINE — Member Area</title>
+<title>LANESYNC — Member Area</title>
 <meta name="description" content="Your training plan, weekly sessions, progress and underwater video review with a real coach.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#071A2F">
@@ -356,7 +356,7 @@ main.shell-main{flex:1;padding:26px 0 90px}
   <div class="auth-brand">
     <div class="brand-line">
       <div class="brand-mark">S</div>
-      <div class="brand-name">SWIM EGYPT<small>ONLINE</small></div>
+      <div class="brand-name">LANESYNC<small>by Swim Egypt</small></div>
     </div>
     <div class="auth-copy">
       <div class="eyebrow" data-i18n="auth.eyebrow">Online swimming training</div>
@@ -426,11 +426,12 @@ main.shell-main{flex:1;padding:26px 0 90px}
 <div id="shell" hidden>
   <header class="topbar">
     <div class="wrap topbar-in">
-      <div class="brand"><div class="brand-mark">S</div><span>SWIM EGYPT <span class="muted" style="font-weight:600">ONLINE</span></span></div>
+      <div class="brand"><div class="brand-mark">S</div><span>LANESYNC<small style="display:block;font-size:9.5px;letter-spacing:.14em;font-weight:600;opacity:.62">BY SWIM EGYPT</small></span></div>
       <nav class="topnav" id="topnav">
         <button data-nav="dashboard" aria-current="page" data-i18n="nav.dashboard">Dashboard</button>
         <button data-nav="plan" data-i18n="nav.plan">My plan</button>
         <button data-nav="videos" data-i18n="nav.videos">Video review</button>
+        <button data-nav="skills" data-i18n="nav.skills">Technique</button>
         <button data-nav="watch" data-i18n="nav.watch">Watch</button>
         <button data-nav="coach" id="navCoach" hidden data-i18n="nav.coach">Coach</button>
       </nav>
@@ -450,6 +451,7 @@ main.shell-main{flex:1;padding:26px 0 90px}
       <!-- videos -->
       <section id="view-videos" class="view" hidden></section>
       <!-- watch -->
+      <section id="view-skills" class="view" hidden></section>
       <section id="view-watch" class="view" hidden></section>
       <!-- coach -->
       <section id="view-coach" class="view" hidden></section>
@@ -461,6 +463,7 @@ main.shell-main{flex:1;padding:26px 0 90px}
       <li><button data-nav="dashboard" aria-current="page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span data-i18n="nav.dashboard">Dashboard</span></button></li>
       <li><button data-nav="plan"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h7"/></svg><span data-i18n="nav.plan">Plan</span></button></li>
       <li><button data-nav="videos"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg><span data-i18n="nav.videos">Video</span></button></li>
+      <li><button data-nav="skills"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h9a3 3 0 0 1 3 3v10"/><path d="M4 7v10h9"/><path d="M20 5l-2 2 2 2"/></svg><span data-i18n="nav.skills">Technique</span></button></li>
       <li><button data-nav="watch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 3h6M9 21h6"/></svg><span data-i18n="nav.watch">Watch</span></button></li>
       <li><button data-nav="coach" id="navCoachM" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.5-3.6 4-5 7-5s5.5 1.4 7 5"/></svg><span data-i18n="nav.coach">Coach</span></button></li>
     </ul>
@@ -489,7 +492,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
 /* ---------------- i18n ---------------- */
 const DICT = {
   en: {
-    'nav.dashboard':'Dashboard','nav.plan':'My plan','nav.videos':'Video review','nav.watch':'Watch','nav.coach':'Coach',
+    'nav.dashboard':'Dashboard','nav.plan':'My plan','nav.skills':'Technique','nav.videos':'Video review','nav.watch':'Watch','nav.coach':'Coach',
     'auth.eyebrow':'Online swimming training',
     'auth.h1':'Train with a coach, not with a video library.',
     'auth.p':'A structured weekly plan, your progress in one place, and underwater video review answered by a real coach.',
@@ -510,6 +513,7 @@ const DICT = {
     'err.generic':'Something went wrong. Try again.','err.creds':'Email or password is wrong.',
     'err.email':'That email is not valid.','err.short':'Password must be at least 8 characters.',
     'err.name':'Please write your name.','err.taken':'This email already has an account. Sign in instead.',
+    'sk.title':'Technique library','sk.sub':'Each skill: what to feel, what to fix, and the drill to take to the pool.','sk.cues':'What to feel','sk.errors':'Common mistakes','sk.drill':'Drill',
     'dash.week':'Week','dash.of':'of','dash.progress':'Plan progress','dash.sessionsDone':'Sessions done',
     'dash.meters':'Metres logged','dash.thisWeek':'This week','dash.nextUp':'Next session',
     'dash.openPlan':'Open the plan','dash.startBoard':'Pool board','dash.markDone':'Mark done','dash.done':'Done',
@@ -538,7 +542,7 @@ const DICT = {
     'log.save':'Save numbers','log.saved':'Saved.','log.last':'Last logged',
     'rep.title':'Weekly report','rep.week':'Week','rep.sessions':'Sessions','rep.metres':'Metres',
     'rep.pace':'Best pace','rep.gate':'Gate for next week','rep.coach':'Coach notes','rep.print':'Print or save as PDF',
-    'rep.footer':'SWIM EGYPT ONLINE - generated from your logged training.',
+    'rep.footer':'LANESYNC - generated from your logged training.',
     'lib.title':'Technique library','lib.sub':'Our own films, added as they are published.','lib.channel':'Open the academy channel',
     'lib.note':'No copied footage. Only Swim Egypt material.',
     'pwa.title':'Install the app','pwa.body':'Add it to your home screen once and it opens like an app, with the plan cached for a weak connection.',
@@ -618,7 +622,7 @@ const DICT = {
     'profile.plan':'Plan','profile.started':'Started','profile.language':'Language'
   },
   ar: {
-    'nav.dashboard':'الرئيسية','nav.plan':'خطتي','nav.videos':'تحليل الفيديو','nav.watch':'الساعة','nav.coach':'المدرب',
+    'nav.dashboard':'الرئيسية','nav.plan':'خطتي','nav.skills':'التقنية','nav.videos':'تحليل الفيديو','nav.watch':'الساعة','nav.coach':'المدرب',
     'auth.eyebrow':'تدريب سباحة أونلاين',
     'auth.h1':'اتدرب مع مدرب، مش مع مكتبة فيديوهات.',
     'auth.p':'خطة أسبوعية منظمة، تقدمك في مكان واحد، وتحليل فيديو تحت الماية بيرد عليه مدرب حقيقي.',
@@ -639,6 +643,7 @@ const DICT = {
     'err.generic':'حصلت مشكلة. جرّب تاني.','err.creds':'الإيميل أو كلمة السر غلط.',
     'err.email':'الإيميل مش صحيح.','err.short':'كلمة السر ٨ حروف على الأقل.',
     'err.name':'اكتب اسمك.','err.taken':'الإيميل ده عنده حساب بالفعل. ادخل بيه.',
+    'sk.title':'مكتبة التقنيات','sk.sub':'كل مهارة: تحس بإيه، تصلّح إيه، والتمرين اللي تاخده للحوض.','sk.cues':'تحس بإيه','sk.errors':'أخطاء شائعة','sk.drill':'تمرين',
     'dash.week':'الأسبوع','dash.of':'من','dash.progress':'تقدم الخطة','dash.sessionsDone':'جلسات خلصت',
     'dash.meters':'متر مسجل','dash.thisWeek':'الأسبوع ده','dash.nextUp':'الجلسة الجاية',
     'dash.openPlan':'افتح الخطة','dash.startBoard':'بوردة السباحة','dash.markDone':'تم','dash.done':'خلصت',
@@ -660,7 +665,7 @@ const DICT = {
     'log.save':'احفظ الأرقام','log.saved':'اتحفظ.','log.last':'آخر تسجيل',
     'rep.title':'تقرير الأسبوع','rep.week':'الأسبوع','rep.sessions':'الجلسات','rep.metres':'المتر',
     'rep.pace':'أفضل سرعة','rep.gate':'شرط الأسبوع الجاي','rep.coach':'ملاحظات المدرب','rep.print':'اطبع أو احفظ PDF',
-    'rep.footer':'SWIM EGYPT ONLINE - تقرير من تدريبك المسجل.',
+    'rep.footer':'LANESYNC - تقرير من تدريبك المسجل.',
     'lib.title':'مكتبة التقنية','lib.sub':'فيديوهاتنا، بتتضاف أول ما تنزل.','lib.channel':'افتح قناة الأكاديمية',
     'lib.note':'مفيش أي مادة منقولة. محتوى Swim Egypt بس.',
     'pwa.title':'ثبّت التطبيق','pwa.body':'ضيفه على شاشة موبايلك مرة واحدة، هيفتح زي التطبيق، والخطة متخزنة لو النت ضعيف.',
@@ -1160,9 +1165,10 @@ function nav(view){
   render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function render(){
-  ['dashboard','plan','videos','watch','coach'].forEach(v => { const el = $('#view-'+v); if (el) el.hidden = v !== state.view; });
+  ['dashboard','plan','skills','videos','watch','coach'].forEach(v => { const el = $('#view-'+v); if (el) el.hidden = v !== state.view; });
   if (state.view === 'dashboard') renderDashboard();
   if (state.view === 'plan') renderPlan();
+  if (state.view === 'skills') renderSkills();
   if (state.view === 'videos') renderVideos();
   if (state.view === 'watch') renderWatch();
   if (state.view === 'coach') renderCoach();
@@ -1483,6 +1489,69 @@ async function toggleDone(key){
 function sessionOptions(){
   return weeks().map(w => w.sessions.map(s => `<option value="${w.no}-${s.no}">W${w.no} S${s.no} — ${esc(pick(s.title))}</option>`).join('')).join('');
 }
+/* Technique library: one page per skill, written from the cues the plans already
+   use. No video claims — each skill says what to feel, what to fix, and which
+   drill to take to the pool. */
+const SKILLS = [
+  { id:'float', ar:'الطفو والتنفس', en:'Float and breathe',
+    why_ar:'من غير طفو هادي وتنفس منتظم، كل حاجة بعدها بتبقى صراع مع المية.', why_en:'Without a calm float and steady breathing, everything after it becomes a fight with the water.',
+    cues_ar:['نفس عميق من البطن قبل ما تحط وشك','طلّع النفس في المية ببطء من الأنف','الجسم طويل ومسترخي، مش مشدود'],
+    cues_en:['Fill your belly with air before your face goes in','Breathe out slowly through your nose under water','Keep the body long and loose, not braced'],
+    err_ar:['حبس النفس لحد ما تطلع محتاج هواء','شد الرقبة لفوق عشان تتنفس'],
+    err_en:['Holding your breath until you surface gasping','Lifting the head to breathe by straining the neck'],
+    drill_ar:'٦ × طفو على البطن ١٥ ثانية مع نفس هادي', drill_en:'6 × 15 s front float with calm breathing' },
+  { id:'streamline', ar:'الوضع الانسيابي', en:'Streamline',
+    why_ar:'أقل مقاومة معناها نفس المجهود بسرعة أكبر — ده أرخص مكسب في السباحة.', why_en:'Less drag means more speed for the same effort — the cheapest gain in swimming.',
+    cues_ar:['ذراع فوق الراس ممدودة، الكف فوق الكف','الراس بين الذراعين، مش مرفوع','الضلوع مشدودة والبطن مش مرتخي'],
+    cues_en:['Arms extended overhead, hand over hand','Head between the arms, not lifted','Ribs connected, core switched on'],
+    err_ar:['الراس مرفوع فبيتسبب في غرق الأرجل','الكفوف مفتوحة والمرافق مكسورة'],
+    err_en:['Head up, which sinks the legs','Open hands and bent elbows'],
+    drill_ar:'٨ × ١٠ متر انسيابي من الحيط من غير رفس', drill_en:'8 × 10 m streamline push-off, no kick' },
+  { id:'breath', ar:'التنفس الجانبي', en:'Side breathing',
+    why_ar:'التنفس المتأخر بيقطع الإيقاع ويوقف الجسم — التوقيت هو اللي بيفرق.', why_en:'Late breathing breaks the rhythm and stalls the body — timing is what makes the difference.',
+    cues_ar:['لف الجسم مع النفس، مش الرقبة لوحدها','ودن واحدة في المية وقت الشهيق','نفس واحد سريع وارجع للوضع الطبيعي'],
+    cues_en:['Roll the body with the breath, not just the neck','One ear stays in the water as you inhale','One quick breath, then back to the normal line'],
+    err_ar:['رفع الراس للأمام بدل اللف','كتم النفس لفترة طويلة قبل الشهيق'],
+    err_en:['Lifting the head forward instead of rolling','Waiting too long before the inhale'],
+    drill_ar:'٦ × ٢٥ متر تنفس كل ٣ تبديلات، نفس هادي', drill_en:'6 × 25 m breathing every 3 strokes, calm exhale' },
+  { id:'catch', ar:'الإمساك بالماء', en:'Catch',
+    why_ar:'الإمساك الغلط (كف مفتوح أو مرفق منخفض) بيخلي الدفع يضيع في المية.', why_en:'A poor catch — open hand, dropped elbow — pushes water the wrong way.',
+    cues_ar:['إيدك تدخل بإصبع الأول ومكانها ثابت','المرفق أعلى من الكف في بداية الشد','اضغط على المية لورا مش لتحت'],
+    cues_en:['Fingertips enter first and the hand holds its place','Elbow stays above the hand at the start of the pull','Press the water back, not down'],
+    err_ar:['المرفق بينزل فورًا فالكف بيزحلق','الشد بيروح لبره بعيد عن الجسم'],
+    err_en:['Elbow drops straight away and the hand slips','The pull goes wide, away from the body'],
+    drill_ar:'٨ × ٢٥ متر سكابينج (إمساك متأخر) ببطء', drill_en:'8 × 25 m slow sculling with a delayed catch' },
+  { id:'kick', ar:'الرفس', en:'Kick',
+    why_ar:'الرفس من الركبة بيستهلك طاقة كبيرة وبيدفعك قليل.', why_en:'A knee-driven kick burns a lot of energy and moves you very little.',
+    cues_ar:['الرفس من الورك، الرجل مشدودة','حركة صغيرة سريعة، مش كبيرة','الكعب يلمس سطح المية بالعافية'],
+    cues_en:['Kick from the hip with a long leg','Small and quick beats, not big ones','Heels just break the surface'],
+    err_ar:['ثني الركبة جامد فبتخبط المية','رفس عميق بيوقف الجسم'],
+    err_en:['Bending the knee so hard the leg slaps the water','A deep kick that stalls the body'],
+    drill_ar:'٨ × ٢٥ متر رفس بلوح، ٢٥ ثانية راحة', drill_en:'8 × 25 m kick with a board, 25 s rest' },
+  { id:'turn', ar:'اللف والدوران', en:'Turn and push-off',
+    why_ar:'لفة نظيفة معناها توفير ثانية أو أكتر في كل حوض من غير مجهود زيادة.', why_en:'A clean turn saves a second or more per length for free.',
+    cues_ar:['اقترب من الحيط بسرعة ثابتة','اللفة على الجنب مع نفس واحد','الدفع من الحيط في وضع انسيابي'],
+    cues_en:['Approach the wall at a steady speed','Turn on your side with one breath','Push off the wall already in streamline'],
+    err_ar:['الاقتراب ببطء فالدفع بيبقى ضعيف','رفع الراس بعد الدفع فورًا'],
+    err_en:['Slowing into the wall, so the push is weak','Lifting the head straight after the push-off'],
+    drill_ar:'٦ × ٢٥ متر لفة كل ٢٥ متر، راحة ٣٠ ثانية', drill_en:'6 × 25 m with a turn each length, 30 s rest' }
+];
+function renderSkills(){
+  const el = $('#view-skills');
+  if (!el) return;
+  const cards = SKILLS.map((k, i) => `<details class="card pad reveal" style="margin-top:14px"${i === 0 ? ' open' : ''}>
+    <summary style="cursor:pointer;font-weight:800;font-size:16px">${numFmt(i + 1)} · ${esc(pick({ar:k.ar,en:k.en}))}</summary>
+    <p class="small muted" style="margin-top:8px">${esc(pick({ar:k.why_ar,en:k.why_en}))}</p>
+    <div class="small" style="margin-top:10px"><b>${t('sk.cues')}</b></div>
+    <ul class="small muted" style="margin:6px 0 0 18px">${pick({ar:k.cues_ar,en:k.cues_en}).map(c => `<li style="margin-top:4px">${esc(c)}</li>`).join('')}</ul>
+    <div class="small" style="margin-top:12px"><b>${t('sk.errors')}</b></div>
+    <ul class="small muted" style="margin:6px 0 0 18px">${pick({ar:k.err_ar,en:k.err_en}).map(c => `<li style="margin-top:4px">${esc(c)}</li>`).join('')}</ul>
+    <div class="small" style="margin-top:12px"><b>${t('sk.drill')}:</b> ${esc(pick({ar:k.drill_ar,en:k.drill_en}))}</div>
+  </details>`).join('');
+  el.innerHTML = `<div class="section-head reveal" style="margin-top:0"><div><h2 style="font-size:26px">${t('sk.title')}</h2>
+      <p class="muted" style="margin-top:6px">${t('sk.sub')}</p></div><span class="chip aqua">${numFmt(SKILLS.length)}</span></div>${cards}`;
+}
+
 function renderVideos(){
   const el = $('#view-videos');
   const cw = currentWeek();
@@ -2326,7 +2395,7 @@ function renderReport(){
     <div class="between no-print"><b>${t('rep.title')}</b><button class="btn ghost sm" data-close-modal>✕</button></div>
     <div style="margin-top:14px">
       <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0A2540;padding-bottom:10px">
-        <div><div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1FB3A7;font-weight:800">SWIM EGYPT ONLINE</div>
+        <div><div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1FB3A7;font-weight:800">LANESYNC</div>
         <h2 style="margin-top:6px;font-size:22px">${esc(name)}</h2>
         <div class="small muted">${esc(pick(state.plan.title))} · ${t('rep.week')} ${cw} / 12</div></div>
         <div style="text-align:end"><div class="small muted">${fmtDate(todayISO())}</div></div>
