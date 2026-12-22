@@ -104,6 +104,27 @@ p{margin:0}
   background:linear-gradient(120deg,#0D2E4E,#12395C);border:1px solid var(--line-soft);z-index:1;
 }
 .film-slot img{width:100%;height:100%;object-fit:cover;opacity:.55}
+.scene{position:absolute;inset:0;overflow:hidden}
+.scene .caustic{position:absolute;inset:-25% -15%;background:
+  radial-gradient(55% 40% at 22% 32%,rgba(47,211,198,.30),transparent 70%),
+  radial-gradient(45% 35% at 76% 20%,rgba(255,193,47,.22),transparent 72%),
+  radial-gradient(70% 55% at 55% 90%,rgba(18,56,92,.85),transparent 72%);
+  filter:blur(7px);animation:sweep 18s cubic-bezier(.22,.61,.36,1) infinite alternate;will-change:transform}
+@keyframes sweep{from{transform:translate3d(-2%,-1%,0) scale(1.03)}to{transform:translate3d(3%,2%,0) scale(1.09)}}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .lane{stroke:rgba(255,255,255,.16);stroke-width:1;fill:none}
+.scene .lane.hot{stroke:rgba(47,211,198,.5);stroke-width:2}
+.scene .rope{stroke:rgba(255,255,255,.20);stroke-width:2;stroke-dasharray:1 13;stroke-linecap:round;animation:creep 9s linear infinite}
+@keyframes creep{to{stroke-dashoffset:-140}}
+.scene .swimmer{fill:var(--amber);filter:drop-shadow(0 0 10px rgba(255,193,47,.55));animation:glide 11s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes glide{0%{transform:translate(-14%,6px)}50%{transform:translate(52%,-4px)}100%{transform:translate(-14%,6px)}}
+.scene .weeks{position:absolute;inset:auto 14px 64px 14px;display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:40px;opacity:.9}
+.scene .weeks i{display:block;border-radius:2px 2px 0 0;background:linear-gradient(180deg,rgba(47,211,198,.95),rgba(31,179,167,.35));transform-origin:bottom;animation:grow .9s cubic-bezier(.22,.61,.36,1) both}
+.scene .weeks i:last-child{background:linear-gradient(180deg,var(--amber),rgba(240,168,0,.5))}
+@keyframes grow{from{transform:scaleY(.05)}}
+@media (prefers-reduced-motion: reduce){
+  .scene .caustic,.scene .rope,.scene .swimmer,.scene .weeks i{animation:none!important}
+}
 .film-slot .film-tag{
   position:absolute;inset:auto 12px 12px 12px;display:flex;align-items:center;gap:8px;
   font-size:12px;color:rgba(255,255,255,.82);background:rgba(7,26,47,.55);
@@ -334,8 +355,23 @@ main.shell-main{flex:1;padding:26px 0 90px}
         <div class="auth-point"><span class="tick">✓</span><span data-i18n="auth.b3">A poolside timer that works on your phone, no watch needed</span></div>
       </div>
       <div class="film-slot" id="filmSlot">
-        <video id="heroFilm" poster="hero-film.jpg" muted loop playsinline preload="none" aria-label="Swimming footage placeholder"></video>
-        <div class="film-tag"><span class="dot" style="color:var(--amber)"></span><span data-i18n="auth.film">Placeholder footage — academy film coming</span></div>
+        <div class="scene" role="img" aria-label="Twelve week lane">
+          <div class="caustic"></div>
+          <svg viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true">
+            <path class="lane" d="M0 96 C160 80 480 112 640 92"></path>
+            <path class="lane hot" d="M0 150 C160 134 480 166 640 146"></path>
+            <path class="lane" d="M0 204 C160 188 480 220 640 200"></path>
+            <path class="rope" d="M0 123 C160 107 480 139 640 119"></path>
+            <path class="rope" d="M0 177 C160 161 480 193 640 173"></path>
+            <g class="swimmer"><ellipse cx="120" cy="150" rx="13" ry="6"></ellipse><circle cx="134" cy="147" r="4"></circle></g>
+          </svg>
+          <div class="weeks" aria-hidden="true">
+            <i style="height:26%;animation-delay:.05s"></i><i style="height:40%;animation-delay:.1s"></i><i style="height:34%;animation-delay:.15s"></i><i style="height:52%;animation-delay:.2s"></i>
+            <i style="height:46%;animation-delay:.25s"></i><i style="height:64%;animation-delay:.3s"></i><i style="height:58%;animation-delay:.35s"></i><i style="height:70%;animation-delay:.4s"></i>
+            <i style="height:62%;animation-delay:.45s"></i><i style="height:78%;animation-delay:.5s"></i><i style="height:72%;animation-delay:.55s"></i><i style="height:94%;animation-delay:.6s"></i>
+          </div>
+        </div>
+        <div class="film-tag"><span class="dot" style="color:var(--aqua)"></span><span data-i18n="auth.film">Drawn in the browser, no stock footage</span></div>
       </div>
     </div>
   </div>
@@ -441,7 +477,7 @@ const DICT = {
     'auth.b1':'A 12-week plan with sets, distances and rest built in',
     'auth.b2':'Video review with written feedback from your coach',
     'auth.b3':'A poolside timer that works on your phone, no watch needed',
-    'auth.film':'Academy film — being filmed',
+    'auth.film':'Drawn in the browser, no stock footage',
     'auth.free':'Free during launch',
     'auth.tabIn':'Sign in','auth.tabUp':'Create account',
     'auth.signinTitle':'Welcome back','auth.signinSub':"Sign in to see this week's sessions.",
@@ -511,7 +547,7 @@ const DICT = {
     'auth.b1':'خطة ١٢ أسبوع فيها المجموعات والمسافات والراحات جاهزة',
     'auth.b2':'تحليل فيديو برد مكتوب من مدربك',
     'auth.b3':'بوردة سباحة على الموبايل، من غير ساعة',
-    'auth.film':'فيلم الأكاديمية — قيد التصوير',
+    'auth.film':'مرسوم في المتصفح، بدون أي فيديو جاهز',
     'auth.free':'مجاني في مرحلة الإطلاق',
     'auth.tabIn':'دخول','auth.tabUp':'حساب جديد',
     'auth.signinTitle':'أهلًا برجوعك','auth.signinSub':'ادخل تشوف جلسات الأسبوع.',
@@ -1593,16 +1629,7 @@ $('#avatar').addEventListener('click', async () => {
   if (confirm(t('auth.signout') + '?')) { await supabase.auth.signOut(); }
 });
 
-/* ---------------- hero film (lazy, placeholder) ---------------- */
-(function heroFilm(){
-  const v = document.getElementById('heroFilm'); if (!v) return;
-  const src = 'hero-film.mp4';
-  const start = () => { if (!v.src) { v.src = src; } v.play().catch(()=>{}); };
-  if (!('IntersectionObserver' in window)) return start();
-  const io = new IntersectionObserver((es) => { es.forEach(e => { if (e.isIntersecting) { start(); io.disconnect(); } }); }, { threshold: .25 });
-  io.observe(v);
-  v.addEventListener('click', () => { if (v.paused) v.play().catch(()=>{}); else v.pause(); });
-})();
+/* The hero is drawn with SVG and CSS, so there is no video file to load on a slow connection. */
 
 /* ---------------- boot ---------------- */
 (async function boot(){
