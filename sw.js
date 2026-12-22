@@ -1,5 +1,5 @@
 /* SWIM EGYPT ONLINE — offline shell. App shell cached, plan cached after first read. */
-const VERSION = 'swe-v2';
+const VERSION = 'swe-v3';
 const SHELL = [
   'app.html', 'manifest.webmanifest', 'hero-film.jpg', 'icon-192.png', 'icon-512.png',
   'plan.json', 'plans/freestyle-foundation-12w.json', 'plans/freestyle-technique-12w.json', 'plans/race-prep-12w.json'
@@ -25,11 +25,23 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // Navigations: serve the cached shell first so the app opens offline.
-  if (req.mode === 'navigate' || url.pathname.endsWith('app.html') || url.pathname.endsWith('/')) {
+  // The app shell opens offline. Other pages (marketing, ar.html) always go to the network
+  // first so a stale shell can never replace a different page in the same scope.
+  const isAppShell = url.pathname.endsWith('app.html') || url.pathname.endsWith('/');
+  if (req.mode === 'navigate') {
     e.respondWith((async () => {
-      const hit = await caches.match('app.html');
-      return hit || fetch(req);
+      if (isAppShell) {
+        const hit = await caches.match('app.html');
+        if (hit) return hit;
+      }
+      try {
+        const res = await fetch(req);
+        if (isAppShell && res && res.ok) caches.open(VERSION).then((c) => c.put('app.html', res.clone())).catch(() => {});
+        return res;
+      } catch (err) {
+        const hit = await caches.match(req);
+        return hit || (await caches.match('app.html')) || new Response('', { status: 504, statusText: 'offline' });
+      }
     })());
     return;
   }
