@@ -528,7 +528,7 @@ const DICT = {
     'watch.b2':'The same steps feed the pool board today and a watch app later.',
     'watch.b3':'No export promise is made until it is tested on real hardware.',
     'watch.board':'Use the pool board now',
-    'coach.title':'Coach review','coach.sub':'Videos waiting for a written reply.',
+    'coach.title':'Coach review','coach.sub':'Videos waiting for a written reply.','coach.athletes':'Athletes','coach.athletesSub':'This week for every member: sessions done, metres logged and the change on the first measurement test.','coach.noAthletes':'No athletes yet.',
     'coach.open':'Open video','coach.reply':'Your reply','coach.adjust':'Note for the swimmer this week (optional)',
     'coach.send':'Send reply','coach.sent':'Reply sent.','coach.none':'No videos waiting.',
     'coach.needCoach':'This account is not a coach account.',
@@ -598,7 +598,7 @@ const DICT = {
     'watch.b2':'نفس الخطوات بتشغّل بوردة السباحة دلوقتي، وتشغّل تطبيق الساعة بعدين.',
     'watch.b3':'مفيش وعد بتصدير ملف لحد ما يتجرب على جهاز حقيقي.',
     'watch.board':'استخدم بوردة السباحة دلوقتي',
-    'coach.title':'مراجعة المدرب','coach.sub':'فيديوهات مستنية رد مكتوب.',
+    'coach.title':'مراجعة المدرب','coach.sub':'فيديوهات مستنية رد مكتوب.','coach.athletes':'السباحين','coach.athletesSub':'أسبوع كل مشترك: الجلسات اللي خلصها، الأمتار، والفرق في أول اختبار قياس.','coach.noAthletes':'مفيش سباحين لسه.',
     'coach.open':'افتح الفيديو','coach.reply':'ردك','coach.adjust':'ملاحظة للسباح الأسبوع ده (اختياري)',
     'coach.send':'ابعت الرد','coach.sent':'الرد اتبعت.','coach.none':'مفيش فيديوهات مستنية.',
     'coach.needCoach':'الحساب ده مش حساب مدرب.',
@@ -615,7 +615,7 @@ const DICT = {
 const state = {
   lang: localStorage.getItem('swim.lang') || 'en',
   session: null, profile: null, plan: null,
-  logs: [], videos: [], adjustments: [], coachVideos: [], results: [],
+  logs: [], videos: [], adjustments: [], coachVideos: [], results: [], athletes: [], allLogs: [], allResults: [], allMeas: [],
   view: 'dashboard', openWeek: null, board: null, authMode: 'signin'
 };
 const t = (k) => (DICT[state.lang] && DICT[state.lang][k]) || DICT.en[k] || k;
@@ -869,7 +869,37 @@ async function loadAll(){
     state.profile = data || { id: uid, full_name: meta.full_name || '', email: state.session.user.email, started_on: todayISO(), plan_slug: 'freestyle-foundation-12w', is_coach: false };
   } else state.profile = prof;
   state.logs = logs || []; state.videos = vids || []; state.adjustments = adj || []; state.results = res || []; state.meas = meas || [];
-  if (state.profile.is_coach) await loadCoachQueue();
+  if (state.profile.is_coach) { await loadCoachQueue(); await loadCoachAthletes(); }
+}
+async function loadCoachAthletes(){
+  const [p, l, r, m] = await Promise.all([
+    supabase.from('profiles').select('id,full_name,email,started_on,plan_slug,is_coach').limit(500),
+    supabase.from('session_logs').select('user_id,plan_slug,week_no,session_no').limit(8000),
+    supabase.from('session_results').select('user_id,plan_slug,week_no,distance_m,duration_s').limit(8000),
+    supabase.from('measurements').select('user_id,test_no,week_no,value_num').limit(8000)
+  ]);
+  state.athletes = (p.data || []).filter(x => !x.is_coach && x.id !== (state.session && state.session.user.id));
+  state.allLogs = l.data || []; state.allResults = r.data || []; state.allMeas = m.data || [];
+}
+function athleteWeek(p){
+  const start = p.started_on || todayISO();
+  return Math.min(12, Math.max(1, Math.floor(dayDiff(start, todayISO()) / 7) + 1));
+}
+function athleteCard(p){
+  const w = athleteWeek(p);
+  const logs = (state.allLogs || []).filter(x => x.user_id === p.id && x.week_no === w);
+  const metres = (state.allResults || []).filter(x => x.user_id === p.id && x.week_no === w).reduce((a, x) => a + (x.distance_m || 0), 0);
+  const meas = (state.allMeas || []).filter(x => x.user_id === p.id).sort((a,b) => a.week_no - b.week_no);
+  const first = meas[0], last = meas[meas.length - 1];
+  const delta = (first && last && first !== last && first.test_no === last.test_no) ? Number(last.value_num) - Number(first.value_num) : null;
+  const deltaTxt = delta === null ? '-' : (delta > 0 ? '+' : '') + numFmt(delta);
+  return `<div class="meas-row">
+    <div class="meas-name"><div class="small" style="font-weight:700">${esc(p.full_name || p.email || '-')}</div>
+      <div class="tiny muted">${t('dash.week')} ${numFmt(w)} · ${esc(p.email || '')}</div></div>
+    <div class="meas-val"><div class="tiny muted">${t('dash.sessionsDone')}</div><b>${numFmt(logs.length)}/3</b></div>
+    <div class="meas-val"><div class="tiny muted">${t('dash.meters')}</div><b>${numFmt(metres)}</b></div>
+    <div class="meas-val"><div class="tiny muted">${t('meas.diff')}</div><b>${deltaTxt}</b></div>
+  </div>`;
 }
 async function loadCoachQueue(){
   const { data } = await supabase.from('video_requests').select('*').order('submitted_at', { ascending: false }).limit(60);
@@ -1299,6 +1329,11 @@ function renderCoach(){
   const pending = state.coachVideos.filter(v => !v.feedback_text);
   const done = state.coachVideos.filter(v => v.feedback_text);
   el.innerHTML = `
+  <div class="card pad reveal" style="margin-bottom:18px">
+    <div class="between"><b style="font-size:15px">${t('coach.athletes')}</b><span class="chip grey">${numFmt((state.athletes||[]).length)}</span></div>
+    <p class="small muted" style="margin-top:6px">${t('coach.athletesSub')}</p>
+    <div style="margin-top:10px">${(state.athletes||[]).length ? state.athletes.map(athleteCard).join('') : `<div class="small muted">${t('coach.noAthletes')}</div>`}</div>
+  </div>
   <div class="section-head reveal" style="margin-top:0"><div><h2 style="font-size:26px">${t('coach.title')}</h2>
     <p class="muted" style="margin-top:6px">${t('coach.sub')}</p></div><span class="chip amber">${pending.length}</span></div>
   ${pending.length ? pending.map(v => coachRow(v, true)).join('') : `<div class="card pad muted small reveal">${t('coach.none')}</div>`}
