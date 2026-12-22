@@ -1,0 +1,4 @@
+# Project-level notice only. Crawlers read robots.txt at the origin root.
+# Every preview HTML page carries a noindex, nofollow meta directive.
+User-agent: *
+Disallow: /swim-online-preview/
