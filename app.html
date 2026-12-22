@@ -596,7 +596,7 @@ const DICT = {
     'imp.ask':'This file has the distance and time but does not say which sport it was. Count it as a swim?',
     'imp.cancelled':'Nothing saved.',
     'imp.err':'Could not save. Try again.',
-    'coach.title':'Coach review','coach.sub':'Videos waiting for a written reply.','coach.athletes':'Athletes','coach.athletesSub':'This week for every member: sessions done, metres logged and the change on the first measurement test.','coach.noAthletes':'No athletes yet.',
+    'coach.title':'Coach review','coach.sub':'Videos waiting for a written reply.','coach.athletes':'Athletes','coach.athletesSub':'This week for every member: sessions done, metres logged and the change on the first measurement test.','coach.noAthletes':'No athletes yet.','coach.addEmail':'swimmer email','coach.addBtn':'Add','coach.adding':'Adding…','coach.added':'Added to your swimmers.','coach.addNotFound':'No swimmer with that email.','coach.addFail':'Could not add. Try again.','coach.removeAsk':'Remove this swimmer from your list?','coach.remove':'Remove',
     'coach.open':'Open video','coach.reply':'Your reply','coach.adjust':'Note for the swimmer this week (optional)',
     'coach.send':'Send reply','coach.sent':'Reply sent.','coach.none':'No videos waiting.',
     'coach.needCoach':'This account is not a coach account.',
@@ -711,7 +711,7 @@ const DICT = {
     'imp.ask':'الملف فيه المسافة والوقت بس مش مكتوب نوع الرياضة. نعتبره سباحة؟',
     'imp.cancelled':'ماتحفظش حاجة.',
     'imp.err':'مش قادر أحفظ. جرّب تاني.',
-    'coach.title':'مراجعة المدرب','coach.sub':'فيديوهات مستنية رد مكتوب.','coach.athletes':'السباحين','coach.athletesSub':'أسبوع كل مشترك: الجلسات اللي خلصها، الأمتار، والفرق في أول اختبار قياس.','coach.noAthletes':'مفيش سباحين لسه.',
+    'coach.title':'مراجعة المدرب','coach.sub':'فيديوهات مستنية رد مكتوب.','coach.athletes':'السباحين','coach.athletesSub':'أسبوع كل مشترك: الجلسات اللي خلصها، الأمتار، والفرق في أول اختبار قياس.','coach.noAthletes':'مفيش سباحين لسه.','coach.addEmail':'إيميل السباح','coach.addBtn':'ضيف','coach.adding':'بيضيف…','coach.added':'اتضاف لسباحينك.','coach.addNotFound':'مفيش سباح بالإيميل ده.','coach.addFail':'مقدرتش أضيف. جرّب تاني.','coach.removeAsk':'تشيل السباح ده من قائمتك؟','coach.remove':'شيل',
     'coach.open':'افتح الفيديو','coach.reply':'ردك','coach.adjust':'ملاحظة للسباح الأسبوع ده (اختياري)',
     'coach.send':'ابعت الرد','coach.sent':'الرد اتبعت.','coach.none':'مفيش فيديوهات مستنية.',
     'coach.needCoach':'الحساب ده مش حساب مدرب.',
@@ -1548,6 +1548,12 @@ function renderCoach(){
   <div class="card pad reveal" style="margin-bottom:18px">
     <div class="between"><b style="font-size:15px">${t('coach.athletes')}</b><span class="chip grey">${numFmt((state.athletes||[]).length)}</span></div>
     <p class="small muted" style="margin-top:6px">${t('coach.athletesSub')}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
+      <input id="athleteEmail" type="email" inputmode="email" placeholder="${t('coach.addEmail')}"
+             style="flex:1 1 240px;min-width:200px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:14px">
+      <button class="btn sm" data-add-athlete>${t('coach.addBtn')}</button>
+    </div>
+    <div id="athleteMsg" class="small" style="margin-top:8px"></div>
     <div style="margin-top:10px">${(state.athletes||[]).length ? state.athletes.map(athleteCard).join('') : `<div class="small muted">${t('coach.noAthletes')}</div>`}</div>
   </div>
   <div class="section-head reveal" style="margin-top:0"><div><h2 style="font-size:26px">${t('coach.title')}</h2>
@@ -1555,6 +1561,28 @@ function renderCoach(){
   ${pending.length ? pending.map(v => coachRow(v, true)).join('') : `<div class="card pad muted small reveal">${t('coach.none')}</div>`}
   <div class="section-head reveal"><h2>${t('vid.status.reviewed')}</h2><span class="small muted">${done.length}</span></div>
   ${done.map(v => coachRow(v, false)).join('')}`;
+}
+/* A coach attaches a swimmer by the email they signed up with. The linking runs
+   in a security-definer function, so a coach can only attach a swimmer to
+   themselves and never read another coach's rows. */
+async function addAthlete(){
+  const input = $('#athleteEmail'), msg = $('#athleteMsg');
+  const email = (input && input.value || '').trim().toLowerCase();
+  if (!email) return;
+  if (msg) { msg.style.color = ''; msg.textContent = t('coach.adding'); }
+  const { error } = await supabase.rpc('assign_athlete', { p_email: email });
+  if (error) {
+    if (msg) { msg.style.color = '#B4432F'; msg.textContent = /no swimmer/.test(error.message) ? t('coach.addNotFound') : t('coach.addFail'); }
+    return;
+  }
+  if (msg) { msg.style.color = '#1D7A5F'; msg.textContent = t('coach.added'); }
+  if (input) input.value = '';
+  await loadCoachAthletes(); renderCoach();
+}
+async function removeAthlete(id){
+  if (!confirm(t('coach.removeAsk'))) return;
+  const { error } = await supabase.rpc('unassign_athlete', { p_id: id });
+  if (!error) { await loadCoachAthletes(); renderCoach(); }
 }
 function coachRow(v, open){
   const who = (state.coachNames && state.coachNames[v.user_id]) || String(v.user_id).slice(0,8);
@@ -2294,9 +2322,11 @@ function renderReport(){
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file]');
+  const el = e.target.closest('[data-add-athlete],[data-remove-athlete],[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file]');
   if (!el) return;
   const d = el.dataset;
+  if ('addAthlete' in d) { addAthlete(); return; }
+  if (d.removeAthlete) { removeAthlete(d.removeAthlete); return; }
   if ('buildPlan' in d) {
     const get = (n) => { const f = document.querySelector('[data-cfg="' + n + '"]'); return f ? Number(f.value) || f.value : undefined; };
     const cfg = { level: get('level'), goal: get('goal'), days: get('days'), minutes: get('minutes'), weeks: get('weeks') };
