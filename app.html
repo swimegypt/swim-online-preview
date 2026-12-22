@@ -467,7 +467,7 @@ const DICT = {
     'plan.intensity':'Intensity guide','plan.baseline':'Starting measurements','plan.retest':'Re-test','plan.dryland':'Dry-land',
     'meas.title':'The 4-week check','meas.sub':'The same tests in week 1 and again in weeks 4, 8 and 12. The number is yours, so progress is measured, not assumed.',
     'meas.base':'Week 1','meas.latest':'Latest','meas.diff':'Change','meas.save':'Save','meas.saved':'Saved',
-    'meas.week':'measured in week','meas.empty':'No measurements yet.','meas.first':'Record your week-1 numbers now.',
+    'meas.week':'measured in week','meas.empty':'No measurements yet.','meas.first':'Record your week-1 numbers now.','meas.due':'This is a test week','meas.dueBody':'Week {w} is one of the measurement weeks. Do the same tests again and record the numbers, so the change is real and not a feeling.','meas.go':'Record them now',
     'prog.title':'Your numbers','prog.best':'Best pace','prog.total':'Metres logged','prog.logged':'Swims logged',
     'prog.next':'Next session','prog.report':'Weekly report',
     'log.title':'Log this swim','log.dist':'Distance (m)','log.time':'Time mm:ss','log.rpe':'Effort 1-10',
@@ -537,7 +537,7 @@ const DICT = {
     'plan.intensity':'دليل الشدة','plan.baseline':'قياسات البداية','plan.retest':'إعادة القياس','plan.dryland':'خارج الماء',
     'meas.title':'قياس كل ٤ أسابيع','meas.sub':'نفس الاختبارات في الأسبوع الأول ثم في الأسابيع ٤ و٨ و١٢. الرقم بتاعك أنت، فالتقدم بيتقاس مش بيتفترض.',
     'meas.base':'الأسبوع الأول','meas.latest':'آخر قياس','meas.diff':'الفرق','meas.save':'احفظ','meas.saved':'اتحفظ',
-    'meas.week':'اتقاس في أسبوع','meas.empty':'مفيش قياسات لسه.','meas.first':'سجّل أرقام الأسبوع الأول دلوقتي.',
+    'meas.week':'اتقاس في أسبوع','meas.empty':'مفيش قياسات لسه.','meas.first':'سجّل أرقام الأسبوع الأول دلوقتي.','meas.due':'أسبوع قياس','meas.dueBody':'الأسبوع {w} من أسابيع القياس. اعمل نفس الاختبارات تاني وسجّل الأرقام، عشان الفرق يبقى حقيقي مش إحساس.','meas.go':'سجّل دلوقتي',
     'prog.title':'أرقامك','prog.best':'أفضل سرعة','prog.total':'متر مسجل','prog.logged':'سباحات مسجلة',
     'prog.next':'الجلسة الجاية','prog.report':'تقرير الأسبوع',
     'log.title':'سجّل السباحة دي','log.dist':'المسافة (م)','log.time':'الوقت د:ث','log.rpe':'المجهود ١-١٠',
@@ -694,6 +694,27 @@ function measFor(no){ return (state.meas || []).filter(m => m.test_no === no).so
 function measBase(no){ return measFor(no)[0]; }
 function measLatest(no){ const a = measFor(no); return a[a.length - 1]; }
 function fmtNum(v){ const n = Number(v); return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+function measDue(){
+  const b = state.plan && state.plan.baseline;
+  if (!b || !Array.isArray(b.retest_weeks)) return false;
+  const w = currentWeek();
+  if (!b.retest_weeks.includes(w)) return false;
+  const tests = planTests();
+  const done = tests.filter((_, i) => (state.meas || []).some(m => m.test_no === i + 1 && m.week_no === w)).length;
+  return done < tests.length;
+}
+function measBanner(){
+  if (!measDue()) return '';
+  const w = currentWeek();
+  return `<div class="card pad reveal" style="margin-top:16px;border-color:rgba(255,193,47,.55);background:linear-gradient(180deg,#FFF8E4,#fff)">
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="chip amber">${t('meas.due')}</span>
+      <b style="font-size:14.5px">${t('meas.title')}</b>
+      <span class="small muted" style="flex:1;min-width:220px">${t('meas.dueBody').replace('{w}', w)}</span>
+      <button class="btn sm" data-scroll-meas="1">${t('meas.go')}</button>
+    </div>
+  </div>`;
+}
 function measCard(){
   const tests = planTests();
   if (!tests.length) return '';
@@ -710,7 +731,7 @@ function measCard(){
         <button class="btn ghost sm" data-save-meas="${no}">${t('meas.save')}</button></div>
     </div>`;
   }).join('');
-  return `<div class="card pad reveal" style="margin-top:16px">
+  return `<div class="card pad reveal" id="measCard" style="margin-top:16px">
     <div class="between"><b style="font-size:15px">${t('meas.title')}</b><span class="chip grey">${t('meas.week')} ${currentWeek()}</span></div>
     <p class="small muted" style="margin-top:6px">${t('meas.sub')}</p>
     <div style="margin-top:10px">${rows}</div>
@@ -955,6 +976,7 @@ function renderDashboard(){
       </div>
     </div>
   </div>
+  ${measBanner()}
   ${measCard()}
   ${adj ? `<div class="card pad reveal" style="margin-top:16px;border-color:rgba(47,211,198,.45);background:linear-gradient(180deg,#F1FBFA,#fff)">
       <div class="row"><span class="chip aqua">${t('dash.coachNote')}</span></div>
@@ -1524,7 +1546,7 @@ function renderReport(){
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas]');
+  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas]');
   if (!el) return;
   const d = el.dataset;
   if (d.track) return chooseTrack(d.track);
@@ -1549,6 +1571,7 @@ document.addEventListener('click', (e) => {
   if (d.report) return renderReport();
   if (d.print) return window.print();
   if (d.saveMeas) return saveMeasurement(Number(d.saveMeas));
+  if (d.scrollMeas) { const c = $('#measCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if ('closeModal' in d) return closeModal();
 });
 document.addEventListener('submit', (e) => {
