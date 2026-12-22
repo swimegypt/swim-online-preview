@@ -469,6 +469,11 @@ main.shell-main{flex:1;padding:26px 0 90px}
 <script src="gsap.min.js" defer></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+let planGen = null;
+async function getGen(){
+  if (!planGen) planGen = await import('./plans/plan-gen.js');
+  return planGen;
+}
 
 const SUPABASE_URL = 'https://sxznuhmkcndifpktwlho.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uHLU-2QHm2AgPldu0IuhAw_2Mzls6vQ';
@@ -510,6 +515,12 @@ const DICT = {
     'plan.phase':'Phase','plan.objectives':'What you should be able to do','plan.steps':'Session steps',
     'plan.watchFile':'Watch file (.fit)','plan.watchSaved':'Workout file ready. Import it in your watch app.',
     'plan.video':'Video checkpoint','plan.coachNotes':'Coach cues','plan.errors':'Watch for',
+    'plan.makeMine':'Build my plan','plan.build':'Build it','plan.standard':'Back to the standard plans','plan.built':'Your plan is ready',
+    'plan.buildFail':'Could not build the plan. Try again.','plan.reset':'Back to the standard plans','plan.weeksWord':'weeks',
+    'plan.days2':'2 days','plan.days3':'3 days','plan.days4':'4 days',
+    'plan.makerHint':'Pick your level, goal, days and session length. The plan is rebuilt from the same published progressions, with the same gates and tests.',
+    'lvl.beginner':'Beginner','lvl.intermediate':'Intermediate','lvl.advanced':'Advanced',
+    'goal.learn':'Learn to swim','goal.technique':'Better technique','goal.race':'Race prep',
     'plan.min':'min','plan.m':'m','plan.rest':'rest','plan.reps':'reps','plan.dist':'distance',
     'plan.noVideo':'No video this session.','plan.markDone':'Mark session done','plan.done':'Completed',
     'plan.intensity':'Intensity guide','plan.baseline':'Starting measurements','plan.retest':'Re-test','plan.dryland':'Dry-land',
@@ -565,6 +576,12 @@ const DICT = {
     'dev.form':'FORM goggles export a FIT or CSV from the app and email it to you. Unzip it and import the FIT here.',
     'dev.holo':'HoloSwim (HoloSport) exports FIT or GPX from the HoloSport PC Data Center. Import that file here.',
     'dev.speedo':'Speedo iQ shares swims to Strava only; their FAQ lists no file export. Not usable here yet.',
+    'plan.makeMine':'اعمل خطتي','plan.build':'ابنِ الخطة','plan.standard':'رجوع للخطط الجاهزة','plan.built':'خطتك جاهزة',
+    'plan.buildFail':'تعذر بناء الخطة. جرّب مرة أخرى.','plan.reset':'رجعت للخطط الجاهزة','plan.weeksWord':'أسابيع',
+    'plan.days2':'٢ أيام','plan.days3':'٣ أيام','plan.days4':'٤ أيام',
+    'plan.makerHint':'اختر مستواك وهدفك وعدد أيامك ومدة جلستك. الخطة تُبنى من نفس التدرجات المنشورة، بنفس البوابات والاختبارات.',
+    'lvl.beginner':'مبتدئ','lvl.intermediate':'متوسط','lvl.advanced':'متقدم',
+    'goal.learn':'تعلم السباحة','goal.technique':'تقنية أفضل','goal.race':'تحضير سباق',
     'whoop.body':'WHOOP gives API access only to someone with a WHOOP membership to register the app, so a direct link is off for now. Export a workout from WHOOP and bring the file here.',
     'whoop.upload':'Upload a file from WHOOP',
     'imp.tag':'Imported',
@@ -786,13 +803,18 @@ async function doAuth(e){
 }
 
 /* ---------------- data ---------------- */
-const TOTAL_SESSIONS = 36;
+const CUSTOM_KEY = 'swim.plan.custom';
+function customSaved(){
+  try { const raw = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null'); return raw && raw.plan ? raw : null; } catch (e) { return null; }
+}
+function totalSessions(){ return weeks().reduce((a, w) => a + (w.sessions ? w.sessions.length : 0), 0); }
 function weeks(){ return (state.plan && state.plan.weeks_list) || []; }
 function weekByNo(n){ return weeks().find(w => w.no === n); }
 function currentWeek(){
   const start = (state.profile && state.profile.started_on) || todayISO();
   const n = Math.floor(dayDiff(start, todayISO()) / 7) + 1;
-  return Math.min(12, Math.max(1, n));
+  const total = (state.plan && state.plan.weeks) || 12;
+  return Math.min(total, Math.max(1, n));
 }
 const doneKey = (w,s) => w + '-' + s;
 function trackLogs(){
@@ -801,7 +823,12 @@ function trackLogs(){
 }
 function doneSet(){ return new Set(trackLogs().map(l => doneKey(l.week_no, l.session_no))); }
 function sessionDone(w,s){ return doneSet().has(doneKey(w,s)); }
-function weekDone(w){ const d = doneSet(); return [1,2,3].every(s => d.has(doneKey(w,s))); }
+function weekDone(w){
+  const d = doneSet();
+  const wk = weekByNo(w);
+  const nos = wk && wk.sessions ? wk.sessions.map(s => s.no) : [1,2,3];
+  return nos.every(s => d.has(doneKey(w, s)));
+}
 function metersLogged(){
   const d = doneSet(); let m = 0;
   weeks().forEach(w => w.sessions.forEach(s => { if (d.has(doneKey(w.no,s.no))) m += (s.target_distance_m || 0); }));
@@ -930,6 +957,38 @@ async function loadTrack(slug){
     return cached ? JSON.parse(cached) : null;
   }
 }
+function parseCustomSlug(slug){
+  const m = /^custom-(beginner|intermediate|advanced)-(learn|technique|race)-(\d+)d-(\d+)m-(\d+)w$/.exec(String(slug || ''));
+  if (!m) return null;
+  return { level: m[1], goal: m[2], days: Number(m[3]), minutes: Number(m[4]), weeks: Number(m[5]) };
+}
+async function generatePlan(cfg){
+  const gen = await getGen();
+  const key = gen.trackFor(cfg.level, cfg.goal);
+  const idx = state.planIndex || await loadPlanIndex();
+  const meta = ((idx && idx.tracks) || []).find(t => t.slug === gen.BANK_SLUG[key]);
+  if (!meta) throw new Error('bank-missing');
+  const bank = await fetch(meta.url, { cache: 'no-cache' }).then(r => r.json());
+  return gen.buildPlan(cfg, { [key]: bank });
+}
+async function buildCustom(cfg){
+  const plan = await generatePlan(cfg);
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify({ cfg, plan }));
+  state.customCfg = cfg;
+  state.plan = plan;
+  state.openWeek = null;
+  // The slug carries the settings, so the same plan comes back on any device.
+  if (state.session && state.session.user) {
+    supabase.from('profiles').update({ plan_slug: plan.slug }).eq('id', state.session.user.id).then(() => {}, () => {});
+  }
+  render();
+  return plan;
+}
+function resetCustom(){
+  localStorage.removeItem(CUSTOM_KEY);
+  state.customCfg = null;
+  return chooseTrack(localStorage.getItem(PLAN_KEY) || (state.planIndex && state.planIndex.default) || (state.plan && state.plan.slug));
+}
 async function chooseTrack(slug){
   if (!state.plan || slug === state.plan.slug) return;
   const plan = await loadTrack(slug);
@@ -959,7 +1018,9 @@ async function loadAll(){
   ]);
   state.planIndex = planRes;
   const wanted = localStorage.getItem(PLAN_KEY) || (state.profile && state.profile.plan_slug) || (planRes && planRes.default);
-  state.plan = (await loadTrack(wanted).catch(() => null)) || planRes;
+  const savedCustom = customSaved();
+  state.plan = savedCustom ? savedCustom.plan : ((await loadTrack(wanted).catch(() => null)) || planRes);
+  state.customCfg = savedCustom ? savedCustom.cfg : null;
   if (!prof) {
     const meta = state.session.user.user_metadata || {};
     const { data, error } = await supabase.from('profiles').insert({ id: uid, full_name: meta.full_name || '', email: state.session.user.email }).select().maybeSingle();
@@ -970,6 +1031,17 @@ async function loadAll(){
     }
     state.profile = data || { id: uid, full_name: meta.full_name || '', email: state.session.user.email, started_on: todayISO(), plan_slug: 'freestyle-foundation-12w', is_coach: false };
   } else state.profile = prof;
+  if (!savedCustom) {
+    const cfg = parseCustomSlug(state.profile && state.profile.plan_slug);
+    if (cfg) {
+      try {
+        const plan = await generatePlan(cfg);
+        state.plan = plan;
+        state.customCfg = cfg;
+        try { localStorage.setItem(CUSTOM_KEY, JSON.stringify({ cfg, plan })); } catch (e) {}
+      } catch (e) { console.error(e); }
+    }
+  }
   state.logs = logs || []; state.videos = vids || []; state.adjustments = adj || []; state.results = res || []; state.meas = meas || [];
   state.watches = wc || []; state.watchActs = wa || [];
   if (state.profile.is_coach) { await loadCoachQueue(); await loadCoachAthletes(); }
@@ -1122,7 +1194,7 @@ function renderDashboard(){
   if (!state.plan) { el.innerHTML = `<div class="card pad"><div class="skeleton" style="height:20px;width:60%"></div><div class="skeleton" style="height:120px;margin-top:14px"></div></div>`; return; }
   const cw = currentWeek(), wk = weekByNo(cw) || weeks()[0];
   const d = doneSet(); const doneCount = d.size;
-  const pct = Math.round(doneCount / TOTAL_SESSIONS * 100);
+  const pct = Math.round(doneCount / Math.max(1, totalSessions()) * 100);
   const meters = metersLogged();
   const adj = weekAdjustment(cw);
   const fb = latestFeedback();
@@ -1132,7 +1204,7 @@ function renderDashboard(){
     <div class="hero-grid">
       <div>
         <div class="row" style="gap:8px;flex-wrap:wrap">
-          <span class="chip amber">${t('dash.week')} ${numFmt(cw)} ${t('dash.of')} ${numFmt(12)}</span>
+          <span class="chip amber">${t('dash.week')} ${numFmt(cw)} ${t('dash.of')} ${numFmt(state.plan.weeks || 12)}</span>
           <span class="chip grey" style="background:rgba(255,255,255,.1);color:#fff">${esc(pick(state.plan.level))}</span>
         </div>
         <h1 style="margin-top:14px">${esc(pick(state.plan.title))}</h1>
@@ -1140,7 +1212,7 @@ function renderDashboard(){
         <div class="hero-stats">
           <div class="hero-stat"><b id="statDone">0</b><span>${t('dash.sessionsDone')}</span></div>
           <div class="hero-stat"><b id="statMeters">0</b><span>${t('dash.meters')}</span></div>
-          <div class="hero-stat"><b>${numFmt(12 - cw + 1)}</b><span>${t('dash.week')}</span></div>
+          <div class="hero-stat"><b>${numFmt((state.plan.weeks || 12) - cw + 1)}</b><span>${t('dash.week')}</span></div>
         </div>
         <div class="row" style="margin-top:18px;gap:10px;flex-wrap:wrap">
           <button class="btn" data-nav-go="plan">${t('dash.openPlan')}</button>
@@ -1239,7 +1311,24 @@ function renderPlan(){
   const tracks = (state.planIndex && state.planIndex.tracks) || [];
   const picker = tracks.length > 1 ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:16px">${tracks.map(x => `
       <button class="chip ${x.slug === state.plan.slug ? 'amber' : 'grey'}" data-track="${esc(x.slug)}" style="border:0;cursor:pointer;font-family:inherit">${esc(pick(x.title))}</button>`).join('')}</div>` : '';
+  const cfg = state.customCfg || { level: 'beginner', goal: 'learn', days: 3, minutes: 45, weeks: 12 };
+  const sel = (name, val, opts) => `<select data-cfg="${name}" style="font:inherit;font-size:13px;padding:7px 10px;border-radius:10px;border:1px solid #E4DFD2;background:#fff;color:#243B52">${opts.map(o => `<option value="${o[0]}"${String(o[0]) === String(val) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+  const maker = `<div class="card pad reveal" style="margin-bottom:16px">
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="chip amber">${t('plan.makeMine')}</span>
+      ${sel('level', cfg.level, [['beginner', t('lvl.beginner')], ['intermediate', t('lvl.intermediate')], ['advanced', t('lvl.advanced')]])}
+      ${sel('goal', cfg.goal, [['learn', t('goal.learn')], ['technique', t('goal.technique')], ['race', t('goal.race')]])}
+      ${sel('days', cfg.days, [[2, t('plan.days2')], [3, t('plan.days3')], [4, t('plan.days4')]])}
+      ${sel('minutes', cfg.minutes, [[30, '30 ' + t('plan.min')], [45, '45 ' + t('plan.min')], [60, '60 ' + t('plan.min')], [75, '75 ' + t('plan.min')]])}
+      ${sel('weeks', cfg.weeks, [[4, '4 ' + t('plan.weeksWord')], [8, '8 ' + t('plan.weeksWord')], [12, '12 ' + t('plan.weeksWord')]])}
+      <button class="btn sm" data-build-plan>${t('plan.build')}</button>
+      ${state.plan.custom ? `<button class="btn ghost sm" data-reset-plan>${t('plan.standard')}</button>` : ''}
+    </div>
+    <div class="small muted" style="margin-top:8px">${t('plan.makerHint')}</div>
+    ${(state.plan.notes || []).map(n => `<div class="small" style="margin-top:6px">· ${esc(pick(n))}</div>`).join('')}
+  </div>`;
   el.innerHTML = `
+    ${maker}
     ${picker}
     <div class="section-head reveal" style="margin-top:0">
       <div><h2 style="font-size:26px">${esc(pick(state.plan.title))}</h2>
@@ -2204,9 +2293,16 @@ function renderReport(){
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file]');
+  const el = e.target.closest('[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file]');
   if (!el) return;
   const d = el.dataset;
+  if ('buildPlan' in d) {
+    const get = (n) => { const f = document.querySelector('[data-cfg="' + n + '"]'); return f ? Number(f.value) || f.value : undefined; };
+    const cfg = { level: get('level'), goal: get('goal'), days: get('days'), minutes: get('minutes'), weeks: get('weeks') };
+    buildCustom(cfg).then(() => toast(t('plan.built'))).catch((err) => { console.error(err); toast(t('plan.buildFail')); });
+    return;
+  }
+  if ('resetPlan' in d) { resetCustom().then(() => toast(t('plan.reset'))); return; }
   if (d.track) return chooseTrack(d.track);
   if (d.nav) return nav(d.nav);
   if (d.navGo) return nav(d.navGo);
