@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWIM EGYPT ONLINE — visual direction B</title>
+<style>
+:root{
+  --navy:#071A2F; --navy-2:#0A2540; --navy-3:#12385C;
+  --amber:#FFC12F; --aqua:#2FD3C6; --aqua-2:#1FB3A7;
+  --cream:#FEF6DF; --ink:#0B1B2B; --muted:#6C8095;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Arabic",sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--navy);color:#fff;-webkit-font-smoothing:antialiased}
+
+/* ---------- SCENE 1: the lane ---------- */
+.scene{position:relative;min-height:100vh;overflow:hidden;display:flex;align-items:center}
+.lanes{position:absolute;inset:0;opacity:.5}
+.lanes svg{width:100%;height:100%}
+.lane-line{stroke:rgba(255,255,255,.16);stroke-width:1;fill:none}
+.lane-line.hot{stroke:rgba(47,211,198,.55);stroke-width:2}
+.rope{stroke:rgba(255,255,255,.22);stroke-width:2;stroke-dasharray:1 14;stroke-linecap:round}
+.caustic{position:absolute;inset:-20% -10%;pointer-events:none;mix-blend-mode:screen;
+  background:
+   radial-gradient(60% 40% at 20% 30%,rgba(47,211,198,.22),transparent 70%),
+   radial-gradient(50% 40% at 78% 18%,rgba(255,193,47,.18),transparent 70%),
+   radial-gradient(70% 50% at 55% 85%,rgba(18,56,92,.9),transparent 70%);
+  filter:blur(6px);
+  animation:drift 22s var(--ease) infinite alternate;
+}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1.02)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
+.wrap{position:relative;z-index:2;width:min(1180px,92vw);margin:0 auto;padding:64px 0}
+.brandline{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.brandline i{display:block;width:34px;height:2px;background:var(--amber)}
+h1{font-size:clamp(40px,7.4vw,92px);line-height:.94;letter-spacing:-.035em;margin:26px 0 0;font-weight:800;max-width:16ch}
+h1 .word{display:inline-block;overflow:hidden;vertical-align:top}
+h1 .word span{display:inline-block;transform:translateY(105%);animation:rise .9s var(--ease) forwards}
+h1 em{font-style:normal;color:var(--amber)}
+@keyframes rise{to{transform:translateY(0)}}
+.lede{margin-top:26px;max-width:52ch;font-size:clamp(15px,1.5vw,19px);line-height:1.6;color:rgba(255,255,255,.78)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;border:1px solid transparent;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.btn.amber{background:var(--amber);color:#1B1300;box-shadow:0 18px 40px -22px rgba(255,193,47,.9)}
+.btn.ghost{color:#fff;border-color:rgba(255,255,255,.28)}
+.btn:hover{transform:translateY(-2px)}
+
+/* the 12-week lane strip: the identity element */
+.strip{margin-top:56px;display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end}
+.strip div{height:56px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.strip div::after{content:"";position:absolute;inset:auto 0 0 0;height:0;background:linear-gradient(180deg,var(--aqua),var(--aqua-2));animation:fill 1.2s var(--ease) forwards}
+.strip div:nth-child(1)::after{height:26%;animation-delay:.1s}
+.strip div:nth-child(2)::after{height:40%;animation-delay:.18s}
+.strip div:nth-child(3)::after{height:58%;animation-delay:.26s}
+.strip div:nth-child(4)::after{height:34%;animation-delay:.34s}
+.strip div:nth-child(5)::after{height:52%;animation-delay:.42s}
+.strip div:nth-child(6)::after{height:70%;animation-delay:.5s}
+.strip div:nth-child(7)::after{height:48%;animation-delay:.58s}
+.strip div:nth-child(8)::after{height:64%;animation-delay:.66s}
+.strip div:nth-child(9)::after{height:80%;animation-delay:.74s}
+.strip div:nth-child(10)::after{height:60%;animation-delay:.82s}
+.strip div:nth-child(11)::after{height:74%;animation-delay:.9s}
+.strip div:nth-child(12)::after{height:92%;animation-delay:.98s;background:linear-gradient(180deg,var(--amber),#F0A800)}
+@keyframes fill{from{height:0}}
+.strip-cap{display:flex;justify-content:space-between;margin-top:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+
+/* ---------- SCENE 2: the first dashboard screen ---------- */
+.screen{background:#F7F4EC;color:var(--ink);padding:56px 0 72px}
+.screen .wrap{padding:0}
+.shellbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.shellbar .who{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.shellbar .who b{color:var(--ink);letter-spacing:0}
+.lane-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:18px}
+.lane-head h2{margin:0;font-size:clamp(26px,3.4vw,44px);letter-spacing:-.03em}
+.lane-head p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.bignum{font-size:clamp(44px,6vw,76px);font-weight:800;letter-spacing:-.05em;line-height:1}
+.bignum small{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:10px}
+.ribbon{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ribbon div{background:#fff;border-radius:16px;padding:18px 20px;border:1px solid rgba(10,37,64,.08)}
+.ribbon b{display:block;font-size:24px;letter-spacing:-.02em}
+.ribbon span{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sessions{margin-top:26px;display:grid;gap:10px}
+.sess{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:18px;background:#fff;border:1px solid rgba(10,37,64,.08);border-radius:16px;padding:16px 20px;transition:transform .2s var(--ease)}
+.sess:hover{transform:translateX(4px)}
+.sess .no{font-weight:800;color:var(--aqua-2);font-size:13px;letter-spacing:.1em}
+.sess h3{margin:0;font-size:15.5px}
+.sess p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.sess.done{background:linear-gradient(90deg,rgba(47,211,198,.1),#fff 40%)}
+.tag{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(10,37,64,.06);color:var(--muted)}
+.tag.on{background:var(--navy);color:#fff}
+.tag.now{background:var(--amber);color:#1B1300}
+
+@media(max-width:760px){
+  .wrap{width:92vw;padding:44px 0}
+  .strip div{height:40px}
+  .ribbon{grid-template-columns:1fr}
+  .sess{grid-template-columns:52px 1fr;row-gap:10px}
+  .sess .tag{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  h1 .word span{transform:none}
+  .strip div::after{height:60%}
+}
+</style>
+</head>
+<body>
+
+<section class="scene">
+  <div class="lanes" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="none">
+      <path class="lane-line" d="M0 180 C300 150 900 210 1200 170"></path>
+      <path class="lane-line hot" d="M0 300 C320 268 880 332 1200 296"></path>
+      <path class="lane-line" d="M0 430 C280 400 920 462 1200 424"></path>
+      <path class="lane-line" d="M0 560 C300 532 900 590 1200 552"></path>
+      <path class="rope" d="M0 240 C300 212 900 268 1200 232"></path>
+      <path class="rope" d="M0 365 C300 337 900 393 1200 357"></path>
+      <path class="rope" d="M0 495 C300 467 900 523 1200 487"></path>
+    </svg>
+  </div>
+  <div class="caustic" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="brandline"><i></i> SWIM EGYPT ONLINE</div>
+    <h1>
+      <span class="word"><span style="animation-delay:.05s">Twelve</span></span>
+      <span class="word"><span style="animation-delay:.14s">weeks.</span></span><br>
+      <span class="word"><span style="animation-delay:.23s">One</span></span>
+      <span class="word"><span style="animation-delay:.32s"><em>lane.</em></span></span>
+    </h1>
+    <p class="lede">A weekly plan built for the pool you actually swim in, your numbers kept in one place, and underwater video answered by a coach who knows your name.</p>
+    <div class="cta">
+      <a class="btn amber" href="#screen">Start week one</a>
+      <a class="btn ghost" href="#screen">See the plan</a>
+    </div>
+
+    <div class="strip" aria-hidden="true">
+      <div></div><div></div><div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div><div></div><div></div>
+    </div>
+    <div class="strip-cap"><span>Week 1</span><span>Week 6</span><span>Week 12</span></div>
+  </div>
+</section>
+
+<section class="screen" id="screen">
+  <div class="wrap">
+    <div class="shellbar">
+      <div class="brandline" style="color:var(--muted)"><i></i> SWIM EGYPT ONLINE</div>
+      <div class="who">Signed in as <b>Bilal</b></div>
+    </div>
+
+    <div class="lane-head">
+      <div>
+        <h2>Freestyle Foundation</h2>
+        <p>Week 1 of 12 · getting comfortable and breathing out calmly</p>
+      </div>
+      <div class="bignum">840<small>metres this week</small></div>
+    </div>
+
+    <div class="ribbon">
+      <div><span>Best pace</span><b>2:07 /100m</b></div>
+      <div><span>Sessions done</span><b>3 of 3</b></div>
+      <div><span>Next session</span><b>Week 2 · Session 1</b></div>
+    </div>
+
+    <div class="sessions">
+      <div class="sess done">
+        <div class="no">W1 S1</div>
+        <div><h3>Face in, breathing out</h3><p>230 m · 40 min · 5 s breathe-out, 10 s float</p></div>
+        <div class="tag on">Logged</div>
+      </div>
+      <div class="sess done">
+        <div class="no">W1 S2</div>
+        <div><h3>Floating, then standing up safely</h3><p>210 m · 35 min · front and back float</p></div>
+        <div class="tag on">Logged</div>
+      </div>
+      <div class="sess">
+        <div class="no">W2 S1</div>
+        <div><h3>Long body, quiet kick</h3><p>250 m · 40 min · kick on the wall, then 5 m glide</p></div>
+        <div class="tag now">Next</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
