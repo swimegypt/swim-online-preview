@@ -659,8 +659,8 @@
     ]
    },
    "gate": {
-    "en": "10 x 25 m catch-up with 2 fewer strokes per 25 m than baseline, then 4 x 100 m at CSS + 10 s with the same stroke count on all four.",
-    "ar": "١٠ × ٢٥ متر catch-up بتبديلتين أقل من خط الأساس، ثم ٤ × ١٠٠ متر على السرعة الحرجة + ١٠ ثوانٍ بنفس عدد التبديلات في الأربعة."
+    "en": "8 x 25 m high-elbow pull with 2 fewer strokes per 25 m than baseline, then 4 x 100 m at CSS + 10 s with the same stroke count on all four.",
+    "ar": "٨ × ٢٥ متر سحب بكوع عالٍ بتبديلتين أقل من خط الأساس، ثم ٤ × ١٠٠ متر على السرعة الحرجة + ١٠ ثوانٍ بنفس عدد التبديلات في الأربعة."
    },
    "dryland": {
     "minutes": 12,
@@ -1770,18 +1770,18 @@
    "objectives": {
     "en": [
      "Rotate from the hips on every stroke, not from the shoulders",
-     "Swim 8 x 50 m with the same count as week 4",
+     "Swim 6 x 50 m of 6-3-6 with the same count as week 4",
      "Hold 4 x 100 m at CSS + 10 s with 25 s rest"
     ],
     "ar": [
      "تدور من الورك في كل ضربة، لا من الكتف",
-     "تسبح ٨ × ٥٠ متر بنفس عدد الأسبوع ٤",
+     "تسبح ٦ × ٥٠ متر تمرين ٦-٣-٦ بنفس عدد الأسبوع ٤",
      "تحافظ على ٤ × ١٠٠ متر على السرعة الحرجة + ١٠ ثوانٍ براحة ٢٥ ثانية"
     ]
    },
    "gate": {
-    "en": "8 x 50 m with the same stroke count as week 4, 4 x 100 m at CSS + 10 s with 25 s rest all within 6 s, and 200 m of backstroke without a pause.",
-    "ar": "٨ × ٥٠ متر بنفس عدد الأسبوع ٤، ٤ × ١٠٠ متر على السرعة الحرجة + ١٠ ثوانٍ براحة ٢٥ ثانية والفرق أقل من ٦ ثوانٍ، و٢٠٠ متر ظهر بدون توقف."
+    "en": "6 x 50 m of 6-3-6 with the same stroke count as week 4, 4 x 100 m at CSS + 10 s with 25 s rest all within 6 s, and 200 m of backstroke without a pause.",
+    "ar": "٦ × ٥٠ متر تمرين ٦-٣-٦ بنفس عدد الأسبوع ٤، ٤ × ١٠٠ متر على السرعة الحرجة + ١٠ ثوانٍ براحة ٢٥ ثانية والفرق أقل من ٦ ثوانٍ، و٢٠٠ متر ظهر بدون توقف."
    },
    "dryland": {
     "minutes": 15,
@@ -1966,7 +1966,7 @@
       },
       {
        "block": "main",
-       "label_en": "4 x 200 m at CSS + 5",
+       "label_en": "3 x 200 m at CSS + 5",
        "label_ar": "٣ × ٢٠٠ متر على السرعة الحرجة + ٥",
        "distance_m": 200,
        "reps": 3,
@@ -2069,7 +2069,7 @@
       },
       {
        "block": "main",
-       "label_en": "6 x 50 m at CSS",
+       "label_en": "4 x 50 m at CSS",
        "label_ar": "٤ × ٥٠ متر على السرعة الحرجة",
        "distance_m": 50,
        "reps": 4,

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Build the online plan files from authored track sources."""
-import json, os, sys, importlib
+import json, os, re, sys, importlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 TRACK_FILES = ["track_a", "track_b", "track_c"]
+
+AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 
 def B(en, ar):
@@ -53,6 +55,15 @@ def build_track(T):
                     problems.append(f"{T['slug']} W{w['no']}S{s['no']}: no rest on a repeat set")
                 if not st["cue_en"] or not st["cue_ar"] or not st["label_en"] or not st["label_ar"]:
                     problems.append(f"{T['slug']} W{w['no']}S{s['no']}: empty cue or label")
+                for label in (st["label_en"], st["label_ar"]):
+                    norm = label.translate(AR_DIGITS)
+                    for m in re.finditer(r"(\d+)\s*[x\u00d7]\s*(\d+)", norm):
+                        a, b = int(m.group(1)), int(m.group(2))
+                        ok = ((st["reps"] == a and st["distance_m"] == b) or
+                              (st["reps"] == b and st["distance_m"] == a) or
+                              (st["reps"] == 1 and st["distance_m"] == a * b))
+                        if not ok:
+                            problems.append(f"{T['slug']} W{w['no']}S{s['no']}: label says {a}x{b} but the set is {st['reps']}x{st['distance_m']} ({label[:40]})")
                 if any("\u0600" <= ch <= "\u06ff" for ch in st["label_en"] + st["cue_en"]):
                     problems.append(f"{T['slug']} W{w['no']}S{s['no']}: Arabic text in the English field")
                 if not any("\u0600" <= ch <= "\u06ff" for ch in st["label_ar"] + st["cue_ar"]):
