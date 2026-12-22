@@ -499,7 +499,7 @@ const DICT = {
     'board.step':'Step','board.work':'Swim','board.rest':'Rest','board.done':'Finish',
     'board.next':'Next','board.prev':'Back','board.exit':'Close','board.tap':'Tap when you finish the step',
     'board.resting':'Rest — breathe easy','board.finished':'Session complete. Well done.',
-    'board.save':'Mark session done',
+    'board.save':'Save this swim','board.saved':'Saved: {d} m in {t}.',
     'common.loading':'Loading…','common.cancel':'Cancel','common.close':'Close','common.today':'today',
     'profile.plan':'Plan','profile.started':'Started','profile.language':'Language'
   },
@@ -569,7 +569,7 @@ const DICT = {
     'board.step':'خطوة','board.work':'سبح','board.rest':'راحة','board.done':'خلصنا',
     'board.next':'التالي','board.prev':'رجوع','board.exit':'إغلاق','board.tap':'دوس لما تخلص الخطوة',
     'board.resting':'راحة — خد نفسك','board.finished':'الجلسة خلصت. تمام.',
-    'board.save':'سجّل الجلسة',
+    'board.save':'احفظ السباحة دي','board.saved':'اتحفظت: {d} متر في {t}.',
     'common.loading':'جاري التحميل…','common.cancel':'إلغاء','common.close':'إغلاق','common.today':'النهاردة',
     'profile.plan':'الخطة','profile.started':'بدأت','profile.language':'اللغة'
   }
@@ -1330,7 +1330,7 @@ function segmentsFor(s){
     const base = st.distance_m ? `${st.distance_m}${t('plan.m')}` : '';
     for (let r = 1; r <= reps; r++) {
       const num = [reps > 1 ? `${r}/${reps}` : '', base].filter(Boolean).join(' ');
-      segs.push({ type:'work', block: st.block, label: pick({en: st.label_en, ar: st.label_ar}), cue: pick({en: st.cue_en, ar: st.cue_ar}), num, rest: st.rest_s || 0 });
+      segs.push({ type:'work', block: st.block, label: pick({en: st.label_en, ar: st.label_ar}), cue: pick({en: st.cue_en, ar: st.cue_ar}), num, rest: st.rest_s || 0, distance: st.distance_m || 0 });
       if (st.rest_s) segs.push({ type:'rest', seconds: st.rest_s });
     }
   });
@@ -1341,7 +1341,9 @@ function openBoard(key){
   const w = weekByNo(wn), s = w && w.sessions.find(x => x.no === sn);
   if (!s) return;
   closeModal();
-  state.board = { key, w: wn, s: sn, session: s, segs: segmentsFor(s), i: 0, t0: 0, left: 0, timer: null, done: false };
+  const segs = segmentsFor(s);
+  const planned = segs.filter(x => x.type === 'work').reduce((a, x) => a + (x.distance || 0), 0);
+  state.board = { key, w: wn, s: sn, session: s, segs, planned, startedAt: Date.now(), i: 0, t0: 0, left: 0, timer: null, done: false };
   renderBoard();
   document.body.style.overflow = 'hidden';
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { state.board.wake = l; }).catch(()=>{});
@@ -1381,6 +1383,22 @@ function prevSegment(){
   const b = state.board; if (!b) return;
   if (b.i === 0) return;
   b.i--; startSegment();
+}
+async function saveBoardSwim(){
+  const b = state.board; if (!b) return;
+  const key = b.key, wn = b.w, sn = b.s, planned = b.planned;
+  const elapsed = Math.round((Date.now() - b.startedAt) / 1000);
+  closeBoard();
+  const uid = state.session.user.id;
+  const { data, error } = await supabase.from('session_results').insert({
+    user_id: uid, plan_slug: state.plan.slug, week_no: wn, session_no: sn,
+    distance_m: planned || null, duration_s: elapsed || null, rpe: null
+  }).select().maybeSingle();
+  if (!error && data) state.results.push(data);
+  if (!sessionDone(wn, sn)) await toggleDone(key);
+  const msg = t('board.saved').replace('{d}', planned || '-').replace('{t}', fmtClock(elapsed));
+  toast(error ? t('err.generic') : msg);
+  render();
 }
 function finishBoard(){
   const b = state.board; if (!b) return;
@@ -1523,7 +1541,7 @@ document.addEventListener('click', (e) => {
   if ('boardClose' in d) return closeBoard();
   if ('boardNext' in d) { if (state.board && state.board.done) return finishBoard(); return nextSegment(); }
   if ('boardPrev' in d) return prevSegment();
-  if ('boardSave' in d) { const k = state.board.key; closeBoard(); toggleDone(k); return; }
+  if ('boardSave' in d) return saveBoardSwim();
   if (d.delVideo) return deleteVideo(d.delVideo);
   if (d.openVideo) return openVideo(d.openVideo);
   if (d.sendFeedback) return sendFeedback(d.sendFeedback);
