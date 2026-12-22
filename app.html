@@ -1265,11 +1265,17 @@ function beep(freq = 880, ms = 160, vol = .18){
   } catch(e) {}
 }
 function segmentsFor(s){
+  // A set of 4 x 50 m with 30 s rest is four work segments with a rest after
+  // each one, not one 200 m block with a single rest at the end.
   const segs = [];
   s.steps.forEach(st => {
-    const num = [st.reps > 1 ? `${st.reps}×` : '', st.distance_m ? `${st.distance_m}${t('plan.m')}` : ''].filter(Boolean).join(' ');
-    segs.push({ type:'work', block: st.block, label: pick({en: st.label_en, ar: st.label_ar}), cue: pick({en: st.cue_en, ar: st.cue_ar}), num, rest: st.rest_s || 0 });
-    if (st.rest_s) segs.push({ type:'rest', seconds: st.rest_s });
+    const reps = Math.max(1, st.reps || 1);
+    const base = st.distance_m ? `${st.distance_m}${t('plan.m')}` : '';
+    for (let r = 1; r <= reps; r++) {
+      const num = [reps > 1 ? `${r}/${reps}` : '', base].filter(Boolean).join(' ');
+      segs.push({ type:'work', block: st.block, label: pick({en: st.label_en, ar: st.label_ar}), cue: pick({en: st.cue_en, ar: st.cue_ar}), num, rest: st.rest_s || 0 });
+      if (st.rest_s) segs.push({ type:'rest', seconds: st.rest_s });
+    }
   });
   return segs;
 }
