@@ -298,7 +298,7 @@
       "ar": "تستبدل كتم النفس بإخراج نفس بطيء، وتتعرف على طفوين تستطيع القيام منهما بأمان."
      },
      "duration_min": 40,
-     "target_distance_m": 230,
+     "target_distance_m": 200,
      "steps": [
       {
        "block": "warmup",
@@ -312,15 +312,15 @@
        "cue_ar": "امشِ على قدميك واسحب الماء بيديك، وبلّل وجهك كل خطوتين"
       },
       {
-       "block": "warmup",
-       "label_en": "Kick with a board",
-       "label_ar": "رفس بالبورد",
-       "distance_m": 50,
-       "reps": 1,
-       "rest_s": 15,
+       "block": "drill",
+       "label_en": "Kick with a board 2 x 10 m",
+       "label_ar": "رفس بالبورد ٢ × ١٠ أمتار",
+       "distance_m": 10,
+       "reps": 2,
+       "rest_s": 20,
        "intensity": "easy",
-       "cue_en": "Light grip, straight legs, small bubbles",
-       "cue_ar": "قبضة خفيفة، الساقان ممدودتان، فقاعات صغيرة"
+       "cue_en": "Light grip, small kick, stop whenever you need",
+       "cue_ar": "قبضة خفيفة، رفس صغير، وتوقف وقتما تحتاج"
       },
       {
        "block": "technique",
@@ -724,7 +724,7 @@
       "ar": "تربط الزحلقة بالرفس فيبقى الجسم طويلًا بدل أن ينثني."
      },
      "duration_min": 40,
-     "target_distance_m": 280,
+     "target_distance_m": 250,
      "steps": [
       {
        "block": "warmup",
@@ -738,15 +738,15 @@
        "cue_ar": "امشِ على قدميك واسحب الماء بيديك، وبلّل وجهك كل خطوتين"
       },
       {
-       "block": "warmup",
-       "label_en": "Kick with a board",
-       "label_ar": "رفس بالبورد",
-       "distance_m": 50,
-       "reps": 1,
-       "rest_s": 15,
+       "block": "drill",
+       "label_en": "Kick with a board 2 x 10 m",
+       "label_ar": "رفس بالبورد ٢ × ١٠ أمتار",
+       "distance_m": 10,
+       "reps": 2,
+       "rest_s": 20,
        "intensity": "easy",
-       "cue_en": "Light grip, straight legs, small bubbles",
-       "cue_ar": "قبضة خفيفة، الساقان ممدودتان، فقاعات صغيرة"
+       "cue_en": "Light grip, small kick, stop whenever you need",
+       "cue_ar": "قبضة خفيفة، رفس صغير، وتوقف وقتما تحتاج"
       },
       {
        "block": "drill",
@@ -1080,7 +1080,7 @@
       "ar": "تتعلم الدوران الذي يجعل التنفس ممكنًا بدون رفع الرأس."
      },
      "duration_min": 45,
-     "target_distance_m": 310,
+     "target_distance_m": 280,
      "steps": [
       {
        "block": "warmup",
@@ -1094,15 +1094,15 @@
        "cue_ar": "امشِ على قدميك واسحب الماء بيديك، وبلّل وجهك كل خطوتين"
       },
       {
-       "block": "warmup",
-       "label_en": "Kick with a board",
-       "label_ar": "رفس بالبورد",
-       "distance_m": 50,
-       "reps": 1,
-       "rest_s": 15,
+       "block": "drill",
+       "label_en": "Kick with a board 2 x 10 m",
+       "label_ar": "رفس بالبورد ٢ × ١٠ أمتار",
+       "distance_m": 10,
+       "reps": 2,
+       "rest_s": 20,
        "intensity": "easy",
-       "cue_en": "Light grip, straight legs, small bubbles",
-       "cue_ar": "قبضة خفيفة، الساقان ممدودتان، فقاعات صغيرة"
+       "cue_en": "Light grip, small kick, stop whenever you need",
+       "cue_ar": "قبضة خفيفة، رفس صغير، وتوقف وقتما تحتاج"
       },
       {
        "block": "drill",
@@ -1436,7 +1436,7 @@
       "ar": "تربط الزحلقة والرفس والذراعين في إيقاع واحد قبل الاختبار."
      },
      "duration_min": 45,
-     "target_distance_m": 350,
+     "target_distance_m": 345,
      "steps": [
       {
        "block": "warmup",
@@ -1450,15 +1450,15 @@
        "cue_ar": "امشِ على قدميك واسحب الماء بيديك، وبلّل وجهك كل خطوتين"
       },
       {
-       "block": "warmup",
-       "label_en": "Kick with a board",
-       "label_ar": "رفس بالبورد",
-       "distance_m": 50,
-       "reps": 1,
-       "rest_s": 15,
+       "block": "drill",
+       "label_en": "Kick with a board 2 x 10 m",
+       "label_ar": "رفس بالبورد ٢ × ١٠ أمتار",
+       "distance_m": 10,
+       "reps": 2,
+       "rest_s": 20,
        "intensity": "easy",
-       "cue_en": "Light grip, straight legs, small bubbles",
-       "cue_ar": "قبضة خفيفة، الساقان ممدودتان، فقاعات صغيرة"
+       "cue_en": "Light grip, small kick, stop whenever you need",
+       "cue_ar": "قبضة خفيفة، رفس صغير، وتوقف وقتما تحتاج"
       },
       {
        "block": "drill",
@@ -1487,7 +1487,7 @@
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 25,
-       "reps": 2,
+       "reps": 3,
        "rest_s": 30,
        "intensity": "easy",
        "cue_en": "Same kick from the start of the session to the end",
@@ -1539,7 +1539,7 @@
       "ar": "تسبح أكثر قليلًا بدون زيادة السرعة."
      },
      "duration_min": 45,
-     "target_distance_m": 350,
+     "target_distance_m": 375,
      "steps": [
       {
        "block": "warmup",
@@ -1553,11 +1553,22 @@
        "cue_ar": "٢٥ رفس ثم ٢٥ سباحة، بدون سرعة"
       },
       {
+       "block": "technique",
+       "label_en": "Glide then 3 kicks",
+       "label_ar": "زحلقة ثم ٣ رفسات",
+       "distance_m": 0,
+       "reps": 4,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "Glide first, then kick — the long line is the skill",
+       "cue_ar": "زحلقة أولًا، ثم ابدأ الرفس — الخط الطويل هو المهارة"
+      },
+      {
        "block": "main",
        "label_en": "Front crawl 25 m",
        "label_ar": "زحف أمامي ٢٥ مترًا",
        "distance_m": 25,
-       "reps": 4,
+       "reps": 5,
        "rest_s": 30,
        "intensity": "easy",
        "cue_en": "Only 30 s rest, no rushing in the water",
@@ -1808,7 +1819,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -1911,7 +1922,7 @@
        "cue_ar": "ابدأ هادئًا واترك الجسم يسخن"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Slow drill",
        "label_ar": "تمرين تقني بطيء",
        "distance_m": 50,
@@ -2014,7 +2025,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -2186,7 +2197,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -2289,7 +2300,7 @@
        "cue_ar": "ابدأ هادئًا واترك الجسم يسخن"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Slow drill",
        "label_ar": "تمرين تقني بطيء",
        "distance_m": 50,
@@ -2392,7 +2403,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -2574,7 +2585,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -2677,7 +2688,7 @@
        "cue_ar": "ابدأ هادئًا واترك الجسم يسخن"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Slow drill",
        "label_ar": "تمرين تقني بطيء",
        "distance_m": 50,
@@ -2780,7 +2791,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -2942,7 +2953,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -3043,7 +3054,7 @@
        "cue_ar": "ابدأ هادئًا واترك الجسم يسخن"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Slow drill",
        "label_ar": "تمرين تقني بطيء",
        "distance_m": 50,
@@ -3133,7 +3144,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -3317,7 +3328,7 @@
        "cue_ar": "تنفّس كل ٣ دورات إن أمكن"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Technique drill",
        "label_ar": "تمرين تقني",
        "distance_m": 50,
@@ -3420,7 +3431,7 @@
        "cue_ar": "تنفّس منتظم"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -3512,7 +3523,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -3694,7 +3705,7 @@
        "cue_ar": "تنفّس كل ٣ دورات إن أمكن"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Technique drill",
        "label_ar": "تمرين تقني",
        "distance_m": 50,
@@ -3797,7 +3808,7 @@
        "cue_ar": "تنفّس منتظم"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -3900,7 +3911,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -4072,7 +4083,7 @@
        "cue_ar": "تنفّس كل ٣ دورات إن أمكن"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Technique drill",
        "label_ar": "تمرين تقني",
        "distance_m": 50,
@@ -4175,7 +4186,7 @@
        "cue_ar": "تنفّس منتظم"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -4278,7 +4289,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -4440,7 +4451,7 @@
        "cue_ar": "تنفّس كل ٣ دورات إن أمكن"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Technique drill",
        "label_ar": "تمرين تقني",
        "distance_m": 50,
@@ -4541,7 +4552,7 @@
        "cue_ar": "تنفّس منتظم"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,
@@ -4631,7 +4642,7 @@
        "cue_ar": "تنفّس منتظم، بدون عجلة"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Kick with a board",
        "label_ar": "رفس بالبورد",
        "distance_m": 50,

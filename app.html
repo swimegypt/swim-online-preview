@@ -513,6 +513,7 @@ const DICT = {
     'plan.buildFail':'Could not build the plan. Try again.','plan.reset':'Back to the standard plans','plan.weeksWord':'weeks',
     'plan.days2':'2 days','plan.days3':'3 days','plan.days4':'4 days',
     'plan.makerHint':'Pick your level, goal, days and session length. The plan is rebuilt from the same published progressions, with the same gates and tests.',
+    'plan.scopeLabel':'What this block covers','plan.sessionLength':'Session length',
     'lvl.beginner':'Beginner','lvl.intermediate':'Intermediate','lvl.advanced':'Advanced',
     'goal.learn':'Learn to swim','goal.technique':'Better technique','goal.race':'Race prep',
     'plan.min':'min','plan.m':'m','plan.rest':'rest','plan.reps':'reps','plan.dist':'distance',
@@ -574,6 +575,7 @@ const DICT = {
     'plan.buildFail':'تعذر بناء الخطة. جرّب مرة أخرى.','plan.reset':'رجعت للخطط الجاهزة','plan.weeksWord':'أسابيع',
     'plan.days2':'٢ أيام','plan.days3':'٣ أيام','plan.days4':'٤ أيام',
     'plan.makerHint':'اختر مستواك وهدفك وعدد أيامك ومدة جلستك. الخطة تُبنى من نفس التدرجات المنشورة، بنفس البوابات والاختبارات.',
+    'plan.scopeLabel':'ما يغطيه هذا البلوك','plan.sessionLength':'طول الجلسة',
     'lvl.beginner':'مبتدئ','lvl.intermediate':'متوسط','lvl.advanced':'متقدم',
     'goal.learn':'تعلم السباحة','goal.technique':'تقنية أفضل','goal.race':'تحضير سباق',
     'whoop.body':'WHOOP gives API access only to someone with a WHOOP membership to register the app, so a direct link is off for now. Export a workout from WHOOP and bring the file here.',
@@ -1334,6 +1336,11 @@ function renderPlan(){
       <div class="card pad reveal"><div class="small muted">${t('profile.started')}</div><b style="font-size:15px">${fmtDate(state.profile.started_on)}</b></div>
       <div class="card pad reveal"><div class="small muted">${t('plan.objectives')}</div><b style="font-size:15px">${esc(pick(state.plan.pool))}</b></div>
     </div>
+    ${state.plan.scope ? `<div class="card pad reveal" style="margin-top:14px;border-inline-start:3px solid #D9A62E">
+      <div class="row" style="gap:8px"><span class="chip amber">${t('plan.scopeLabel')}</span>
+      ${state.plan.session_minutes ? `<span class="chip grey">${t('plan.sessionLength')}: ${esc(pick(state.plan.session_minutes))}</span>` : ''}</div>
+      <p class="small" style="margin-top:8px;color:#243B52">${esc(pick(state.plan.scope))}</p>
+    </div>` : ''}
     ${state.plan.intensity ? `<div class="card pad reveal" style="margin-top:14px">
       <div class="small" style="font-weight:800">${t('plan.intensity')}</div>
       <div style="margin-top:8px;display:grid;gap:6px">${state.plan.intensity.map(i => `<div class="small"><b>${esc(pick(i.name))}</b> <span class="muted">· ${esc(pick(i.anchor))}</span></div>`).join('')}</div>

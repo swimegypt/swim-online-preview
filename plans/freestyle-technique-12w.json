@@ -353,11 +353,11 @@
        "cue_ar": "تسخين هادئ"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "One focus point",
@@ -456,11 +456,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، كرر مرتين"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "Slow, one focus point only",
@@ -559,11 +559,11 @@
        "cue_ar": "تنفس كل ٣، إيقاع هادئ"
       },
       {
-       "block": "warmup",
-       "label_en": "100 m kick with a board",
-       "label_ar": "رفس بالبورد ١٠٠ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "block": "drill",
+       "label_en": "Kick with a board 4 x 25 m",
+       "label_ar": "رفس بالبورد ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "Kick from the hip, no stopping",
@@ -731,11 +731,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، كرر مرتين"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "Slow, one focus point only",
@@ -834,11 +834,11 @@
        "cue_ar": "تنفس كل ٣، إيقاع هادئ"
       },
       {
-       "block": "warmup",
-       "label_en": "100 m kick with a board",
-       "label_ar": "رفس بالبورد ١٠٠ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "block": "drill",
+       "label_en": "Kick with a board 4 x 25 m",
+       "label_ar": "رفس بالبورد ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "Kick from the hip, no stopping",
@@ -937,11 +937,11 @@
        "cue_ar": "تسخين هادئ"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "One focus point",
@@ -1119,11 +1119,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، كرر مرتين"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "Slow, one focus point only",
@@ -1222,11 +1222,11 @@
        "cue_ar": "تنفس كل ٣، إيقاع هادئ"
       },
       {
-       "block": "warmup",
-       "label_en": "100 m kick with a board",
-       "label_ar": "رفس بالبورد ١٠٠ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "block": "drill",
+       "label_en": "Kick with a board 4 x 25 m",
+       "label_ar": "رفس بالبورد ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "Kick from the hip, no stopping",
@@ -1325,11 +1325,11 @@
        "cue_ar": "تسخين هادئ"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "One focus point",
@@ -1487,11 +1487,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، كرر مرتين"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "Slow, one focus point only",
@@ -1590,11 +1590,11 @@
        "cue_ar": "تسخين هادئ"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "One focus point",
@@ -1693,11 +1693,11 @@
        "cue_ar": "تنفس كل ٣، إيقاع هادئ"
       },
       {
-       "block": "warmup",
-       "label_en": "100 m kick with a board",
-       "label_ar": "رفس بالبورد ١٠٠ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "block": "drill",
+       "label_en": "Kick with a board 4 x 25 m",
+       "label_ar": "رفس بالبورد ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 20,
        "intensity": "easy",
        "cue_en": "Kick from the hip, no stopping",
@@ -1862,11 +1862,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني، كرر مرتين"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 15,
        "intensity": "easy",
        "cue_en": "Slow and precise",
@@ -1955,14 +1955,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "400 m easy swim",
-       "label_ar": "سباحة سهلة ٤٠٠ متر",
-       "distance_m": 400,
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Calm rhythm, steady breathing",
        "cue_ar": "إيقاع هادئ وتنفس منتظم"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",
@@ -2057,12 +2068,12 @@
        "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
       },
       {
-       "block": "warmup",
-       "label_en": "Technique drill",
-       "label_ar": "تمرين تقني",
-       "distance_m": 100,
-       "reps": 1,
-       "rest_s": 15,
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
        "intensity": "easy",
        "cue_en": "One focus point",
        "cue_ar": "نقطة تركيز واحدة"
@@ -2075,7 +2086,7 @@
        "reps": 4,
        "rest_s": 30,
        "intensity": "threshold",
-       "cue_en": "The same time on all six",
+       "cue_en": "The same time on all four",
        "cue_ar": "نفس الزمن في الستة"
       },
       {
@@ -2239,11 +2250,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني، كرر مرتين"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 15,
        "intensity": "easy",
        "cue_en": "Slow and precise",
@@ -2332,14 +2343,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "400 m easy swim",
-       "label_ar": "سباحة سهلة ٤٠٠ متر",
-       "distance_m": 400,
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Calm rhythm, steady breathing",
        "cue_ar": "إيقاع هادئ وتنفس منتظم"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",
@@ -2434,12 +2456,12 @@
        "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
       },
       {
-       "block": "warmup",
-       "label_en": "Technique drill",
-       "label_ar": "تمرين تقني",
-       "distance_m": 100,
-       "reps": 1,
-       "rest_s": 15,
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
        "intensity": "easy",
        "cue_en": "One focus point",
        "cue_ar": "نقطة تركيز واحدة"
@@ -2606,14 +2628,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "400 m easy swim",
-       "label_ar": "سباحة سهلة ٤٠٠ متر",
-       "distance_m": 400,
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Calm rhythm, steady breathing",
        "cue_ar": "إيقاع هادئ وتنفس منتظم"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",
@@ -2708,12 +2741,12 @@
        "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
       },
       {
-       "block": "warmup",
-       "label_en": "Technique drill",
-       "label_ar": "تمرين تقني",
-       "distance_m": 100,
-       "reps": 1,
-       "rest_s": 15,
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
        "intensity": "easy",
        "cue_en": "One focus point",
        "cue_ar": "نقطة تركيز واحدة"
@@ -2811,11 +2844,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني، كرر مرتين"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 15,
        "intensity": "easy",
        "cue_en": "Slow and precise",
@@ -2973,11 +3006,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني، كرر مرتين"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 15,
        "intensity": "easy",
        "cue_en": "Slow and precise",
@@ -3074,12 +3107,12 @@
        "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
       },
       {
-       "block": "warmup",
-       "label_en": "Technique drill",
-       "label_ar": "تمرين تقني",
-       "distance_m": 100,
-       "reps": 1,
-       "rest_s": 15,
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
        "intensity": "easy",
        "cue_en": "One focus point",
        "cue_ar": "نقطة تركيز واحدة"
@@ -3167,14 +3200,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "400 m easy swim",
-       "label_ar": "سباحة سهلة ٤٠٠ متر",
-       "distance_m": 400,
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Calm rhythm, steady breathing",
        "cue_ar": "إيقاع هادئ وتنفس منتظم"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",
@@ -3336,14 +3380,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "500 m easy swim",
-       "label_ar": "سباحة سهلة ٥٠٠ متر",
-       "distance_m": 500,
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Calm rhythm, breathe every 3",
        "cue_ar": "إيقاع هادئ، تنفس كل ٣"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",
@@ -3438,11 +3493,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني × ٢"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 15,
        "intensity": "easy",
        "cue_en": "Slow and precise",
@@ -3520,14 +3575,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "400 m easy swim",
-       "label_ar": "سباحة سهلة ٤٠٠ متر",
-       "distance_m": 400,
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Warm-up plus 4 x 25 m build",
        "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",
@@ -3701,11 +3767,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني × ٢"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 15,
        "intensity": "easy",
        "cue_en": "Slow and precise",
@@ -3794,14 +3860,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "400 m easy swim",
-       "label_ar": "سباحة سهلة ٤٠٠ متر",
-       "distance_m": 400,
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Warm-up plus 4 x 25 m build",
        "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "drill",
@@ -3886,14 +3963,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "500 m easy swim",
-       "label_ar": "سباحة سهلة ٥٠٠ متر",
-       "distance_m": 500,
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Calm rhythm, breathe every 3",
        "cue_ar": "إيقاع هادئ، تنفس كل ٣"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",
@@ -4036,14 +4124,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "500 m easy swim",
-       "label_ar": "سباحة سهلة ٥٠٠ متر",
-       "distance_m": 500,
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Calm rhythm, breathe every 3",
        "cue_ar": "إيقاع هادئ، تنفس كل ٣"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",
@@ -4117,14 +4216,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "400 m easy swim",
-       "label_ar": "سباحة سهلة ٤٠٠ متر",
-       "distance_m": 400,
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Warm-up plus 4 x 25 m build",
        "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",
@@ -4219,11 +4329,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني × ٢"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 15,
        "intensity": "easy",
        "cue_en": "Slow and precise",
@@ -4370,11 +4480,11 @@
        "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني × ٢"
       },
       {
-       "block": "warmup",
+       "block": "drill",
        "label_en": "Drill 4 x 25 m",
        "label_ar": "تمرين تقني ٤ × ٢٥ متر",
-       "distance_m": 100,
-       "reps": 1,
+       "distance_m": 25,
+       "reps": 4,
        "rest_s": 15,
        "intensity": "easy",
        "cue_en": "Slow and precise",
@@ -4461,14 +4571,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "400 m easy swim",
-       "label_ar": "سباحة سهلة ٤٠٠ متر",
-       "distance_m": 400,
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Warm-up plus 4 x 25 m build",
        "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",
@@ -4553,14 +4674,25 @@
      "steps": [
       {
        "block": "warmup",
-       "label_en": "400 m easy swim",
-       "label_ar": "سباحة سهلة ٤٠٠ متر",
-       "distance_m": 400,
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
        "reps": 1,
        "rest_s": 0,
        "intensity": "easy",
        "cue_en": "Warm-up plus 4 x 25 m build",
        "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "drill",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point, slow",
+       "cue_ar": "نقطة تركيز واحدة، ببطء"
       },
       {
        "block": "main",

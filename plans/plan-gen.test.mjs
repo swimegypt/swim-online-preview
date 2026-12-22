@@ -28,8 +28,9 @@ for (const level of levels) for (const goal of goals) for (const days of daysLis
 console.log(`built ${built}, failed ${failed}`);
 
 const samples = [
-  { level: "beginner", goal: "learn", days: 3, minutes: 45, weeks: 8 },
+  { level: "beginner", goal: "learn", days: 2, minutes: 30, weeks: 4 },
   { level: "intermediate", goal: "technique", days: 4, minutes: 60, weeks: 12 },
+  { level: "beginner", goal: "learn", days: 3, minutes: 45, weeks: 8 },
 ];
 for (const opts of samples) {
   const plan = buildPlan(opts, banks);
@@ -40,6 +41,10 @@ for (const opts of samples) {
   console.log("  weekly volume:", vols.join(", "), "| growth:", vols.map((v, i) => i ? Math.round((v / vols[i - 1] - 1) * 100) + "%" : "-").join(", "));
   console.log("  sessions/week:", plan.weeks_list[0].sessions.length, "| week 1 titles:", plan.weeks_list[0].sessions.map((s) => s.title.ar).join(" / "));
   const w1 = plan.weeks_list[0];
-  console.log("  week 1 gate:", w1.gate.ar);
+  console.log("  session length:", plan.session_minutes.en, "| scope:", plan.scope ? "yes" : "full 12 weeks");
+  for (const w of plan.weeks_list) {
+    const v = w.sessions.reduce((a, x) => a + x.target_distance_m, 0);
+    console.log(`  W${w.no} vol=${v} ` + w.sessions.map((x) => `S${x.no}[${x.duration_min}m ${x.target_distance_m}m]`).join(" "));
+  }
   for (const s of w1.sessions) console.log(`   S${s.no} ${s.duration_min}m ${s.target_distance_m}m steps=${s.steps.length}`);
 }
