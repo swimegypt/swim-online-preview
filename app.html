@@ -314,6 +314,8 @@ main.shell-main{flex:1;padding:26px 0 90px}
 .toast{position:fixed;inset:auto 0 24px 0;display:grid;place-items:center;z-index:90;pointer-events:none}
 .toast div{background:var(--navy);color:#fff;padding:12px 18px;border-radius:999px;font-size:13.5px;font-weight:650;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.3s var(--ease)}
 .toast.show div{opacity:1;transform:none}
+.drop{margin-top:12px;border:1.5px dashed rgba(11,42,64,.28);border-radius:16px;padding:22px;text-align:center;font-size:14px;font-weight:650;color:#243B52;background:rgba(255,255,255,.55);cursor:pointer;transition:border-color .2s ease,background .2s ease}
+.drop:hover,.drop.over{border-color:#2FD3C6;background:rgba(47,211,198,.10)}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .reveal.in{opacity:1;transform:none}
 @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -500,6 +502,7 @@ const DICT = {
     'dash.weekFocus':'Week focus','dash.gate':'To move on',
     'plan.title':'Your plan','plan.sub':'Every week has a focus, a gate and three sessions.',
     'plan.phase':'Phase','plan.objectives':'What you should be able to do','plan.steps':'Session steps',
+    'plan.watchFile':'Watch file (.fit)','plan.watchSaved':'Workout file ready. Import it in your watch app.',
     'plan.video':'Video checkpoint','plan.coachNotes':'Coach cues','plan.errors':'Watch for',
     'plan.min':'min','plan.m':'m','plan.rest':'rest','plan.reps':'reps','plan.dist':'distance',
     'plan.noVideo':'No video this session.','plan.markDone':'Mark session done','plan.done':'Completed',
@@ -535,12 +538,45 @@ const DICT = {
     'watch.lead':'Connect your watch and your own swims land here by themselves: distance, time, heart rate and the date. Nothing to type.',
     'watch.free':'Free, and your permission only','watch.freeNote':'You sign in on the watch maker\'s own page and allow access. No fee, no company account, no card. You can disconnect any time and the link is deleted.',
     'watch.region':'Where is your COROS account registered?','watch.r.us':'United States and other regions','watch.r.eu':'Europe','watch.r.cn':'Mainland China',
-    'watch.connect':'Connect COROS','watch.sync':'Sync now','watch.syncing':'Syncing…','watch.disconnect':'Disconnect',
+    'watch.connect':'Connect','watch.sync':'Sync now','watch.syncing':'Syncing…','watch.disconnect':'Disconnect',
     'watch.linked':'Watch connected. Pulling your swims…','watch.synced':'Synced.','watch.err':'Could not open the connection. Try again.',
     'watch.none':'Connected, but no swims came back yet. Wear the watch for a session, sync the COROS app, then press Sync now.',
     'watch.lastSync':'Last sync','watch.never':'not synced yet','watch.weekShort':'W',
-    'watch.soon':'Polar comes next. Garmin, Apple Watch and the Chinese watches need a paid program or a company account, so they stay off.',
+    'watch.soon':'Garmin, Apple Watch and the Chinese watches have no direct link here: export the workout from the watch app and import it below.',
+    'watch.whoopNote':'WHOOP works the same way. It only has swims for someone who already wears a WHOOP.',
     'watch.meters':'metres from the watch this week',
+    'dev.title':'Devices','dev.lead':'What each one can do today. Nothing here promises a direct link that has not been built.',
+    'dev.chip.direct':'Direct link','dev.chip.file':'File import','dev.chip.dev':'Developer program','dev.chip.check':'To confirm',
+    'dev.coros':'Free direct link. Sign in with your COROS account and your swims arrive here by themselves.',
+    'dev.whoop':'A direct link needs a paid WHOOP membership to register the app at WHOOP. Export a workout from WHOOP and import the file.',
+    'dev.garmin':'Garmin takes integrations through the Garmin Connect developer program. Export the workout and import the file.',
+    'dev.polar':'Developer registration is free, but it needs a Polar account and a Polar watch to test. File import works today.',
+    'dev.suunto':'Suunto gives API access to companies through its partner program only. Use the file.',
+    'dev.zepp':'Amazfit and Zepp go through their partner platform. Use the file.',
+    'dev.huawei':'Huawei needs a developer account and an app review. Use the file.',
+    'dev.samsung':'Samsung needs their developer programme. Use the file.',
+    'dev.apple':'Apple Watch needs a native iPhone app. Export from Health as TCX or GPX and import the file.',
+    'dev.form':'FORM goggles export a FIT or CSV from the app and email it to you. Unzip it and import the FIT here.',
+    'dev.holo':'HoloSwim (HoloSport) exports FIT or GPX from the HoloSport PC Data Center. Import that file here.',
+    'dev.speedo':'Speedo iQ shares swims to Strava only; their FAQ lists no file export. Not usable here yet.',
+    'whoop.body':'WHOOP gives API access only to someone with a WHOOP membership to register the app, so a direct link is off for now. Export a workout from WHOOP and bring the file here.',
+    'whoop.upload':'Upload a file from WHOOP',
+    'imp.tag':'Imported',
+    'imp.title':'Import a workout file',
+    'imp.lead':'Works with any watch that exports FIT, TCX or GPX: Garmin, Polar, Suunto, Amazfit/Zepp, Huawei, Samsung, COROS, and Apple Health exports saved as TCX or GPX. The file is read here in your browser and is not uploaded anywhere.',
+    'imp.drop':'Drop a file here, or tap to choose',
+    'imp.working':'Reading the file…',
+    'imp.ok':'Saved: {fmt} · {date} · {dist} m · {dur}',
+    'imp.bad':'That is not a FIT, TCX or GPX file. Export the workout from the watch app and try again.',
+    'imp.empty':'The file opened but has no workout inside it.',
+    'imp.big':'That file is over 25 MB.',
+    'imp.notSwim':'That looks like {sport}, not swimming. Nothing was saved.',
+    'imp.zero':'The file has no distance, so nothing was saved. If the watch did not record distance, log the swim from the plan instead.',
+    'imp.nodate':'The file has no start time, so nothing was saved.',
+    'imp.dup':'This file was already imported.',
+    'imp.ask':'This file has the distance and time but does not say which sport it was. Count it as a swim?',
+    'imp.cancelled':'Nothing saved.',
+    'imp.err':'Could not save. Try again.',
     'coach.title':'Coach review','coach.sub':'Videos waiting for a written reply.','coach.athletes':'Athletes','coach.athletesSub':'This week for every member: sessions done, metres logged and the change on the first measurement test.','coach.noAthletes':'No athletes yet.',
     'coach.open':'Open video','coach.reply':'Your reply','coach.adjust':'Note for the swimmer this week (optional)',
     'coach.send':'Send reply','coach.sent':'Reply sent.','coach.none':'No videos waiting.',
@@ -581,6 +617,7 @@ const DICT = {
     'dash.weekFocus':'تركيز الأسبوع','dash.gate':'شرط الانتقال',
     'plan.title':'خطتك','plan.sub':'كل أسبوع له تركيز وشرط انتقال و٣ جلسات.',
     'plan.phase':'مرحلة','plan.objectives':'المفروض تكون قادر تعمل إيه','plan.steps':'خطوات الجلسة',
+    'plan.watchFile':'ملف للساعة (.fit)','plan.watchSaved':'ملف التمرين جاهز. استورده في تطبيق ساعتك.',
     'plan.video':'نقطة فيديو','plan.coachNotes':'توجيهات المدرب','plan.errors':'خد بالك من',
     'plan.min':'دقيقة','plan.m':'م','plan.rest':'راحة','plan.reps':'تكرار','plan.dist':'مسافة',
     'plan.noVideo':'مفيش فيديو في الجلسة دي.','plan.markDone':'سجّل الجلسة','plan.done':'مكتملة',
@@ -616,12 +653,45 @@ const DICT = {
     'watch.lead':'وصّل ساعتك وجيماتك تنزل هنا لوحدها: المسافة، الوقت، النبض، والتاريخ. من غير ما تكتب حاجة.',
     'watch.free':'ببلاش وبإذنك انت بس','watch.freeNote':'انت بتسجّل دخول على صفحة الشركة نفسها وبتوافق على الوصول. مفيش فلوس، مفيش شركة، مفيش كارت. وتقدر تفصل في أي وقت والربط بيتمسح.',
     'watch.region':'حساب COROS بتاعك مسجّل فين؟','watch.r.us':'أمريكا ودول تانية','watch.r.eu':'أوروبا','watch.r.cn':'الصين',
-    'watch.connect':'وصّل COROS','watch.sync':'زامن دلوقتي','watch.syncing':'بيزامن…','watch.disconnect':'افصل',
+    'watch.connect':'وصّل','watch.sync':'زامن دلوقتي','watch.syncing':'بيزامن…','watch.disconnect':'افصل',
     'watch.linked':'الساعة اتوصّلت. بنجيب جيماتك…','watch.synced':'تمت المزامنة.','watch.err':'مش قادر أفتح الربط. جرّب تاني.',
     'watch.none':'متوصّلة، بس مفيش جيمات رجعت لسه. البس الساعة في تمرين، زامن تطبيق COROS، وبعدها اضغط زامن دلوقتي.',
     'watch.lastSync':'آخر مزامنة','watch.never':'لسه ما زامنتش','watch.weekShort':'أ',
-    'watch.soon':'Polar هي اللي بعدها. Garmin وApple Watch والساعات الصينية محتاجين برنامج مدفوع أو شركة، فمش داخلين.',
+    'watch.soon':'Garmin وApple Watch والساعات الصينية مفيش ربط مباشر ليهم هنا: صدّر التمرين من تطبيق الساعة واستورده تحت.',
+    'watch.whoopNote':'WHOOP بنفس الفكرة، بس بيجيب جيمات للي لابس WHOOP أصلاً.',
     'watch.meters':'متر من الساعة الأسبوع ده',
+    'dev.title':'الأجهزة','dev.lead':'كل جهاز وده اللي ينفع منه النهارده. مفيش هنا وعد بربط مباشر لسه ما اتبناش.',
+    'dev.chip.direct':'ربط مباشر','dev.chip.file':'استيراد ملف','dev.chip.dev':'برنامج مطوّر','dev.chip.check':'محتاج تأكيد',
+    'dev.coros':'ربط مباشر ببلاش. تدخل بحساب COROS وجيماتك تنزل هنا لوحدها.',
+    'dev.whoop':'الربط المباشر محتاج عضوية WHOOP مدفوعة عشان تسجّل التطبيق عندهم. صدّر تمرين من WHOOP واستورد الملف.',
+    'dev.garmin':'Garmin بتاخد التكامل عن طريق برنامج مطوّري Garmin Connect. صدّر التمرين واستورد الملف.',
+    'dev.polar':'تسجيل المطوّر ببلاش، بس محتاج حساب Polar وساعة Polar عشان يتجرب. استيراد الملف شغال دلوقتي.',
+    'dev.suunto':'Suunto بتدي API للشركات عن طريق برنامج شركاء بس. استخدم الملف.',
+    'dev.zepp':'Amazfit وZepp عن طريق منصتهم للشركاء. استخدم الملف.',
+    'dev.huawei':'هواوي محتاجة حساب مطوّر ومراجعة تطبيق. استخدم الملف.',
+    'dev.samsung':'سامسونج محتاجة برنامج المطوّرين بتاعهم. استخدم الملف.',
+    'dev.apple':'Apple Watch محتاجة تطبيق iPhone native. صدّر من Health بصيغة TCX أو GPX واستورد الملف.',
+    'dev.form':'نظارة FORM بتصدّر FIT أو CSV من التطبيق وبيوصلك على الإيميل. فك الضغط واستورد الـFIT هنا.',
+    'dev.holo':'HoloSwim (HoloSport) بتصدّر FIT أو GPX من HoloSport PC Data Center. استورد الملف هنا.',
+    'dev.speedo':'Speedo iQ بتشارك الجيمات على Strava بس، ومفيش تصدير ملف في صفحتهم. مش متاح هنا لسه.',
+    'whoop.body':'WHOOP بتدي وصول API بس للي عنده عضوية WHOOP يسجّل التطبيق، فالربط المباشر مقفول دلوقتي. صدّر تمرين من WHOOP وهاته هنا كملف.',
+    'whoop.upload':'ارفع ملف من WHOOP',
+    'imp.tag':'مستورد',
+    'imp.title':'استورد ملف تمرين',
+    'imp.lead':'بيشتغل مع أي ساعة بتطلّع FIT أو TCX أو GPX: Garmin وPolar وSuunto وAmazfit/Zepp وهواوي وسامسونج وCOROS، وتصدير Apple Health لو اتحوّل TCX أو GPX. الملف بيتقرأ هنا في المتصفح ومش بيترفع لأي مكان.',
+    'imp.drop':'اسحب الملف هنا أو اضغط تختار',
+    'imp.working':'بيقرأ الملف…',
+    'imp.ok':'اتحفظ: {fmt} · {date} · {dist} متر · {dur}',
+    'imp.bad':'ده مش ملف FIT ولا TCX ولا GPX. صدّر التمرين من تطبيق الساعة وجرّب تاني.',
+    'imp.empty':'الملف اتفتح بس مفيش جواه تمرين.',
+    'imp.big':'الملف أكبر من ٢٥ ميجا.',
+    'imp.notSwim':'ده شكله {sport} مش سباحة. ماتحفظش حاجة.',
+    'imp.zero':'الملف مفيش فيه مسافة، فماتحفظش حاجة. لو الساعة ماسجلتش مسافة، سجّل الجيم من الخطة.',
+    'imp.nodate':'الملف مفيش فيه وقت بداية، فماتحفظش حاجة.',
+    'imp.dup':'الملف ده اتستورد قبل كده.',
+    'imp.ask':'الملف فيه المسافة والوقت بس مش مكتوب نوع الرياضة. نعتبره سباحة؟',
+    'imp.cancelled':'ماتحفظش حاجة.',
+    'imp.err':'مش قادر أحفظ. جرّب تاني.',
     'coach.title':'مراجعة المدرب','coach.sub':'فيديوهات مستنية رد مكتوب.','coach.athletes':'السباحين','coach.athletesSub':'أسبوع كل مشترك: الجلسات اللي خلصها، الأمتار، والفرق في أول اختبار قياس.','coach.noAthletes':'مفيش سباحين لسه.',
     'coach.open':'افتح الفيديو','coach.reply':'ردك','coach.adjust':'ملاحظة للسباح الأسبوع ده (اختياري)',
     'coach.send':'ابعت الرد','coach.sent':'الرد اتبعت.','coach.none':'مفيش فيديوهات مستنية.',
@@ -877,8 +947,8 @@ async function loadAll(){
     supabase.from('week_adjustments').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
     supabase.from('session_results').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
     supabase.from('measurements').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
-    supabase.from('watch_connections').select('id,provider,region,status,last_sync_at,last_error,created_at').eq('user_id', uid).maybeSingle(),
-    supabase.from('watch_activities').select('id,provider_activity_id,sport_code,started_on,distance_m,duration_s,avg_hr,week_no').eq('user_id', uid).order('started_on', { ascending: false }).limit(200),
+    supabase.from('watch_connections').select('id,provider,region,status,last_sync_at,last_error,created_at').eq('user_id', uid),
+    supabase.from('watch_activities').select('id,provider,provider_activity_id,sport_code,sport_label,started_on,distance_m,duration_s,avg_hr,week_no').eq('user_id', uid).order('started_on', { ascending: false }).limit(200),
     loadPlanIndex().catch(() => null)
   ]);
   state.planIndex = planRes;
@@ -895,7 +965,7 @@ async function loadAll(){
     state.profile = data || { id: uid, full_name: meta.full_name || '', email: state.session.user.email, started_on: todayISO(), plan_slug: 'freestyle-foundation-12w', is_coach: false };
   } else state.profile = prof;
   state.logs = logs || []; state.videos = vids || []; state.adjustments = adj || []; state.results = res || []; state.meas = meas || [];
-  state.watch = wc || null; state.watchActs = wa || [];
+  state.watches = wc || []; state.watchActs = wa || [];
   if (state.profile.is_coach) { await loadCoachQueue(); await loadCoachAthletes(); }
 }
 async function loadCoachAthletes(){
@@ -1212,6 +1282,7 @@ function openSession(key){
     </div>
     <div class="row" style="margin-top:16px;gap:10px;flex-wrap:wrap">
       <button class="btn" data-board="${wn}-${sn}">${t('dash.startBoard')}</button>
+      <button class="btn ghost" data-dl-fit="${wn}-${sn}">${t('plan.watchFile')}</button>
       <button class="btn ${done?'ghost':'dark'}" data-toggle-done="${wn}-${sn}">${done ? t('dash.reopen') : t('plan.markDone')}</button>
       <button class="btn ghost" data-close-modal>${t('common.close')}</button>
     </div>
@@ -1404,106 +1475,474 @@ async function sendFeedback(id){
 }
 
 /* ---------------- watch ---------------- */
-function watchWeekMetres(w){
-  return (state.watchActs || []).filter(a => a.week_no === w).reduce((sum, a) => sum + (a.distance_m || 0), 0);
+const WATCH_PROVIDERS = [{ id: 'coros', name: 'COROS', region: true }];
+const WATCH_DEVICES = [
+  { name: 'COROS', kind: 'direct', note: 'dev.coros' },
+  { name: 'WHOOP', kind: 'file', note: 'dev.whoop' },
+  { name: 'Garmin', kind: 'dev', note: 'dev.garmin' },
+  { name: 'Polar', kind: 'file', note: 'dev.polar' },
+  { name: 'Suunto', kind: 'dev', note: 'dev.suunto' },
+  { name: 'Amazfit / Zepp', kind: 'dev', note: 'dev.zepp' },
+  { name: 'Huawei', kind: 'dev', note: 'dev.huawei' },
+  { name: 'Samsung', kind: 'dev', note: 'dev.samsung' },
+  { name: 'Apple Watch', kind: 'file', note: 'dev.apple' },
+  { name: 'FORM goggles', kind: 'file', note: 'dev.form' },
+  { name: 'HoloSwim / HoloSport', kind: 'file', note: 'dev.holo' },
+  { name: 'Speedo iQ', kind: 'check', note: 'dev.speedo' }
+];
+function watchWeekMetres(provider){
+  return (state.watchActs || [])
+    .filter(a => a.week_no === currentWeek() && (!provider || a.provider === provider))
+    .reduce((sum, a) => sum + (a.distance_m || 0), 0);
 }
 function fmtDur(sec){
   if (!sec) return '-';
-  const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60);
+  const mins = Math.round(sec / 60), h = Math.floor(mins / 60), m = mins % 60;
   return h ? numFmt(h) + ':' + String(m).padStart(2,'0') : numFmt(m) + (state.lang === 'ar' ? 'د' : 'm');
 }
-function renderWatch(){
-  const el = $('#view-watch');
-  const c = state.watch;
-  const head = `<div class="section-head reveal" style="margin-top:0"><h2 style="font-size:26px">${t('watch.title')}</h2><span class="chip ${c ? '' : 'grey'}">${c ? t('watch.on') : t('watch.off')}</span></div>`;
-
-  if (!c) {
-    el.innerHTML = head + `
-    <div class="card pad reveal" style="margin-top:14px">
-      <div class="small muted" style="max-width:62ch">${t('watch.lead')}</div>
-      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-        <label class="small" for="watchRegion" style="font-weight:700">${t('watch.region')}</label>
-        <select id="watchRegion" class="inp" style="max-width:280px">
-          <option value="us">${t('watch.r.us')}</option>
-          <option value="eu">${t('watch.r.eu')}</option>
-          <option value="cn">${t('watch.r.cn')}</option>
-        </select>
-      </div>
-      <button class="btn" style="margin-top:14px" data-watch-connect="coros">${t('watch.connect')}</button>
-      <div class="small muted" style="margin-top:14px"><b>${t('watch.free')}</b> — ${t('watch.freeNote')}</div>
+function watchConnectCard(p){
+  return `<div class="card pad reveal" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+      <b>${p.name}</b><span class="chip grey">${t('watch.off')}</span>
     </div>
-    <div class="card pad reveal" style="margin-top:14px"><div class="small muted">${t('watch.soon')}</div></div>`;
-    return;
-  }
-
-  const acts = (state.watchActs || []).slice().sort((a,b) => String(b.started_on).localeCompare(String(a.started_on)));
-  const cw = currentWeek();
-  const rows = acts.slice(0, 40).map(a => `<div class="meas-row">
-      <div class="meas-name"><div class="small" style="font-weight:700">${esc(a.started_on)}</div>
-        <div class="small muted">${a.week_no ? t('watch.weekShort') + ' ' + numFmt(a.week_no) : ''}</div></div>
-      <div class="small" style="text-align:end">${a.distance_m ? numFmt(a.distance_m) + ' ' + t('plan.m') : '-'} · ${fmtDur(a.duration_s)}${a.avg_hr ? ' · ' + numFmt(a.avg_hr) + ' bpm' : ''}</div>
-    </div>`).join('');
-
-  el.innerHTML = head + `
-  <div class="card pad reveal" style="margin-top:14px">
+    <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <label class="small" for="watchRegion" style="font-weight:700">${t('watch.region')}</label>
+      <select id="watchRegion" class="inp" style="max-width:280px">
+        <option value="us">${t('watch.r.us')}</option>
+        <option value="eu">${t('watch.r.eu')}</option>
+        <option value="cn">${t('watch.r.cn')}</option>
+      </select>
+    </div>
+    <button class="btn" style="margin-top:14px" data-watch-connect="${p.id}">${t('watch.connect')} ${p.name}</button>
+  </div>`;
+}
+function watchConnectedCard(p, c){
+  const m = watchWeekMetres(p.id);
+  return `<div class="card pad reveal" style="margin-top:14px">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
-      <div><b>COROS</b>
-        <div class="small muted" style="margin-top:4px">${t('watch.lastSync')}: ${c.last_sync_at ? esc(String(c.last_sync_at).slice(0,10)) : t('watch.never')}</div>
+      <div><b>${p.name}</b> <span class="chip">${t('watch.on')}</span>
+        <div class="small muted" style="margin-top:6px">${t('watch.lastSync')}: ${c.last_sync_at ? esc(String(c.last_sync_at).slice(0,10)) : t('watch.never')}</div>
         ${c.last_error ? `<div class="small" style="color:#B4432F;margin-top:4px">${esc(c.last_error)}</div>` : ''}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn sm" data-watch-sync="1">${t('watch.sync')}</button>
-        <button class="btn ghost sm" data-watch-off="1">${t('watch.disconnect')}</button>
+        <button class="btn sm" data-watch-sync="${p.id}">${t('watch.sync')}</button>
+        <button class="btn ghost sm" data-watch-off="${p.id}">${t('watch.disconnect')}</button>
       </div>
     </div>
-    <div class="small" style="margin-top:14px;font-weight:800">${numFmt(watchWeekMetres(cw))} ${t('watch.meters')}</div>
-  </div>
-  <div class="card pad reveal" style="margin-top:14px">
-    ${rows || `<div class="small muted">${t('watch.none')}</div>`}
+    <div class="small" style="margin-top:14px;font-weight:800">${numFmt(m)} ${t('watch.meters')}</div>
   </div>`;
 }
-async function watchConnect(){
-  const region = ($('#watchRegion') || {}).value || 'us';
+function watchWhoopCard(){
+  return `<div class="card pad reveal" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+      <b>WHOOP</b><span class="chip grey">${t('dev.chip.file')}</span>
+    </div>
+    <div class="small muted" style="margin-top:8px;max-width:62ch">${t('whoop.body')}</div>
+    <button class="btn ghost" style="margin-top:12px" data-watch-file="1">${t('whoop.upload')}</button>
+  </div>`;
+}
+function watchDevicesCard(){
+  const chip = (k) => `<span class="chip ${k === 'direct' ? '' : 'grey'}">${t('dev.chip.' + k)}</span>`;
+  const rows = WATCH_DEVICES.map(d => `<div class="meas-row">
+      <div class="meas-name"><div class="small" style="font-weight:800">${d.name}</div>
+        <div class="small muted" style="max-width:52ch">${t(d.note)}</div></div>
+      <div style="align-self:center">${chip(d.kind)}</div>
+    </div>`).join('');
+  return `<div class="card pad reveal" style="margin-top:14px">
+    <b>${t('dev.title')}</b>
+    <div class="small muted" style="margin-top:6px">${t('dev.lead')}</div>
+    <div style="margin-top:10px">${rows}</div>
+  </div>`;
+}
+function renderWatch(){
+  const el = $('#view-watch');
+  const conns = state.watches || [];
+  const coros = conns.find(x => x.provider === 'coros');
+  const head = `<div class="section-head reveal" style="margin-top:0"><h2 style="font-size:26px">${t('watch.title')}</h2><span class="chip ${conns.length ? '' : 'grey'}">${conns.length ? t('watch.on') : t('watch.off')}</span></div>`;
+  const acts = (state.watchActs || []).slice().sort((a,b) => String(b.started_on).localeCompare(String(a.started_on)));
+  const nameOf = (id) => id === 'file' ? t('imp.tag') : ((WATCH_PROVIDERS.find(p => p.id === id) || {}).name || (id === 'whoop' ? 'WHOOP' : id));
+  const rows = acts.slice(0, 40).map(a => `<div class="meas-row">
+      <div class="meas-name"><div class="small" style="font-weight:700">${esc(a.started_on)}</div>
+        <div class="small muted">${nameOf(a.provider)}${a.week_no ? ' · ' + t('watch.weekShort') + ' ' + numFmt(a.week_no) : ''}</div></div>
+      <div class="small" style="text-align:end">${a.distance_m ? numFmt(a.distance_m) + ' ' + t('plan.m') : '-'} · ${fmtDur(a.duration_s)}${a.avg_hr ? ' · ' + numFmt(a.avg_hr) + ' bpm' : ''}</div>
+    </div>`).join('');
+  el.innerHTML = head + `
+  <div class="card pad reveal" style="margin-top:14px"><div class="small muted" style="max-width:62ch">${t('watch.lead')}</div>
+    <div class="small muted" style="margin-top:10px"><b>${t('watch.free')}</b> — ${t('watch.freeNote')}</div></div>
+  ${coros ? watchConnectedCard(WATCH_PROVIDERS[0], coros) : watchConnectCard(WATCH_PROVIDERS[0])}
+  ${watchWhoopCard()}
+  ${conns.length ? `<div class="card pad reveal" style="margin-top:14px">${rows || `<div class="small muted">${t('watch.none')}</div>`}</div>` : ''}
+  <div class="card pad reveal" style="margin-top:14px">
+    <b>${t('imp.title')}</b>
+    <div class="small muted" style="margin-top:6px">${t('imp.lead')}</div>
+    <div id="dropZone" class="drop" tabindex="0" role="button">${t('imp.drop')}</div>
+    <input type="file" id="importFile" accept=".fit,.tcx,.gpx,.xml" hidden>
+    <div id="importMsg" class="small" style="margin-top:10px" aria-live="polite"></div>
+  </div>
+  ${watchDevicesCard()}`;
+  wireImport();
+}
+function scrollToImport(){
+  const zone = $('#dropZone');
+  if (zone) zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => { const input = $('#importFile'); if (input) input.click(); }, 350);
+}
+async function watchConnect(provider){
+  const region = (($('#watchRegion') || {}).value) || 'us';
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return toast(t('err.generic'));
-  const btn = $('[data-watch-connect]'); if (btn) { btn.disabled = true; btn.textContent = t('watch.syncing'); }
+  const btn = $('[data-watch-connect="' + provider + '"]'); if (btn) { btn.disabled = true; btn.textContent = t('watch.syncing'); }
   try {
     const r = await fetch(FUNCS + '/watch/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
-      body: JSON.stringify({ provider: 'coros', region })
+      body: JSON.stringify({ provider, region })
     });
     const j = await r.json().catch(() => ({}));
     if (!j.url) throw new Error(j.error || 'no url');
     location.href = j.url;
   } catch (err) {
     toast(t('watch.err'));
-    if (btn) { btn.disabled = false; btn.textContent = t('watch.connect'); }
+    if (btn) { btn.disabled = false; btn.textContent = t('watch.connect') + ' ' + provider.toUpperCase(); }
   }
 }
-async function watchSync(){
+async function watchSync(provider){
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return;
-  const btn = $('[data-watch-sync]'); if (btn) { btn.disabled = true; btn.textContent = t('watch.syncing'); }
+  const btn = provider ? $('[data-watch-sync="' + provider + '"]') : $('[data-watch-sync]');
+  if (btn) { btn.disabled = true; btn.textContent = t('watch.syncing'); }
   try {
-    const r = await fetch(FUNCS + '/watch/sync', { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token } });
+    const r = await fetch(FUNCS + '/watch/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+      body: JSON.stringify(provider ? { provider } : {})
+    });
     if (!r.ok) throw new Error('sync');
     const { data: wa } = await supabase.from('watch_activities')
-      .select('id,provider_activity_id,sport_code,started_on,distance_m,duration_s,avg_hr,week_no')
+      .select('id,provider,provider_activity_id,sport_code,sport_label,started_on,distance_m,duration_s,avg_hr,week_no')
       .eq('user_id', session.user.id).order('started_on', { ascending: false }).limit(200);
     state.watchActs = wa || [];
     const { data: wc } = await supabase.from('watch_connections')
-      .select('id,provider,region,status,last_sync_at,last_error,created_at').eq('user_id', session.user.id).maybeSingle();
-    state.watch = wc || null;
+      .select('id,provider,region,status,last_sync_at,last_error,created_at').eq('user_id', session.user.id);
+    state.watches = wc || [];
     renderWatch(); toast(t('watch.synced'));
   } catch (err) { toast(t('watch.err')); renderWatch(); }
 }
-async function watchDisconnect(){
+async function watchDisconnect(provider){
   if (!confirm(t('watch.disconnect') + '?')) return;
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return;
-  try { await fetch(FUNCS + '/watch/disconnect', { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token } }); } catch (e) {}
-  state.watch = null; state.watchActs = []; renderWatch();
+  try {
+    await fetch(FUNCS + '/watch/disconnect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+      body: JSON.stringify(provider ? { provider } : {})
+    });
+  } catch (e) {}
+  state.watches = (state.watches || []).filter(x => x.provider !== provider);
+  state.watchActs = (state.watchActs || []).filter(x => x.provider !== provider);
+  renderWatch();
+}
+
+/* ---------------- structured workout export (FIT workout file) ----------------
+   COROS's free MCP path can create workouts for running, cycling and trail
+   running only, so a swim session cannot be pushed to a watch directly. This
+   writes a standard FIT workout file instead: sets, repeats, rests and
+   intensities, importable in the watch maker's app. */
+function fitIntensity(step) {
+  const block = String(step.block || '').toLowerCase();
+  if (block === 'warmup') return 2;
+  if (block === 'cooldown' || block === 'cool') return 3;
+  const inten = String(step.intensity || '').toLowerCase();
+  if (inten === 'sprint' || inten === 'race' || inten === 'threshold' || inten === 't') return 5;
+  return 0;
+}
+function workoutSteps(session) {
+  const out = [];
+  for (const st of session.steps || []) {
+    const reps = Math.max(1, Number(st.reps) || 1);
+    const distance = Number(st.distance_m) || 0;
+    const rest = Number(st.rest_s) || 0;
+    const startIndex = out.length;
+    const name = String(st.label_en || st.label_ar || '').slice(0, 40);
+    out.push({
+      kind: 'work', name,
+      durationType: distance > 0 ? 1 : 5,
+      durationValue: distance > 0 ? Math.round(distance * 100) : 0,
+      intensity: fitIntensity(st)
+    });
+    if (rest > 0) out.push({ kind: 'rest', name: 'Rest', durationType: 0, durationValue: Math.round(rest * 1000), intensity: 1 });
+    if (reps > 1) out.push({ kind: 'repeat', durationType: 6, durationValue: startIndex, targetValue: reps, intensity: 0 });
+  }
+  return out;
+}
+async function buildWorkoutFit(session, opts) {
+  const mod = await import('./fit-parser.esm.js');
+  const E = mod.FitEncoder;
+  const enc = new E();
+  enc.writeMessage(0, [
+    { number: 0, size: 1, baseType: 0, value: 5 },
+    { number: 1, size: 2, baseType: 132, value: 1 },
+    { number: 2, size: 2, baseType: 132, value: 0 },
+    { number: 3, size: 4, baseType: 140, value: 1 },
+    { number: 4, size: 4, baseType: 134, value: E.toFitTimestamp(new Date()) }
+  ], 0);
+  const steps = workoutSteps(session);
+  const nameBytes = E.string(String((opts && opts.name) || 'Swim session').slice(0, 60));
+  // workout message (global 26): sport=4, num_valid_steps=6, wkt_name=8,
+  // sub_sport=11 (17 = lap swimming), pool_length=14 (cm), pool_length_unit=15
+  enc.writeMessage(26, [
+    { number: 4, size: 1, baseType: 0, value: 5 },
+    { number: 6, size: 2, baseType: 132, value: steps.length },
+    { number: 8, size: nameBytes.byteLength, baseType: 7, value: nameBytes },
+    { number: 11, size: 1, baseType: 0, value: 17 },
+    { number: 14, size: 2, baseType: 132, value: 2500 },
+    { number: 15, size: 1, baseType: 0, value: 0 }
+  ], 1);
+  steps.forEach((s, i) => {
+    const fields = [
+      { number: 254, size: 2, baseType: 132, value: i },
+      { number: 1, size: 1, baseType: 0, value: s.durationType },
+      { number: 2, size: 4, baseType: 134, value: s.durationValue },
+      { number: 3, size: 1, baseType: 0, value: 2 },
+      { number: 7, size: 1, baseType: 0, value: s.intensity }
+    ];
+    if (s.targetValue) fields.push({ number: 4, size: 4, baseType: 134, value: s.targetValue });
+    if (s.name) { const b = E.string(s.name); fields.push({ number: 0, size: b.byteLength, baseType: 7, value: b }); }
+    fields.sort((a, b) => a.number - b.number);
+    enc.writeMessage(27, fields, 2);
+  });
+  return enc.close();
+}
+async function downloadWorkoutFit(key) {
+  const [wn, sn] = String(key).split('-').map(Number);
+  const w = weekByNo(wn), s = w && w.sessions.find(x => x.no === sn);
+  if (!s) return;
+  try {
+    const bytes = await buildWorkoutFit(s, { name: 'W' + wn + ' S' + sn + ' ' + (s.title && s.title.en ? s.title.en : 'Swim session') });
+    const blob = new Blob([bytes], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'swim-w' + wn + '-s' + sn + '.fit';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast(t('plan.watchSaved'));
+  } catch (e) {
+    toast(t('err.generic'));
+  }
+}
+
+/* ---------------- universal workout import (FIT / TCX / GPX) ----------------
+   Works for any watch that can export a file: Garmin, Polar, Suunto,
+   Amazfit/Zepp, Huawei, Samsung, COROS, and Apple Health exports converted to
+   TCX/GPX. Parsed in the browser; nothing is uploaded anywhere. */
+const IMPORT_MAX = 25 * 1024 * 1024;
+class ImportError extends Error { constructor(code, extra) { super(code); this.code = code; this.extra = extra || ''; } }
+function importMsg(text, kind) {
+  const el = $('#importMsg'); if (!el) return;
+  el.textContent = text || '';
+  el.style.color = kind === 'err' ? '#B4432F' : (kind === 'ok' ? '#1D7A5F' : '');
+}
+async function sha256hex(buf) {
+  const d = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*rad) * Math.cos(lat2*rad) * Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+const numOf = (el) => { if (!el) return null; const v = parseFloat(String(el.textContent || '').trim()); return Number.isFinite(v) ? v : null; };
+
+async function parseFitFile(buf) {
+  let mod;
+  try { mod = await import('./fit-parser.esm.js'); } catch (e) { throw new ImportError('bad'); }
+  const FitParser = mod.default;
+  let data;
+  try { data = await new FitParser({ force: true, mode: 'list' }).parseAsync(buf); }
+  catch (e) { throw new ImportError('bad'); }
+  const arr = data.sessions || data.session || [];
+  const sess = Array.isArray(arr) ? arr[0] : arr;
+  if (!sess) throw new ImportError('empty');
+  const sport = String(sess.sport || '').toLowerCase();
+  const sub = String(sess.sub_sport || '').toLowerCase();
+  const isSwim = sport === 'swimming' || sub.includes('swimming');
+  const start = sess.start_time ? new Date(sess.start_time) : null;
+  return {
+    format: 'FIT',
+    isSwim,
+    sportName: (sub && sub !== 'generic' && sub !== 'unknown') ? sub.replace(/_/g, ' ') : (sport || 'unknown'),
+    ambiguous: false,
+    startedOn: start && !isNaN(start) ? start.toISOString().slice(0, 10) : null,
+    distanceM: Math.round(Number(sess.total_distance) || 0),
+    durationS: Math.round(Number(sess.total_timer_time || sess.total_elapsed_time) || 0),
+    avgHr: sess.avg_heart_rate ? Math.round(Number(sess.avg_heart_rate)) : null,
+    detail: sub === 'lap_swimming' && sess.pool_length ? 'pool ' + sess.pool_length + ' m' : sub
+  };
+}
+function parseTcxFile(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new ImportError('bad');
+  const act = doc.getElementsByTagName('Activity')[0];
+  if (!act) throw new ImportError('bad');
+  const sport = (act.getAttribute('Sport') || '').toLowerCase();
+  const laps = [...doc.getElementsByTagName('Lap')];
+  if (!laps.length) throw new ImportError('empty');
+  let dist = 0, time = 0, hrSum = 0, hrWeight = 0;
+  for (const lap of laps) {
+    const d = numOf(lap.getElementsByTagName('DistanceMeters')[0]);
+    const t = numOf(lap.getElementsByTagName('TotalTimeSeconds')[0]);
+    const ahr = lap.getElementsByTagName('AverageHeartRateBpm')[0];
+    const h = ahr ? numOf(ahr.getElementsByTagName('Value')[0]) : null;
+    if (d) dist += d;
+    if (t) { time += t; if (h) { hrSum += h * t; hrWeight += t; } }
+  }
+  const idEl = act.getElementsByTagName('Id')[0];
+  const startRaw = laps[0].getAttribute('StartTime') || (idEl && idEl.textContent) || '';
+  const start = startRaw ? new Date(startRaw) : null;
+  return {
+    format: 'TCX',
+    isSwim: sport === 'swimming',
+    ambiguous: sport === 'other' || sport === '',
+    sportName: sport || 'unknown',
+    startedOn: start && !isNaN(start) ? start.toISOString().slice(0, 10) : null,
+    distanceM: Math.round(dist),
+    durationS: Math.round(time),
+    avgHr: hrWeight ? Math.round(hrSum / hrWeight) : null,
+    detail: ''
+  };
+}
+function parseGpxFile(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new ImportError('bad');
+  const pts = [...doc.getElementsByTagName('trkpt')];
+  if (pts.length < 2) throw new ImportError('empty');
+  let dist = 0, prev = null, first = null, last = null, hrSum = 0, hrN = 0;
+  for (const p of pts) {
+    const lat = parseFloat(p.getAttribute('lat')), lon = parseFloat(p.getAttribute('lon'));
+    const tEl = p.getElementsByTagName('time')[0];
+    const tm = tEl ? Date.parse(tEl.textContent) : NaN;
+    if (Number.isFinite(tm)) { if (first === null) first = tm; last = tm; }
+    const hrEl = p.getElementsByTagNameNS('*', 'hr')[0];
+    if (hrEl) { const v = parseFloat(hrEl.textContent); if (Number.isFinite(v)) { hrSum += v; hrN++; } }
+    if (prev && Number.isFinite(lat) && Number.isFinite(lon)) dist += haversine(prev.lat, prev.lon, lat, lon);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) prev = { lat, lon };
+  }
+  const typeEl = doc.getElementsByTagName('type')[0];
+  const type = typeEl ? String(typeEl.textContent || '').trim().toLowerCase() : '';
+  return {
+    format: 'GPX',
+    isSwim: type.includes('swim'),
+    ambiguous: type === '',
+    sportName: type || 'unknown',
+    startedOn: first !== null ? new Date(first).toISOString().slice(0, 10) : null,
+    distanceM: Math.round(dist),
+    durationS: first !== null && last !== null ? Math.round((last - first) / 1000) : 0,
+    avgHr: hrN ? Math.round(hrSum / hrN) : null,
+    detail: ''
+  };
+}
+async function readActivityFile(file) {
+  if (!file) throw new ImportError('bad');
+  if (file.size > IMPORT_MAX) throw new ImportError('big');
+  const buf = await file.arrayBuffer();
+  const head = new Uint8Array(buf.slice(0, 512));
+  const headText = new TextDecoder().decode(head);
+  let out;
+  if (buf.byteLength >= 12 && new TextDecoder().decode(new Uint8Array(buf, 8, 4)) === '.FIT') out = await parseFitFile(buf);
+  else if (/<gpx[\s>]/i.test(headText)) out = parseGpxFile(new TextDecoder().decode(buf));
+  else if (/TrainingCenterDatabase/i.test(headText)) out = parseTcxFile(new TextDecoder().decode(buf));
+  else throw new ImportError('bad');
+  out.fileName = file.name;
+  out.hash = await sha256hex(buf);
+  return out;
+}
+async function importActivityFile(file) {
+  importMsg(t('imp.working'));
+  let parsed;
+  try {
+    parsed = await readActivityFile(file);
+  } catch (e) {
+    const code = e instanceof ImportError ? e.code : 'bad';
+    importMsg(t('imp.' + code), 'err');
+    return { ok: false, code };
+  }
+  if (!parsed.isSwim && !parsed.ambiguous) {
+    importMsg(t('imp.notSwim').replace('{sport}', parsed.sportName), 'err');
+    return { ok: false, code: 'notSwim', parsed };
+  }
+  if (!parsed.isSwim && parsed.ambiguous) {
+    // The file has distance and time but does not say which sport it was.
+    // Never guess: ask, and keep it out of the log until the swimmer says yes.
+    if (!confirm(t('imp.ask'))) {
+      importMsg(t('imp.cancelled'), 'err');
+      return { ok: false, code: 'cancelled', parsed };
+    }
+    parsed.isSwim = true;
+    parsed.sportName = 'swim';
+  }
+  if (!parsed.distanceM || parsed.distanceM <= 0) {
+    importMsg(t('imp.zero'), 'err');
+    return { ok: false, code: 'zero', parsed };
+  }
+  if (!parsed.startedOn) {
+    importMsg(t('imp.nodate'), 'err');
+    return { ok: false, code: 'nodate', parsed };
+  }
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) { importMsg(t('err.generic'), 'err'); return { ok: false, code: 'auth' }; }
+  const week = weekNoFromStart(parsed.startedOn);
+  const row = {
+    user_id: session.user.id,
+    provider: 'file',
+    provider_activity_id: parsed.hash,
+    sport_code: null,
+    sport_label: parsed.sportName,
+    started_on: parsed.startedOn,
+    distance_m: parsed.distanceM,
+    duration_s: parsed.durationS || null,
+    avg_hr: parsed.avgHr || null,
+    week_no: week,
+    raw: parsed.format + ' · ' + parsed.fileName
+  };
+  const { data, error } = await supabase.from('watch_activities')
+    .upsert(row, { onConflict: 'user_id,provider,provider_activity_id', ignoreDuplicates: true })
+    .select('id');
+  if (error) { importMsg(t('imp.err'), 'err'); return { ok: false, code: 'save', error }; }
+  const saved = Array.isArray(data) && data.length > 0;
+  if (saved) {
+    state.watchActs = [Object.assign({ id: data[0].id, provider: 'file' }, row), ...(state.watchActs || [])];
+    renderWatch();
+    importMsg(t('imp.ok')
+      .replace('{date}', parsed.startedOn)
+      .replace('{dist}', numFmt(parsed.distanceM))
+      .replace('{dur}', fmtDur(parsed.durationS))
+      .replace('{fmt}', parsed.format), 'ok');
+  } else {
+    importMsg(t('imp.dup'), 'ok');
+  }
+  return { ok: saved, parsed, duplicate: !saved };
+}
+function weekNoFromStart(startedOn) {
+  const start = (state.profile && state.profile.started_on) || todayISO();
+  const n = Math.floor(dayDiff(start, startedOn) / 7) + 1;
+  return n >= 1 && n <= 52 ? n : null;
+}
+function wireImport(){
+  const input = $('#importFile'), zone = $('#dropZone');
+  if (!input || !zone) return;
+  zone.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => { if (input.files && input.files[0]) importActivityFile(input.files[0]); input.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove('over'); }));
+  zone.addEventListener('drop', (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) importActivityFile(f);
+  });
 }
 
 /* ---------------- modal + board styles ---------------- */
@@ -1736,7 +2175,7 @@ function renderReport(){
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off]');
+  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file]');
   if (!el) return;
   const d = el.dataset;
   if (d.track) return chooseTrack(d.track);
@@ -1757,14 +2196,16 @@ document.addEventListener('click', (e) => {
   if (d.delVideo) return deleteVideo(d.delVideo);
   if (d.openVideo) return openVideo(d.openVideo);
   if (d.sendFeedback) return sendFeedback(d.sendFeedback);
+  if (d.dlFit) return downloadWorkoutFit(d.dlFit);
   if (d.saveResult) return saveResult(d.saveResult);
   if (d.report) return renderReport();
   if (d.print) return window.print();
   if (d.saveMeas) return saveMeasurement(Number(d.saveMeas));
   if (d.scrollMeas) { const c = $('#measCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  if (d.watchConnect) return watchConnect();
-  if (d.watchSync) return watchSync();
-  if ('watchOff' in d) return watchDisconnect();
+  if (d.watchConnect) return watchConnect(d.watchConnect);
+  if (d.watchFile) return scrollToImport();
+  if (d.watchSync) return watchSync(d.watchSync);
+  if (d.watchOff) return watchDisconnect(d.watchOff);
   if ('closeModal' in d) return closeModal();
 });
 document.addEventListener('submit', (e) => {
@@ -1815,6 +2256,7 @@ heroMotion();
     try { await loadAll(); await purgeExpired(); showApp(); }
     catch (err) { console.error(err); showAuth(); }
   } else showAuth();
+  fetch(FUNCS + '/watch/providers').then(r => r.json()).then(j => { state.providers = j || {}; if (state.view === 'watch') renderWatch(); }).catch(() => {});
   const wq = new URLSearchParams(location.search).get('watch');
   if (wq && state.session) {
     history.replaceState({}, '', location.pathname);

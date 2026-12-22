@@ -25,7 +25,7 @@ alter table public.watch_oauth_states enable row level security;
 create table if not exists public.watch_connections (
   id               bigserial primary key,
   user_id          uuid not null references auth.users(id) on delete cascade,
-  provider         text not null check (provider in ('coros','polar')),
+  provider         text not null check (provider in ('coros','whoop','polar','file')),
   region           text,
   client_id        text,
   provider_user_id text,
@@ -56,6 +56,7 @@ create table if not exists public.watch_activities (
   provider             text not null,
   provider_activity_id text not null,
   sport_code           int,
+  sport_label          text,
   started_on           date not null,
   distance_m           int,
   duration_s           int,
@@ -72,8 +73,15 @@ drop policy if exists watch_act_read_own on public.watch_activities;
 create policy watch_act_read_own on public.watch_activities
   for select to authenticated using (user_id = auth.uid());
 
+-- A swimmer may add rows that came from a file they imported themselves.
+-- Watch providers stay service-role only.
+drop policy if exists watch_act_insert_file on public.watch_activities;
+create policy watch_act_insert_file on public.watch_activities
+  for insert to authenticated
+  with check (user_id = auth.uid() and provider = 'file');
+
 revoke all on public.watch_activities from anon, authenticated;
-grant select (id, user_id, provider, provider_activity_id, sport_code, started_on,
+grant select (id, user_id, provider, provider_activity_id, sport_code, sport_label, started_on,
               distance_m, duration_s, avg_hr, week_no, created_at)
   on public.watch_activities to authenticated;
 

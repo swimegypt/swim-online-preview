@@ -1,28 +1,35 @@
-// SWIM EGYPT ONLINE — watch sync edge function (COROS first, Polar later)
+// SWIM EGYPT ONLINE — watch sync edge function
+//
+// Providers: COROS (self-service MCP OAuth) and WHOOP (OAuth 2.0, v2 API).
+// Both are free of vendor fees; each swimmer authorizes their own account.
 //
 // Routes (all under /functions/v1/watch):
-//   POST /start      { provider:'coros', region:'us'|'eu'|'cn' }  -> { url }
-//   GET  /callback   ?code=&state=                                -> 302 back to the app
-//   POST /sync                                                    -> { added, total }
-//   POST /disconnect                                              -> { ok }
-//
-// Free stack: no vendor fee, no company account. COROS is reached through its
-// self-service MCP OAuth server (dynamic client registration, PKCE), and each
-// swimmer authorizes their own account.
-import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+//   GET  /providers                 -> { coros: true, whoop: <configured?> }
+//   POST /start      { provider, region? } -> { url }
+//   GET  /callback   ?code=&state=          -> 302 back to the app
+//   POST /sync                              -> { added, found }
+//   POST /disconnect { provider }           -> { ok }
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const APP_URL = Deno.env.get("WATCH_APP_URL") ?? "https://swimegypt.github.io/swim-online-preview/app.html";
 const ALLOWED_ORIGIN = Deno.env.get("WATCH_ALLOWED_ORIGIN") ?? "https://swimegypt.github.io";
 
-const REGIONS: Record<string, string> = {
+const COROS_REGIONS: Record<string, string> = {
   us: "https://mcpus.coros.com", // United States and other regions (default)
   eu: "https://mcpeu.coros.com",
   cn: "https://mcpcn.coros.com",
 };
-const SCOPE = "openid mcp.tools offline_access";
+const COROS_SCOPE = "openid mcp.tools offline_access";
 const MCP_PROTOCOL = "2025-06-18";
+
+const WHOOP_AUTH = "https://api.prod.whoop.com/oauth/oauth2/auth";
+const WHOOP_TOKEN = "https://api.prod.whoop.com/oauth/oauth2/token";
+const WHOOP_API = "https://api.prod.whoop.com/developer/v2";
+const WHOOP_SCOPE = "read:workout read:profile offline";
+const WHOOP_ID = Deno.env.get("WHOOP_CLIENT_ID") ?? "";
+const WHOOP_SECRET = Deno.env.get("WHOOP_CLIENT_SECRET") ?? "";
 
 const cors = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
@@ -45,7 +52,7 @@ async function pkceChallenge(verifier: string): Promise<string> {
   return b64url(new Uint8Array(digest));
 }
 
-/* ---------------- MCP (JSON-RPC over streamable HTTP) ---------------- */
+/* ---------------- COROS: MCP over streamable HTTP ---------------- */
 
 type McpReply = { json: any; sessionId: string | null };
 
@@ -85,7 +92,6 @@ async function mcpCallTool(base: string, token: string, name: string, args: Reco
   });
   if (init.json?.error) throw new Error(`mcp init: ${init.json.error.message ?? "failed"}`);
   const session = init.sessionId;
-  // notification, no id, no reply expected
   await mcpPost(base, token, { jsonrpc: "2.0", method: "notifications/initialized" }, session);
   const out = await mcpPost(base, token, {
     jsonrpc: "2.0", id: 2, method: "tools/call", params: { name, arguments: args },
@@ -96,21 +102,12 @@ async function mcpCallTool(base: string, token: string, name: string, args: Reco
   return { text, raw: out.json };
 }
 
-/* ---------------- parsing COROS activity records ----------------
-   querySportRecords answers with a readable report, for example:
+/* ---------------- activity shape shared by both providers ---------------- */
 
-     Sport Records — 2026-09-19 to 2026-10-18 (1 records)
-
-     1. Sport(9807) — 2026-10-03
-        Duration: 2:12:38 | Distance: 12.03 km
-        Average Pace: 11:01 /km
-
-   The parser below reads that shape and keeps the raw text on every row, so a
-   change on COROS's side shows up as a row we can re-parse instead of lost data.
------------------------------------------------------------------ */
 export type WatchActivity = {
   provider_activity_id: string;
   sport_code: number | null;
+  sport_label: string | null;
   started_on: string;
   distance_m: number | null;
   duration_s: number | null;
@@ -118,6 +115,16 @@ export type WatchActivity = {
   raw: string;
 };
 
+/* COROS answers querySportRecords with a readable report, for example:
+
+     Sport Records — 2026-09-19 to 2026-10-18 (1 records)
+
+     1. Sport(9807) — 2026-10-03
+        Duration: 2:12:38 | Distance: 12.03 km
+        Average Pace: 11:01 /km
+
+   The parser reads that shape and the raw text is kept on every row, so a
+   change on COROS's side shows up as a row we can re-parse instead of lost data. */
 export function parseSportRecords(text: string): WatchActivity[] {
   const rows: WatchActivity[] = [];
   let cur: Partial<WatchActivity> | null = null;
@@ -126,6 +133,7 @@ export function parseSportRecords(text: string): WatchActivity[] {
     rows.push({
       provider_activity_id: `${cur.sport_code ?? 0}:${cur.started_on}:${cur.duration_s ?? 0}:${cur.distance_m ?? 0}`,
       sport_code: cur.sport_code ?? null,
+      sport_label: null,
       started_on: cur.started_on,
       distance_m: cur.distance_m ?? null,
       duration_s: cur.duration_s ?? null,
@@ -161,6 +169,29 @@ export function parseSportRecords(text: string): WatchActivity[] {
   return rows;
 }
 
+/* WHOOP answers with JSON: { records: [{ id, start, end, sport_name, score: { distance_meter, average_heart_rate } }] } */
+export function mapWhoopWorkouts(payload: any): WatchActivity[] {
+  const records = Array.isArray(payload?.records) ? payload.records : [];
+  const out: WatchActivity[] = [];
+  for (const w of records) {
+    if (!w?.id || !w?.start) continue;
+    const startMs = Date.parse(w.start);
+    const endMs = Date.parse(w.end);
+    const score = w.score ?? {};
+    out.push({
+      provider_activity_id: String(w.id),
+      sport_code: null,
+      sport_label: w.sport_name ? String(w.sport_name) : null,
+      started_on: String(w.start).slice(0, 10),
+      distance_m: Number.isFinite(Number(score.distance_meter)) ? Math.round(Number(score.distance_meter)) : null,
+      duration_s: Number.isFinite(startMs) && Number.isFinite(endMs) ? Math.round((endMs - startMs) / 1000) : null,
+      avg_hr: Number.isFinite(Number(score.average_heart_rate)) ? Math.round(Number(score.average_heart_rate)) : null,
+      raw: JSON.stringify(w).slice(0, 4000),
+    });
+  }
+  return out;
+}
+
 /* ---------------- helpers ---------------- */
 
 function weekNoFor(startedOn: string | null | undefined, date: string): number | null {
@@ -183,7 +214,7 @@ async function userFromRequest(req: Request, db: SupabaseClient) {
   return data.user;
 }
 
-async function clientIdFor(db: SupabaseClient, base: string, region: string): Promise<string> {
+async function corosClientId(db: SupabaseClient, base: string, region: string): Promise<string> {
   const fixed = Deno.env.get(`COROS_CLIENT_ID_${region.toUpperCase()}`);
   if (fixed) return fixed;
   const { data } = await db.from("watch_oauth_clients").select("client_id").eq("region", region).maybeSingle();
@@ -197,7 +228,7 @@ async function clientIdFor(db: SupabaseClient, base: string, region: string): Pr
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
       token_endpoint_auth_method: "none",
-      scope: SCOPE,
+      scope: COROS_SCOPE,
     }),
   });
   const body = await res.json().catch(() => null);
@@ -210,18 +241,36 @@ async function accessTokenFor(db: SupabaseClient, conn: any): Promise<string> {
   const exp = conn.token_expires_at ? Date.parse(conn.token_expires_at) : 0;
   if (conn.access_token && exp - Date.now() > 120_000) return conn.access_token;
   if (!conn.refresh_token) throw new Error("session expired, reconnect the watch");
-  const base = REGIONS[conn.region] ?? REGIONS.us;
-  const res = await fetch(`${base}/oauth2/token`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "refresh_token",
-      refresh_token: conn.refresh_token,
-      client_id: conn.client_id,
-    }),
-  });
-  const body = await res.json().catch(() => null);
-  if (!res.ok || !body?.access_token) throw new Error("refresh failed, reconnect the watch");
+
+  let body: any = null;
+  let ok = false;
+  if (conn.provider === "whoop") {
+    const res = await fetch(WHOOP_TOKEN, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        refresh_token: conn.refresh_token,
+        client_id: WHOOP_ID,
+        client_secret: WHOOP_SECRET,
+        scope: WHOOP_SCOPE,
+      }),
+    });
+    ok = res.ok; body = await res.json().catch(() => null);
+  } else {
+    const base = COROS_REGIONS[conn.region] ?? COROS_REGIONS.us;
+    const res = await fetch(`${base}/oauth2/token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        refresh_token: conn.refresh_token,
+        client_id: conn.client_id,
+      }),
+    });
+    ok = res.ok; body = await res.json().catch(() => null);
+  }
+  if (!ok || !body?.access_token) throw new Error("refresh failed, reconnect the watch");
   await db.from("watch_connections").update({
     access_token: body.access_token,
     refresh_token: body.refresh_token ?? conn.refresh_token,
@@ -231,23 +280,37 @@ async function accessTokenFor(db: SupabaseClient, conn: any): Promise<string> {
   return body.access_token as string;
 }
 
-async function syncConnection(db: SupabaseClient, conn: any, days = 30) {
-  const base = REGIONS[conn.region] ?? REGIONS.us;
-  const token = await accessTokenFor(db, conn);
+async function pullActivities(conn: any, token: string, days: number): Promise<WatchActivity[]> {
   const end = new Date();
   const start = new Date(end.getTime() - days * 86400000);
+  if (conn.provider === "whoop") {
+    const url = new URL(`${WHOOP_API}/activity/workout/list`);
+    url.searchParams.set("limit", "25");
+    url.searchParams.set("start", start.toISOString());
+    url.searchParams.set("end", end.toISOString());
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error(`whoop ${res.status}`);
+    return mapWhoopWorkouts(await res.json().catch(() => null));
+  }
+  const base = COROS_REGIONS[conn.region] ?? COROS_REGIONS.us;
   const { text } = await mcpCallTool(base, token, "querySportRecords", {
     startDate: yyyymmdd(start),
     endDate: yyyymmdd(end),
     limit: 100,
   });
-  const rows = parseSportRecords(text);
+  return parseSportRecords(text);
+}
+
+async function syncConnection(db: SupabaseClient, conn: any, days = 30) {
+  const token = await accessTokenFor(db, conn);
+  const rows = await pullActivities(conn, token, days);
   const { data: profile } = await db.from("profiles").select("started_on").eq("id", conn.user_id).maybeSingle();
   const payload = rows.map((r) => ({
     user_id: conn.user_id,
     provider: conn.provider,
     provider_activity_id: r.provider_activity_id,
     sport_code: r.sport_code,
+    sport_label: r.sport_label,
     started_on: r.started_on,
     distance_m: r.distance_m,
     duration_s: r.duration_s,
@@ -274,22 +337,42 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   const route = url.pathname.split("/").pop();
   const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+  const redirectUri = `${SUPABASE_URL}/functions/v1/watch/callback`;
 
   try {
+    if (route === "providers" && req.method === "GET") {
+      return json({ coros: true, whoop: Boolean(WHOOP_ID && WHOOP_SECRET) });
+    }
+
     if (route === "start" && req.method === "POST") {
       const user = await userFromRequest(req, db);
       if (!user) return json({ error: "sign in first" }, 401);
       const body = await req.json().catch(() => ({}));
-      const provider = body.provider === "polar" ? "polar" : "coros";
-      if (provider === "polar") return json({ error: "Polar is not switched on yet" }, 400);
-      const region = REGIONS[body.region] ? body.region : "us";
-      const base = REGIONS[region];
-      const clientId = await clientIdFor(db, base, region);
+      const provider = body.provider === "whoop" ? "whoop" : "coros";
       const state = randomToken(24);
       const verifier = randomToken(32);
-      const redirectUri = `${SUPABASE_URL}/functions/v1/watch/callback`;
+
+      if (provider === "whoop") {
+        if (!WHOOP_ID || !WHOOP_SECRET) return json({ error: "whoop is not switched on yet" }, 400);
+        const { error } = await db.from("watch_oauth_states").insert({
+          state, user_id: user.id, provider, region: "global", client_id: WHOOP_ID,
+          code_verifier: "", redirect_uri: redirectUri,
+        });
+        if (error) return json({ error: "could not start" }, 500);
+        const auth = new URL(WHOOP_AUTH);
+        auth.searchParams.set("client_id", WHOOP_ID);
+        auth.searchParams.set("redirect_uri", redirectUri);
+        auth.searchParams.set("response_type", "code");
+        auth.searchParams.set("scope", WHOOP_SCOPE);
+        auth.searchParams.set("state", state);
+        return json({ url: auth.toString() });
+      }
+
+      const region = COROS_REGIONS[body.region] ? body.region : "us";
+      const base = COROS_REGIONS[region];
+      const clientId = await corosClientId(db, base, region);
       const { error } = await db.from("watch_oauth_states").insert({
-        state, user_id: user.id, provider, region, client_id: clientId,
+        state, user_id: user.id, provider: "coros", region, client_id: clientId,
         code_verifier: verifier, redirect_uri: redirectUri,
       });
       if (error) return json({ error: "could not start" }, 500);
@@ -297,7 +380,7 @@ Deno.serve(async (req) => {
       authorize.searchParams.set("response_type", "code");
       authorize.searchParams.set("client_id", clientId);
       authorize.searchParams.set("redirect_uri", redirectUri);
-      authorize.searchParams.set("scope", SCOPE);
+      authorize.searchParams.set("scope", COROS_SCOPE);
       authorize.searchParams.set("state", state);
       authorize.searchParams.set("code_challenge", await pkceChallenge(verifier));
       authorize.searchParams.set("code_challenge_method", "S256");
@@ -313,20 +396,39 @@ Deno.serve(async (req) => {
       if (!row || row.used_at) return fail("state");
       if (Date.now() - Date.parse(row.created_at) > 600_000) return fail("expired");
       await db.from("watch_oauth_states").update({ used_at: new Date().toISOString() }).eq("state", state);
-      const base = REGIONS[row.region] ?? REGIONS.us;
-      const res = await fetch(`${base}/oauth2/token`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          grant_type: "authorization_code",
-          code,
-          redirect_uri: row.redirect_uri,
-          client_id: row.client_id,
-          code_verifier: row.code_verifier,
-        }),
-      });
-      const tok = await res.json().catch(() => null);
-      if (!res.ok || !tok?.access_token) return fail("token");
+
+      let tok: any = null;
+      let ok = false;
+      if (row.provider === "whoop") {
+        const res = await fetch(WHOOP_TOKEN, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: row.redirect_uri,
+            client_id: WHOOP_ID,
+            client_secret: WHOOP_SECRET,
+          }),
+        });
+        ok = res.ok; tok = await res.json().catch(() => null);
+      } else {
+        const base = COROS_REGIONS[row.region] ?? COROS_REGIONS.us;
+        const res = await fetch(`${base}/oauth2/token`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: row.redirect_uri,
+            client_id: row.client_id,
+            code_verifier: row.code_verifier,
+          }),
+        });
+        ok = res.ok; tok = await res.json().catch(() => null);
+      }
+      if (!ok || !tok?.access_token) return fail("token");
+
       const { data: conn, error } = await db.from("watch_connections").upsert({
         user_id: row.user_id,
         provider: row.provider,
@@ -335,7 +437,7 @@ Deno.serve(async (req) => {
         access_token: tok.access_token,
         refresh_token: tok.refresh_token ?? null,
         token_expires_at: tok.expires_in ? new Date(Date.now() + tok.expires_in * 1000).toISOString() : null,
-        scope: tok.scope ?? SCOPE,
+        scope: tok.scope ?? null,
         status: "connected",
         last_error: null,
       }, { onConflict: "user_id,provider" }).select().maybeSingle();
@@ -349,33 +451,52 @@ Deno.serve(async (req) => {
     if (route === "sync" && req.method === "POST") {
       const user = await userFromRequest(req, db);
       if (!user) return json({ error: "sign in first" }, 401);
-      const { data: conn } = await db.from("watch_connections")
-        .select("*").eq("user_id", user.id).eq("status", "connected").maybeSingle();
-      if (!conn) return json({ error: "no watch connected" }, 404);
-      try {
-        const out = await syncConnection(db, conn, 30);
-        return json(out);
-      } catch (e) {
-        await db.from("watch_connections").update({ last_error: String((e as Error).message).slice(0, 300) }).eq("id", conn.id);
-        return json({ error: String((e as Error).message) }, 502);
+      const body = await req.json().catch(() => ({}));
+      let q = db.from("watch_connections").select("*").eq("user_id", user.id).eq("status", "connected");
+      if (body.provider) q = q.eq("provider", body.provider);
+      const { data: conns } = await q;
+      if (!conns || !conns.length) return json({ error: "no watch connected" }, 404);
+      let added = 0, found = 0;
+      const errors: string[] = [];
+      for (const conn of conns) {
+        try {
+          const out = await syncConnection(db, conn, 30);
+          added += out.added; found += out.found;
+        } catch (e) {
+          const msg = String((e as Error).message).slice(0, 300);
+          errors.push(`${conn.provider}: ${msg}`);
+          await db.from("watch_connections").update({ last_error: msg }).eq("id", conn.id);
+        }
       }
+      return json({ added, found, errors }, errors.length && !found ? 502 : 200);
     }
 
     if (route === "disconnect" && req.method === "POST") {
       const user = await userFromRequest(req, db);
       if (!user) return json({ error: "sign in first" }, 401);
-      const { data: conn } = await db.from("watch_connections")
-        .select("*").eq("user_id", user.id).maybeSingle();
-      if (!conn) return json({ ok: true });
-      const base = REGIONS[conn.region] ?? REGIONS.us;
-      try {
-        await fetch(`${base}/oauth2/revoke`, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ token: conn.access_token, client_id: conn.client_id }),
-        });
-      } catch { /* revoking is best effort; local delete still happens */ }
-      await db.from("watch_connections").delete().eq("id", conn.id);
+      const body = await req.json().catch(() => ({}));
+      let q = db.from("watch_connections").select("*").eq("user_id", user.id);
+      if (body.provider) q = q.eq("provider", body.provider);
+      const { data: conns } = await q;
+      for (const conn of conns ?? []) {
+        try {
+          if (conn.provider === "whoop") {
+            await fetch(`${WHOOP_TOKEN.replace("/token", "/revoke")}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: new URLSearchParams({ token: conn.access_token, client_id: WHOOP_ID, client_secret: WHOOP_SECRET }),
+            });
+          } else {
+            const base = COROS_REGIONS[conn.region] ?? COROS_REGIONS.us;
+            await fetch(`${base}/oauth2/revoke`, {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: new URLSearchParams({ token: conn.access_token, client_id: conn.client_id }),
+            });
+          }
+        } catch { /* revoking is best effort; the local row still goes */ }
+        await db.from("watch_connections").delete().eq("id", conn.id);
+      }
       return json({ ok: true });
     }
 
