@@ -125,6 +125,8 @@ p{margin:0}
 @media (prefers-reduced-motion: reduce){
   .scene .caustic,.scene .rope,.scene .swimmer,.scene .weeks i{animation:none!important}
 }
+.scene.gsap-on .lane,.scene.gsap-on .weeks i,.scene.gsap-on .swimmer{animation:none!important}
+.scene.gsap-on .weeks i{transform:scaleY(1)}
 .film-slot .film-tag{
   position:absolute;inset:auto 12px 12px 12px;display:flex;align-items:center;gap:8px;
   font-size:12px;color:rgba(255,255,255,.82);background:rgba(7,26,47,.55);
@@ -458,6 +460,7 @@ main.shell-main{flex:1;padding:26px 0 90px}
 <div class="toast" id="toast"><div></div></div>
 <div id="boardRoot"></div>
 
+<script src="gsap.min.js" defer></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 
@@ -1664,7 +1667,47 @@ $('#avatar').addEventListener('click', async () => {
   if (confirm(t('auth.signout') + '?')) { await supabase.auth.signOut(); }
 });
 
-/* The hero is drawn with SVG and CSS, so there is no video file to load on a slow connection. */
+/* The hero is drawn in SVG, then GSAP choreographs it. If GSAP is missing or the
+   visitor asked for less motion, the CSS states stand on their own. */
+function heroMotion(){
+  const g = window.gsap;
+  const scene = document.querySelector('.scene');
+  if (!g || !scene) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lanes = scene.querySelectorAll('.lane');
+  const bars = scene.querySelectorAll('.weeks i');
+  const swimmer = scene.querySelector('.swimmer');
+  const hot = scene.querySelector('.lane.hot');
+  scene.classList.add('gsap-on');
+  if (reduce) { g.set(bars, { scaleY: 1 }); g.set(lanes, { strokeDashoffset: 0 }); return; }
+
+  const tl = g.timeline({ defaults: { ease: 'power2.out' } });
+  lanes.forEach((path, i) => {
+    let len = 600;
+    try { len = path.getTotalLength(); } catch (e) {}
+    g.set(path, { strokeDasharray: len, strokeDashoffset: len });
+    tl.to(path, { strokeDashoffset: 0, duration: 1.05 }, i * 0.1);
+  });
+  tl.from(bars, { scaleY: 0.05, duration: 0.7, stagger: 0.045, transformOrigin: 'bottom', ease: 'power2.out' }, 0.15);
+
+  if (swimmer && hot) {
+    let len = 640;
+    try { len = hot.getTotalLength(); } catch (e) {}
+    const glide = { p: 0 };
+    const place = () => {
+      try {
+        const pt = hot.getPointAtLength(glide.p * len);
+        g.set(swimmer, { x: pt.x - 120, y: pt.y - 150 });
+      } catch (e) {}
+    };
+    g.timeline({ repeat: -1, yoyo: true, defaults: { duration: 9, ease: 'sine.inOut' } })
+      .to(glide, { p: 1, onUpdate: place });
+    place();
+  }
+  const copy = document.querySelector('.auth-copy');
+  if (copy) g.from(copy.children, { y: 12, opacity: 0, duration: 0.6, stagger: 0.07, clearProps: 'all' }, 0.05);
+}
+heroMotion();
 
 /* ---------------- boot ---------------- */
 (async function boot(){
