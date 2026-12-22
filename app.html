@@ -104,6 +104,8 @@ p{margin:0}
   background:linear-gradient(120deg,#0D2E4E,#12395C);border:1px solid var(--line-soft);z-index:1;
 }
 .film-slot .film-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transform-origin:52% 50%;will-change:transform}
+.film-slot .film-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.film-slot.video-on .film-video{opacity:1}
 .film-slot .film-scrim{position:absolute;inset:0;background:
   linear-gradient(180deg,rgba(7,26,47,.10) 0%,rgba(7,26,47,.18) 45%,rgba(7,26,47,.72) 100%),
   radial-gradient(120% 90% at 8% 100%,rgba(7,26,47,.55),transparent 60%)}
@@ -367,6 +369,10 @@ main.shell-main{flex:1;padding:26px 0 90px}
           <img class="film-photo" id="filmPhoto" src="hero-desktop.webp" width="1440" height="810"
                alt="سبّاح في حارة تدريب داخل حمام سباحة" fetchpriority="high" decoding="async">
         </picture>
+        <video class="film-video" id="filmVideo" muted loop playsinline preload="none"
+               poster="poster.webp" aria-hidden="true" tabindex="-1">
+          <source src="hero-loop.mp4" type="video/mp4">
+        </video>
         <div class="film-scrim" aria-hidden="true"></div>
         <div class="weeks" aria-hidden="true">
           <i style="height:26%;animation-delay:.05s"></i><i style="height:40%;animation-delay:.1s"></i><i style="height:34%;animation-delay:.15s"></i><i style="height:52%;animation-delay:.2s"></i>
@@ -2245,6 +2251,27 @@ $('#avatar').addEventListener('click', async () => {
 
 /* The hero is drawn in SVG, then GSAP choreographs it. If GSAP is missing or the
    visitor asked for less motion, the CSS states stand on their own. */
+/* A six-second loop of a real session, only where it is free to load: not on a
+   phone, not on a metered or slow connection, and never against reduced motion.
+   Everything else keeps the still photo that is already on screen. */
+function heroVideo(){
+  const slot = document.querySelector('.film-slot');
+  const vid = document.getElementById('filmVideo');
+  if (!slot || !vid) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const conn = navigator.connection || {};
+  const slow = conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || '');
+  if (reduce || slow || innerWidth < 760) return;
+  vid.preload = 'auto';
+  const start = () => {
+    const play = vid.play();
+    if (play && play.then) play.then(() => slot.classList.add('video-on')).catch(() => {});
+    else slot.classList.add('video-on');
+  };
+  if (vid.readyState >= 3) start(); else vid.addEventListener('loadeddata', start, { once: true });
+  vid.addEventListener('error', () => slot.classList.remove('video-on'), { once: true });
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 }); else setTimeout(start, 1200);
+}
 function heroMotion(){
   const g = window.gsap;
   const scene = document.querySelector('.film-slot');
@@ -2265,6 +2292,7 @@ function heroMotion(){
   if (copy) g.from(copy.children, { y: 12, opacity: 0, duration: 0.6, stagger: 0.07, clearProps: 'all' }, 0.05);
 }
 heroMotion();
+heroVideo();
 
 /* ---------------- boot ---------------- */
 (async function boot(){
