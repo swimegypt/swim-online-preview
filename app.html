@@ -104,6 +104,10 @@ p{margin:0}
   background:linear-gradient(120deg,#0D2E4E,#12395C);border:1px solid var(--line-soft);z-index:1;
 }
 .film-slot .film-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transform-origin:52% 50%;will-change:transform}
+.vid-empty{position:relative;overflow:hidden;min-height:150px;display:grid;align-items:center}
+.vid-empty-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.vid-empty.video-on .vid-empty-bg{opacity:.22}
+.vid-empty-text{position:relative;z-index:1}
 .film-slot .film-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .film-slot.video-on .film-video{opacity:1}
 .film-slot .film-scrim{position:absolute;inset:0;background:
@@ -1473,7 +1477,10 @@ function renderVideos(){
     </form>
   </div>
   <div class="section-head reveal"><h2>${t('vid.upload')}</h2><span class="small muted">${state.videos.length}</span></div>
-  <div id="vidList">${state.videos.length ? state.videos.map(v => videoRow(v)).join('') : `<div class="card pad muted small reveal">${t('vid.empty')}</div>`}</div>
+  <div id="vidList">${state.videos.length ? state.videos.map(v => videoRow(v)).join('') : `<div class="card pad muted small reveal vid-empty">
+      <video class="vid-empty-bg" id="vidEmptyVideo" muted loop playsinline preload="none" poster="review-poster.webp" aria-hidden="true" tabindex="-1"><source src="review-loop.mp4" type="video/mp4"></video>
+      <div class="vid-empty-text">${t('vid.empty')}</div>
+    </div>`}</div>
   <div class="grid reveal" style="grid-template-columns:1fr 1fr;gap:14px;margin-top:18px">
     <div class="card pad">
       <b style="font-size:15px">${t('lib.title')}</b>
@@ -1490,6 +1497,7 @@ function renderVideos(){
     </div>
   </div>`;
   if ($('#vidSession')) $('#vidSession').value = `${cw}-1`;
+  reviewEmptyVideo();
 }
 function videoRow(v){
   const st = v.status === 'reviewed' ? 'reviewed' : (v.expires_at && new Date(v.expires_at) < new Date() ? 'expired' : 'submitted');
@@ -2404,6 +2412,18 @@ function heroVideo(){
   if (vid.readyState >= 3) start(); else vid.addEventListener('loadeddata', start, { once: true });
   vid.addEventListener('error', () => slot.classList.remove('video-on'), { once: true });
   if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 }); else setTimeout(start, 1200);
+}
+function reviewEmptyVideo(){
+  const box = document.querySelector('.vid-empty');
+  const vid = document.getElementById('vidEmptyVideo');
+  if (!box || !vid) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const conn = navigator.connection || {};
+  const slow = conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || '');
+  if (reduce || slow || innerWidth < 760) return;
+  vid.preload = 'auto';
+  const start = () => { const p = vid.play(); if (p && p.then) p.then(() => box.classList.add('video-on')).catch(() => {}); else box.classList.add('video-on'); };
+  if (vid.readyState >= 3) start(); else vid.addEventListener('loadeddata', start, { once: true });
 }
 function heroMotion(){
   const g = window.gsap;
