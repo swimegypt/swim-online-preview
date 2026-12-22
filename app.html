@@ -103,8 +103,11 @@ p{margin:0}
   position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;margin-top:26px;
   background:linear-gradient(120deg,#0D2E4E,#12395C);border:1px solid var(--line-soft);z-index:1;
 }
-.film-slot img{width:100%;height:100%;object-fit:cover;opacity:.55}
-.scene{position:absolute;inset:0;overflow:hidden}
+.film-slot .film-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transform-origin:52% 50%;will-change:transform}
+.film-slot .film-scrim{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(7,26,47,.10) 0%,rgba(7,26,47,.18) 45%,rgba(7,26,47,.72) 100%),
+  radial-gradient(120% 90% at 8% 100%,rgba(7,26,47,.55),transparent 60%)}
+.film-credit{color:rgba(255,255,255,.55);text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.35)}
 .scene .caustic{position:absolute;inset:-25% -15%;background:
   radial-gradient(55% 40% at 22% 32%,rgba(47,211,198,.30),transparent 70%),
   radial-gradient(45% 35% at 76% 20%,rgba(255,193,47,.22),transparent 72%),
@@ -118,15 +121,15 @@ p{margin:0}
 @keyframes creep{to{stroke-dashoffset:-140}}
 .scene .swimmer{fill:var(--amber);filter:drop-shadow(0 0 10px rgba(255,193,47,.55));animation:glide 11s cubic-bezier(.4,0,.6,1) infinite}
 @keyframes glide{0%{transform:translate(-14%,6px)}50%{transform:translate(52%,-4px)}100%{transform:translate(-14%,6px)}}
-.scene .weeks{position:absolute;inset:auto 14px 64px 14px;display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:40px;opacity:.9}
-.scene .weeks i{display:block;border-radius:2px 2px 0 0;background:linear-gradient(180deg,rgba(47,211,198,.95),rgba(31,179,167,.35));transform-origin:bottom;animation:grow .9s cubic-bezier(.22,.61,.36,1) both}
-.scene .weeks i:last-child{background:linear-gradient(180deg,var(--amber),rgba(240,168,0,.5))}
+.film-slot .weeks{position:absolute;inset:auto 14px 64px 14px;display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:40px;opacity:.9}
+.film-slot .weeks i{display:block;border-radius:2px 2px 0 0;background:linear-gradient(180deg,rgba(47,211,198,.95),rgba(31,179,167,.35));transform-origin:bottom;animation:grow .9s cubic-bezier(.22,.61,.36,1) both}
+.film-slot .weeks i:last-child{background:linear-gradient(180deg,var(--amber),rgba(240,168,0,.5))}
 @keyframes grow{from{transform:scaleY(.05)}}
 @media (prefers-reduced-motion: reduce){
-  .scene .caustic,.scene .rope,.scene .swimmer,.scene .weeks i{animation:none!important}
+  .scene .caustic,.scene .rope,.scene .swimmer,.film-slot .weeks i{animation:none!important}
 }
-.scene.gsap-on .lane,.scene.gsap-on .weeks i,.scene.gsap-on .swimmer{animation:none!important}
-.scene.gsap-on .weeks i{transform:scaleY(1)}
+.film-slot.gsap-on .weeks i{animation:none!important}
+.film-slot.gsap-on .weeks i{transform:scaleY(1)}
 .film-slot .film-tag{
   position:absolute;inset:auto 12px 12px 12px;display:flex;align-items:center;gap:8px;
   font-size:12px;color:rgba(255,255,255,.82);background:rgba(7,26,47,.55);
@@ -357,23 +360,18 @@ main.shell-main{flex:1;padding:26px 0 90px}
         <div class="auth-point"><span class="tick">✓</span><span data-i18n="auth.b3">A poolside timer that works on your phone, no watch needed</span></div>
       </div>
       <div class="film-slot" id="filmSlot">
-        <div class="scene" role="img" aria-label="Twelve week lane">
-          <div class="caustic"></div>
-          <svg viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true">
-            <path class="lane" d="M0 96 C160 80 480 112 640 92"></path>
-            <path class="lane hot" d="M0 150 C160 134 480 166 640 146"></path>
-            <path class="lane" d="M0 204 C160 188 480 220 640 200"></path>
-            <path class="rope" d="M0 123 C160 107 480 139 640 119"></path>
-            <path class="rope" d="M0 177 C160 161 480 193 640 173"></path>
-            <g class="swimmer"><ellipse cx="120" cy="150" rx="13" ry="6"></ellipse><circle cx="134" cy="147" r="4"></circle></g>
-          </svg>
-          <div class="weeks" aria-hidden="true">
-            <i style="height:26%;animation-delay:.05s"></i><i style="height:40%;animation-delay:.1s"></i><i style="height:34%;animation-delay:.15s"></i><i style="height:52%;animation-delay:.2s"></i>
-            <i style="height:46%;animation-delay:.25s"></i><i style="height:64%;animation-delay:.3s"></i><i style="height:58%;animation-delay:.35s"></i><i style="height:70%;animation-delay:.4s"></i>
-            <i style="height:62%;animation-delay:.45s"></i><i style="height:78%;animation-delay:.5s"></i><i style="height:72%;animation-delay:.55s"></i><i style="height:94%;animation-delay:.6s"></i>
-          </div>
+        <picture>
+          <source media="(max-width:640px)" srcset="hero-mobile.webp">
+          <img class="film-photo" id="filmPhoto" src="hero-desktop.webp" width="1440" height="810"
+               alt="سبّاح في حارة تدريب داخل حمام سباحة" fetchpriority="high" decoding="async">
+        </picture>
+        <div class="film-scrim" aria-hidden="true"></div>
+        <div class="weeks" aria-hidden="true">
+          <i style="height:26%;animation-delay:.05s"></i><i style="height:40%;animation-delay:.1s"></i><i style="height:34%;animation-delay:.15s"></i><i style="height:52%;animation-delay:.2s"></i>
+          <i style="height:46%;animation-delay:.25s"></i><i style="height:64%;animation-delay:.3s"></i><i style="height:58%;animation-delay:.35s"></i><i style="height:70%;animation-delay:.4s"></i>
+          <i style="height:62%;animation-delay:.45s"></i><i style="height:78%;animation-delay:.5s"></i><i style="height:72%;animation-delay:.55s"></i><i style="height:94%;animation-delay:.6s"></i>
         </div>
-        <div class="film-tag"><span class="dot" style="color:var(--aqua)"></span><span data-i18n="auth.film">Drawn in the browser, no stock footage</span></div>
+        <div class="film-tag"><span class="dot" style="color:var(--aqua)"></span><span data-i18n="auth.film">Real pool, real session</span><a class="film-credit" href="https://www.pexels.com/photo/a-person-swimming-on-the-pool-9030301/" target="_blank" rel="noopener" data-i18n="auth.credit">Photo: Kindel Media / Pexels</a></div>
       </div>
     </div>
   </div>
@@ -480,7 +478,8 @@ const DICT = {
     'auth.b1':'A 12-week plan with sets, distances and rest built in',
     'auth.b2':'Video review with written feedback from your coach',
     'auth.b3':'A poolside timer that works on your phone, no watch needed',
-    'auth.film':'Drawn in the browser, no stock footage',
+    'auth.film':'Real pool, real session',
+    'auth.credit':'Photo: Kindel Media / Pexels',
     'auth.free':'Free during launch',
     'auth.tabIn':'Sign in','auth.tabUp':'Create account',
     'auth.signinTitle':'Welcome back','auth.signinSub':"Sign in to see this week's sessions.",
@@ -550,7 +549,8 @@ const DICT = {
     'auth.b1':'خطة ١٢ أسبوع فيها المجموعات والمسافات والراحات جاهزة',
     'auth.b2':'تحليل فيديو برد مكتوب من مدربك',
     'auth.b3':'بوردة سباحة على الموبايل، من غير ساعة',
-    'auth.film':'مرسوم في المتصفح، بدون أي فيديو جاهز',
+    'auth.film':'حوض حقيقي وجلسة حقيقية',
+    'auth.credit':'الصورة: Kindel Media / Pexels',
     'auth.free':'مجاني في مرحلة الإطلاق',
     'auth.tabIn':'دخول','auth.tabUp':'حساب جديد',
     'auth.signinTitle':'أهلًا برجوعك','auth.signinSub':'ادخل تشوف جلسات الأسبوع.',
@@ -1671,38 +1671,19 @@ $('#avatar').addEventListener('click', async () => {
    visitor asked for less motion, the CSS states stand on their own. */
 function heroMotion(){
   const g = window.gsap;
-  const scene = document.querySelector('.scene');
+  const scene = document.querySelector('.film-slot');
   if (!g || !scene) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const lanes = scene.querySelectorAll('.lane');
   const bars = scene.querySelectorAll('.weeks i');
-  const swimmer = scene.querySelector('.swimmer');
-  const hot = scene.querySelector('.lane.hot');
+  const photo = scene.querySelector('.film-photo');
   scene.classList.add('gsap-on');
-  if (reduce) { g.set(bars, { scaleY: 1 }); g.set(lanes, { strokeDashoffset: 0 }); return; }
+  if (reduce) { g.set(bars, { scaleY: 1 }); g.set(photo, { scale: 1, y: 0 }); return; }
 
   const tl = g.timeline({ defaults: { ease: 'power2.out' } });
-  lanes.forEach((path, i) => {
-    let len = 600;
-    try { len = path.getTotalLength(); } catch (e) {}
-    g.set(path, { strokeDasharray: len, strokeDashoffset: len });
-    tl.to(path, { strokeDashoffset: 0, duration: 1.05 }, i * 0.1);
-  });
   tl.from(bars, { scaleY: 0.05, duration: 0.7, stagger: 0.045, transformOrigin: 'bottom', ease: 'power2.out' }, 0.15);
-
-  if (swimmer && hot) {
-    let len = 640;
-    try { len = hot.getTotalLength(); } catch (e) {}
-    const glide = { p: 0 };
-    const place = () => {
-      try {
-        const pt = hot.getPointAtLength(glide.p * len);
-        g.set(swimmer, { x: pt.x - 120, y: pt.y - 150 });
-      } catch (e) {}
-    };
-    g.timeline({ repeat: -1, yoyo: true, defaults: { duration: 9, ease: 'sine.inOut' } })
-      .to(glide, { p: 1, onUpdate: place });
-    place();
+  if (photo) {
+    tl.from(photo, { scale: 1.08, y: 10, duration: 1.4, ease: 'power3.out' }, 0);
+    g.to(photo, { scale: 1.045, duration: 16, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.4 });
   }
   const copy = document.querySelector('.auth-copy');
   if (copy) g.from(copy.children, { y: 12, opacity: 0, duration: 0.6, stagger: 0.07, clearProps: 'all' }, 0.05);
