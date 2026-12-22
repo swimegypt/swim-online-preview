@@ -192,8 +192,8 @@ main.shell-main{flex:1;padding:26px 0 90px}
 .ring{width:150px;height:150px;margin-inline:auto;position:relative}
 .ring svg{transform:rotate(-90deg)}
 .ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.ring .val b{font-size:26px;letter-spacing:-.03em}
-.ring .val span{font-size:10.5px;color:rgba(255,255,255,.65);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.ring .val b{display:block;font-size:26px;letter-spacing:-.03em;line-height:1.1}
+.ring .val span{display:block;margin-top:4px;font-size:10px;color:rgba(255,255,255,.65);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:34px 0 14px}
 .section-head h2{font-size:20px}
 .session-card{
@@ -434,7 +434,7 @@ const DICT = {
     'auth.name':'Full name','auth.email':'Email','auth.pass':'Password',
     'auth.signinCta':'Sign in','auth.signupCta':'Create account',
     'auth.noteIn':'Your session stays signed in on this device.',
-    'auth.noteUp':'At least 8 characters. No email confirmation needed right now.',
+    'auth.noteUp':'At least 8 characters.',
     'auth.signout':'Sign out',
     'err.generic':'Something went wrong. Try again.','err.creds':'Email or password is wrong.',
     'err.email':'That email is not valid.','err.short':'Password must be at least 8 characters.',
@@ -488,7 +488,7 @@ const DICT = {
     'auth.name':'الاسم','auth.email':'الإيميل','auth.pass':'كلمة السر',
     'auth.signinCta':'دخول','auth.signupCta':'إنشاء الحساب',
     'auth.noteIn':'الجلسة بتفضل مفتوحة على الجهاز ده.',
-    'auth.noteUp':'٨ حروف على الأقل. مفيش تأكيد إيميل دلوقتي.',
+    'auth.noteUp':'٨ حروف على الأقل.',
     'auth.signout':'خروج',
     'err.generic':'حصلت مشكلة. جرّب تاني.','err.creds':'الإيميل أو كلمة السر غلط.',
     'err.email':'الإيميل مش صحيح.','err.short':'كلمة السر ٨ حروف على الأقل.',
@@ -597,7 +597,7 @@ async function doAuth(e){
     }
   } catch (err) {
     const m = String(err && err.message || '');
-    msg(/already|exists/i.test(m) ? t('err.taken') : /credentials|invalid/i.test(m) ? t('err.creds') : t('err.generic'));
+    msg(/already|exists/i.test(m) ? t('err.taken') : /Invalid login credentials/i.test(m) ? t('err.creds') : /email/i.test(m) && /invalid/i.test(m) ? t('err.email') : /rate limit/i.test(m) ? (state.lang==='ar'?'السيرفر رافض التسجيل دلوقتي. جرّب تاني بعد شوية.':'Sign-up is rate limited right now. Try again shortly.') : t('err.generic') + (m ? ' (' + m.slice(0,80) + ')' : ''));
     btn.disabled = false;
   }
 }
