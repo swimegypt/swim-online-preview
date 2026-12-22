@@ -49,8 +49,8 @@ h1 em{font-style:normal;color:var(--amber)}
 
 /* the 12-week lane strip: the identity element */
 .strip{margin-top:56px;display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end}
-.strip div{height:56px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
-.strip div::after{content:"";position:absolute;inset:auto 0 0 0;height:0;background:linear-gradient(180deg,var(--aqua),var(--aqua-2));animation:fill 1.2s var(--ease) forwards}
+.strip div{height:64px;border-radius:3px;background:transparent;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.18)}
+.strip div::after{content:"";position:absolute;inset:auto 0 0 0;height:0;border-radius:3px 3px 0 0;background:linear-gradient(180deg,rgba(47,211,198,.95),rgba(31,179,167,.55));animation:fill 1.2s var(--ease) forwards}
 .strip div:nth-child(1)::after{height:26%;animation-delay:.1s}
 .strip div:nth-child(2)::after{height:40%;animation-delay:.18s}
 .strip div:nth-child(3)::after{height:58%;animation-delay:.26s}
@@ -64,7 +64,7 @@ h1 em{font-style:normal;color:var(--amber)}
 .strip div:nth-child(11)::after{height:74%;animation-delay:.9s}
 .strip div:nth-child(12)::after{height:92%;animation-delay:.98s;background:linear-gradient(180deg,var(--amber),#F0A800)}
 @keyframes fill{from{height:0}}
-.strip-cap{display:flex;justify-content:space-between;margin-top:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.strip-cap{display:flex;justify-content:space-between;margin-top:12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 
 /* ---------- SCENE 2: the first dashboard screen ---------- */
 .screen{background:#F7F4EC;color:var(--ink);padding:56px 0 72px}
