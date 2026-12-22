@@ -800,7 +800,7 @@ function chartSVG(){
   const bars = data.map((d, i) => {
     const bh = Math.round((d.m / max) * (h - 26)), x = i * (bw + gap) + 6;
     return `<g><rect x="${x}" y="${h - 20 - bh}" width="${bw}" height="${bh}" rx="6" fill="${d.m ? 'url(#bg1)' : 'rgba(10,37,64,.08)'}"></rect>
-      <text x="${x + bw/2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#5B7086">W${d.w}</text></g>`;
+      <text x="${x + bw/2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#5B7086">${state.lang === 'ar' ? 'أ' : 'W'}${numFmt(d.w)}</text></g>`;
   }).join('');
   return `<svg viewBox="0 0 ${weeksN*(bw+gap)+12} ${h}" width="100%" height="${h}" role="img" aria-label="Metres per week">
     <defs><linearGradient id="bg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2FD3C6"/><stop offset="1" stop-color="#FFC12F"/></linearGradient></defs>${bars}</svg>`;
@@ -963,7 +963,7 @@ function countUp(el, to, suffix=''){
   if (!el) return; const dur = 900, t0 = performance.now();
   const step = (now) => {
     const p = Math.min(1, (now - t0)/dur), v = Math.round(to * (1 - Math.pow(1-p, 3)));
-    el.textContent = v + suffix; if (p < 1) requestAnimationFrame(step);
+    el.textContent = numFmt(v) + suffix; if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
@@ -1007,7 +1007,7 @@ function renderDashboard(){
     <div class="hero-grid">
       <div>
         <div class="row" style="gap:8px;flex-wrap:wrap">
-          <span class="chip amber">${t('dash.week')} ${cw} ${t('dash.of')} 12</span>
+          <span class="chip amber">${t('dash.week')} ${numFmt(cw)} ${t('dash.of')} ${numFmt(12)}</span>
           <span class="chip grey" style="background:rgba(255,255,255,.1);color:#fff">${esc(pick(state.plan.level))}</span>
         </div>
         <h1 style="margin-top:14px">${esc(pick(state.plan.title))}</h1>
@@ -1015,7 +1015,7 @@ function renderDashboard(){
         <div class="hero-stats">
           <div class="hero-stat"><b id="statDone">0</b><span>${t('dash.sessionsDone')}</span></div>
           <div class="hero-stat"><b id="statMeters">0</b><span>${t('dash.meters')}</span></div>
-          <div class="hero-stat"><b>${12 - cw + 1}</b><span>${t('dash.week')}</span></div>
+          <div class="hero-stat"><b>${numFmt(12 - cw + 1)}</b><span>${t('dash.week')}</span></div>
         </div>
         <div class="row" style="margin-top:18px;gap:10px;flex-wrap:wrap">
           <button class="btn" data-nav-go="plan">${t('dash.openPlan')}</button>
@@ -1031,8 +1031,8 @@ function renderDashboard(){
         <button class="btn ghost sm" data-report="1">${t('prog.report')}</button></div>
       <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">
         <div><div class="small muted">${t('prog.best')}</div><b style="font-size:18px">${fmtPace(bestPace())}</b></div>
-        <div><div class="small muted">${t('prog.total')}</div><b style="font-size:18px">${totalMetres()} ${t('plan.m')}</b></div>
-        <div><div class="small muted">${t('prog.logged')}</div><b style="font-size:18px">${state.results.length}</b></div>
+        <div><div class="small muted">${t('prog.total')}</div><b style="font-size:18px">${numFmt(totalMetres())} ${t('plan.m')}</b></div>
+        <div><div class="small muted">${t('prog.logged')}</div><b style="font-size:18px">${numFmt(state.results.length)}</b></div>
       </div>
       <div style="margin-top:14px">${chartSVG()}</div>
     </div>
