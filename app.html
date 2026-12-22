@@ -1593,7 +1593,7 @@ function renderWatch(){
     <div class="small muted" style="margin-top:10px"><b>${t('watch.free')}</b> — ${t('watch.freeNote')}</div></div>
   ${coros ? watchConnectedCard(WATCH_PROVIDERS[0], coros) : watchConnectCard(WATCH_PROVIDERS[0])}
   ${watchWhoopCard()}
-  ${conns.length ? `<div class="card pad reveal" style="margin-top:14px">${rows || `<div class="small muted">${t('watch.none')}</div>`}</div>` : ''}
+  ${(conns.length || acts.length) ? `<div class="card pad reveal" style="margin-top:14px">${rows || `<div class="small muted">${t('watch.none')}</div>`}</div>` : ''}
   <div class="card pad reveal" style="margin-top:14px">
     <b>${t('imp.title')}</b>
     <div class="small muted" style="margin-top:6px">${t('imp.lead')}</div>
