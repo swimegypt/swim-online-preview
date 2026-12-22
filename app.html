@@ -1048,13 +1048,35 @@ function render(){
   if (state.view === 'coach') renderCoach();
   observeReveals();
 }
+let _revIO = null, _revMO = null;
+function revealIO(){
+  if (_revIO) return _revIO;
+  _revIO = new IntersectionObserver((entries) => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); _revIO.unobserve(en.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: .02 });
+  return _revIO;
+}
+/* Cards re-rendered after first paint (a saved import, a new measurement) have
+   to become visible too; otherwise the view sits at opacity 0 and looks blank. */
 function observeReveals(){
   const els = $$('.reveal:not(.in)');
   if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+  const io = revealIO();
   els.forEach(e => io.observe(e));
+  clearTimeout(observeReveals._t);
+  observeReveals._t = setTimeout(() => {
+    $$('.reveal:not(.in)').forEach(e => {
+      const r = e.getBoundingClientRect();
+      if (r.height > 0 && r.top < innerHeight && r.bottom > 0) e.classList.add('in');
+    });
+  }, 600);
+  if (!_revMO && 'MutationObserver' in window) {
+    _revMO = new MutationObserver(() => {
+      clearTimeout(observeReveals._m);
+      observeReveals._m = setTimeout(observeReveals, 60);
+    });
+    _revMO.observe(document.body, { childList: true, subtree: true });
+  }
 }
 function countUp(el, to, suffix=''){
   if (!el) return; const dur = 900, t0 = performance.now();
@@ -1917,6 +1939,7 @@ async function importActivityFile(file) {
   if (saved) {
     state.watchActs = [Object.assign({ id: data[0].id, provider: 'file' }, row), ...(state.watchActs || [])];
     renderWatch();
+    observeReveals();
     importMsg(t('imp.ok')
       .replace('{date}', parsed.startedOn)
       .replace('{dist}', numFmt(parsed.distanceM))
