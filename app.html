@@ -319,8 +319,8 @@ main.shell-main{flex:1;padding:26px 0 90px}
         <div class="auth-point"><span class="tick">✓</span><span data-i18n="auth.b3">A poolside timer that works on your phone, no watch needed</span></div>
       </div>
       <div class="film-slot" id="filmSlot">
-        <img src="hero.webp" alt="" loading="lazy" decoding="async">
-        <div class="film-tag"><span class="dot" style="color:var(--amber)"></span><span data-i18n="auth.film">Academy film — being filmed</span></div>
+        <video id="heroFilm" poster="hero-film.jpg" muted loop playsinline preload="none" aria-label="Swimming footage placeholder"></video>
+        <div class="film-tag"><span class="dot" style="color:var(--amber)"></span><span data-i18n="auth.film">Placeholder footage — academy film coming</span></div>
       </div>
     </div>
   </div>
@@ -625,7 +625,7 @@ function weekAdjustment(w){ return state.adjustments.filter(a => a.week_no === w
 
 async function loadAll(){
   const uid = state.session.user.id;
-  const [{ data: prof }, { data: logs }, { data: vids }, { data: adj }, planRes] = await Promise.all([
+  const [{ data: prof, error: profErr }, { data: logs }, { data: vids }, { data: adj }, planRes] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
     supabase.from('session_logs').select('*').eq('user_id', uid),
     supabase.from('video_requests').select('*').eq('user_id', uid).order('submitted_at', { ascending: false }),
@@ -635,7 +635,12 @@ async function loadAll(){
   state.plan = planRes;
   if (!prof) {
     const meta = state.session.user.user_metadata || {};
-    const { data } = await supabase.from('profiles').insert({ id: uid, full_name: meta.full_name || '', email: state.session.user.email }).select().maybeSingle();
+    const { data, error } = await supabase.from('profiles').insert({ id: uid, full_name: meta.full_name || '', email: state.session.user.email }).select().maybeSingle();
+    if (!data && error) {
+      // account no longer exists (deleted) while the token is still cached: drop the session
+      await supabase.auth.signOut();
+      throw new Error('session-invalid');
+    }
     state.profile = data || { id: uid, full_name: meta.full_name || '', email: state.session.user.email, started_on: todayISO(), plan_slug: 'freestyle-foundation-12w', is_coach: false };
   } else state.profile = prof;
   state.logs = logs || []; state.videos = vids || []; state.adjustments = adj || [];
@@ -1222,6 +1227,17 @@ $('#langBtnAuth').addEventListener('click', () => { state.lang = state.lang === 
 $('#avatar').addEventListener('click', async () => {
   if (confirm(t('auth.signout') + '?')) { await supabase.auth.signOut(); }
 });
+
+/* ---------------- hero film (lazy, placeholder) ---------------- */
+(function heroFilm(){
+  const v = document.getElementById('heroFilm'); if (!v) return;
+  const src = 'hero-film.mp4';
+  const start = () => { if (!v.src) { v.src = src; } v.play().catch(()=>{}); };
+  if (!('IntersectionObserver' in window)) return start();
+  const io = new IntersectionObserver((es) => { es.forEach(e => { if (e.isIntersecting) { start(); io.disconnect(); } }); }, { threshold: .25 });
+  io.observe(v);
+  v.addEventListener('click', () => { if (v.paused) v.play().catch(()=>{}); else v.pause(); });
+})();
 
 /* ---------------- boot ---------------- */
 (async function boot(){
