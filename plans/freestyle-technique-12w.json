@@ -1,0 +1,4636 @@
+{
+ "slug": "freestyle-technique-12w",
+ "version": 2,
+ "updated": "2026-12-22",
+ "title": {
+  "en": "Freestyle Technique: Cleaner, Longer, Faster",
+  "ar": "تقنية الزحف: أنظف وأطول وأسرع"
+ },
+ "subtitle": {
+  "en": "12 weeks, 3 sessions a week, for swimmers who can already swim 100-200 m. Every set is dosed against your own 400 m and 200 m times, with a re-test every 4 weeks.",
+  "ar": "١٢ أسبوعًا، ٣ جلسات أسبوعيًا، لمن يستطيع السباحة ١٠٠-٢٠٠ متر بالفعل. كل مجموعة محسوبة على زمنك في ٤٠٠ متر و٢٠٠ متر، مع إعادة قياس كل ٤ أسابيع."
+ },
+ "level": {
+  "en": "Can swim 100-200 m continuously; wants a cleaner, faster stroke",
+  "ar": "يسبح ١٠٠-٢٠٠ متر متواصلة؛ ويريد ضربة أنظف وأسرع"
+ },
+ "weeks": 12,
+ "sessions_per_week": 3,
+ "session_minutes": {
+  "en": "50-60 minutes",
+  "ar": "٥٠-٦٠ دقيقة"
+ },
+ "pool": {
+  "en": "25 m pool, full depth",
+  "ar": "حوض ٢٥ مترًا، عمق كامل"
+ },
+ "equipment": {
+  "en": [
+   "Kickboard",
+   "Pull buoy",
+   "Fins (optional)",
+   "Small hand paddles (optional)",
+   "Goggles"
+  ],
+  "ar": [
+   "بورد رفس",
+   "بوي سحب",
+   "زعانف (اختياري)",
+   "مجاديف صغيرة (اختياري)",
+   "نضارة سباحة"
+  ]
+ },
+ "intensity": [
+  {
+   "code": "E",
+   "name": {
+    "en": "Easy",
+    "ar": "سهل"
+   },
+   "anchor": {
+    "en": "RPE 3-4/10, conversational. Recovery and technique work.",
+    "ar": "جهد ٣-٤ من ١٠، تستطيع التحدث. للراحة والتقنية."
+   }
+  },
+  {
+   "code": "S",
+   "name": {
+    "en": "Steady",
+    "ar": "ثابت"
+   },
+   "anchor": {
+    "en": "RPE 5-6/10, about your CSS plus 5-10 s per 100 m. Aerobic base.",
+    "ar": "جهد ٥-٦ من ١٠، حوالي سرعتك الحرجة + ٥-١٠ ثوانٍ لكل ١٠٠ متر."
+   }
+  },
+  {
+   "code": "T",
+   "name": {
+    "en": "Threshold",
+    "ar": "حد فاصل"
+   },
+   "anchor": {
+    "en": "RPE 7-8/10, at your own CSS from the 400/200 test.",
+    "ar": "جهد ٧-٨ من ١٠، على سرعتك الحرجة المحسوبة من اختبار ٤٠٠/٢٠٠ متر."
+   }
+  },
+  {
+   "code": "R",
+   "name": {
+    "en": "Race pace",
+    "ar": "سرعة السباق"
+   },
+   "anchor": {
+    "en": "RPE 9/10, the pace of your target 100 m. Short repeats, full recovery.",
+    "ar": "جهد ٩ من ١٠، سرعة الـ١٠٠ متر المستهدفة. تكرارات قصيرة وراحة كاملة."
+   }
+  }
+ ],
+ "phases": [
+  {
+   "no": 1,
+   "weeks": [
+    1,
+    4
+   ],
+   "title": {
+    "en": "Line, catch and distance per stroke",
+    "ar": "الخط والمسكة ومسافة السحبة"
+   },
+   "focus": {
+    "en": "A quiet head, a long body, a catch that holds water, and a stroke count you can repeat.",
+    "ar": "رأس هادئ، جسم طويل، مسكة تمسك الماء، وعدد تبديلات يتكرر."
+   }
+  },
+  {
+   "no": 2,
+   "weeks": [
+    5,
+    8
+   ],
+   "title": {
+    "en": "Rhythm and threshold",
+    "ar": "الإيقاع والحد الفاصل"
+   },
+   "focus": {
+    "en": "Rotation into the pull, kick timing, CSS intervals, and the first real aerobic block.",
+    "ar": "دوران داخل السحب، توقيت الرفس، مجموعات السرعة الحرجة، وأول بلوك هوائي حقيقي."
+   }
+  },
+  {
+   "no": 3,
+   "weeks": [
+    9,
+    12
+   ],
+   "title": {
+    "en": "Speed, control and the test",
+    "ar": "السرعة والتحكم والاختبار"
+   },
+   "focus": {
+    "en": "Race-pace touches, turns, pace control, and a measured 100 m and 400 m.",
+    "ar": "لمسات سرعة السباق، اللفات، التحكم في الإيقاع، و١٠٠ و٤٠٠ متر بالقياس."
+   }
+  }
+ ],
+ "baseline": {
+  "tests": [
+   {
+    "name": {
+     "en": "400 m time trial",
+     "ar": "اختبار ٤٠٠ متر"
+    },
+    "how": {
+     "en": "Swim 400 m at a pace you can hold, not all out. Record the time.",
+     "ar": "اسبح ٤٠٠ متر بسرعة تستطيع الحفاظ عليها، لا بأقصى جهد. سجّل الزمن."
+    }
+   },
+   {
+    "name": {
+     "en": "200 m time trial",
+     "ar": "اختبار ٢٠٠ متر"
+    },
+    "how": {
+     "en": "After 5 minutes easy, swim 200 m at the same sustainable effort.",
+     "ar": "بعد ٥ دقائق سهلة، اسبح ٢٠٠ متر بنفس الجهد."
+    }
+   },
+   {
+    "name": {
+     "en": "Critical swim speed (CSS)",
+     "ar": "السرعة الحرجة"
+    },
+    "how": {
+     "en": "CSS per 100 m = your 200 m pace plus (400 m time - 200 m time) / 2. Any CSS calculator does this from the two times.",
+     "ar": "السرعة الحرجة لكل ١٠٠ متر = سرعة الـ٢٠٠ + (زمن ٤٠٠ - زمن ٢٠٠) ÷ ٢. أي حاسبة CSS تحسبها من الزمنين."
+    }
+   },
+   {
+    "name": {
+     "en": "Stroke count per 25 m",
+     "ar": "عدد التبديلات لكل ٢٥ متر"
+    },
+    "how": {
+     "en": "Count strokes on one length at easy pace, three times, and take the middle number.",
+     "ar": "عدّ التبديلات في طول واحد بجهد سهل، ثلاث مرات، وخذ الرقم الأوسط."
+    }
+   },
+   {
+    "name": {
+     "en": "Breaths per 25 m",
+     "ar": "عدد الأنفاس لكل ٢٥ متر"
+    },
+    "how": {
+     "en": "Count your breaths on the same length.",
+     "ar": "عدّ أنفاسك في نفس الطول."
+    }
+   }
+  ],
+  "retest_weeks": [
+   4,
+   8,
+   12
+  ],
+  "note": {
+   "en": "Week 1 gives you the numbers. Weeks 4, 8 and 12 repeat them. Every set is written as a pace relative to those numbers, so the plan stays yours as you improve.",
+   "ar": "الأسبوع ١ يعطيك الأرقام. الأسابيع ٤ و٨ و١٢ تعيدها. كل مجموعة مكتوبة كسرعة نسبة إلى أرقامك، فتبقى خطتك أنت مع تحسنك."
+  }
+ },
+ "evidence": [
+  {
+   "title": "Piatrikova et al., Int J Sports Physiol Perform 2020 (PMID 31991399)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31991399/",
+   "finding": {
+    "en": "Interval training prescribed from critical speed and critical stroke rate improved performance in trained swimmers even with a 25% lower training volume. Every threshold set here is dosed from your own CSS.",
+    "ar": "التدريب الفتري المحسوب على السرعة الحرجة ومعدل التبدلات الحرجة حسّن الأداء لدى سباحين مدربين حتى مع خفض حجم التدريب ٢٥٪. كل مجموعات الحد الفاصل هنا محسوبة من سرعتك الحرجة."
+   }
+  },
+  {
+   "title": "Jin et al., J Sci Med Sport 2026: HIIT in competitive swimmers",
+   "url": "https://www.jsams.org/article/S1440-2440(26)00089-7/abstract",
+   "finding": {
+    "en": "HIIT improved VO2max (SMD 0.86) and performance (SMD 0.52); interventions of 8 weeks or more worked better than shorter ones. That is why weeks 5-11 hold one quality session a week.",
+    "ar": "التدريب عالي الشدة حسّن VO2max (فرق معياري ٠٫٨٦) والأداء (٠٫٥٢)، والبرامج ٨ أسابيع أو أكثر كانت أفضل. لذلك الأسابيع ٥-١١ تحتوي جلسة جودة واحدة أسبوعيًا."
+   }
+  },
+  {
+   "title": "Frontiers in Physiology 2025, network meta-analysis (36 trials, 844 swimmers)",
+   "url": "https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1636595/full",
+   "finding": {
+    "en": "Combined water and dry-land training ranked highest, and water plus dry-land resistance training was best for 50-100 m and stroke metrics. Hence two dry-land blocks a week.",
+    "ar": "التدريب المائي مع الخارجي حصل على أعلى ترتيب، والتدريب المائي مع المقاومة كان الأفضل لمسافات ٥٠-١٠٠ متر ومؤشرات الضربة. لذلك جزآن خارج الماء أسبوعيًا."
+   }
+  },
+  {
+   "title": "Kwok et al., J Sports Sci Med 2021: strength and conditioning for front crawl",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8488830/",
+   "finding": {
+    "en": "Strength, core and plyometric training improved front crawl sprint performance and stroke mechanics. The dry-land work here targets those qualities.",
+    "ar": "تدريب القوة والوسط والوثب حسّن أداء الزحف وميكانيكا الضربة. العمل خارج الماء هنا يستهدف هذه الصفات."
+   }
+  },
+  {
+   "title": "ASCA physiology guide: progression principle",
+   "url": "https://www.scribd.com/document/801840326/Level-3-FINAL-MANUAL",
+   "finding": {
+    "en": "Weekly volume should not rise more than 15-20%, and hard work must be paired with easier weeks. Weeks 4 and 8 are lighter by design.",
+    "ar": "الحجم الأسبوعي لا يزيد أكثر من ١٥-٢٠٪، والعمل الشاق يجب أن يقابله أسبوع أسهل. الأسبوعان ٤ و٨ أخفّان بالتصميم."
+   }
+  },
+  {
+   "title": "Swim England Learn to Swim, Stages 5-7 outcomes",
+   "url": "https://www.swimming.org/learntoswim/swim-england-learn-to-swim-awards-1-7/",
+   "finding": {
+    "en": "Technique is judged against expected standards for each stroke, and distance builds from 10 m to 100 m. That is why the gates here use stroke count and pace, not distance alone.",
+    "ar": "التقنية تُقاس على معايير لكل أسلوب، والمسافة تتصاعد من ١٠ إلى ١٠٠ متر. لذلك معايير الانتقال هنا تستخدم عدد التبديلات والسرعة، لا المسافة وحدها."
+   }
+  }
+ ],
+ "claim_note": {
+  "en": "Built on published training research and measured against your own tests every 4 weeks. No result is guaranteed: progress depends on attendance, sleep and consistency.",
+  "ar": "مبني على أبحاث تدريب منشورة ومقاس على اختباراتك كل ٤ أسابيع. لا يوجد وعد بنتيجة مضمونة: التقدم يعتمد على الانتظام والنوم والالتزام."
+ },
+ "weeks_list": [
+  {
+   "no": 1,
+   "phase": 1,
+   "focus": {
+    "en": "Baseline and body line",
+    "ar": "خط الأساس وخط الجسم"
+   },
+   "objectives": {
+    "en": [
+     "Record 400 m, 200 m, 100 m and your stroke count",
+     "Swim 6 x 50 m with the same stroke count (±1)",
+     "Compute your CSS from the two time trials"
+    ],
+    "ar": [
+     "تسجل ٤٠٠ و٢٠٠ و١٠٠ متر وعدد التبديلات",
+     "تسبح ٦ × ٥٠ متر بنفس عدد التبديلات (±١)",
+     "تحسب سرعتك الحرجة من الاختبارين"
+    ]
+   },
+   "gate": {
+    "en": "400 m and 200 m times recorded and CSS worked out, 6 x 50 m easy with the same stroke count (±1), and the 100 m time written down.",
+    "ar": "زمن ٤٠٠ و٢٠٠ متر مسجل والسرعة الحرجة محسوبة، ٦ × ٥٠ متر سهلة بنفس عدد التبديلات (±١)، وزمن ١٠٠ متر مكتوب."
+   },
+   "dryland": {
+    "minutes": 12,
+    "focus": {
+     "en": "Shoulders and core",
+     "ar": "الكتفان والوسط"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Towel row",
+       "ar": "سحب بالمنشفة"
+      },
+      "dose": {
+       "en": "3 x 10",
+       "ar": "٣ × ١٠"
+      }
+     },
+     {
+      "name": {
+       "en": "Push-up",
+       "ar": "دفع من الأرض"
+      },
+      "dose": {
+       "en": "3 x 10",
+       "ar": "٣ × ١٠"
+      }
+     },
+     {
+      "name": {
+       "en": "Hollow hold",
+       "ar": "ثبات مجوّف"
+      },
+      "dose": {
+       "en": "3 x 30 s",
+       "ar": "٣ × ٣٠ ثانية"
+      }
+     },
+     {
+      "name": {
+       "en": "Band-free shoulder external rotation with a towel",
+       "ar": "دوران خارجي للكتف بمنشفة"
+      },
+      "dose": {
+       "en": "2 x 12",
+       "ar": "٢ × ١٢"
+      }
+     }
+    ],
+    "note": {
+     "en": "Two sessions a week of this block is enough. It is the cheapest performance gain in the plan.",
+     "ar": "جلستان أسبوعيًا من هذا الجزء كافيتان. أرخص مكسب أداء في الخطة."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Test day: 400 and 200",
+      "ar": "يوم الاختبار: ٤٠٠ و٢٠٠"
+     },
+     "purpose": {
+      "en": "Get the two numbers the whole plan is built on.",
+      "ar": "تحصل على الرقمين التي تُبنى عليهما الخطة كلها."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1100,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm warm-up",
+       "cue_ar": "تسخين هادئ"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point",
+       "cue_ar": "نقطة تركيز واحدة"
+      },
+      {
+       "block": "main",
+       "label_en": "400 m time trial",
+       "label_ar": "اختبار ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 300,
+       "intensity": "threshold",
+       "cue_en": "A pace you can hold from the first 100, and record the splits",
+       "cue_ar": "جهد تستطيع الحفاظ عليه من أول ١٠٠، وسجّل التقسيم"
+      },
+      {
+       "block": "main",
+       "label_en": "200 m time trial",
+       "label_ar": "اختبار ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 300,
+       "intensity": "threshold",
+       "cue_en": "After full rest, at the same sustainable effort",
+       "cue_ar": "بعد راحة كاملة، بنفس الجهد المستدام"
+      },
+      {
+       "block": "technique",
+       "label_en": "Work out your CSS",
+       "label_ar": "احسب السرعة الحرجة",
+       "distance_m": 0,
+       "reps": 1,
+       "rest_s": 120,
+       "intensity": "easy",
+       "cue_en": "From the two times, and write it into the app",
+       "cue_ar": "من الزمنين، واكتبها في التطبيق"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "This test is your reference. Do not overreach: sustainable effort is what we want."
+      ],
+      "ar": [
+       "هذا الاختبار هو مرجعك. لا تجتهد أكثر من اللازم: الجهد المستدام هو المطلوب."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Starting the 400 like a race.",
+       "Not recording the splits."
+      ],
+      "ar": [
+       "البدء كأنه سباق في الـ٤٠٠.",
+       "عدم تسجيل التقسيم."
+      ]
+     },
+     "video": {
+      "en": "Video of 100 m from the middle of the 400.",
+      "ar": "فيديو ١٠٠ متر من منتصف الـ٤٠٠."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Head quiet, body long",
+      "ar": "رأس هادئ وجسم طويل"
+     },
+     "purpose": {
+      "en": "Build the line everything else depends on.",
+      "ar": "تبني الخط الذي يعتمد عليه كل شيء."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1200,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, repeat twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، كرر مرتين"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Slow, one focus point only",
+       "cue_ar": "ببطء، والتركيز على نقطة واحدة"
+      },
+      {
+       "block": "drill",
+       "label_en": "Catch-up drill",
+       "label_ar": "catch-up: كل ذراع تنتظر الأخرى",
+       "distance_m": 50,
+       "reps": 6,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "The hand waits in front until the other arrives, no pause",
+       "cue_ar": "اليد أمام الرأس حتى تصل الأخرى، بلا توقف"
+      },
+      {
+       "block": "drill",
+       "label_en": "Fist drill",
+       "label_ar": "قبضة مغلقة (fist drill)",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Close your fists: you feel the water with the forearm",
+       "cue_ar": "اقبض يديك: تحس بالماء بالساعد"
+      },
+      {
+       "block": "main",
+       "label_en": "Free with stroke count",
+       "label_ar": "حرة مع عدّ التبديلات",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "The same count on every 50, and write it down",
+       "cue_ar": "العدد نفسه في كل ٥٠، وسجّله"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Stroke count is your first technique measure, and it is more honest than feel."
+      ],
+      "ar": [
+       "عدد التبديلات هو مقياس التقنية الأول، وهو أصدق من الإحساس."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Lifting the head to look forward.",
+       "Pausing in the catch-up drill."
+      ],
+      "ar": [
+       "رفع الرأس للنظر إلى الأمام.",
+       "التوقف في تمرين catch-up."
+      ]
+     },
+     "video": {
+      "en": "Side-on video of 50 m of catch-up.",
+      "ar": "فيديو ٥٠ متر catch-up من الجانب."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Steady aerobic",
+      "ar": "هوائي ثابت"
+     },
+     "purpose": {
+      "en": "Build a base at an easy, repeatable pace.",
+      "ar": "تبني قاعدة بسرعة سهلة تتكرر."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1700,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Breathe every 3, calm rhythm",
+       "cue_ar": "تنفس كل ٣، إيقاع هادئ"
+      },
+      {
+       "block": "warmup",
+       "label_en": "100 m kick with a board",
+       "label_ar": "رفس بالبورد ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Kick from the hip, no stopping",
+       "cue_ar": "رفس من الورك، بلا توقف"
+      },
+      {
+       "block": "main",
+       "label_en": "Front crawl 200 m",
+       "label_ar": "حرة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 4,
+       "rest_s": 30,
+       "intensity": "steady",
+       "cue_en": "CSS plus 10 s per 100 m",
+       "cue_ar": "السرعة الحرجة + ١٠ ثوانٍ لكل ١٠٠"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 2,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery, long line",
+       "cue_ar": "راحة نشطة، خط طويل"
+      },
+      {
+       "block": "drill",
+       "label_en": "Bilateral breathing",
+       "label_ar": "تنفس ثنائي الجانب",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Breathe every 3, the head turns with the body",
+       "cue_ar": "نفس كل ٣، والرأس يلف مع الجسم"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Backstroke between sets rests the shoulder and keeps balance."
+      ],
+      "ar": [
+       "الظهر بين المجموعات يريح الكتف ويحفظ التوازن."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Racing the aerobic sets.",
+       "Breathing every two strokes all session."
+      ],
+      "ar": [
+       "التسابق في مجموعات الهوائي.",
+       "التنفس كل تبديلتين طوال الجلسة."
+      ]
+     },
+     "video": {
+      "en": "Video of one full 200 m.",
+      "ar": "فيديو ٢٠٠ متر كاملة."
+     }
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "phase": 1,
+   "focus": {
+    "en": "The catch holds water",
+    "ar": "المسكة تمسك الماء"
+   },
+   "objectives": {
+    "en": [
+     "Take 2 fewer strokes per 25 m than your baseline",
+     "Hold a high elbow through the pull on 8 x 25 m",
+     "Keep the same count across 4 x 100 m"
+    ],
+    "ar": [
+     "تقلل تبديلتين لكل ٢٥ متر عن خط الأساس",
+     "تحافظ على كوع عالٍ في السحب ٨ × ٢٥ متر",
+     "تحافظ على نفس العدد في ٤ × ١٠٠ متر"
+    ]
+   },
+   "gate": {
+    "en": "10 x 25 m catch-up with 2 fewer strokes per 25 m than baseline, then 4 x 100 m at CSS + 10 s with the same stroke count on all four.",
+    "ar": "١٠ × ٢٥ متر catch-up بتبديلتين أقل من خط الأساس، ثم ٤ × ١٠٠ متر على السرعة الحرجة + ١٠ ثوانٍ بنفس عدد التبديلات في الأربعة."
+   },
+   "dryland": {
+    "minutes": 12,
+    "focus": {
+     "en": "Strength base",
+     "ar": "بناء القوة"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Towel row",
+       "ar": "سحب بالمنشفة"
+      },
+      "dose": {
+       "en": "3 x 10",
+       "ar": "٣ × ١٠"
+      }
+     },
+     {
+      "name": {
+       "en": "Split squat",
+       "ar": "سكوات بقدم أمام وأخرى خلف"
+      },
+      "dose": {
+       "en": "2 x 10 each",
+       "ar": "٢ × ١٠ لكل جهة"
+      }
+     },
+     {
+      "name": {
+       "en": "Side plank",
+       "ar": "بلانك جانبي"
+      },
+      "dose": {
+       "en": "2 x 25 s each side",
+       "ar": "٢ × ٢٥ ثانية لكل جهة"
+      }
+     }
+    ],
+    "note": {
+     "en": "Add one rep a week until you can hold the dose easily, then keep it.",
+     "ar": "زد تكرارًا كل أسبوع حتى تصبح الجرعة سهلة، ثم ثبّتها."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "High elbow",
+      "ar": "كوع عالٍ"
+     },
+     "purpose": {
+      "en": "Feel the forearm press on the water instead of the hand slipping through.",
+      "ar": "تحس بالساعد يضغط على الماء بدل أن تنزلق اليد."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1350,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, repeat twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، كرر مرتين"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Slow, one focus point only",
+       "cue_ar": "ببطء، والتركيز على نقطة واحدة"
+      },
+      {
+       "block": "drill",
+       "label_en": "High-elbow pull (123 drill)",
+       "label_ar": "سحب بكوع عالٍ (١٢٣)",
+       "distance_m": 25,
+       "reps": 8,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Catch, high-elbow pull, then exit",
+       "cue_ar": "مسكة، ثم سحب بكوع عالٍ، ثم خروج"
+      },
+      {
+       "block": "drill",
+       "label_en": "Catch-up with fewer strokes",
+       "label_ar": "catch-up بتبديلات أقل",
+       "distance_m": 25,
+       "reps": 6,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Look for 2 strokes fewer than baseline",
+       "cue_ar": "ابحث عن ٢ تبديلات أقل من خط الأساس"
+      },
+      {
+       "block": "main",
+       "label_en": "Front crawl 100 m",
+       "label_ar": "حرة ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 4,
+       "rest_s": 30,
+       "intensity": "steady",
+       "cue_en": "Count stays the same, write it after each 100",
+       "cue_ar": "العدد ثابت، وسجّله بعد كل ١٠٠"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "The catch is where propulsion starts; everything before it is preparation."
+      ],
+      "ar": [
+       "المسكة هي اللحظة التي يبدأ فيها الدفع؛ كل شيء قبلها تحضير."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Pulling with an open hand and a dropped elbow.",
+       "Slipping instead of holding the water."
+      ],
+      "ar": [
+       "سحب بكف مفتوح ومرفق منخفض.",
+       "الانزلاق بدل الإمساك بالماء."
+      ]
+     },
+     "video": {
+      "en": "Video of 25 m of high-elbow pull, from below if possible.",
+      "ar": "فيديو ٢٥ متر سحب بكوع عالٍ، من تحت الماء إن أمكن."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Pull and breathe",
+      "ar": "السحب والتنفس"
+     },
+     "purpose": {
+      "en": "Link the catch to the breath so neither breaks the other.",
+      "ar": "تربط المسكة بالتنفس فلا يكسر أحدهما الآخر."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1550,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Breathe every 3, calm rhythm",
+       "cue_ar": "تنفس كل ٣، إيقاع هادئ"
+      },
+      {
+       "block": "warmup",
+       "label_en": "100 m kick with a board",
+       "label_ar": "رفس بالبورد ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Kick from the hip, no stopping",
+       "cue_ar": "رفس من الورك، بلا توقف"
+      },
+      {
+       "block": "main",
+       "label_en": "Front crawl 200 m",
+       "label_ar": "حرة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 3,
+       "rest_s": 30,
+       "intensity": "steady",
+       "cue_en": "CSS plus 10 s, breathe every 3",
+       "cue_ar": "السرعة الحرجة + ١٠، وتنفس كل ٣"
+      },
+      {
+       "block": "drill",
+       "label_en": "Single-arm with a breath",
+       "label_ar": "ذراع واحدة مع نفس",
+       "distance_m": 25,
+       "reps": 6,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Three strokes, one breath, three more",
+       "cue_ar": "٣ سحبات ثم نفس، ثم ٣"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 2,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Breathing is part of the stroke, not a rest from it."
+      ],
+      "ar": [
+       "التنفس جزء من الضربة، وليس استراحة منها."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Lifting the head instead of turning it.",
+       "Holding the breath between breaths."
+      ],
+      "ar": [
+       "رفع الرأس بدل لفه.",
+       "حبس النفس بين الأنفاس."
+      ]
+     },
+     "video": {
+      "en": "Video of 25 m of single-arm.",
+      "ar": "فيديو ٢٥ متر ذراع واحدة."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Count check",
+      "ar": "فحص العدد"
+     },
+     "purpose": {
+      "en": "Prove the new count holds under a little fatigue.",
+      "ar": "تثبت أن العدد الجديد يصمد مع بعض التعب."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1200,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm warm-up",
+       "cue_ar": "تسخين هادئ"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point",
+       "cue_ar": "نقطة تركيز واحدة"
+      },
+      {
+       "block": "main",
+       "label_en": "Front crawl 100 m",
+       "label_ar": "حرة ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 4,
+       "rest_s": 30,
+       "intensity": "steady",
+       "cue_en": "Same stroke count on all four, and record the time",
+       "cue_ar": "نفس عدد التبديلات في الأربعة، وسجّل الزمن"
+      },
+      {
+       "block": "main",
+       "label_en": "Kick 50 m with a board",
+       "label_ar": "رفس بالبورد ٥٠ متر",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Kick from the hip, no stopping",
+       "cue_ar": "رفس من الورك، بلا توقف"
+      },
+      {
+       "block": "drill",
+       "label_en": "Fist drill",
+       "label_ar": "قبضة مغلقة",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Feel the water on the forearm",
+       "cue_ar": "تحس بالماء على الساعد"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "If the count climbs on the last 100, the technique is fading with fatigue, and that is what we fix."
+      ],
+      "ar": [
+       "لو زاد العدد في الـ١٠٠ الأخيرة، فالتقنية تنهار مع التعب، وهذا هو ما نصلحه."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Stroke count climbing over the last 25 m.",
+       "Resting longer than prescribed."
+      ],
+      "ar": [
+       "زيادة التبديلات في آخر ٢٥ مترًا.",
+       "الراحة أطول من المحدد."
+      ]
+     },
+     "video": {
+      "en": "Video of the last 100 m.",
+      "ar": "فيديو آخر ١٠٠ متر."
+     }
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "phase": 1,
+   "focus": {
+    "en": "Distance per stroke and the first CSS set",
+    "ar": "مسافة السحبة وأول مجموعة سرعة حرجة"
+   },
+   "objectives": {
+    "en": [
+     "Swim 4 x 100 m at CSS + 5 s with 20 s rest, all within 5 s",
+     "Reduce stroke count by one more stroke per 25 m",
+     "Hold a 3-beat breathing pattern for 200 m"
+    ],
+    "ar": [
+     "تسبح ٤ × ١٠٠ متر على السرعة الحرجة + ٥ ثوانٍ براحة ٢٠ ثانية، والفرق أقل من ٥ ثوانٍ",
+     "تقلل عدد التبديلات تبديلة أخرى لكل ٢٥ متر",
+     "تحافظ على نفس كل ٣ تبديلات لمسافة ٢٠٠ متر"
+    ]
+   },
+   "gate": {
+    "en": "4 x 100 m at CSS + 5 s with 20 s rest, the four within 5 s of each other, and one fewer stroke per 25 m than last week.",
+    "ar": "٤ × ١٠٠ متر على السرعة الحرجة + ٥ ثوانٍ براحة ٢٠ ثانية، الفرق بينها أقل من ٥ ثوانٍ، وتبديلة أقل لكل ٢٥ متر عن الأسبوع الماضي."
+   },
+   "dryland": {
+    "minutes": 12,
+    "focus": {
+     "en": "Strength and power",
+     "ar": "القوة والقدرة"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Towel row",
+       "ar": "سحب بالمنشفة"
+      },
+      "dose": {
+       "en": "3 x 12",
+       "ar": "٣ × ١٢"
+      }
+     },
+     {
+      "name": {
+       "en": "Push-up",
+       "ar": "دفع من الأرض"
+      },
+      "dose": {
+       "en": "3 x 12",
+       "ar": "٣ × ١٢"
+      }
+     },
+     {
+      "name": {
+       "en": "Broad jump",
+       "ar": "وثب عريض"
+      },
+      "dose": {
+       "en": "3 x 3",
+       "ar": "٣ × ٣"
+      }
+     },
+     {
+      "name": {
+       "en": "Dead bug",
+       "ar": "الديد باج"
+      },
+      "dose": {
+       "en": "2 x 10 each side",
+       "ar": "٢ × ١٠ لكل جهة"
+      }
+     }
+    ],
+    "note": {
+     "en": "Plyometrics are for the push-off and the start: three good jumps, then stop.",
+     "ar": "الوثب للدفع والبداية: ثلاث وثبات جيدة ثم توقف."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Longer strokes",
+      "ar": "سحبات أطول"
+     },
+     "purpose": {
+      "en": "Trade strokes for glide without losing speed.",
+      "ar": "تقايض التبديلات بالانزلاق بدون خسارة سرعة."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1300,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, repeat twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، كرر مرتين"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Slow, one focus point only",
+       "cue_ar": "ببطء، والتركيز على نقطة واحدة"
+      },
+      {
+       "block": "drill",
+       "label_en": "Slow counting drill",
+       "label_ar": "عدّ التبديلات ببطء",
+       "distance_m": 25,
+       "reps": 8,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "The lowest count you can manage without a pause in rhythm",
+       "cue_ar": "أقل عدد ممكن بدون توقف في الإيقاع"
+      },
+      {
+       "block": "main",
+       "label_en": "Front crawl 100 m",
+       "label_ar": "حرة ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 4,
+       "rest_s": 25,
+       "intensity": "steady",
+       "cue_en": "Same time with fewer strokes",
+       "cue_ar": "نفس الزمن بعدد تبديلات أقل"
+      },
+      {
+       "block": "drill",
+       "label_en": "High-elbow pull",
+       "label_ar": "سحب بكوع عالٍ",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Catch first, then press",
+       "cue_ar": "المسكة أولًا، ثم الدفع"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "The target is not the longest stroke possible, but the longest stroke that keeps your speed."
+      ],
+      "ar": [
+       "الهدف ليس أطول سحبة ممكنة، بل أطول سحبة تحافظ على السرعة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Over-gliding that stops the rhythm.",
+       "Pushing the arm too far back."
+      ],
+      "ar": [
+       "الانزلاق الزائد الذي يوقف الإيقاع.",
+       "إطالة الذراع خلف الجسم."
+      ]
+     },
+     "video": {
+      "en": "Video of 25 m at your lowest stroke count.",
+      "ar": "فيديو ٢٥ متر بأقل عدد تبديلات."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "First CSS set",
+      "ar": "أول مجموعة سرعة حرجة"
+     },
+     "purpose": {
+      "en": "Meet your threshold pace for the first time.",
+      "ar": "تلتقي بسرعة الحد الفاصل لأول مرة."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1300,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Breathe every 3, calm rhythm",
+       "cue_ar": "تنفس كل ٣، إيقاع هادئ"
+      },
+      {
+       "block": "warmup",
+       "label_en": "100 m kick with a board",
+       "label_ar": "رفس بالبورد ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Kick from the hip, no stopping",
+       "cue_ar": "رفس من الورك، بلا توقف"
+      },
+      {
+       "block": "main",
+       "label_en": "4 x 100 m at CSS + 5",
+       "label_ar": "٤ × ١٠٠ متر على السرعة الحرجة + ٥",
+       "distance_m": 100,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "threshold",
+       "cue_en": "Less than 5 s between the fastest and the slowest",
+       "cue_ar": "الفرق بين أسرع وأبطأ أقل من ٥ ثوانٍ"
+      },
+      {
+       "block": "main",
+       "label_en": "Kick 50 m",
+       "label_ar": "رفس ٥٠ متر",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Kick from the hip",
+       "cue_ar": "الرفس من الورك"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 40,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "If you could not hold all four, start slower next time."
+      ],
+      "ar": [
+       "لو لم تحافظ على الأربعة، فابدأ أبطأ في المرة القادمة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Starting faster than CSS.",
+       "Taking longer rest to save the time."
+      ],
+      "ar": [
+       "البدء أسرع من السرعة الحرجة.",
+       "راحة أطول لإنقاذ الزمن."
+      ]
+     },
+     "video": {
+      "en": "Video of one 100 m from the middle of the set.",
+      "ar": "فيديو ١٠٠ متر من منتصف المجموعة."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Aerobic and rhythm",
+      "ar": "هوائي وإيقاع"
+     },
+     "purpose": {
+      "en": "Hold a steady aerobic pace with a 3-beat breath.",
+      "ar": "تحافظ على سرعة هوائية ثابتة مع نفس كل ٣."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1400,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm warm-up",
+       "cue_ar": "تسخين هادئ"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point",
+       "cue_ar": "نقطة تركيز واحدة"
+      },
+      {
+       "block": "main",
+       "label_en": "Front crawl 300 m",
+       "label_ar": "حرة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 2,
+       "rest_s": 40,
+       "intensity": "steady",
+       "cue_en": "Breathe every 3, and keep the times close",
+       "cue_ar": "نفس كل ٣، والزمن متقارب"
+      },
+      {
+       "block": "main",
+       "label_en": "Front crawl 200 m",
+       "label_ar": "حرة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 40,
+       "intensity": "steady",
+       "cue_en": "Same split on every 100",
+       "cue_ar": "نفس التقسيم في كل ١٠٠"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "A long line",
+       "cue_ar": "خط طويل"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Even splits are the goal, not speed."
+      ],
+      "ar": [
+       "الثبات في التقسيم هو الهدف، لا السرعة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Racing the first 100.",
+       "Changing the breathing pattern when tired."
+      ],
+      "ar": [
+       "التسابق في أول ١٠٠.",
+       "تغيير التنفس عند التعب."
+      ]
+     },
+     "video": {
+      "en": "Video of a full 300 m.",
+      "ar": "فيديو ٣٠٠ متر كاملة."
+     }
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "phase": 1,
+   "focus": {
+    "en": "Lighter week and the first re-test",
+    "ar": "أسبوع أخف وأول إعادة قياس"
+   },
+   "objectives": {
+    "en": [
+     "Re-test 100 m and stroke count",
+     "Swim 6 x 50 m with the same count as week 2",
+     "Finish the week fresher than you started it"
+    ],
+    "ar": [
+     "تعيد قياس ١٠٠ متر وعدد التبديلات",
+     "تسبح ٦ × ٥٠ متر بنفس عدد الأسبوع ٢",
+     "تنهي الأسبوع أخف مما بدأته"
+    ]
+   },
+   "gate": {
+    "en": "100 m time and stroke count re-measured, 6 x 50 m at the same count as week 2, and no hard set this week.",
+    "ar": "زمن ١٠٠ متر وعدد التبديلات معاد قياسهما، ٦ × ٥٠ متر بنفس عدد الأسبوع ٢، وبدون أي مجموعة شاقة هذا الأسبوع."
+   },
+   "dryland": {
+    "minutes": 8,
+    "focus": {
+     "en": "Mobility",
+     "ar": "حركة"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Shoulder and hip mobility",
+       "ar": "حركة للكتف والحوض"
+      },
+      "dose": {
+       "en": "8 min",
+       "ar": "٨ دقائق"
+      }
+     },
+     {
+      "name": {
+       "en": "Easy walk",
+       "ar": "مشي هادئ"
+      },
+      "dose": {
+       "en": "20 min",
+       "ar": "٢٠ دقيقة"
+      }
+     }
+    ],
+    "note": {
+     "en": "Light week: keep moving, keep it easy.",
+     "ar": "أسبوع خفيف: تحرك بخفة."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Technique only",
+      "ar": "تقنية فقط"
+     },
+     "purpose": {
+      "en": "Keep the feel, skip the burn.",
+      "ar": "تحفظ الإحساس وتتجنب الإجهاد."
+     },
+     "duration_min": 50,
+     "target_distance_m": 1150,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, repeat twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، كرر مرتين"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Slow, one focus point only",
+       "cue_ar": "ببطء، والتركيز على نقطة واحدة"
+      },
+      {
+       "block": "drill",
+       "label_en": "Slow catch-up",
+       "label_ar": "catch-up بطيء",
+       "distance_m": 25,
+       "reps": 8,
+       "rest_s": 25,
+       "intensity": "easy",
+       "cue_en": "No rush, focus on the catch",
+       "cue_ar": "بلا عجلة، وركّز على المسكة"
+      },
+      {
+       "block": "drill",
+       "label_en": "Fist drill",
+       "label_ar": "قبضة مغلقة",
+       "distance_m": 25,
+       "reps": 6,
+       "rest_s": 25,
+       "intensity": "easy",
+       "cue_en": "Feel the water on the forearm",
+       "cue_ar": "تحس بالماء على الساعد"
+      },
+      {
+       "block": "main",
+       "label_en": "Easy free with counting",
+       "label_ar": "حرة سهلة مع عدّ",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "The same count on every 50",
+       "cue_ar": "العدد نفسه في كل ٥٠"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "A lighter week is not a full rest week: technique stays present."
+      ],
+      "ar": [
+       "الأسبوع الخفيف ليس أسبوع راحة كاملة: التقنية تبقى حاضرة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Turning a light session into a race.",
+       "Skipping the stroke count."
+      ],
+      "ar": [
+       "تحويل الجلسة الخفيفة إلى سباق.",
+       "إهمال عدّ التبديلات."
+      ]
+     },
+     "video": {
+      "en": "Video of 25 m of catch-up.",
+      "ar": "فيديو ٢٥ متر catch-up."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Re-test 100",
+      "ar": "إعادة قياس ١٠٠"
+     },
+     "purpose": {
+      "en": "Measure the first month against week 1.",
+      "ar": "تقيس الشهر الأول مقابل الأسبوع ١."
+     },
+     "duration_min": 50,
+     "target_distance_m": 1000,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm warm-up",
+       "cue_ar": "تسخين هادئ"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One focus point",
+       "cue_ar": "نقطة تركيز واحدة"
+      },
+      {
+       "block": "main",
+       "label_en": "Test: timed 100 m",
+       "label_ar": "اختبار: ١٠٠ متر مسجل",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 180,
+       "intensity": "threshold",
+       "cue_en": "After a full warm-up, record the time and the count",
+       "cue_ar": "بعد تسخين كامل، وسجّل الزمن والعدد"
+      },
+      {
+       "block": "main",
+       "label_en": "6 x 50 m at a steady count",
+       "label_ar": "٦ × ٥٠ متر بعدّ ثابت",
+       "distance_m": 50,
+       "reps": 6,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "The same count as week 2",
+       "cue_ar": "نفس عدد الأسبوع ٢"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Compare the time and the count with week 1. A better count means better technique even if the time has not moved yet."
+      ],
+      "ar": [
+       "قارن الزمن والعدد بالأسبوع ١. التحسن في العدد يعني تقنية أفضل حتى لو الزمن لم يتحسن بعد."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Testing without a full warm-up.",
+       "Changing technique in the test."
+      ],
+      "ar": [
+       "الاختبار بدون تسخين كامل.",
+       "تغيير التقنية في الاختبار."
+      ]
+     },
+     "video": {
+      "en": "Video of the 100 m.",
+      "ar": "فيديو الـ١٠٠ متر."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Easy aerobic",
+      "ar": "هوائي سهل"
+     },
+     "purpose": {
+      "en": "Move 2,000 m of the week without adding load.",
+      "ar": "تحرك بسهولة بدون زيادة حمل."
+     },
+     "duration_min": 50,
+     "target_distance_m": 1400,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Breathe every 3, calm rhythm",
+       "cue_ar": "تنفس كل ٣، إيقاع هادئ"
+      },
+      {
+       "block": "warmup",
+       "label_en": "100 m kick with a board",
+       "label_ar": "رفس بالبورد ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Kick from the hip, no stopping",
+       "cue_ar": "رفس من الورك، بلا توقف"
+      },
+      {
+       "block": "main",
+       "label_en": "Easy front crawl 200 m",
+       "label_ar": "حرة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 3,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Low effort, breathe every 3",
+       "cue_ar": "جهد منخفض، تنفس كل ٣"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 2,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "A long line",
+       "cue_ar": "خط طويل"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Finish with calm breathing and a long line",
+       "cue_ar": "أنهِ الجلسة بنفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "No threshold sets this week. The body adapts in rest."
+      ],
+      "ar": [
+       "لا مجموعات حد فاصل هذا الأسبوع. الجسم يتكيف في الراحة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Making up for the light week with more volume."
+      ],
+      "ar": [
+       "تعويض الأسبوع الخفيف بحجم أكبر."
+      ]
+     },
+     "video": {
+      "en": "No video needed.",
+      "ar": "لا فيديو مطلوب."
+     }
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "phase": 2,
+   "focus": {
+    "en": "Rotation into the pull",
+    "ar": "الدوران داخل السحب"
+   },
+   "objectives": {
+    "en": [
+     "Rotate from the hips on every stroke, not from the shoulders",
+     "Swim 8 x 50 m with the same count as week 4",
+     "Hold 4 x 100 m at CSS + 10 s with 25 s rest"
+    ],
+    "ar": [
+     "تدور من الورك في كل ضربة، لا من الكتف",
+     "تسبح ٨ × ٥٠ متر بنفس عدد الأسبوع ٤",
+     "تحافظ على ٤ × ١٠٠ متر على السرعة الحرجة + ١٠ ثوانٍ براحة ٢٥ ثانية"
+    ]
+   },
+   "gate": {
+    "en": "8 x 50 m with the same stroke count as week 4, 4 x 100 m at CSS + 10 s with 25 s rest all within 6 s, and 200 m of backstroke without a pause.",
+    "ar": "٨ × ٥٠ متر بنفس عدد الأسبوع ٤، ٤ × ١٠٠ متر على السرعة الحرجة + ١٠ ثوانٍ براحة ٢٥ ثانية والفرق أقل من ٦ ثوانٍ، و٢٠٠ متر ظهر بدون توقف."
+   },
+   "dryland": {
+    "minutes": 15,
+    "focus": {
+     "en": "Strength: pull and core",
+     "ar": "القوة: السحب والوسط"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Towel row",
+       "ar": "سحب بالمنشفة"
+      },
+      "dose": {
+       "en": "3 x 12",
+       "ar": "٣ × ١٢"
+      }
+     },
+     {
+      "name": {
+       "en": "Push-up",
+       "ar": "دفع من الأرض"
+      },
+      "dose": {
+       "en": "3 x 12",
+       "ar": "٣ × ١٢"
+      }
+     },
+     {
+      "name": {
+       "en": "Hollow hold",
+       "ar": "ثبات مجوّف"
+      },
+      "dose": {
+       "en": "3 x 35 s",
+       "ar": "٣ × ٣٥ ثانية"
+      }
+     },
+     {
+      "name": {
+       "en": "Side plank",
+       "ar": "بلانك جانبي"
+      },
+      "dose": {
+       "en": "2 x 30 s each",
+       "ar": "٢ × ٣٠ ثانية لكل جهة"
+      }
+     }
+    ],
+    "note": {
+     "en": "Twice a week, 15 minutes. Stop each set two reps before failure.",
+     "ar": "مرتان أسبوعيًا، ١٥ دقيقة. توقف قبل الإجهاد بمرتين."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Rotate, do not lift",
+      "ar": "دوّر ولا ترفع"
+     },
+     "purpose": {
+      "en": "Get the rotation from the hips so the shoulder has nothing to prove.",
+      "ar": "تجعل الدوران من الورك حتى لا يتحمل الكتف الحمل."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1600,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, 50 drill, twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني، كرر مرتين"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "Slow and precise",
+       "cue_ar": "ببطء ودقة"
+      },
+      {
+       "block": "drill",
+       "label_en": "6-3-6 rotation drill",
+       "label_ar": "٦-٣-٦ دوران",
+       "distance_m": 50,
+       "reps": 6,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Six kicks on one side, three strokes, then the other side",
+       "cue_ar": "٦ رفسات على الجانب، ٣ سحبات، ثم الجانب الآخر"
+      },
+      {
+       "block": "main",
+       "label_en": "Front crawl 100 m",
+       "label_ar": "حرة ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 4,
+       "rest_s": 25,
+       "intensity": "steady",
+       "cue_en": "Same count on all four, and write it down",
+       "cue_ar": "العدد نفسه في الأربعة، وسجّله"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 200 m",
+       "label_ar": "ظهر ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "A long line, rotation from the middle",
+       "cue_ar": "خط طويل، دوران من الوسط"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Rotation comes from the hip and trunk; the shoulder just follows."
+      ],
+      "ar": [
+       "الدوران مصدره الورك والجذع؛ الكتف يتبع فقط."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Rotating from the shoulder alone.",
+       "Lifting the head to breathe."
+      ],
+      "ar": [
+       "الدوران من الكتف وحده.",
+       "رفع الرأس عند التنفس."
+      ]
+     },
+     "video": {
+      "en": "Side-on video of 50 m of 6-3-6.",
+      "ar": "فيديو ٥٠ متر ٦-٣-٦ من الجانب."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Threshold block",
+      "ar": "بلوك الحد الفاصل"
+     },
+     "purpose": {
+      "en": "Hold threshold pace for 800 m of work.",
+      "ar": "تحافظ على سرعة الحد الفاصل لمسافة ٨٠٠ متر عمل."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1500,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm rhythm, steady breathing",
+       "cue_ar": "إيقاع هادئ وتنفس منتظم"
+      },
+      {
+       "block": "main",
+       "label_en": "4 x 200 m at CSS + 5",
+       "label_ar": "٣ × ٢٠٠ متر على السرعة الحرجة + ٥",
+       "distance_m": 200,
+       "reps": 3,
+       "rest_s": 30,
+       "intensity": "threshold",
+       "cue_en": "Even splits inside each 200",
+       "cue_ar": "تقسيم متساوٍ داخل كل ٢٠٠"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "drill",
+       "label_en": "Bilateral breathing",
+       "label_ar": "تنفس ثنائي الجانب",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Breathe every 3 for the whole set",
+       "cue_ar": "نفس كل ٣ طوال المجموعة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Threshold sets build the aerobic engine that carries speed at the end of a race."
+      ],
+      "ar": [
+       "مجموعات الحد الفاصل تبني المحرك الهوائي الذي يحمل السرعة في آخر السباق."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Starting faster than CSS.",
+       "Resting longer than prescribed."
+      ],
+      "ar": [
+       "البدء أسرع من السرعة الحرجة.",
+       "راحة أطول من المحدد."
+      ]
+     },
+     "video": {
+      "en": "Video of the last 200 m.",
+      "ar": "فيديو آخر ٢٠٠ متر."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Speed touch",
+      "ar": "لمسة سرعة"
+     },
+     "purpose": {
+      "en": "Introduce short race-pace work while the aerobic base is still fresh.",
+      "ar": "تقدم عملًا قصيرًا بسرعة السباق مع قاعدة هوائية جيدة."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1100,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Warm-up plus 4 x 25 m build",
+       "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Technique drill",
+       "label_ar": "تمرين تقني",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "One focus point",
+       "cue_ar": "نقطة تركيز واحدة"
+      },
+      {
+       "block": "main",
+       "label_en": "6 x 50 m at CSS",
+       "label_ar": "٤ × ٥٠ متر على السرعة الحرجة",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 30,
+       "intensity": "threshold",
+       "cue_en": "The same time on all six",
+       "cue_ar": "نفس الزمن في الستة"
+      },
+      {
+       "block": "main",
+       "label_en": "8 x 25 m at 100 m pace",
+       "label_ar": "٨ × ٢٥ متر سرعة ١٠٠",
+       "distance_m": 25,
+       "reps": 8,
+       "rest_s": 40,
+       "intensity": "race",
+       "cue_en": "Full recovery, every repeat of high quality",
+       "cue_ar": "راحة كاملة، وكل تكرار بجودة عالية"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "In speed work, the repeat where pace fails ends the set; it is not a cue to push harder."
+      ],
+      "ar": [
+       "في عمل السرعة، التكرار الذي تفشل فيه هو نهاية المجموعة، لا بداية الجهد الأكبر."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Continuing after pace fails.",
+       "Too short a rest in speed work."
+      ],
+      "ar": [
+       "الاستمرار بعد فشل السرعة.",
+       "راحة قصيرة جدًا في عمل السرعة."
+      ]
+     },
+     "video": {
+      "en": "Video of 25 m at race pace.",
+      "ar": "فيديو ٢٥ متر سرعة."
+     }
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "phase": 2,
+   "focus": {
+    "en": "Kick timing and bilateral rhythm",
+    "ar": "توقيت الرفس والإيقاع الثنائي"
+   },
+   "objectives": {
+    "en": [
+     "Time the kick to the catch, six kicks per stroke cycle",
+     "Swim 200 m breathing every 3 strokes without breaking rhythm",
+     "Swim 3 x 200 m at CSS + 5 s with a negative split on the last"
+    ],
+    "ar": [
+     "توقّت الرفس مع المسكة، ٦ رفسات لكل دورة",
+     "تسبح ٢٠٠ متر بنفس كل ٣ بدون كسر الإيقاع",
+     "تسبح ٣ × ٢٠٠ متر على السرعة الحرجة + ٥ مع تقسيم سلبي في الأخيرة"
+    ]
+   },
+   "gate": {
+    "en": "6 x 50 m of 6-beat kick timing, 200 m bilateral without a rhythm break, and 3 x 200 m at CSS + 5 s with the last 100 faster than the first on the final repeat.",
+    "ar": "٦ × ٥٠ متر بتوقيت ٦ رفسات، ٢٠٠ متر تنفس ثنائي بدون كسر الإيقاع، و٣ × ٢٠٠ متر على السرعة الحرجة + ٥ مع ١٠٠ أخيرة أسرع من الأولى في التكرار الأخير."
+   },
+   "dryland": {
+    "minutes": 15,
+    "focus": {
+     "en": "Power and shoulders",
+     "ar": "القدرة والكتفان"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Broad jump",
+       "ar": "وثب عريض"
+      },
+      "dose": {
+       "en": "3 x 3",
+       "ar": "٣ × ٣"
+      }
+     },
+     {
+      "name": {
+       "en": "Jump squat",
+       "ar": "سكوات بوثب"
+      },
+      "dose": {
+       "en": "2 x 8",
+       "ar": "٢ × ٨"
+      }
+     },
+     {
+      "name": {
+       "en": "Towel row",
+       "ar": "سحب بالمنشفة"
+      },
+      "dose": {
+       "en": "3 x 12",
+       "ar": "٣ × ١٢"
+      }
+     },
+     {
+      "name": {
+       "en": "Shoulder external rotation",
+       "ar": "دوران خارجي للكتف"
+      },
+      "dose": {
+       "en": "2 x 12",
+       "ar": "٢ × ١٢"
+      }
+     }
+    ],
+    "note": {
+     "en": "Plyometrics first, strength after, and never the other way round.",
+     "ar": "الوثب أولًا ثم القوة، وليس العكس."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Six-beat timing",
+      "ar": "توقيت الست رفسات"
+     },
+     "purpose": {
+      "en": "Connect the kick to the catch so power arrives together.",
+      "ar": "تربط الرفس بالمسكة حتى تصل القوة معًا."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1550,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, 50 drill, twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني، كرر مرتين"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "Slow and precise",
+       "cue_ar": "ببطء ودقة"
+      },
+      {
+       "block": "drill",
+       "label_en": "Six kicks per arm cycle",
+       "label_ar": "٦ رفسات لكل دورة ذراع",
+       "distance_m": 50,
+       "reps": 6,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Three kicks per stroke, no stopping",
+       "cue_ar": "٣ رفسات لكل سحبة، بلا توقف"
+      },
+      {
+       "block": "drill",
+       "label_en": "Side kick with one arm",
+       "label_ar": "رفس جانبي مع ذراع واحدة",
+       "distance_m": 25,
+       "reps": 6,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Body on the side, kick continuous",
+       "cue_ar": "الجسم على الجانب، والرفس مستمر"
+      },
+      {
+       "block": "main",
+       "label_en": "Front crawl 100 m",
+       "label_ar": "حرة ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 4,
+       "rest_s": 25,
+       "intensity": "steady",
+       "cue_en": "The same rhythm from the first metre",
+       "cue_ar": "الإيقاع نفسه من أول متر"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "The kick never stops for the breath; that is what keeps the rhythm."
+      ],
+      "ar": [
+       "الرفس لا يوقف أبدًا عند التنفس؛ هذا ما يحفظ الإيقاع."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "An uneven double kick.",
+       "The kick stopping at the catch."
+      ],
+      "ar": [
+       "رفس مزدوج غير منتظم.",
+       "توقف الرفس عند المسكة."
+      ]
+     },
+     "video": {
+      "en": "Side-on video of 50 m so the kicks can be counted.",
+      "ar": "فيديو ٥٠ متر من الجانب لعدّ الرفسات."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Bilateral 200s",
+      "ar": "مئتان ثنائية التنفس"
+     },
+     "purpose": {
+      "en": "Hold a 3-beat pattern over distance.",
+      "ar": "تحافظ على نفس كل ٣ لمسافة أطول."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1600,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm rhythm, steady breathing",
+       "cue_ar": "إيقاع هادئ وتنفس منتظم"
+      },
+      {
+       "block": "main",
+       "label_en": "3 x 200 m breathing every 3",
+       "label_ar": "٣ × ٢٠٠ متر تنفس كل ٣",
+       "distance_m": 200,
+       "reps": 3,
+       "rest_s": 30,
+       "intensity": "steady",
+       "cue_en": "No rhythm break, even splits",
+       "cue_ar": "بدون كسر الإيقاع، وتقسيم متساوٍ"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 2,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "drill",
+       "label_en": "Breathe every 5",
+       "label_ar": "تنفس كل ٥",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Breath control, no holding",
+       "cue_ar": "تحكم في النفس، لا كتم"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Breathing every 3 keeps the stroke even; every 5 builds breath control."
+      ],
+      "ar": [
+       "التنفس كل ٣ يجعل الضربة متوازنة، وكل ٥ يبني تحكمًا في النفس."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Holding the breath in breathing drills.",
+       "Racing the first 200."
+      ],
+      "ar": [
+       "كتم النفس في تمارين التنفس.",
+       "التسابق في أول ٢٠٠."
+      ]
+     },
+     "video": {
+      "en": "Video of a full 200 m.",
+      "ar": "فيديو ٢٠٠ متر كاملة."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Negative split",
+      "ar": "تقسيم سلبي"
+     },
+     "purpose": {
+      "en": "Learn to finish faster than you start.",
+      "ar": "تتعلم أن تنهي أسرع مما بدأت."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1500,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Warm-up plus 4 x 25 m build",
+       "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Technique drill",
+       "label_ar": "تمرين تقني",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "One focus point",
+       "cue_ar": "نقطة تركيز واحدة"
+      },
+      {
+       "block": "main",
+       "label_en": "3 x 200 m at CSS + 5",
+       "label_ar": "٣ × ٢٠٠ متر على السرعة الحرجة + ٥",
+       "distance_m": 200,
+       "reps": 3,
+       "rest_s": 40,
+       "intensity": "threshold",
+       "cue_en": "The second 100 faster on the last repeat",
+       "cue_ar": "الـ١٠٠ الثانية أسرع في التكرار الأخير"
+      },
+      {
+       "block": "main",
+       "label_en": "4 x 50 m at 100 m pace",
+       "label_ar": "٤ × ٥٠ متر سرعة ١٠٠",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 30,
+       "intensity": "race",
+       "cue_en": "Full recovery between them",
+       "cue_ar": "راحة كاملة بينها"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "A negative split is a skill learned in training, not discovered in a race."
+      ],
+      "ar": [
+       "التقسيم السلبي مهارة تُتعلَّم في التدريب، ولا تُكتشف في السباق."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Starting fast then fading.",
+       "Not recording the splits."
+      ],
+      "ar": [
+       "البدء سريعًا ثم الانحدار.",
+       "إهمال تسجيل التقسيم."
+      ]
+     },
+     "video": {
+      "en": "Video of the last 200 m.",
+      "ar": "فيديو ٢٠٠ متر الأخيرة."
+     }
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "phase": 2,
+   "focus": {
+    "en": "Pace control",
+    "ar": "التحكم في الإيقاع"
+   },
+   "objectives": {
+    "en": [
+     "Swim 5 x 100 m at CSS with 15 s rest, all within 4 s",
+     "Hit the same 50 m time three times in a row",
+     "Keep stroke count within one stroke across the set"
+    ],
+    "ar": [
+     "تسبح ٥ × ١٠٠ متر على السرعة الحرجة براحة ١٥ ثانية، والفرق أقل من ٤ ثوانٍ",
+     "تكرر نفس زمن الـ٥٠ متر ثلاث مرات متتالية",
+     "تحافظ على عدد التبديلات بفارق تبديلة واحدة في المجموعة"
+    ]
+   },
+   "gate": {
+    "en": "5 x 100 m at CSS with 15 s rest all within 4 s, and three consecutive 50 m repeats within 1 second of each other.",
+    "ar": "٥ × ١٠٠ متر على السرعة الحرجة براحة ١٥ ثانية والفرق أقل من ٤ ثوانٍ، وثلاثة تكرارات ٥٠ متر متتالية بفارق أقل من ثانية."
+   },
+   "dryland": {
+    "minutes": 15,
+    "focus": {
+     "en": "Strength: pull and core",
+     "ar": "القوة: السحب والوسط"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Towel row",
+       "ar": "سحب بالمنشفة"
+      },
+      "dose": {
+       "en": "3 x 14",
+       "ar": "٣ × ١٤"
+      }
+     },
+     {
+      "name": {
+       "en": "Push-up",
+       "ar": "دفع من الأرض"
+      },
+      "dose": {
+       "en": "3 x 14",
+       "ar": "٣ × ١٤"
+      }
+     },
+     {
+      "name": {
+       "en": "Hollow hold",
+       "ar": "ثبات مجوّف"
+      },
+      "dose": {
+       "en": "3 x 40 s",
+       "ar": "٣ × ٤٠ ثانية"
+      }
+     },
+     {
+      "name": {
+       "en": "Dead bug",
+       "ar": "الديد باج"
+      },
+      "dose": {
+       "en": "2 x 12 each",
+       "ar": "٢ × ١٢ لكل جهة"
+      }
+     }
+    ],
+    "note": {
+     "en": "Keep the same exercises and add reps; that is progression without equipment.",
+     "ar": "نفس التمارين مع زيادة التكرارات: تقدم بدون أدوات."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Five at CSS",
+      "ar": "خمسة على السرعة الحرجة"
+     },
+     "purpose": {
+      "en": "Hold threshold pace with short rest.",
+      "ar": "تحافظ على سرعة الحد الفاصل براحة قصيرة."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1400,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm rhythm, steady breathing",
+       "cue_ar": "إيقاع هادئ وتنفس منتظم"
+      },
+      {
+       "block": "main",
+       "label_en": "5 x 100 m at CSS",
+       "label_ar": "٥ × ١٠٠ متر على السرعة الحرجة",
+       "distance_m": 100,
+       "reps": 5,
+       "rest_s": 15,
+       "intensity": "threshold",
+       "cue_en": "Less than 4 s between fastest and slowest",
+       "cue_ar": "الفرق بين أسرع وأبطأ أقل من ٤ ثوانٍ"
+      },
+      {
+       "block": "main",
+       "label_en": "Kick 50 m",
+       "label_ar": "رفس ٥٠ متر",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 25,
+       "intensity": "easy",
+       "cue_en": "Kick from the hip",
+       "cue_ar": "رفس من الورك"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Fifteen seconds is deliberately short: that is what makes it a real threshold set."
+      ],
+      "ar": [
+       "الراحة ١٥ ثانية قصيرة عمدًا: هذا ما يجعل المجموعة حدًّا فاصلًا حقيقيًا."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Extending the rest to hold the time.",
+       "Stroke count climbing on the last repeat."
+      ],
+      "ar": [
+       "تمديد الراحة للحفاظ على الزمن.",
+       "زيادة عدد التبديلات في آخر تكرار."
+      ]
+     },
+     "video": {
+      "en": "Video of a 100 m from the end of the set.",
+      "ar": "فيديو ١٠٠ متر من آخر المجموعة."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Repeatability",
+      "ar": "قابلية التكرار"
+     },
+     "purpose": {
+      "en": "Prove you can hit a target time, not just swim fast once.",
+      "ar": "تثبت أنك تستطيع إصابة زمن مستهدف، لا السباحة السريعة مرة واحدة."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1400,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Warm-up plus 4 x 25 m build",
+       "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Technique drill",
+       "label_ar": "تمرين تقني",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "One focus point",
+       "cue_ar": "نقطة تركيز واحدة"
+      },
+      {
+       "block": "main",
+       "label_en": "6 x 50 m at 100 m pace",
+       "label_ar": "٦ × ٥٠ متر بسرعة ١٠٠",
+       "distance_m": 50,
+       "reps": 6,
+       "rest_s": 45,
+       "intensity": "race",
+       "cue_en": "Three in a row within 1 second",
+       "cue_ar": "٣ متتالية بفارق أقل من ثانية"
+      },
+      {
+       "block": "main",
+       "label_en": "200 m at CSS + 10",
+       "label_ar": "٢٠٠ متر على السرعة الحرجة + ١٠",
+       "distance_m": 200,
+       "reps": 2,
+       "rest_s": 40,
+       "intensity": "steady",
+       "cue_en": "Even splits",
+       "cue_ar": "تقسيم متساوٍ"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Holding a time is what wins races, not your fastest single repeat."
+      ],
+      "ar": [
+       "الثبات على زمن هو ما يفوز في السباق، لا أسرع تكرار."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Trying to beat the target on every repeat.",
+       "Resting longer than prescribed."
+      ],
+      "ar": [
+       "محاولة كسر الزمن في كل تكرار.",
+       "راحة أطول من المحدد."
+      ]
+     },
+     "video": {
+      "en": "Video of one 50 m from the set.",
+      "ar": "فيديو ٥٠ متر من المجموعة."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Aerobic with turns",
+      "ar": "هوائي مع لفات"
+     },
+     "purpose": {
+      "en": "Keep the aerobic work while the turns get cheaper.",
+      "ar": "تحافظ على العمل الهوائي وتجعل اللفات أرخص."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1700,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, 50 drill, twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني، كرر مرتين"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "Slow and precise",
+       "cue_ar": "ببطء ودقة"
+      },
+      {
+       "block": "drill",
+       "label_en": "Open turn then two strokes",
+       "label_ar": "لفة مفتوحة ثم تبديلتان",
+       "distance_m": 25,
+       "reps": 8,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "One touch, tuck the knees, push off on your side",
+       "cue_ar": "لمسة واحدة، سحب الركبتين، دفع على الجانب"
+      },
+      {
+       "block": "main",
+       "label_en": "300 m with turns",
+       "label_ar": "٣٠٠ متر مع لفات",
+       "distance_m": 300,
+       "reps": 2,
+       "rest_s": 40,
+       "intensity": "steady",
+       "cue_en": "No breath into each turn",
+       "cue_ar": "كل لفة بلا نفس قبلها"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 200 m",
+       "label_ar": "ظهر ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "A long line",
+       "cue_ar": "خط طويل"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "A good turn saves breath and time, and it is the cheapest gain in short-course swimming."
+      ],
+      "ar": [
+       "اللفة الجيدة توفر نفسًا ووقتًا، وهي أرخص مكسب في السباحة القصيرة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Standing at the wall instead of turning.",
+       "Lifting the head before the turn."
+      ],
+      "ar": [
+       "الوقوف عند الحائط بدل اللف.",
+       "رفع الرأس قبل اللفة."
+      ]
+     },
+     "video": {
+      "en": "Side-on video of three turns.",
+      "ar": "فيديو ٣ لفات من الجانب."
+     }
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "phase": 2,
+   "focus": {
+    "en": "Re-test week: new CSS",
+    "ar": "أسبوع إعادة القياس: سرعة حرجة جديدة"
+   },
+   "objectives": {
+    "en": [
+     "Re-test 400 m and 200 m and update your CSS",
+     "Re-test 100 m and stroke count",
+     "Keep the week light apart from the tests"
+    ],
+    "ar": [
+     "تعيد اختبار ٤٠٠ و٢٠٠ متر وتحدّث سرعتك الحرجة",
+     "تعيد قياس ١٠٠ متر وعدد التبديلات",
+     "تبقي الأسبوع خفيفًا غير الاختبارات"
+    ]
+   },
+   "gate": {
+    "en": "New 400 m and 200 m times with CSS recalculated, 100 m re-timed, and stroke count compared with week 4.",
+    "ar": "زمن جديد لـ٤٠٠ و٢٠٠ متر مع إعادة حساب السرعة الحرجة، وإعادة قياس ١٠٠ متر، ومقارنة عدد التبديلات بالأسبوع ٤."
+   },
+   "dryland": {
+    "minutes": 8,
+    "focus": {
+     "en": "Mobility",
+     "ar": "حركة"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Shoulder and hip mobility",
+       "ar": "حركة للكتف والحوض"
+      },
+      "dose": {
+       "en": "8 min",
+       "ar": "٨ دقائق"
+      }
+     },
+     {
+      "name": {
+       "en": "Easy walk",
+       "ar": "مشي هادئ"
+      },
+      "dose": {
+       "en": "20 min",
+       "ar": "٢٠ دقيقة"
+      }
+     }
+    ],
+    "note": {
+     "en": "Test week: keep it light.",
+     "ar": "أسبوع اختبار: خفيف."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Sharp and short",
+      "ar": "قصير وحاد"
+     },
+     "purpose": {
+      "en": "Stay sharp before the tests without adding fatigue.",
+      "ar": "تبقى حادًا قبل الاختبارات بدون إضافة تعب."
+     },
+     "duration_min": 50,
+     "target_distance_m": 1300,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, 50 drill, twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني، كرر مرتين"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "Slow and precise",
+       "cue_ar": "ببطء ودقة"
+      },
+      {
+       "block": "drill",
+       "label_en": "Catch-up",
+       "label_ar": "catch-up",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "No rush",
+       "cue_ar": "بلا عجلة"
+      },
+      {
+       "block": "main",
+       "label_en": "100 m easy",
+       "label_ar": "١٠٠ متر سهلة",
+       "distance_m": 100,
+       "reps": 2,
+       "rest_s": 40,
+       "intensity": "steady",
+       "cue_en": "Calm rhythm",
+       "cue_ar": "إيقاع هادئ"
+      },
+      {
+       "block": "main",
+       "label_en": "4 x 50 m at 100 m pace",
+       "label_ar": "٤ × ٥٠ متر سرعة ١٠٠",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 30,
+       "intensity": "race",
+       "cue_en": "High quality, full recovery",
+       "cue_ar": "جودة عالية، وراحة كاملة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "We are not chasing new numbers today."
+      ],
+      "ar": [
+       "لا نبحث عن أرقام جديدة اليوم."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Overdoing it before a test."
+      ],
+      "ar": [
+       "الإفراط قبل الاختبار."
+      ]
+     },
+     "video": {
+      "en": "No video needed.",
+      "ar": "لا فيديو مطلوب."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Re-test: 400 and 200",
+      "ar": "إعادة القياس: ٤٠٠ و٢٠٠"
+     },
+     "purpose": {
+      "en": "Update the numbers the plan is built on.",
+      "ar": "تحدّث الأرقام التي تُبنى عليها الخطة."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1200,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "300 m easy swim",
+       "label_ar": "سباحة سهلة ٣٠٠ متر",
+       "distance_m": 300,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Warm-up plus 4 x 25 m build",
+       "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Technique drill",
+       "label_ar": "تمرين تقني",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "One focus point",
+       "cue_ar": "نقطة تركيز واحدة"
+      },
+      {
+       "block": "main",
+       "label_en": "400 m time trial",
+       "label_ar": "اختبار ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 300,
+       "intensity": "threshold",
+       "cue_en": "Same conditions as week 1, and record the splits",
+       "cue_ar": "نفس ظروف الأسبوع ١، وسجّل التقسيم"
+      },
+      {
+       "block": "main",
+       "label_en": "200 m time trial",
+       "label_ar": "اختبار ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 300,
+       "intensity": "threshold",
+       "cue_en": "After full rest, same effort",
+       "cue_ar": "بعد راحة كاملة، بنفس الجهد"
+      },
+      {
+       "block": "technique",
+       "label_en": "Recalculate your CSS",
+       "label_ar": "احسب السرعة الحرجة الجديدة",
+       "distance_m": 0,
+       "reps": 1,
+       "rest_s": 120,
+       "intensity": "easy",
+       "cue_en": "Compare with week 1 and write the difference",
+       "cue_ar": "قارنها بالأسبوع ١، واكتب الفرق"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Same conditions every time: same pool, same time of day, same warm-up."
+      ],
+      "ar": [
+       "نفس الظروف كل مرة: نفس الحوض، نفس الوقت من اليوم، نفس الإحماء."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Changing the warm-up on test day.",
+       "Starting flat out."
+      ],
+      "ar": [
+       "تغيير الإحماء يوم الاختبار.",
+       "البدء بأقصى سرعة."
+      ]
+     },
+     "video": {
+      "en": "Video of 100 m from the middle of the 400.",
+      "ar": "فيديو ١٠٠ متر من منتصف الـ٤٠٠."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Easy and long",
+      "ar": "سهل وطويل"
+     },
+     "purpose": {
+      "en": "Move easily after the tests.",
+      "ar": "تتحرك بخفة بعد الاختبارات."
+     },
+     "duration_min": 55,
+     "target_distance_m": 1300,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm rhythm, steady breathing",
+       "cue_ar": "إيقاع هادئ وتنفس منتظم"
+      },
+      {
+       "block": "main",
+       "label_en": "400 m easy",
+       "label_ar": "٤٠٠ متر سهلة",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 60,
+       "intensity": "easy",
+       "cue_en": "Low effort, breathe every 3",
+       "cue_ar": "جهد منخفض، تنفس كل ٣"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 200 m",
+       "label_ar": "ظهر ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 40,
+       "intensity": "easy",
+       "cue_en": "A long line",
+       "cue_ar": "خط طويل"
+      },
+      {
+       "block": "drill",
+       "label_en": "Breathe every 5",
+       "label_ar": "تنفس كل ٥",
+       "distance_m": 25,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "Breath control",
+       "cue_ar": "تحكم في النفس"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing",
+       "cue_ar": "نفس هادئ"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "After a test, active recovery beats complete rest."
+      ],
+      "ar": [
+       "بعد الاختبار، الراحة النشطة أفضل من الراحة الكاملة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Turning the easy session into a speed set."
+      ],
+      "ar": [
+       "تحويل الجلسة السهلة إلى مجموعة سرعة."
+      ]
+     },
+     "video": {
+      "en": "No video needed.",
+      "ar": "لا فيديو مطلوب."
+     }
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "phase": 3,
+   "focus": {
+    "en": "Above threshold and race pace",
+    "ar": "فوق الحد الفاصل وسرعة السباق"
+   },
+   "objectives": {
+    "en": [
+     "Swim 5 x 100 m at CSS - 2 s with 20 s rest",
+     "Swim 6 x 50 m at your 100 m pace with 30 s rest",
+     "Keep the last repeat within 2 s of the first"
+    ],
+    "ar": [
+     "تسبح ٥ × ١٠٠ متر على السرعة الحرجة - ٢ ثانية براحة ٢٠ ثانية",
+     "تسبح ٦ × ٥٠ متر بسرعة الـ١٠٠ متر براحة ٣٠ ثانية",
+     "تحافظ على آخر تكرار بفارق أقل من ثانيتين عن الأول"
+    ]
+   },
+   "gate": {
+    "en": "5 x 100 m at CSS - 2 s with 20 s rest, and 6 x 50 m at 100 m pace with 30 s rest, the last within 2 s of the first.",
+    "ar": "٥ × ١٠٠ متر على السرعة الحرجة - ٢ ثانية براحة ٢٠ ثانية، و٦ × ٥٠ متر بسرعة الـ١٠٠ براحة ٣٠ ثانية، والآخر بفارق أقل من ثانيتين عن الأول."
+   },
+   "dryland": {
+    "minutes": 15,
+    "focus": {
+     "en": "Strength and power",
+     "ar": "القوة والقدرة"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Broad jump",
+       "ar": "وثب عريض"
+      },
+      "dose": {
+       "en": "4 x 3",
+       "ar": "٤ × ٣"
+      }
+     },
+     {
+      "name": {
+       "en": "Jump squat",
+       "ar": "سكوات بوثب"
+      },
+      "dose": {
+       "en": "3 x 8",
+       "ar": "٣ × ٨"
+      }
+     },
+     {
+      "name": {
+       "en": "Towel row",
+       "ar": "سحب بالمنشفة"
+      },
+      "dose": {
+       "en": "3 x 14",
+       "ar": "٣ × ١٤"
+      }
+     },
+     {
+      "name": {
+       "en": "Hollow hold",
+       "ar": "ثبات مجوّف"
+      },
+      "dose": {
+       "en": "3 x 45 s",
+       "ar": "٣ × ٤٥ ثانية"
+      }
+     }
+    ],
+    "note": {
+     "en": "Three short sessions a week now. Quality over quantity.",
+     "ar": "ثلاث جلسات قصيرة أسبوعيًا الآن. الجودة أهم من الكمية."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Six above threshold",
+      "ar": "ستة فوق الحد الفاصل"
+     },
+     "purpose": {
+      "en": "Touch speeds above CSS in a controlled way.",
+      "ar": "تلمس سرعات فوق السرعة الحرجة بتحكم."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1500,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "500 m easy swim",
+       "label_ar": "سباحة سهلة ٥٠٠ متر",
+       "distance_m": 500,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm rhythm, breathe every 3",
+       "cue_ar": "إيقاع هادئ، تنفس كل ٣"
+      },
+      {
+       "block": "main",
+       "label_en": "5 x 100 m at CSS - 2",
+       "label_ar": "٥ × ١٠٠ متر على السرعة الحرجة - ٢",
+       "distance_m": 100,
+       "reps": 5,
+       "rest_s": 20,
+       "intensity": "threshold",
+       "cue_en": "Less than 4 s between fastest and slowest",
+       "cue_ar": "الفرق بين أسرع وأبطأ أقل من ٤ ثوانٍ"
+      },
+      {
+       "block": "main",
+       "label_en": "Kick 50 m",
+       "label_ar": "رفس ٥٠ متر",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 25,
+       "intensity": "easy",
+       "cue_en": "Kick from the hip",
+       "cue_ar": "رفس من الورك"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Two seconds above CSS means harder, not racing: if the times fall apart, go back to CSS."
+      ],
+      "ar": [
+       "فوق الحد الفاصل بثانيتين يعني جهدًا أعلى، لا سباقًا: لو انهار الزمن، عُد إلى السرعة الحرجة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Turning the set into a race.",
+       "Extending the rest."
+      ],
+      "ar": [
+       "تحويل المجموعة إلى سباق.",
+       "إطالة الراحة."
+      ]
+     },
+     "video": {
+      "en": "Video of a 100 m from the end of the set.",
+      "ar": "فيديو ١٠٠ متر من آخر المجموعة."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Long aerobic",
+      "ar": "هوائي طويل"
+     },
+     "purpose": {
+      "en": "Hold 900 m of steady work with a clean stroke.",
+      "ar": "تحافظ على ٩٠٠ متر عمل ثابت بضربة نظيفة."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1700,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, 50 drill, twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني × ٢"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "Slow and precise",
+       "cue_ar": "ببطء ودقة"
+      },
+      {
+       "block": "main",
+       "label_en": "3 x 300 m at CSS + 10",
+       "label_ar": "٣ × ٣٠٠ متر على السرعة الحرجة + ١٠",
+       "distance_m": 300,
+       "reps": 3,
+       "rest_s": 40,
+       "intensity": "steady",
+       "cue_en": "Even splits, steady count",
+       "cue_ar": "تقسيم متساوٍ، والعدد ثابت"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 40,
+       "intensity": "easy",
+       "cue_en": "A long line",
+       "cue_ar": "خط طويل"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Long sets are where technique breaks, so the stroke count is watched there."
+      ],
+      "ar": [
+       "المسافات الطويلة هي مكان انهيار التقنية، لذلك نراقب العدد فيها."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Stroke count climbing on the last 100.",
+       "Racing the first 300."
+      ],
+      "ar": [
+       "زيادة العدد في آخر ١٠٠.",
+       "التسابق في أول ٣٠٠."
+      ]
+     },
+     "video": {
+      "en": "Video of a full 300 m.",
+      "ar": "فيديو ٣٠٠ متر كاملة."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Race pace 50s",
+      "ar": "خمسونات سرعة السباق"
+     },
+     "purpose": {
+      "en": "Train the exact pace you want to race at.",
+      "ar": "تتدرب على السرعة التي تريد السباق بها بالضبط."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1300,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Warm-up plus 4 x 25 m build",
+       "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "main",
+       "label_en": "6 x 50 m at 100 m pace",
+       "label_ar": "٦ × ٥٠ متر بسرعة الـ١٠٠",
+       "distance_m": 50,
+       "reps": 6,
+       "rest_s": 30,
+       "intensity": "race",
+       "cue_en": "The last within 2 s of the first",
+       "cue_ar": "الآخر بفارق أقل من ثانيتين عن الأول"
+      },
+      {
+       "block": "main",
+       "label_en": "3 x 100 m at CSS + 10",
+       "label_ar": "٣ × ١٠٠ متر على السرعة الحرجة + ١٠",
+       "distance_m": 100,
+       "reps": 3,
+       "rest_s": 30,
+       "intensity": "steady",
+       "cue_en": "Even splits",
+       "cue_ar": "تقسيم متساوٍ"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Race pace is trained with high quality and enough rest, not with breathlessness."
+      ],
+      "ar": [
+       "سرعة السباق تُدرَّب بجودة عالية وراحة كافية، لا بلهث."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Continuing after pace fails.",
+       "Short rest in speed work."
+      ],
+      "ar": [
+       "الاستمرار بعد فشل السرعة.",
+       "راحة قصيرة في عمل السرعة."
+      ]
+     },
+     "video": {
+      "en": "Video of one 50 m from the set.",
+      "ar": "فيديو ٥٠ متر من المجموعة."
+     }
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "phase": 3,
+   "focus": {
+    "en": "Even pace over 400 m",
+    "ar": "إيقاع متساوٍ على ٤٠٠ متر"
+   },
+   "objectives": {
+    "en": [
+     "Swim 400 m with the first and last 100 within 5 s",
+     "Swim 4 x 50 m at 100 m pace with 45 s rest",
+     "Keep stroke count within two strokes across the 400"
+    ],
+    "ar": [
+     "تسبح ٤٠٠ متر والفرق بين أول ١٠٠ وآخر ١٠٠ أقل من ٥ ثوانٍ",
+     "تسبح ٤ × ٥٠ متر بسرعة الـ١٠٠ براحة ٤٥ ثانية",
+     "تحافظ على عدد التبديلات بفارق تبديلتين في الـ٤٠٠"
+    ]
+   },
+   "gate": {
+    "en": "400 m with a 5 s spread between the first and last 100, and 4 x 50 m at 100 m pace with 45 s rest.",
+    "ar": "٤٠٠ متر بفارق ٥ ثوانٍ بين أول ١٠٠ وآخر ١٠٠، و٤ × ٥٠ متر بسرعة الـ١٠٠ براحة ٤٥ ثانية."
+   },
+   "dryland": {
+    "minutes": 15,
+    "focus": {
+     "en": "Strength and power",
+     "ar": "القوة والقدرة"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Broad jump",
+       "ar": "وثب عريض"
+      },
+      "dose": {
+       "en": "4 x 3",
+       "ar": "٤ × ٣"
+      }
+     },
+     {
+      "name": {
+       "en": "Push-up",
+       "ar": "دفع من الأرض"
+      },
+      "dose": {
+       "en": "3 x 15",
+       "ar": "٣ × ١٥"
+      }
+     },
+     {
+      "name": {
+       "en": "Towel row",
+       "ar": "سحب بالمنشفة"
+      },
+      "dose": {
+       "en": "3 x 15",
+       "ar": "٣ × ١٥"
+      }
+     },
+     {
+      "name": {
+       "en": "Side plank",
+       "ar": "بلانك جانبي"
+      },
+      "dose": {
+       "en": "2 x 35 s each",
+       "ar": "٢ × ٣٥ ثانية لكل جهة"
+      }
+     }
+    ],
+    "note": {
+     "en": "Same dose as last week but sharper: stop each set while the movement is still clean.",
+     "ar": "نفس الجرعة لكن أحدّ: توقف قبل أن تفسد الحركة."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Four hundred even",
+      "ar": "أربع مئة متساوية"
+     },
+     "purpose": {
+      "en": "Hold one pace for 400 m and prove the splits.",
+      "ar": "تحافظ على سرعة واحدة ٤٠٠ متر وتثبت التقسيم."
+     },
+     "duration_min": 65,
+     "target_distance_m": 1500,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, 50 drill, twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني × ٢"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "Slow and precise",
+       "cue_ar": "ببطء ودقة"
+      },
+      {
+       "block": "main",
+       "label_en": "400 m at CSS",
+       "label_ar": "٤٠٠ متر على السرعة الحرجة",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 120,
+       "intensity": "threshold",
+       "cue_en": "Record each 100, spread under 5 s",
+       "cue_ar": "سجّل زمن كل ١٠٠، والفرق أقل من ٥ ثوانٍ"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 2,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "main",
+       "label_en": "200 m easy",
+       "label_ar": "٢٠٠ متر سهلة",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 40,
+       "intensity": "easy",
+       "cue_en": "Low effort",
+       "cue_ar": "جهد منخفض"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "An even 400 means you know your pace, which is the key skill in middle-distance swimming."
+      ],
+      "ar": [
+       "٤٠٠ متر متساوية تعني أنك تعرف سرعتك، وهذه أهم مهارة في السباحة المتوسطة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Starting faster than CSS.",
+       "Not recording the splits."
+      ],
+      "ar": [
+       "البدء أسرع من السرعة الحرجة.",
+       "عدم تسجيل التقسيم."
+      ]
+     },
+     "video": {
+      "en": "Video of 100 m from the middle of the 400.",
+      "ar": "فيديو ١٠٠ متر من منتصف الـ٤٠٠."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Speed and skills",
+      "ar": "سرعة ومهارات"
+     },
+     "purpose": {
+      "en": "Add turns and a start to the speed work.",
+      "ar": "تضيف اللفات والبداية إلى عمل السرعة."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1350,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Warm-up plus 4 x 25 m build",
+       "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "drill",
+       "label_en": "Wall start: three strokes",
+       "label_ar": "بداية من الحائط: ٣ خطوات",
+       "distance_m": 25,
+       "reps": 6,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "A strong push, a glide, then 3 strokes",
+       "cue_ar": "دفعة قوية، انزلاق، ثم ٣ سحبات"
+      },
+      {
+       "block": "main",
+       "label_en": "4 x 50 m at 100 m pace",
+       "label_ar": "٤ × ٥٠ متر بسرعة الـ١٠٠",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 45,
+       "intensity": "race",
+       "cue_en": "With a turn or a start on every repeat",
+       "cue_ar": "مع لفة أو بداية في كل تكرار"
+      },
+      {
+       "block": "main",
+       "label_en": "4 x 100 m at CSS + 10",
+       "label_ar": "٤ × ١٠٠ متر على السرعة الحرجة + ١٠",
+       "distance_m": 100,
+       "reps": 4,
+       "rest_s": 30,
+       "intensity": "steady",
+       "cue_en": "Even splits",
+       "cue_ar": "تقسيم متساوٍ"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Starts and turns are part of race time, and are trained with the same seriousness."
+      ],
+      "ar": [
+       "البداية واللفة جزء من زمن السباق، ويُدرَّبان بنفس الجدية."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Ignoring the turn in speed work.",
+       "A start with no glide."
+      ],
+      "ar": [
+       "إهمال اللفة في عمل السرعة.",
+       "بداية بلا انزلاق."
+      ]
+     },
+     "video": {
+      "en": "Video of a start and a turn.",
+      "ar": "فيديو بداية ولفة."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Long and steady",
+      "ar": "طويل وثابت"
+     },
+     "purpose": {
+      "en": "Build the aerobic block of the week.",
+      "ar": "تبني البلوك الهوائي للأسبوع."
+     },
+     "duration_min": 65,
+     "target_distance_m": 1900,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "500 m easy swim",
+       "label_ar": "سباحة سهلة ٥٠٠ متر",
+       "distance_m": 500,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm rhythm, breathe every 3",
+       "cue_ar": "إيقاع هادئ، تنفس كل ٣"
+      },
+      {
+       "block": "main",
+       "label_en": "2 x 500 m at CSS + 10",
+       "label_ar": "٢ × ٥٠٠ متر على السرعة الحرجة + ١٠",
+       "distance_m": 500,
+       "reps": 2,
+       "rest_s": 45,
+       "intensity": "steady",
+       "cue_en": "Even splits, steady count",
+       "cue_ar": "تقسيم متساوٍ، والعدد ثابت"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 200 m",
+       "label_ar": "ظهر ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 40,
+       "intensity": "easy",
+       "cue_en": "A long line",
+       "cue_ar": "خط طويل"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Repeat 500s build confidence over distance."
+      ],
+      "ar": [
+       "٥٠٠ متر متكررة تبني الثقة في المسافات الطويلة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Racing the first 500.",
+       "Dropping bilateral breathing."
+      ],
+      "ar": [
+       "التسابق في أول ٥٠٠.",
+       "إهمال التنفس الثنائي."
+      ]
+     },
+     "video": {
+      "en": "Video of a full 500 m.",
+      "ar": "فيديو ٥٠٠ متر كاملة."
+     }
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "phase": 3,
+   "focus": {
+    "en": "Sharpening",
+    "ar": "الشحذ"
+   },
+   "objectives": {
+    "en": [
+     "Swim 3 x 200 m at CSS - 3 s with 40 s rest",
+     "Swim 8 x 25 m at 100 m pace with 40 s rest",
+     "Hold stroke count through the whole session"
+    ],
+    "ar": [
+     "تسبح ٣ × ٢٠٠ متر على السرعة الحرجة - ٣ براحة ٤٠ ثانية",
+     "تسبح ٨ × ٢٥ متر بسرعة الـ١٠٠ براحة ٤٠ ثانية",
+     "تحافظ على عدد التبديلات في الجلسة كلها"
+    ]
+   },
+   "gate": {
+    "en": "3 x 200 m at CSS - 3 s with 40 s rest, 8 x 25 m at 100 m pace, and the same stroke count on every repeat of the session.",
+    "ar": "٣ × ٢٠٠ متر على السرعة الحرجة - ٣ براحة ٤٠ ثانية، ٨ × ٢٥ متر بسرعة الـ١٠٠، ونفس عدد التبديلات في كل تكرار في الجلسة."
+   },
+   "dryland": {
+    "minutes": 12,
+    "focus": {
+     "en": "Keep the strength, drop the volume",
+     "ar": "حفاظ على القوة وتقليل الحجم"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Broad jump",
+       "ar": "وثب عريض"
+      },
+      "dose": {
+       "en": "2 x 3",
+       "ar": "٢ × ٣"
+      }
+     },
+     {
+      "name": {
+       "en": "Towel row",
+       "ar": "سحب بالمنشفة"
+      },
+      "dose": {
+       "en": "2 x 12",
+       "ar": "٢ × ١٢"
+      }
+     },
+     {
+      "name": {
+       "en": "Hollow hold",
+       "ar": "ثبات مجوّف"
+      },
+      "dose": {
+       "en": "2 x 40 s",
+       "ar": "٢ × ٤٠ ثانية"
+      }
+     }
+    ],
+    "note": {
+     "en": "Two short sessions. We are ten days from the test.",
+     "ar": "جلستان قصيرتان. باقي عشرة أيام على الاختبار."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Three hundreds above threshold",
+      "ar": "ثلاث مئات فوق الحد الفاصل"
+     },
+     "purpose": {
+      "en": "Sharpen the top end without losing form.",
+      "ar": "تشحذ الحد الأعلى بدون خسارة الشكل."
+     },
+     "duration_min": 65,
+     "target_distance_m": 1600,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "500 m easy swim",
+       "label_ar": "سباحة سهلة ٥٠٠ متر",
+       "distance_m": 500,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm rhythm, breathe every 3",
+       "cue_ar": "إيقاع هادئ، تنفس كل ٣"
+      },
+      {
+       "block": "main",
+       "label_en": "3 x 200 m at CSS - 3",
+       "label_ar": "٣ × ٢٠٠ متر على السرعة الحرجة - ٣",
+       "distance_m": 200,
+       "reps": 3,
+       "rest_s": 40,
+       "intensity": "threshold",
+       "cue_en": "Less than 3 s between fastest and slowest",
+       "cue_ar": "الفرق بين أسرع وأبطأ أقل من ٣ ثوانٍ"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 3,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "This is a sharpening week: same volume, higher quality."
+      ],
+      "ar": [
+       "هذا أسبوع الشحذ: نفس الحجم، جودة أعلى."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Adding distance in a sharpening week.",
+       "Failing the third repeat and continuing."
+      ],
+      "ar": [
+       "إضافة مسافة في أسبوع الشحذ.",
+       "فشل التكرار الثالث ثم الاستمرار."
+      ]
+     },
+     "video": {
+      "en": "Video of the last 200 m.",
+      "ar": "فيديو آخر ٢٠٠ متر."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Sprint touches",
+      "ar": "لمسات سرعة"
+     },
+     "purpose": {
+      "en": "Touch top speed in short repeats with full recovery.",
+      "ar": "تلمس أقصى سرعة في تكرارات قصيرة براحة كاملة."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1400,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Warm-up plus 4 x 25 m build",
+       "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "main",
+       "label_en": "8 x 25 m at 100 m pace",
+       "label_ar": "٨ × ٢٥ متر بسرعة الـ١٠٠",
+       "distance_m": 25,
+       "reps": 8,
+       "rest_s": 40,
+       "intensity": "race",
+       "cue_en": "Full recovery, every repeat clean",
+       "cue_ar": "راحة كاملة، وكل تكرار نظيف"
+      },
+      {
+       "block": "main",
+       "label_en": "4 x 100 m at CSS + 10",
+       "label_ar": "٤ × ١٠٠ متر على السرعة الحرجة + ١٠",
+       "distance_m": 100,
+       "reps": 4,
+       "rest_s": 30,
+       "intensity": "steady",
+       "cue_en": "Even splits",
+       "cue_ar": "تقسيم متساوٍ"
+      },
+      {
+       "block": "main",
+       "label_en": "200 m easy",
+       "label_ar": "٢٠٠ متر سهلة",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 40,
+       "intensity": "easy",
+       "cue_en": "Low effort",
+       "cue_ar": "جهد منخفض"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Speed is built on clean movement, not on the number of repeats."
+      ],
+      "ar": [
+       "السرعة تُبنى على جودة الحركة، لا على عدد التكرارات."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Repeating after pace fails.",
+       "Too short a rest."
+      ],
+      "ar": [
+       "التكرار بعد أن تفشل السرعة.",
+       "راحة قصيرة جدًا."
+      ]
+     },
+     "video": {
+      "en": "Side-on video of 25 m at race pace.",
+      "ar": "فيديو ٢٥ متر سرعة، من الجانب."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Tempo 300s",
+      "ar": "٣٠٠ متر إيقاعية"
+     },
+     "purpose": {
+      "en": "Hold a controlled aerobic pace with turns.",
+      "ar": "تحافظ على سرعة هوائية متحكم فيها مع لفات."
+     },
+     "duration_min": 65,
+     "target_distance_m": 1800,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, 50 drill, twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني × ٢"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "Slow and precise",
+       "cue_ar": "ببطء ودقة"
+      },
+      {
+       "block": "main",
+       "label_en": "3 x 300 m at CSS + 10",
+       "label_ar": "٣ × ٣٠٠ متر على السرعة الحرجة + ١٠",
+       "distance_m": 300,
+       "reps": 3,
+       "rest_s": 45,
+       "intensity": "steady",
+       "cue_en": "Even splits, clean turns",
+       "cue_ar": "تقسيم متساوٍ، ولفات نظيفة"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 200 m",
+       "label_ar": "ظهر ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 40,
+       "intensity": "easy",
+       "cue_en": "A long line",
+       "cue_ar": "خط طويل"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "The last full-load week before the taper."
+      ],
+      "ar": [
+       "آخر أسبوع بحمل كامل قبل التخفيف."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Racing the first 300.",
+       "Ignoring the turns."
+      ],
+      "ar": [
+       "التسابق في أول ٣٠٠.",
+       "إهمال اللفات."
+      ]
+     },
+     "video": {
+      "en": "Video of a full 300 m.",
+      "ar": "فيديو ٣٠٠ متر كاملة."
+     }
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "phase": 3,
+   "focus": {
+    "en": "Test week: 100 m and 400 m",
+    "ar": "أسبوع الاختبار: ١٠٠ و٤٠٠ متر"
+   },
+   "objectives": {
+    "en": [
+     "Swim a timed 100 m and compare it with week 1",
+     "Swim a timed 400 m and re-check CSS",
+     "Compare stroke count with week 1"
+    ],
+    "ar": [
+     "تسبح ١٠٠ متر بالزمن وتقارنها بالأسبوع ١",
+     "تسبح ٤٠٠ متر بالزمن وتعيد حساب السرعة الحرجة",
+     "تقارن عدد التبديلات بالأسبوع ١"
+    ]
+   },
+   "gate": {
+    "en": "Timed 100 m and 400 m with CSS recalculated, stroke count compared with week 1, and every set in the plan still yours to repeat.",
+    "ar": "١٠٠ و٤٠٠ متر بالزمن مع إعادة حساب السرعة الحرجة، ومقارنة عدد التبديلات بالأسبوع ١، وكل مجموعة في الخطة قابلة للتكرار منك."
+   },
+   "dryland": {
+    "minutes": 8,
+    "focus": {
+     "en": "Test week",
+     "ar": "أسبوع الاختبار"
+    },
+    "exercises": [
+     {
+      "name": {
+       "en": "Mobility",
+       "ar": "حركة"
+      },
+      "dose": {
+       "en": "5 min",
+       "ar": "٥ دقائق"
+      }
+     },
+     {
+      "name": {
+       "en": "Easy walk",
+       "ar": "مشي هادئ"
+      },
+      "dose": {
+       "en": "15 min",
+       "ar": "١٥ دقيقة"
+      }
+     }
+    ],
+    "note": {
+     "en": "Nothing new. Sleep and arrive early.",
+     "ar": "لا جديد. نم واجي بدري."
+    }
+   },
+   "sessions": [
+    {
+     "no": 1,
+     "title": {
+      "en": "Sharpen only",
+      "ar": "شحذ فقط"
+     },
+     "purpose": {
+      "en": "Stay sharp, stay fresh.",
+      "ar": "تبقى حادًا ومرتاحًا."
+     },
+     "duration_min": 50,
+     "target_distance_m": 1300,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "50 free, 50 back, 50 kick, 50 drill, twice",
+       "cue_ar": "٥٠ حرة، ٥٠ ظهر، ٥٠ رفس، ٥٠ تقني × ٢"
+      },
+      {
+       "block": "warmup",
+       "label_en": "Drill 4 x 25 m",
+       "label_ar": "تمرين تقني ٤ × ٢٥ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 15,
+       "intensity": "easy",
+       "cue_en": "Slow and precise",
+       "cue_ar": "ببطء ودقة"
+      },
+      {
+       "block": "drill",
+       "label_en": "Catch-up",
+       "label_ar": "catch-up",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 20,
+       "intensity": "easy",
+       "cue_en": "No rush",
+       "cue_ar": "بلا عجلة"
+      },
+      {
+       "block": "main",
+       "label_en": "4 x 50 m at 100 m pace",
+       "label_ar": "٤ × ٥٠ متر بسرعة الـ١٠٠",
+       "distance_m": 50,
+       "reps": 4,
+       "rest_s": 45,
+       "intensity": "race",
+       "cue_en": "High quality, full recovery",
+       "cue_ar": "جودة عالية، وراحة كاملة"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 2,
+       "rest_s": 30,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Nothing new this week; we let the body collect the work."
+      ],
+      "ar": [
+       "لا نضيف شيئًا هذا الأسبوع؛ نترك الجسم يجمع الأثر."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Overdoing the final week."
+      ],
+      "ar": [
+       "الإفراط في الأسبوع الأخير."
+      ]
+     },
+     "video": {
+      "en": "No video needed.",
+      "ar": "لا فيديو مطلوب."
+     }
+    },
+    {
+     "no": 2,
+     "title": {
+      "en": "Test: 100 m",
+      "ar": "اختبار: ١٠٠ متر"
+     },
+     "purpose": {
+      "en": "Measure the outcome on the short distance.",
+      "ar": "تقيس النتيجة على المسافة القصيرة."
+     },
+     "duration_min": 55,
+     "target_distance_m": 900,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Warm-up plus 4 x 25 m build",
+       "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "main",
+       "label_en": "Test: timed 100 m",
+       "label_ar": "اختبار: ١٠٠ متر مسجل",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 240,
+       "intensity": "threshold",
+       "cue_en": "Full warm-up, one attempt, record the splits",
+       "cue_ar": "تسخين كامل، ثم محاولة واحدة، وسجّل التقسيم"
+      },
+      {
+       "block": "main",
+       "label_en": "200 m easy",
+       "label_ar": "٢٠٠ متر سهلة",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 60,
+       "intensity": "easy",
+       "cue_en": "After the test",
+       "cue_ar": "بعد الاختبار"
+      },
+      {
+       "block": "technique",
+       "label_en": "Compare with week 1",
+       "label_ar": "قارن بالأسبوع ١",
+       "distance_m": 0,
+       "reps": 1,
+       "rest_s": 60,
+       "intensity": "easy",
+       "cue_en": "The time and the stroke count",
+       "cue_ar": "الزمن وعدد التبديلات"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "Compare three things: the time, the stroke count and how it felt. Together they tell the truth."
+      ],
+      "ar": [
+       "قارن ثلاثة أرقام: الزمن، عدد التبديلات، والإحساس. الثلاثة معًا يحكيون الحقيقة."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Repeating the test more than once in a day.",
+       "Changing technique on test day."
+      ],
+      "ar": [
+       "إعادة الاختبار أكثر من مرة في اليوم.",
+       "تغيير التقنية في الاختبار."
+      ]
+     },
+     "video": {
+      "en": "Video of the 100 m: this is the reference video.",
+      "ar": "فيديو الـ١٠٠ متر: هذا هو الفيديو المرجعي."
+     }
+    },
+    {
+     "no": 3,
+     "title": {
+      "en": "Test: 400 m",
+      "ar": "اختبار: ٤٠٠ متر"
+     },
+     "purpose": {
+      "en": "Measure the outcome on the long distance and update CSS.",
+      "ar": "تقيس النتيجة على المسافة الطويلة وتحدّث السرعة الحرجة."
+     },
+     "duration_min": 60,
+     "target_distance_m": 1100,
+     "steps": [
+      {
+       "block": "warmup",
+       "label_en": "400 m easy swim",
+       "label_ar": "سباحة سهلة ٤٠٠ متر",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Warm-up plus 4 x 25 m build",
+       "cue_ar": "تسخين + ٤ × ٢٥ متر سرعة تدريجية"
+      },
+      {
+       "block": "main",
+       "label_en": "Test: timed 400 m",
+       "label_ar": "اختبار: ٤٠٠ متر مسجل",
+       "distance_m": 400,
+       "reps": 1,
+       "rest_s": 300,
+       "intensity": "threshold",
+       "cue_en": "Even splits, record each 100",
+       "cue_ar": "تقسيم متساوٍ، وسجّل كل ١٠٠"
+      },
+      {
+       "block": "main",
+       "label_en": "Backstroke 100 m",
+       "label_ar": "ظهر ١٠٠ متر",
+       "distance_m": 100,
+       "reps": 1,
+       "rest_s": 60,
+       "intensity": "easy",
+       "cue_en": "Active recovery",
+       "cue_ar": "راحة نشطة"
+      },
+      {
+       "block": "technique",
+       "label_en": "Recalculate your CSS",
+       "label_ar": "احسب السرعة الحرجة الجديدة",
+       "distance_m": 0,
+       "reps": 1,
+       "rest_s": 120,
+       "intensity": "easy",
+       "cue_en": "And write the next 12 weeks with your new numbers",
+       "cue_ar": "واكتب خطة الأسابيع الـ١٢ القادمة بأرقامك الجديدة"
+      },
+      {
+       "block": "cooldown",
+       "label_en": "200 m easy swim",
+       "label_ar": "سباحة سهلة ٢٠٠ متر",
+       "distance_m": 200,
+       "reps": 1,
+       "rest_s": 0,
+       "intensity": "easy",
+       "cue_en": "Calm breathing, long line",
+       "cue_ar": "نفس هادئ وخط طويل"
+      }
+     ],
+     "coach_notes": {
+      "en": [
+       "The new numbers are the start of the next cycle, not the end of this one."
+      ],
+      "ar": [
+       "الأرقام الجديدة هي بداية الدورة القادمة، لا نهايتها."
+      ]
+     },
+     "common_errors": {
+      "en": [
+       "Comparing yourself with someone else.",
+       "Testing without a warm-up."
+      ],
+      "ar": [
+       "مقارنة نفسك بغيرك.",
+       "الاختبار بدون تسخين."
+      ]
+     },
+     "video": {
+      "en": "Video of 100 m from the middle of the 400.",
+      "ar": "فيديو ١٠٠ متر من منتصف الـ٤٠٠."
+     }
+    }
+   ]
+  }
+ ]
+}

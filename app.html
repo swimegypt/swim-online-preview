@@ -449,6 +449,7 @@ const DICT = {
     'plan.video':'Video checkpoint','plan.coachNotes':'Coach cues','plan.errors':'Watch for',
     'plan.min':'min','plan.m':'m','plan.rest':'rest','plan.reps':'reps','plan.dist':'distance',
     'plan.noVideo':'No video this session.','plan.markDone':'Mark session done','plan.done':'Completed',
+    'plan.intensity':'Intensity guide','plan.baseline':'Starting measurements','plan.retest':'Re-test','plan.dryland':'Dry-land',
     'vid.title':'Video review','vid.sub':'Upload a clip, your coach replies in writing.',
     'vid.upload':'Upload a video','vid.pick':'Choose a video file','vid.note':'What should the coach look at?',
     'vid.session':'Session','vid.send':'Send for review','vid.sending':'Uploading…','vid.empty':'No videos yet.',
@@ -503,6 +504,7 @@ const DICT = {
     'plan.video':'نقطة فيديو','plan.coachNotes':'توجيهات المدرب','plan.errors':'خد بالك من',
     'plan.min':'دقيقة','plan.m':'م','plan.rest':'راحة','plan.reps':'تكرار','plan.dist':'مسافة',
     'plan.noVideo':'مفيش فيديو في الجلسة دي.','plan.markDone':'سجّل الجلسة','plan.done':'مكتملة',
+    'plan.intensity':'دليل الشدة','plan.baseline':'قياسات البداية','plan.retest':'إعادة القياس','plan.dryland':'خارج الماء',
     'vid.title':'تحليل الفيديو','vid.sub':'ارفع مقطع، ومدربك يرد عليك مكتوب.',
     'vid.upload':'ارفع فيديو','vid.pick':'اختار ملف فيديو','vid.note':'المدرب يبص على إيه؟',
     'vid.session':'الجلسة','vid.send':'ابعت للمراجعة','vid.sending':'جاري الرفع…','vid.empty':'مفيش فيديوهات لسه.',
@@ -612,7 +614,11 @@ function currentWeek(){
   return Math.min(12, Math.max(1, n));
 }
 const doneKey = (w,s) => w + '-' + s;
-function doneSet(){ return new Set(state.logs.map(l => doneKey(l.week_no, l.session_no))); }
+function trackLogs(){
+  const slug = state.plan && state.plan.slug;
+  return state.logs.filter(l => !slug || !l.plan_slug || l.plan_slug === slug);
+}
+function doneSet(){ return new Set(trackLogs().map(l => doneKey(l.week_no, l.session_no))); }
 function sessionDone(w,s){ return doneSet().has(doneKey(w,s)); }
 function weekDone(w){ const d = doneSet(); return [1,2,3].every(s => d.has(doneKey(w,s))); }
 function metersLogged(){
@@ -623,6 +629,41 @@ function metersLogged(){
 function latestFeedback(){ return state.videos.filter(v => v.feedback_text).sort((a,b)=> new Date(b.feedback_at) - new Date(a.feedback_at))[0]; }
 function weekAdjustment(w){ return state.adjustments.filter(a => a.week_no === w).sort((a,b)=> new Date(b.created_at)-new Date(a.created_at))[0]; }
 
+const PLAN_KEY = 'swim.plan.slug';
+async function loadPlanIndex(){
+  const idx = await fetch('plan.json', { cache: 'no-cache' }).then(r => r.json());
+  if (!idx || !Array.isArray(idx.tracks)) return { tracks: idx && idx.slug ? [{ slug: idx.slug, title: idx.title, url: 'plan.json' }] : [], default: idx && idx.slug };
+  return idx;
+}
+async function loadTrack(slug){
+  const idx = state.planIndex || await loadPlanIndex();
+  const tracks = idx.tracks || [];
+  const meta = tracks.find(x => x.slug === slug) || tracks[0];
+  if (!meta) return null;
+  if (!meta.url) return null;
+  try {
+    const plan = await fetch(meta.url, { cache: 'no-cache' }).then(r => r.json());
+    try { localStorage.setItem('swim.plan.cache:' + meta.slug, JSON.stringify(plan)); } catch (e) {}
+    return plan;
+  } catch (e) {
+    const cached = localStorage.getItem('swim.plan.cache:' + meta.slug);
+    return cached ? JSON.parse(cached) : null;
+  }
+}
+async function chooseTrack(slug){
+  if (!state.plan || slug === state.plan.slug) return;
+  const plan = await loadTrack(slug);
+  if (!plan) return;
+  state.plan = plan;
+  state.openWeek = null;
+  localStorage.setItem(PLAN_KEY, slug);
+  if (state.session && state.session.user) {
+    supabase.from('profiles').update({ plan_slug: slug }).eq('id', state.session.user.id).then(() => {}, () => {});
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 async function loadAll(){
   const uid = state.session.user.id;
   const [{ data: prof, error: profErr }, { data: logs }, { data: vids }, { data: adj }, planRes] = await Promise.all([
@@ -630,9 +671,11 @@ async function loadAll(){
     supabase.from('session_logs').select('*').eq('user_id', uid),
     supabase.from('video_requests').select('*').eq('user_id', uid).order('submitted_at', { ascending: false }),
     supabase.from('week_adjustments').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
-    fetch('plan.json', { cache: 'force-cache' }).then(r => r.json()).catch(() => null)
+    loadPlanIndex().catch(() => null)
   ]);
-  state.plan = planRes;
+  state.planIndex = planRes;
+  const wanted = localStorage.getItem(PLAN_KEY) || (state.profile && state.profile.plan_slug) || (planRes && planRes.default);
+  state.plan = (await loadTrack(wanted).catch(() => null)) || planRes;
   if (!prof) {
     const meta = state.session.user.user_metadata || {};
     const { data, error } = await supabase.from('profiles').insert({ id: uid, full_name: meta.full_name || '', email: state.session.user.email }).select().maybeSingle();
@@ -818,6 +861,7 @@ function weekHTML(w){
       <div class="small muted">${t('plan.objectives')}</div>
       <div class="obj-list">${(pick(w.objectives)||[]).map(o => `<div class="obj"><i>✓</i><span>${esc(o)}</span></div>`).join('')}</div>
       <div class="gate"><span>🎯</span><span>${esc(pick(w.gate))}</span></div>
+      ${w.dryland ? `<div class="gate" style="background:rgba(47,211,198,.10);border-color:rgba(47,211,198,.35)"><span>🏋️</span><span><b>${esc(pick(w.dryland.focus))}</b> · ${w.dryland.minutes} ${t('plan.min')}<div class="small muted" style="margin-top:4px">${w.dryland.exercises.map(x => `${esc(pick(x.name))} — ${esc(pick(x.dose))}`).join(' · ')}</div></span></div>` : ''}
       ${w.sessions.map(s => `<div class="session-row">
           <div class="snum" style="width:30px;height:30px;font-size:12px">${sessionDone(w.no,s.no)?'✓':s.no}</div>
           <div><h5>${esc(pick(s.title))}</h5><div class="meta">${s.duration_min} ${t('plan.min')} · ${s.target_distance_m} ${t('plan.m')}</div></div>
@@ -833,7 +877,11 @@ function renderPlan(){
   const el = $('#view-plan');
   if (!state.plan) { el.innerHTML = ''; return; }
   const cw = currentWeek();
+  const tracks = (state.planIndex && state.planIndex.tracks) || [];
+  const picker = tracks.length > 1 ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:16px">${tracks.map(x => `
+      <button class="chip ${x.slug === state.plan.slug ? 'amber' : 'grey'}" data-track="${esc(x.slug)}" style="border:0;cursor:pointer;font-family:inherit">${esc(pick(x.title))}</button>`).join('')}</div>` : '';
   el.innerHTML = `
+    ${picker}
     <div class="section-head reveal" style="margin-top:0">
       <div><h2 style="font-size:26px">${esc(pick(state.plan.title))}</h2>
       <p class="muted" style="margin-top:6px">${esc(pick(state.plan.subtitle))}</p></div>
@@ -844,6 +892,16 @@ function renderPlan(){
       <div class="card pad reveal"><div class="small muted">${t('profile.started')}</div><b style="font-size:15px">${fmtDate(state.profile.started_on)}</b></div>
       <div class="card pad reveal"><div class="small muted">${t('plan.objectives')}</div><b style="font-size:15px">${esc(pick(state.plan.pool))}</b></div>
     </div>
+    ${state.plan.intensity ? `<div class="card pad reveal" style="margin-top:14px">
+      <div class="small" style="font-weight:800">${t('plan.intensity')}</div>
+      <div style="margin-top:8px;display:grid;gap:6px">${state.plan.intensity.map(i => `<div class="small"><b>${esc(pick(i.name))}</b> <span class="muted">· ${esc(pick(i.anchor))}</span></div>`).join('')}</div>
+    </div>` : ''}
+    ${state.plan.baseline ? `<div class="card pad reveal" style="margin-top:14px">
+      <div class="row" style="gap:8px"><span class="chip aqua">${t('plan.baseline')}</span><span class="chip grey">${t('plan.retest')}: ${state.plan.baseline.retest_weeks.join(' · ')}</span></div>
+      <div style="margin-top:10px;display:grid;gap:8px">${state.plan.baseline.tests.map(x => `<div class="small"><b>${esc(pick(x.name))}</b><div class="muted">${esc(pick(x.how))}</div></div>`).join('')}</div>
+      <p class="small muted" style="margin-top:10px">${esc(pick(state.plan.baseline.note))}</p>
+      ${state.plan.claim_note ? `<p class="small muted" style="margin-top:8px">${esc(pick(state.plan.claim_note))}</p>` : ''}
+    </div>` : ''}
     ${state.plan.phases.map(p => `<div class="phase reveal">
       <div class="phase-head"><span class="chip amber">${t('plan.phase')} ${p.no}</span><h3>${esc(pick(p.title))}</h3>
       <span class="small muted">${t('dash.week')} ${p.weeks[0]}–${p.weeks[1]}</span></div>
@@ -1194,9 +1252,10 @@ function renderBoard(){
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal]');
+  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal]');
   if (!el) return;
   const d = el.dataset;
+  if (d.track) return chooseTrack(d.track);
   if (d.nav) return nav(d.nav);
   if (d.navGo) return nav(d.navGo);
   if (d.weekToggle) {
