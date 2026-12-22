@@ -107,6 +107,7 @@ p{margin:0}
 .vid-empty{position:relative;overflow:hidden;min-height:150px;display:grid;align-items:center}
 .vid-empty-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease;pointer-events:none}
 .vid-empty.video-on .vid-empty-bg{opacity:.22}
+.vid-empty.video-poster .vid-empty-bg{opacity:.22}
 .vid-empty-text{position:relative;z-index:1}
 .film-slot .film-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .film-slot.video-on .film-video{opacity:1}
@@ -200,6 +201,8 @@ main.shell-main{flex:1;padding:26px 0 90px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
 .card.pad{padding:22px}
 .grid{display:grid;gap:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
 .row{display:flex;align-items:center;gap:12px}
 .between{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:750;padding:5px 10px;border-radius:999px;background:rgba(10,37,64,.06);color:var(--navy)}
@@ -1561,7 +1564,7 @@ function renderVideos(){
     <span class="chip aqua">48h</span></div>
   <div class="card pad reveal">
     <form id="vidForm">
-      <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+      <div class="grid grid2">
         <div>
           <label class="small" style="font-weight:800">${t('vid.session')}</label>
           <select id="vidSession" style="width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px">${sessionOptions()}</select>
@@ -1586,7 +1589,7 @@ function renderVideos(){
       <video class="vid-empty-bg" id="vidEmptyVideo" muted loop playsinline preload="none" poster="review-poster.webp" aria-hidden="true" tabindex="-1"><source src="review-loop.mp4" type="video/mp4"></video>
       <div class="vid-empty-text">${t('vid.empty')}</div>
     </div>`}</div>
-  <div class="grid reveal" style="grid-template-columns:1fr 1fr;gap:14px;margin-top:18px">
+  <div class="grid grid2 reveal" style="margin-top:18px">
     <div class="card pad">
       <b style="font-size:15px">${t('lib.title')}</b>
       <p class="small muted" style="margin-top:6px">${t('lib.sub')}</p>
@@ -2525,7 +2528,8 @@ function reviewEmptyVideo(){
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const conn = navigator.connection || {};
   const slow = conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || '');
-  if (reduce || slow || innerWidth < 760) return;
+  if (innerWidth < 760) { box.classList.add('video-poster'); return; }
+  if (reduce || slow) return;
   vid.preload = 'auto';
   const start = () => { const p = vid.play(); if (p && p.then) p.then(() => box.classList.add('video-on')).catch(() => {}); else box.classList.add('video-on'); };
   if (vid.readyState >= 3) start(); else vid.addEventListener('loadeddata', start, { once: true });
