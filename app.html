@@ -8,6 +8,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#071A2F">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
   --navy:#071A2F; --navy-2:#0A2540; --navy-3:#102F4F;
@@ -286,9 +290,20 @@ main.shell-main{flex:1;padding:26px 0 90px}
 .toast.show div{opacity:1;transform:none}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .reveal.in{opacity:1;transform:none}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.view:not([hidden]){animation:viewIn .45s var(--ease) both}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.session-card{animation:riseIn .5s var(--ease) both}
+.session-card:nth-child(2){animation-delay:.05s}
+.session-card:nth-child(3){animation-delay:.1s}
+.btn:active{transform:scale(.975)}
+.week{transition:border-color .2s,box-shadow .25s,transform .25s var(--ease)}
+.week:hover{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;transition:none}
-  *{animation:none !important}
+  .view:not([hidden]),.session-card{animation:none !important}
+  .btn,.week,.session-card{transition:none !important;transform:none !important}
+  *{animation:none !important;scroll-behavior:auto !important}
 }
 .skeleton{background:linear-gradient(90deg,rgba(10,37,64,.06),rgba(10,37,64,.12),rgba(10,37,64,.06));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px}
 @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
@@ -450,6 +465,18 @@ const DICT = {
     'plan.min':'min','plan.m':'m','plan.rest':'rest','plan.reps':'reps','plan.dist':'distance',
     'plan.noVideo':'No video this session.','plan.markDone':'Mark session done','plan.done':'Completed',
     'plan.intensity':'Intensity guide','plan.baseline':'Starting measurements','plan.retest':'Re-test','plan.dryland':'Dry-land',
+    'prog.title':'Your numbers','prog.best':'Best pace','prog.total':'Metres logged','prog.logged':'Swims logged',
+    'prog.next':'Next session','prog.report':'Weekly report',
+    'log.title':'Log this swim','log.dist':'Distance (m)','log.time':'Time mm:ss','log.rpe':'Effort 1-10',
+    'log.save':'Save numbers','log.saved':'Saved.','log.last':'Last logged',
+    'rep.title':'Weekly report','rep.week':'Week','rep.sessions':'Sessions','rep.metres':'Metres',
+    'rep.pace':'Best pace','rep.gate':'Gate for next week','rep.coach':'Coach notes','rep.print':'Print or save as PDF',
+    'rep.footer':'SWIM EGYPT ONLINE - generated from your logged training.',
+    'lib.title':'Technique library','lib.sub':'Our own films, added as they are published.','lib.channel':'Open the academy channel',
+    'lib.note':'No copied footage. Only Swim Egypt material.',
+    'pwa.title':'Install the app','pwa.body':'Add it to your home screen once and it opens like an app, with the plan cached for a weak connection.',
+    'pwa.step1':'iPhone: Share, then Add to Home Screen.','pwa.step2':'Android: menu, then Install app.',
+    'pwa.offline':'Offline: the plan and your last week stay readable.',
     'vid.title':'Video review','vid.sub':'Upload a clip, your coach replies in writing.',
     'vid.upload':'Upload a video','vid.pick':'Choose a video file','vid.note':'What should the coach look at?',
     'vid.session':'Session','vid.send':'Send for review','vid.sending':'Uploading…','vid.empty':'No videos yet.',
@@ -505,6 +532,18 @@ const DICT = {
     'plan.min':'دقيقة','plan.m':'م','plan.rest':'راحة','plan.reps':'تكرار','plan.dist':'مسافة',
     'plan.noVideo':'مفيش فيديو في الجلسة دي.','plan.markDone':'سجّل الجلسة','plan.done':'مكتملة',
     'plan.intensity':'دليل الشدة','plan.baseline':'قياسات البداية','plan.retest':'إعادة القياس','plan.dryland':'خارج الماء',
+    'prog.title':'أرقامك','prog.best':'أفضل سرعة','prog.total':'متر مسجل','prog.logged':'سباحات مسجلة',
+    'prog.next':'الجلسة الجاية','prog.report':'تقرير الأسبوع',
+    'log.title':'سجّل السباحة دي','log.dist':'المسافة (م)','log.time':'الوقت د:ث','log.rpe':'المجهود ١-١٠',
+    'log.save':'احفظ الأرقام','log.saved':'اتحفظ.','log.last':'آخر تسجيل',
+    'rep.title':'تقرير الأسبوع','rep.week':'الأسبوع','rep.sessions':'الجلسات','rep.metres':'المتر',
+    'rep.pace':'أفضل سرعة','rep.gate':'شرط الأسبوع الجاي','rep.coach':'ملاحظات المدرب','rep.print':'اطبع أو احفظ PDF',
+    'rep.footer':'SWIM EGYPT ONLINE - تقرير من تدريبك المسجل.',
+    'lib.title':'مكتبة التقنية','lib.sub':'فيديوهاتنا، بتتضاف أول ما تنزل.','lib.channel':'افتح قناة الأكاديمية',
+    'lib.note':'مفيش أي مادة منقولة. محتوى Swim Egypt بس.',
+    'pwa.title':'ثبّت التطبيق','pwa.body':'ضيفه على شاشة موبايلك مرة واحدة، هيفتح زي التطبيق، والخطة متخزنة لو النت ضعيف.',
+    'pwa.step1':'آيفون: مشاركة ثم إضافة إلى الشاشة الرئيسية.','pwa.step2':'أندرويد: القائمة ثم تثبيت التطبيق.',
+    'pwa.offline':'أوفلاين: الخطة وآخر أسبوع تفضل مقروءة.',
     'vid.title':'تحليل الفيديو','vid.sub':'ارفع مقطع، ومدربك يرد عليك مكتوب.',
     'vid.upload':'ارفع فيديو','vid.pick':'اختار ملف فيديو','vid.note':'المدرب يبص على إيه؟',
     'vid.session':'الجلسة','vid.send':'ابعت للمراجعة','vid.sending':'جاري الرفع…','vid.empty':'مفيش فيديوهات لسه.',
@@ -534,7 +573,7 @@ const DICT = {
 const state = {
   lang: localStorage.getItem('swim.lang') || 'en',
   session: null, profile: null, plan: null,
-  logs: [], videos: [], adjustments: [], coachVideos: [],
+  logs: [], videos: [], adjustments: [], coachVideos: [], results: [],
   view: 'dashboard', openWeek: null, board: null, authMode: 'signin'
 };
 const t = (k) => (DICT[state.lang] && DICT[state.lang][k]) || DICT.en[k] || k;
@@ -626,6 +665,32 @@ function metersLogged(){
   weeks().forEach(w => w.sessions.forEach(s => { if (d.has(doneKey(w.no,s.no))) m += (s.target_distance_m || 0); }));
   return m;
 }
+function bestPace(){
+  const r = state.results.filter(x => x.distance_m >= 100 && x.duration_s);
+  if (!r.length) return null;
+  return Math.min(...r.map(x => x.duration_s / x.distance_m * 100));
+}
+function fmtPace(sec){
+  if (!sec) return '-';
+  return Math.floor(sec/60) + ':' + String(Math.round(sec%60)).padStart(2,'0') + ' /100m';
+}
+function totalMetres(){ return state.results.reduce((a,r) => a + (r.distance_m||0), 0); }
+function weekMetres(w){ return state.results.filter(r => r.week_no === w).reduce((a,r) => a + (r.distance_m||0), 0); }
+function resultFor(w,s){ return state.results.filter(r => r.week_no === w && r.session_no === s).slice(-1)[0]; }
+function chartSVG(){
+  const weeksN = 8, data = [];
+  for (let i = 0; i < weeksN; i++) { const w = i + 1; data.push({ w, m: weekMetres(w) }); }
+  const max = Math.max(100, ...data.map(d => d.m));
+  const bw = 34, gap = 14, h = 120;
+  const bars = data.map((d, i) => {
+    const bh = Math.round((d.m / max) * (h - 26)), x = i * (bw + gap) + 6;
+    return `<g><rect x="${x}" y="${h - 20 - bh}" width="${bw}" height="${bh}" rx="6" fill="${d.m ? 'url(#bg1)' : 'rgba(10,37,64,.08)'}"></rect>
+      <text x="${x + bw/2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#5B7086">W${d.w}</text></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${weeksN*(bw+gap)+12} ${h}" width="100%" height="${h}" role="img" aria-label="Metres per week">
+    <defs><linearGradient id="bg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2FD3C6"/><stop offset="1" stop-color="#FFC12F"/></linearGradient></defs>${bars}</svg>`;
+}
+
 function latestFeedback(){ return state.videos.filter(v => v.feedback_text).sort((a,b)=> new Date(b.feedback_at) - new Date(a.feedback_at))[0]; }
 function weekAdjustment(w){ return state.adjustments.filter(a => a.week_no === w).sort((a,b)=> new Date(b.created_at)-new Date(a.created_at))[0]; }
 
@@ -666,11 +731,12 @@ async function chooseTrack(slug){
 
 async function loadAll(){
   const uid = state.session.user.id;
-  const [{ data: prof, error: profErr }, { data: logs }, { data: vids }, { data: adj }, planRes] = await Promise.all([
+  const [{ data: prof, error: profErr }, { data: logs }, { data: vids }, { data: adj }, { data: res }, planRes] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
     supabase.from('session_logs').select('*').eq('user_id', uid),
     supabase.from('video_requests').select('*').eq('user_id', uid).order('submitted_at', { ascending: false }),
     supabase.from('week_adjustments').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
+    supabase.from('session_results').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
     loadPlanIndex().catch(() => null)
   ]);
   state.planIndex = planRes;
@@ -686,7 +752,7 @@ async function loadAll(){
     }
     state.profile = data || { id: uid, full_name: meta.full_name || '', email: state.session.user.email, started_on: todayISO(), plan_slug: 'freestyle-foundation-12w', is_coach: false };
   } else state.profile = prof;
-  state.logs = logs || []; state.videos = vids || []; state.adjustments = adj || [];
+  state.logs = logs || []; state.videos = vids || []; state.adjustments = adj || []; state.results = res || [];
   if (state.profile.is_coach) await loadCoachQueue();
 }
 async function loadCoachQueue(){
@@ -813,6 +879,26 @@ function renderDashboard(){
       <div>${ring(pct)}</div>
     </div>
   </div>
+  <div class="grid reveal" style="margin-top:16px;grid-template-columns:1.25fr .75fr;gap:16px">
+    <div class="card pad">
+      <div class="between"><b style="font-size:15px">${t('prog.title')}</b>
+        <button class="btn ghost sm" data-report="1">${t('prog.report')}</button></div>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">
+        <div><div class="small muted">${t('prog.best')}</div><b style="font-size:18px">${fmtPace(bestPace())}</b></div>
+        <div><div class="small muted">${t('prog.total')}</div><b style="font-size:18px">${totalMetres()} ${t('plan.m')}</b></div>
+        <div><div class="small muted">${t('prog.logged')}</div><b style="font-size:18px">${state.results.length}</b></div>
+      </div>
+      <div style="margin-top:14px">${chartSVG()}</div>
+    </div>
+    <div class="card pad">
+      <b style="font-size:15px">${t('prog.next')}</b>
+      <p class="small muted" style="margin-top:8px">${esc(pick(nextS.purpose))}</p>
+      <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+        <button class="btn sm" data-board="${wk.no}-${nextS.no}">${t('dash.startBoard')}</button>
+        <button class="btn ghost sm" data-open-session="${wk.no}-${nextS.no}">${t('plan.steps')}</button>
+      </div>
+    </div>
+  </div>
   ${adj ? `<div class="card pad reveal" style="margin-top:16px;border-color:rgba(47,211,198,.45);background:linear-gradient(180deg,#F1FBFA,#fff)">
       <div class="row"><span class="chip aqua">${t('dash.coachNote')}</span></div>
       <p style="margin-top:10px;font-size:14.5px;white-space:pre-line">${esc(adj.body)}</p></div>` : ''}
@@ -914,6 +1000,7 @@ function openSession(key){
   const w = weekByNo(wn), s = w && w.sessions.find(x => x.no === sn);
   if (!s) return;
   const done = sessionDone(wn, sn);
+  const res = resultFor(wn, sn);
   const modal = document.createElement('div');
   modal.className = 'modal';
   modal.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true">
@@ -937,6 +1024,16 @@ function openSession(key){
         <div class="small" style="font-weight:800">${t('plan.video')}</div>
         <p class="small" style="margin-top:6px">${esc(pick(s.video))}</p>
       </div>
+    </div>
+    <div class="card pad" style="box-shadow:none;background:#F7F9FB;margin-top:14px;border:1px solid var(--line)">
+      <div class="small" style="font-weight:800">${t('log.title')}</div>
+      ${res ? `<div class="small muted" style="margin-top:6px">${t('log.last')}: ${res.distance_m||'-'} ${t('plan.m')} · ${res.duration_s?fmtClock(res.duration_s):'-'} · RPE ${res.rpe||'-'}</div>` : ''}
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
+        <input id="logDist" type="number" inputmode="numeric" placeholder="${t('log.dist')}" style="padding:10px;border-radius:10px;border:1px solid var(--line);width:100%">
+        <input id="logTime" placeholder="${t('log.time')}" style="padding:10px;border-radius:10px;border:1px solid var(--line);width:100%">
+        <input id="logRpe" type="number" min="1" max="10" placeholder="${t('log.rpe')}" style="padding:10px;border-radius:10px;border:1px solid var(--line);width:100%">
+      </div>
+      <button class="btn dark sm" style="margin-top:10px" data-save-result="${wn}-${sn}">${t('log.save')}</button>
     </div>
     <div class="row" style="margin-top:16px;gap:10px;flex-wrap:wrap">
       <button class="btn" data-board="${wn}-${sn}">${t('dash.startBoard')}</button>
@@ -1006,7 +1103,22 @@ function renderVideos(){
     </form>
   </div>
   <div class="section-head reveal"><h2>${t('vid.upload')}</h2><span class="small muted">${state.videos.length}</span></div>
-  <div id="vidList">${state.videos.length ? state.videos.map(v => videoRow(v)).join('') : `<div class="card pad muted small reveal">${t('vid.empty')}</div>`}</div>`;
+  <div id="vidList">${state.videos.length ? state.videos.map(v => videoRow(v)).join('') : `<div class="card pad muted small reveal">${t('vid.empty')}</div>`}</div>
+  <div class="grid reveal" style="grid-template-columns:1fr 1fr;gap:14px;margin-top:18px">
+    <div class="card pad">
+      <b style="font-size:15px">${t('lib.title')}</b>
+      <p class="small muted" style="margin-top:6px">${t('lib.sub')}</p>
+      <a class="btn ghost sm" style="margin-top:12px;display:inline-flex" href="https://www.youtube.com/@swimegypt" target="_blank" rel="noopener">${t('lib.channel')}</a>
+      <div class="tiny muted" style="margin-top:10px">${t('lib.note')}</div>
+    </div>
+    <div class="card pad">
+      <b style="font-size:15px">${t('pwa.title')}</b>
+      <p class="small muted" style="margin-top:6px">${t('pwa.body')}</p>
+      <div class="small" style="margin-top:10px">· ${t('pwa.step1')}</div>
+      <div class="small" style="margin-top:4px">· ${t('pwa.step2')}</div>
+      <div class="tiny muted" style="margin-top:10px">${t('pwa.offline')}</div>
+    </div>
+  </div>`;
   if ($('#vidSession')) $('#vidSession').value = `${cw}-1`;
 }
 function videoRow(v){
@@ -1137,6 +1249,7 @@ extraCSS.textContent = `
 .modal-card{background:#fff;border-radius:22px 22px 0 0;width:min(760px,100%);max-height:90dvh;overflow:auto;padding:22px 22px calc(22px + env(safe-area-inset-bottom));animation:slideUp .35s var(--ease)}
 @keyframes slideUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media(min-width:760px){.modal{place-items:center;padding:24px}.modal-card{border-radius:22px}}
+@media print{ body > *:not(.modal){display:none!important} .modal{position:static;background:#fff;backdrop-filter:none;padding:0} .modal-card{box-shadow:none;max-height:none;border-radius:0;width:100%;padding:0} .no-print{display:none!important} }
 `;
 document.head.appendChild(extraCSS);
 
@@ -1250,9 +1363,73 @@ function renderBoard(){
   if (!b.done) tick();
 }
 
+/* ---------------- results + weekly report ---------------- */
+async function saveResult(key){
+  const [wn, sn] = key.split('-').map(Number);
+  const dist = Number(((($('#logDist')||{}).value)||'').replace(/[^0-9]/g,'')) || null;
+  const tRaw = (((($('#logTime')||{}).value)||'')).trim();
+  let dur = null;
+  if (tRaw) { const parts = tRaw.split(':'); dur = parts.length === 2 ? (Number(parts[0])*60 + Number(parts[1])) : Number(tRaw); if (!dur) dur = null; }
+  const rpe = Number(((($('#logRpe')||{}).value)||0)) || null;
+  if (!dist && !dur) return toast(t('log.dist'));
+  const uid = state.session.user.id;
+  const { data, error } = await supabase.from('session_results').insert({
+    user_id: uid, plan_slug: state.plan.slug, week_no: wn, session_no: sn,
+    distance_m: dist, duration_s: dur, rpe: rpe
+  }).select().maybeSingle();
+  if (error) return toast(t('err.generic'));
+  state.results.push(data);
+  if (!sessionDone(wn, sn)) await toggleDone(key);
+  closeModal(); toast(t('log.saved')); render();
+}
+function renderReport(){
+  const cw = currentWeek(), wk = weekByNo(cw);
+  const done = wk.sessions.filter(x => sessionDone(wk.no, x.no)).length;
+  const metres = weekMetres(cw);
+  const rows = state.results.filter(r => r.week_no === cw).map(r =>
+    `<tr><td>${r.session_no}</td><td>${r.distance_m || '-'}</td><td>${r.duration_s ? fmtClock(r.duration_s) : '-'}</td><td>${r.rpe || '-'}</td></tr>`).join('')
+    || `<tr><td colspan="4" style="color:#5B7086">-</td></tr>`;
+  const adj = weekAdjustment(cw);
+  const name = (state.profile && state.profile.full_name) || state.session.user.email;
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true">
+    <div class="between no-print"><b>${t('rep.title')}</b><button class="btn ghost sm" data-close-modal>✕</button></div>
+    <div style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0A2540;padding-bottom:10px">
+        <div><div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1FB3A7;font-weight:800">SWIM EGYPT ONLINE</div>
+        <h2 style="margin-top:6px;font-size:22px">${esc(name)}</h2>
+        <div class="small muted">${esc(pick(state.plan.title))} · ${t('rep.week')} ${cw} / 12</div></div>
+        <div style="text-align:end"><div class="small muted">${fmtDate(todayISO())}</div></div>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px">
+        <div><div class="small muted">${t('rep.sessions')}</div><b style="font-size:20px">${done}/3</b></div>
+        <div><div class="small muted">${t('rep.metres')}</div><b style="font-size:20px">${metres}</b></div>
+        <div><div class="small muted">${t('rep.pace')}</div><b style="font-size:20px">${fmtPace(bestPace())}</b></div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;margin-top:16px;font-size:13px">
+        <thead><tr style="color:#5B7086"><th style="text-align:start;padding:6px 0">#</th><th style="text-align:start">${t('log.dist')}</th><th style="text-align:start">${t('log.time')}</th><th style="text-align:start">RPE</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="margin-top:16px;padding:12px;border-radius:12px;background:rgba(255,193,47,.13);border:1px solid rgba(255,193,47,.4)">
+        <div class="small" style="font-weight:800">${t('rep.gate')}</div><div class="small" style="margin-top:4px">${esc(pick(wk.gate))}</div>
+      </div>
+      ${adj ? `<div style="margin-top:12px"><div class="small" style="font-weight:800">${t('rep.coach')}</div><div class="small" style="margin-top:4px;white-space:pre-line">${esc(adj.body)}</div></div>` : ''}
+      <div class="small muted" style="margin-top:18px">${t('rep.footer')}</div>
+    </div>
+    <div class="row no-print" style="margin-top:16px;gap:10px">
+      <button class="btn" data-print="1">${t('rep.print')}</button>
+      <button class="btn ghost" data-close-modal>${t('common.close')}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+  document.body.style.overflow = 'hidden';
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+}
+
 /* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal]');
+  const el = e.target.closest('[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print]');
   if (!el) return;
   const d = el.dataset;
   if (d.track) return chooseTrack(d.track);
@@ -1273,6 +1450,9 @@ document.addEventListener('click', (e) => {
   if (d.delVideo) return deleteVideo(d.delVideo);
   if (d.openVideo) return openVideo(d.openVideo);
   if (d.sendFeedback) return sendFeedback(d.sendFeedback);
+  if (d.saveResult) return saveResult(d.saveResult);
+  if (d.report) return renderReport();
+  if (d.print) return window.print();
   if ('closeModal' in d) return closeModal();
 });
 document.addEventListener('submit', (e) => {
@@ -1301,6 +1481,9 @@ $('#avatar').addEventListener('click', async () => {
 /* ---------------- boot ---------------- */
 (async function boot(){
   applyLang();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
   const { data } = await supabase.auth.getSession();
   if (data && data.session) {
     state.session = data.session;
