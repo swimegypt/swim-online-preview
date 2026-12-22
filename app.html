@@ -678,7 +678,8 @@ function bestPace(){
 }
 function fmtPace(sec){
   if (!sec) return '-';
-  return Math.floor(sec/60) + ':' + String(Math.round(sec%60)).padStart(2,'0') + ' /100m';
+  const core = Math.floor(sec/60) + ':' + String(Math.round(sec%60)).padStart(2,'0');
+  return '\u2066' + core + (state.lang === 'ar' ? ' / ١٠٠م' : ' /100m') + '\u2069';
 }
 function totalMetres(){ return state.results.reduce((a,r) => a + (r.distance_m||0), 0); }
 function weekMetres(w){ return state.results.filter(r => r.week_no === w).reduce((a,r) => a + (r.distance_m||0), 0); }
@@ -694,6 +695,8 @@ function measFor(no){ return (state.meas || []).filter(m => m.test_no === no).so
 function measBase(no){ return measFor(no)[0]; }
 function measLatest(no){ const a = measFor(no); return a[a.length - 1]; }
 function fmtNum(v){ const n = Number(v); return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+function numFmt(v){ const x = fmtNum(v); return state.lang === 'ar' ? x.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]) : x; }
+function unitLabel(u){ if (!u) return ''; if (state.lang !== 'ar') return u; return u === 's' ? 'ث' : u === 'm' ? 'م' : u; }
 function measDue(){
   const b = state.plan && state.plan.baseline;
   if (!b || !Array.isArray(b.retest_weeks)) return false;
@@ -710,7 +713,7 @@ function measBanner(){
     <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
       <span class="chip amber">${t('meas.due')}</span>
       <b style="font-size:14.5px">${t('meas.title')}</b>
-      <span class="small muted" style="flex:1;min-width:220px">${t('meas.dueBody').replace('{w}', w)}</span>
+      <span class="small muted" style="flex:1;min-width:220px">${t('meas.dueBody').replace('{w}', numFmt(w))}</span>
       <button class="btn sm" data-scroll-meas="1">${t('meas.go')}</button>
     </div>
   </div>`;
@@ -721,18 +724,18 @@ function measCard(){
   const rows = tests.map((x, i) => {
     const no = i + 1, u = unitFor(x), b = measBase(no), l = measLatest(no);
     const delta = (b && l && measFor(no).length > 1) ? (Number(l.value_num) - Number(b.value_num)) : null;
-    const sign = delta === null ? '' : (delta > 0 ? '+' : '') + fmtNum(delta) + (u ? ' ' + u : '');
-    return `<div style="display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)">
-      <div><div class="small" style="font-weight:700">${esc(pick(x.name))}</div>
-        <div class="tiny muted">${b ? t('meas.base') + ': ' + fmtNum(b.value_num) + (u ? ' ' + u : '') : t('meas.first')}</div></div>
-      <div style="text-align:end"><div class="tiny muted">${t('meas.latest')}</div><b>${l ? fmtNum(l.value_num) + (u ? ' ' + u : '') : '-'}</b></div>
-      <div style="text-align:end;min-width:74px"><div class="tiny muted">${t('meas.diff')}</div><b style="color:${delta === null ? 'var(--muted)' : (delta < 0 ? 'var(--aqua-2)' : '#B26A00')}">${delta === null ? '-' : sign}</b></div>
-      <div class="row" style="gap:6px"><input id="measIn${no}" type="number" step="0.1" placeholder="-" style="width:74px;padding:8px;border-radius:9px;border:1px solid var(--line)">
+    const sign = delta === null ? '' : (delta > 0 ? '+' : '') + numFmt(delta) + (u ? ' ' + unitLabel(u) : '');
+    return `<div class="meas-row">
+      <div class="meas-name"><div class="small" style="font-weight:700">${esc(pick(x.name))}</div>
+        <div class="tiny muted">${b ? t('meas.base') + ': ' + numFmt(b.value_num) + (u ? ' ' + unitLabel(u) : '') : t('meas.first')}</div></div>
+      <div class="meas-val"><div class="tiny muted">${t('meas.latest')}</div><b>${l ? numFmt(l.value_num) + (u ? ' ' + unitLabel(u) : '') : '-'}</b></div>
+      <div class="meas-val"><div class="tiny muted">${t('meas.diff')}</div><b style="color:${delta === null ? 'var(--muted)' : (delta < 0 ? 'var(--aqua-2)' : '#B26A00')}">${delta === null ? '-' : sign}</b></div>
+      <div class="meas-act"><input id="measIn${no}" type="number" step="0.1" inputmode="decimal" placeholder="-" style="width:72px;padding:8px;border-radius:9px;border:1px solid var(--line)">
         <button class="btn ghost sm" data-save-meas="${no}">${t('meas.save')}</button></div>
     </div>`;
   }).join('');
   return `<div class="card pad reveal" id="measCard" style="margin-top:16px">
-    <div class="between"><b style="font-size:15px">${t('meas.title')}</b><span class="chip grey">${t('meas.week')} ${currentWeek()}</span></div>
+    <div class="between"><b style="font-size:15px">${t('meas.title')}</b><span class="chip grey">${t('meas.week')} ${numFmt(currentWeek())}</span></div>
     <p class="small muted" style="margin-top:6px">${t('meas.sub')}</p>
     <div style="margin-top:10px">${rows}</div>
   </div>`;
@@ -1328,6 +1331,10 @@ extraCSS.textContent = `
 .modal-card{background:#fff;border-radius:22px 22px 0 0;width:min(760px,100%);max-height:90dvh;overflow:auto;padding:22px 22px calc(22px + env(safe-area-inset-bottom));animation:slideUp .35s var(--ease)}
 @keyframes slideUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media(min-width:760px){.modal{place-items:center;padding:24px}.modal-card{border-radius:22px}}
+.meas-row{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.meas-val{text-align:end;min-width:66px}
+.meas-act{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+@media(max-width:620px){.meas-row{grid-template-columns:1fr auto;row-gap:8px}.meas-name{grid-column:1/-1}.meas-act{grid-column:1/-1;justify-content:flex-start}}
 @media print{ body > *:not(.modal){display:none!important} .modal{position:static;background:#fff;backdrop-filter:none;padding:0} .modal-card{box-shadow:none;max-height:none;border-radius:0;width:100%;padding:0} .no-print{display:none!important} }
 `;
 document.head.appendChild(extraCSS);
@@ -1526,9 +1533,9 @@ function renderReport(){
             const no = i + 1, u = unitFor(x), b = measBase(no), l = measLatest(no);
             const d = (b && l && measFor(no).length > 1) ? Number(l.value_num) - Number(b.value_num) : null;
             return `<tr><td style="padding:3px 0">${esc(pick(x.name))}</td>
-              <td>${b ? fmtNum(b.value_num) + (u ? ' ' + u : '') : '-'}</td>
-              <td>${l ? fmtNum(l.value_num) + (u ? ' ' + u : '') : '-'}</td>
-              <td>${d === null ? '-' : (d > 0 ? '+' : '') + fmtNum(d) + (u ? ' ' + u : '')}</td></tr>`;
+              <td>${b ? numFmt(b.value_num) + (u ? ' ' + unitLabel(u) : '') : '-'}</td>
+              <td>${l ? numFmt(l.value_num) + (u ? ' ' + unitLabel(u) : '') : '-'}</td>
+              <td>${d === null ? '-' : (d > 0 ? '+' : '') + numFmt(d) + (u ? ' ' + unitLabel(u) : '')}</td></tr>`;
           }).join('')}</tbody>
         </table>
       </div>` : ''}
