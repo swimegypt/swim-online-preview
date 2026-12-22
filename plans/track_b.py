@@ -695,5 +695,5 @@ TRACK["weeks"] += [
           [("Mobility", "حركة", "5 min", "٥ دقائق"),
            ("Easy walk", "مشي هادئ", "15 min", "١٥ دقيقة")],
           "Nothing new. Sleep and arrive early.",
-          "لا جديد. نم واجي بدري.")),
+          "لا جديد. نم واحضر مبكرًا.")),
 ]

@@ -319,7 +319,7 @@ TRACK["weeks"] += [
                   st("technique", 0, 3, 30, E, "طفو أو طوفان دقيقة", "Float or tread 1 minute",
                      "نفس هادئ، بدون توتر", "Calm breathing, no panic")],
                  [("أعد الاختبارات الأربعة كلها: الطفو، الرفس، أطول مسافة، وعدد الأنفاس.", "Re-run all four tests: float, kick, longest swim, breaths per 25 m."),
-                  ("القياس نصف الشغل: من غير أرقام مفيش تقدم مضمون.", "Measuring is half the work: without numbers you cannot see progress.")],
+                  ("القياس نصف العمل: بلا أرقام لا توجد طريقة لرؤية التقدم.", "Measuring is half the work: without numbers you cannot see progress.")],
                  [("تغيير التقنية في يوم الاختبار.", "Changing technique on test day."),
                   ("البدء بسرعة تكسر الإيقاع في النص.", "Starting too fast and losing rhythm halfway.")],
                  ("فيديو اختبار ٢٥ مترًا كاملًا.", "Video of the full 25 m test."))],
@@ -524,7 +524,7 @@ TRACK["weeks"] += [
           [("Easy mobility for shoulders and hips", "حركة خفيفة للكتفين والحوض", "5 min", "٥ دقائق"),
            ("Breathing practice 4-2-6", "تدريب تنفس ٤-٢-٦", "5 rounds", "٥ دورات")],
           "Test week: the work is done. Sleep well and come in fresh.",
-          "أسبوع اختبار: الشغل خلص. نم كويس واجي مرتاح.")),
+          "أسبوع اختبار: انتهى العمل. نم جيدًا واحضر مرتاحًا.")),
 ]
 
 TRACK["weeks"] += [
@@ -683,7 +683,7 @@ TRACK["weeks"] += [
        ("100 m front crawl continuous and timed, 50 m elementary backstroke, a feet-first entry with a return to the wall, 2 minutes of treading, and a safe exit. All four baseline tests re-measured.",
         "١٠٠ متر زحف متواصلة بالزمن، ٥٠ متر ظهر أساسي، قفزة قدم أولًا مع الرجوع للحائط، دقيقتان طوفان، وخروج آمن. مع إعادة قياس الاختبارات الأربعة."),
        [SESS(1, ("Sharpen, do not empty", "شحذ بلا استنزاف"),
-             ("Stay sharp with short repeats and stop while you still feel good.", "تبقى حادًا بتكرارات قصيرة وتتوقف وإنت لسه مرتاح."), 45, "T",
+             ("Stay sharp with short repeats and stop while you still feel good.", "تبقى حادًا بتكرارات قصيرة وتتوقف قبل أن يصبح التعب كبيرًا."), 45, "T",
              [st("main", 25, 6, 30, E, "زحف أمامي ٢٥ مترًا", "Front crawl 25 m",
                  "نفس واحد، عدد تبديلات ثابت", "One breath, steady stroke count"),
               st("main", 50, 2, 45, E, "ظهر أساسي ٥٠ مترًا", "Elementary backstroke 50 m",
@@ -719,5 +719,5 @@ TRACK["weeks"] += [
           [("Easy mobility", "حركة خفيفة", "5 min", "٥ دقائق"),
            ("Breathing practice 4-2-6", "تدريب تنفس ٤-٢-٦", "5 rounds", "٥ دورات")],
           "Nothing new this week. Sleep, eat, and arrive early.",
-          "لا جديد هذا الأسبوع. نم، وكُل، واجي بدري.")),
+          "لا جديد هذا الأسبوع. نم، وكُل، واحضر مبكرًا.")),
 ]

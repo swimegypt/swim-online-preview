@@ -645,7 +645,7 @@ TRACK["weeks"] += [
            ("Broad jump", "وثب عريض", "2 x 3", "٢ × ٣"),
            ("Mobility", "حركة", "8 min", "٨ دقائق")],
           "Short and sharp. The work is done.",
-          "قصير وحاد. الشغل خلص.")),
+          "قصير وحاد. انتهى العمل.")),
     WK(12, 3,
        ("Taper and time trials", "التخفيف والاختبارات"),
        [("Swim a timed 100 m and 200 m, fresh", "تسبح ١٠٠ و٢٠٠ متر بالزمن وأنت مرتاح"),
@@ -690,5 +690,5 @@ TRACK["weeks"] += [
           [("Mobility", "حركة", "5 min", "٥ دقائق"),
            ("Easy walk", "مشي هادئ", "15 min", "١٥ دقيقة")],
           "Nothing new. Sleep, eat, and trust the work.",
-          "لا جديد. نم وكُل وثق في الشغل.")),
+          "لا جديد. نم وكُل وثِق في العمل.")),
 ]

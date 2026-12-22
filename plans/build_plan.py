@@ -10,6 +10,9 @@ TRACK_FILES = ["track_a", "track_b", "track_c"]
 
 AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
+# The UI and the plans are written in Modern Standard Arabic, not Egyptian dialect.
+COLLOQUIAL = ["مفيش", "كويس", "الشغل", "واجي", "دلوقتي", "كده", "بتاع", "عشان", "علشان", "خلص"]
+
 
 def B(en, ar):
     return {"en": en, "ar": ar}
@@ -66,6 +69,9 @@ def build_track(T):
                             problems.append(f"{T['slug']} W{w['no']}S{s['no']}: label says {a}x{b} but the set is {st['reps']}x{st['distance_m']} ({label[:40]})")
                 if any("\u0600" <= ch <= "\u06ff" for ch in st["label_en"] + st["cue_en"]):
                     problems.append(f"{T['slug']} W{w['no']}S{s['no']}: Arabic text in the English field")
+                for word in COLLOQUIAL:
+                    if word in st["label_ar"] + st["cue_ar"]:
+                        problems.append(f"{T['slug']} W{w['no']}S{s['no']}: colloquial Arabic ({word})")
                 if not any("\u0600" <= ch <= "\u06ff" for ch in st["label_ar"] + st["cue_ar"]):
                     problems.append(f"{T['slug']} W{w['no']}S{s['no']}: English-only text in the Arabic field")
             for item in s["notes"] + s["errors"]:
@@ -84,6 +90,12 @@ def build_track(T):
                 "common_errors": pairs_ar_first(s["errors"]),
                 "video": one_ar_first(s["video"]),
             })
+        prose = [w["focus"][1], w["gate"][1], w["dryland"]["focus"]["ar"], w["dryland"]["note"]["ar"]] + \
+                [o[1] for o in w["objectives"]] + [e["name"]["ar"] + e["dose"]["ar"] for e in w["dryland"]["exercises"]]
+        for text in prose:
+            for word in COLLOQUIAL:
+                if word in text:
+                    problems.append(f"{T['slug']} W{w['no']}: colloquial Arabic ({word}) in the week text")
         vol = sum(x["target_distance_m"] for x in sessions_out)
         weeks_out.append({
             "no": w["no"], "phase": w["phase"],
