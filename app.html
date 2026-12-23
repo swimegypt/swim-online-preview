@@ -224,6 +224,9 @@ main.shell-main{flex:1;padding:26px 0 90px}
 .hero-card h1{font-size:clamp(26px,3.2vw,38px)}
 .hero-grid{display:grid;grid-template-columns:1.4fr .6fr;gap:26px;align-items:center}
 @media(max-width:820px){.hero-grid{grid-template-columns:1fr;gap:20px}.hero-card{padding:22px}}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cmp-grid video{width:100%;border-radius:12px;background:#0A2540;aspect-ratio:9/16;object-fit:cover}
+@media(min-width:700px){.cmp-grid video{aspect-ratio:16/9}}
 .offline-bar{display:flex;align-items:center;gap:9px;margin:0 0 14px;padding:10px 13px;border-radius:12px;
   background:#FFF4D6;border:1px solid rgba(255,193,47,.55);color:#6B4A00;font-size:13px;font-weight:650}
 .offline-bar .dot{width:8px;height:8px;border-radius:50%;background:#B26A00;flex:0 0 auto}
@@ -661,6 +664,7 @@ const DICT = {
     'vid.title':'Video review',
     'vid.sub':'Upload a clip, your coach replies in writing.',
     'vid.upload':'Upload a video',
+    'vid.splits':'25 m splits','vid.splitsPh':'e.g. 24.5 26.0 25.8','vid.splitsSave':'Save splits','vid.splitsSaved':'Splits saved.','vid.compare':'Compare two videos','vid.compareA':'First video','vid.compareB':'Second video','vid.sync':'Play both','vid.slow':'Half speed','vid.splitDelta':'Change','vid.compareHint':'Both videos play together, so the difference you see is the swimmer, not the timing.',
     'vid.pick':'Choose a video file',
     'vid.note':'What should the coach look at?',
     'vid.session':'Session',
@@ -946,6 +950,7 @@ const DICT = {
     'vid.title':'تحليل الفيديو',
     'vid.sub':'ارفع مقطع، ومدربك يرد عليك مكتوب.',
     'vid.upload':'ارفع فيديو',
+    'vid.splits':'أوقات ٢٥ متر','vid.splitsPh':'مثال: 24.5 26.0 25.8','vid.splitsSave':'احفظ الأوقات','vid.splitsSaved':'الأوقات اتحفظت.','vid.compare':'قارن مقطعين','vid.compareA':'الفيديو الأول','vid.compareB':'الفيديو التاني','vid.sync':'شغّل الاتنين','vid.slow':'نص السرعة','vid.splitDelta':'الفرق','vid.compareHint':'الاتنين بيشتغلوا مع بعض، فالفرق اللي بتشوفه هو السباح مش التوقيت.',
     'vid.pick':'اختار ملف فيديو',
     'vid.note':'المدرب يبص على إيه؟',
     'vid.session':'الجلسة',
@@ -2038,7 +2043,9 @@ function renderVideos(){
       <div class="bar" id="vidBar" hidden><i></i></div>
     </form>
   </div>
-  <div class="section-head reveal"><h2>${t('vid.upload')}</h2><span class="small muted">${state.videos.length}</span></div>
+  <div class="section-head reveal"><h2>${t('vid.upload')}</h2>
+    <div class="row" style="gap:10px;align-items:center"><span class="small muted">${state.videos.length}</span>
+      ${state.videos.length >= 2 ? `<button class="btn ghost sm" data-compare="1">${t('vid.compare')}</button>` : ''}</div></div>
   <div id="vidList">${state.videos.length ? state.videos.map(v => videoRow(v)).join('') : `<div class="card pad muted small reveal vid-empty">
       <video class="vid-empty-bg" id="vidEmptyVideo" muted loop playsinline preload="none" poster="review-poster.webp" aria-hidden="true" tabindex="-1"><source src="review-loop.mp4" type="video/mp4"></video>
       <div class="vid-empty-text">${t('vid.empty')}</div>
@@ -2061,6 +2068,115 @@ function renderVideos(){
   if ($('#vidSession')) $('#vidSession').value = `${cw}-1`;
   reviewEmptyVideo();
 }
+function splitsParse(str){
+  return String(str || '').split(/[\s,;]+/).map(x => {
+    if (!x) return null;
+    const parts = x.split(':');
+    const n = parts.length === 2 ? Number(parts[0]) * 60 + Number(parts[1]) : Number(x);
+    return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
+  }).filter(Boolean);
+}
+function splitsChips(list){
+  if (!list || !list.length) return '';
+  let prev = null;
+  return list.map((sec, i) => {
+    const d = prev === null ? null : Math.round((sec - prev) * 100) / 100;
+    prev = sec;
+    return `<span class="chip ${d === null ? 'grey' : (d < 0 ? 'green' : 'amber')}" style="margin:3px 4px 0 0">${i + 1} · ${sec}s${d === null ? '' : ' (' + (d > 0 ? '+' : '') + d + ')'}</span>`;
+  }).join('');
+}
+async function saveSplits(id){
+  const inp = document.getElementById('sp-' + id);
+  if (!inp) return;
+  const raw = inp.value.trim();
+  const parsed = splitsParse(raw);
+  if (raw && !parsed.length) return toast(t('err.generic'));
+  const { error } = await supabase.from('video_requests').update({ splits: parsed.join(' ') }).eq('id', id);
+  if (error) return toast(t('err.generic'));
+  const v = (state.videos || []).find(x => String(x.id) === String(id));
+  if (v) v.splits = parsed.join(' ');
+  toast(t('vid.splitsSaved')); renderVideos();
+}
+async function playOwnVideo(id){
+  const v = (state.videos || []).find(x => String(x.id) === String(id));
+  if (!v) return;
+  const url = await signedVideoUrl(v);
+  if (!url) return toast(t('err.generic'));
+  window.open(url, '_blank', 'noopener');
+}
+async function signedVideoUrl(v){
+  const { data } = await supabase.storage.from('swim-videos').createSignedUrl(v.storage_path, 3600);
+  return data ? data.signedUrl : null;
+}
+async function openCompare(){
+  const vids = (state.videos || []).slice(0, 12);
+  if (vids.length < 2) return toast(t('vid.compare'));
+  const opts = vids.map(v => `<option value="${v.id}">W${v.week_no} S${v.session_no} · ${fmtDate(v.submitted_at)}</option>`).join('');
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" style="width:min(1000px,100%)">
+    <div class="between"><b>${t('vid.compare')}</b><button class="btn ghost sm" data-close-modal>✕</button></div>
+    <div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap">
+      <label class="small">${t('vid.compareA')} <select id="cmpA" style="font:inherit">${opts}</select></label>
+      <label class="small">${t('vid.compareB')} <select id="cmpB" style="font:inherit">${opts}</select></label>
+    </div>
+    <div class="cmp-grid">
+      <video id="cmpVa" playsinline preload="metadata"></video>
+      <video id="cmpVb" playsinline preload="metadata"></video>
+    </div>
+    <div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn sm" id="cmpPlay">${t('vid.sync')}</button>
+      <button class="btn ghost sm" id="cmpSlow">${t('vid.slow')}</button>
+      <input id="cmpSeek" type="range" min="0" max="100" value="0" style="flex:1;min-width:160px">
+    </div>
+    <div class="tiny muted" style="margin-top:8px">${t('vid.compareHint')}</div>
+    <div id="cmpSplits" style="margin-top:14px"></div>
+  </div>`;
+  document.body.appendChild(modal);
+  document.body.style.overflow = 'hidden';
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  const A = modal.querySelector('#cmpA'), B = modal.querySelector('#cmpB');
+  if (vids[1]) B.value = vids[1].id;
+  const va = modal.querySelector('#cmpVa'), vb = modal.querySelector('#cmpVb');
+  const drawSplits = () => {
+    const a = vids.find(x => String(x.id) === A.value), b = vids.find(x => String(x.id) === B.value);
+    const sa = splitsParse(a && a.splits), sb = splitsParse(b && b.splits);
+    if (!sa.length && !sb.length) { modal.querySelector('#cmpSplits').innerHTML = ''; return; }
+    const rows = Array.from({ length: Math.max(sa.length, sb.length) }).map((_, i) => {
+      const x = sa[i], y = sb[i];
+      const d = (x && y) ? Math.round((y - x) * 100) / 100 : null;
+      return `<tr><td style="padding:4px 0">${i + 1}</td><td>${x ? x + 's' : '-'}</td><td>${y ? y + 's' : '-'}</td><td style="color:${d === null ? '#5B7086' : (d > 0 ? '#1D7A5F' : '#B4432F')}">${d === null ? '-' : (d > 0 ? '+' : '') + d + 's'}</td></tr>`;
+    }).join('');
+    modal.querySelector('#cmpSplits').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr style="color:#5B7086"><th style="text-align:start">25 m</th><th style="text-align:start">A</th><th style="text-align:start">B</th><th style="text-align:start">${t('vid.splitDelta')} (B−A)</th></tr></thead><tbody>${rows}</tbody></table>`;
+  };
+  va.poster = 'review-poster.webp'; vb.poster = 'review-poster.webp';
+  const load = async () => {
+    drawSplits();
+    const a = vids.find(x => String(x.id) === A.value), b = vids.find(x => String(x.id) === B.value);
+    try { const ua = a ? await signedVideoUrl(a) : null; if (ua) va.src = ua; } catch (e) {}
+    try { const ub = b ? await signedVideoUrl(b) : null; if (ub) vb.src = ub; } catch (e) {}
+  };
+  A.addEventListener('change', load); B.addEventListener('change', load);
+  modal.querySelector('#cmpPlay').addEventListener('click', async () => {
+    if (va.paused || vb.paused) { await Promise.all([va.play().catch(()=>{}), vb.play().catch(()=>{})]); }
+    else { va.pause(); vb.pause(); }
+  });
+  modal.querySelector('#cmpSlow').addEventListener('click', () => {
+    const slow = va.playbackRate > 0.6;
+    va.playbackRate = slow ? 0.5 : 1; vb.playbackRate = slow ? 0.5 : 1;
+  });
+  va.addEventListener('timeupdate', () => {
+    const seek = modal.querySelector('#cmpSeek');
+    if (va.duration) seek.value = String(Math.round(va.currentTime / va.duration * 100));
+  });
+  modal.querySelector('#cmpSeek').addEventListener('input', (e) => {
+    const p = Number(e.target.value) / 100;
+    if (va.duration) va.currentTime = va.duration * p;
+    if (vb.duration) vb.currentTime = vb.duration * p;
+  });
+  load();
+}
 function videoRow(v){
   const st = v.status === 'reviewed' ? 'reviewed' : (v.expires_at && new Date(v.expires_at) < new Date() ? 'expired' : 'submitted');
   const chip = st === 'reviewed' ? 'green' : st === 'expired' ? 'grey' : 'amber';
@@ -2075,7 +2191,14 @@ function videoRow(v){
         <div class="tiny" style="font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B6B63">${t('vid.feedback')}</div>
         <div class="small" style="margin-top:6px;white-space:pre-line">${esc(v.feedback_text)}</div></div>` : ''}
     </div>
-    <button class="btn ghost sm" data-del-video="${v.id}">✕</button>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+      <input id="sp-${v.id}" value="${esc(v.splits || '')}" placeholder="${t('vid.splits')} · ${t('vid.splitsPh')}"
+        style="flex:1;min-width:180px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);font-size:13px">
+      <button class="btn ghost sm" data-save-splits="${v.id}">${t('vid.splitsSave')}</button>
+      <button class="btn ghost sm" data-play-video="${v.id}">▶</button>
+      <button class="btn ghost sm" data-del-video="${v.id}">✕</button>
+    </div>
+    ${splitsParse(v.splits).length ? `<div class="row" style="margin-top:6px;flex-wrap:wrap">${splitsChips(splitsParse(v.splits))}</div>` : ''}
   </div>`;
 }
 async function uploadVideo(e){
@@ -2910,7 +3033,7 @@ function renderReport(){
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-add-athlete],[data-remove-athlete],[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file],[data-share-pb]');
+  const el = e.target.closest('[data-add-athlete],[data-remove-athlete],[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file],[data-share-pb],[data-save-splits],[data-compare],[data-play-video]');
   if (!el) return;
   const d = el.dataset;
   if ('addAthlete' in d) { addAthlete(); return; }
@@ -2941,6 +3064,9 @@ document.addEventListener('click', (e) => {
   if (d.openVideo) return openVideo(d.openVideo);
   if (d.sendFeedback) return sendFeedback(d.sendFeedback);
   if (d.sharePb) return sharePbImage();
+  if (d.saveSplits) return saveSplits(d.saveSplits);
+  if (d.compare) return openCompare();
+  if (d.playVideo) return playOwnVideo(d.playVideo);
   if (d.dlFit) return downloadWorkoutFit(d.dlFit);
   if (d.saveResult) return saveResult(d.saveResult);
   if (d.report) return renderReport();
