@@ -551,6 +551,8 @@ const DICT = {
     'dash.meters':'Metres logged',
     'dash.thisWeek':'This week',
     'dash.nextUp':'Next session',
+    'dash.today':"Today's session",
+    'dash.start':'Start',
     'dash.openPlan':'Open the plan',
     'dash.startBoard':'Pool board',
     'dash.cal':'Add to calendar',
@@ -868,6 +870,8 @@ const DICT = {
     'dash.meters':'متر مسجل',
     'dash.thisWeek':'الأسبوع ده',
     'dash.nextUp':'الجلسة الجاية',
+    'dash.today':'تمرين النهاردة',
+    'dash.start':'ابدأ',
     'dash.openPlan':'افتح الخطة',
     'dash.startBoard':'بوردة السباحة',
     'dash.cal':'ضيف للتقويم',
@@ -1808,12 +1812,14 @@ function renderDashboard(){
       ${(state.results || []).length ? '' : `<div class="tiny muted" style="margin-top:6px">${t('prog.empty')}</div>`}
     </div>
     <div class="card pad">
-      <b style="font-size:15px">${t('prog.next')}</b>
+      <b style="font-size:15px">${t('dash.today')}</b>
       <p class="small muted" style="margin-top:8px">${esc(pick(nextS.purpose))}</p>
+      <div class="row" style="margin-top:10px;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--ink)">
+        <span>${nextS.duration_min} ${t('plan.min')}</span><span class="muted">·</span><span>${nextS.target_distance_m} ${t('plan.m')}</span>
+      </div>
       <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
-        <button class="btn sm" data-board="${wk.no}-${nextS.no}">${t('dash.startBoard')}</button>
-        <button class="btn ghost sm" data-open-session="${wk.no}-${nextS.no}">${t('plan.steps')}</button>
-        <button class="btn ghost sm" data-ics="1">${t('dash.cal')}</button>
+        <button class="btn" data-board="${wk.no}-${nextS.no}">${t('dash.start')}</button>
+        <button class="tiny muted" style="background:none;border:0;padding:4px 2px;cursor:pointer;text-decoration:underline" data-ics="1">${t('dash.cal')}</button>
       </div>
     </div>
   </div>
