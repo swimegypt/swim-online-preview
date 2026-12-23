@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-dark="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كورسات السباحة — LANESYNC</title>
+<meta name="description" content="كورس تعليم السباحة للمبتدئين على ثلاث مستويات. المستوى الأول مفتوح الآن.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B1F33">
+<style>
+:root{
+  --navy:#0B1F33; --navy2:#12314C; --cream:#F7F3EA; --gold:#E8B23A; --gold-d:#C9902A;
+  --ink:#0B1F33; --body-text:#20313F; --muted:#66788A; --line:rgba(11,31,51,.12);
+  --card:#FFFFFF; --soft:#F2EFE7; --warn:#FBF1DC; --warn-line:#E6C98A; --ok:#1F7A4D; --ok-bg:#E6F3EC;
+  --r:18px; --shadow:0 18px 40px -30px rgba(7,26,47,.55);
+}
+html[data-dark="1"]{
+  --cream:#0A1725; --card:#102337; --soft:#0F2033; --ink:#EAF2F9; --body-text:#CBDCEA;
+  --muted:#8FA6B8; --line:rgba(255,255,255,.12); --warn:#2A2313; --warn-line:#6B5522; --ok-bg:#12301F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--body-text);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 64px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--cream) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.mark{width:38px;height:38px;border-radius:11px;background:var(--gold);color:#1A1206;display:grid;place-items:center;font-weight:900;font-size:20px;flex:none}
+.brand b{display:block;font-size:15px;letter-spacing:.14em;color:var(--ink)}
+.brand span{display:block;font-size:9.5px;letter-spacing:.22em;color:var(--muted)}
+.spacer{flex:1}
+.btn{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;background:var(--gold);color:#1A1206;box-shadow:0 10px 22px -14px rgba(232,178,58,.9)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.sm{padding:8px 14px;font-size:13.5px}
+.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.icon-btn{width:40px;height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:inherit;font-weight:800}
+.hero{padding:26px 0 6px}
+.hero h1{font-size:clamp(26px,6vw,40px);line-height:1.2;margin:0;color:var(--ink)}
+.hero p{margin:10px 0 0;max-width:60ch;color:var(--muted)}
+.levels{display:grid;gap:12px;margin:20px 0 0}
+.level{border:1px solid var(--line);border-radius:var(--r);padding:16px;background:var(--card);box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start}
+.level .num{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--ink);display:grid;place-items:center;font-weight:900;flex:none}
+.level h3{margin:0;font-size:17px;color:var(--ink)}
+.level small{color:var(--muted)}
+.level.soon{opacity:.72}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;background:var(--soft);color:var(--ink)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.soon{background:var(--warn);color:#7A5A12}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.gate{margin-top:20px;border:1.5px solid var(--warn-line);background:var(--warn)}
+.gate h2{margin:0 0 6px;font-size:19px;color:var(--ink)}
+.gate ul{margin:10px 0 14px;padding-inline-start:20px}
+.gate li{margin:6px 0}
+.gate label{display:flex;gap:10px;align-items:flex-start;font-weight:700;color:var(--ink);cursor:pointer}
+.gate input{margin-top:5px;width:20px;height:20px;flex:none;accent-color:var(--gold-d)}
+.section-title{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+.section-title h2{margin:0;font-size:20px;color:var(--ink)}
+.progress{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;flex:1}
+.progress i{display:block;height:100%;background:var(--gold);width:0}
+.lessons{display:grid;gap:10px}
+.lesson{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;cursor:pointer;text-align:start;width:100%;font:inherit;color:inherit}
+.lesson:hover{border-color:var(--gold)}
+.lesson .n{width:32px;height:32px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:900;color:var(--ink);flex:none}
+.lesson .t{flex:1;min-width:0}
+.lesson .t b{display:block;color:var(--ink);font-size:15.5px}
+.lesson .t small{color:var(--muted)}
+.lesson.done .n{background:var(--ok-bg);color:var(--ok)}
+.lesson.locked{opacity:.62}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(4,16,29,.55);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.sheet{background:var(--card);border-radius:20px;max-width:680px;width:100%;max-height:92dvh;overflow:auto;padding:20px}
+.sheet h3{margin:6px 0 0;font-size:22px;color:var(--ink)}
+.video-slot{margin:14px 0;border:1.5px dashed var(--line);border-radius:14px;background:var(--soft);padding:22px;text-align:center;color:var(--muted)}
+.video-slot b{display:block;color:var(--ink);margin-bottom:4px}
+.block{margin-top:14px}
+.block h4{margin:0 0 6px;font-size:14px;letter-spacing:.02em;color:var(--ink);text-transform:uppercase}
+.block ul{margin:6px 0 0;padding-inline-start:20px}
+.block.pass{border-inline-start:3px solid var(--gold);padding-inline-start:12px}
+.block.err{border-inline-start:3px solid #C46A5A;padding-inline-start:12px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.tiny{font-size:12px}
+footer{margin-top:34px;color:var(--muted);font-size:12.5px;text-align:center}
+@media(max-width:520px){ .hero{padding-top:18px} .sheet{padding:16px;border-radius:16px} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="mark">S</div>
+    <div class="brand"><b>LANESYNC</b><span>BY SWIM EGYPT</span></div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="langBtn" aria-label="Language">EN</button>
+    <button class="icon-btn" id="darkBtn" aria-label="Theme">☾</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 id="h1">كورسات تعليم السباحة</h1>
+    <p id="sub">من أول مرة تنزل المية لحد ٢٥ متر متواصلة. ثلاث مستويات، والمستوى الأول مفتوح دلوقتي.</p>
+  </section>
+
+  <div class="levels" id="levels"></div>
+
+  <section class="card gate" id="gate" hidden>
+    <h2 id="gateTitle"></h2>
+    <p class="small" id="gateIntro" style="margin:0 0 4px"></p>
+    <ul id="gateList"></ul>
+    <label><input type="checkbox" id="gateCheck"><span id="gateConfirm"></span></label>
+    <div style="margin-top:14px"><button class="btn" id="gateStart" disabled></button></div>
+  </section>
+
+  <div class="section-title">
+    <h2 id="lvl1Title"></h2>
+    <span class="chip" id="doneChip">0 / 9</span>
+    <div class="progress"><i id="bar"></i></div>
+  </div>
+  <div class="lessons" id="lessons"></div>
+
+  <footer id="foot"></footer>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script type="module">
+const DATA_URL = 'plans/courses/level1.json';
+/* Price and enrolment come from configuration, never from this file.
+   priceLabel stays null until Bilal sets a price; the UI then says "coming soon". */
+const CONFIG = {
+  priceLabel: null,           // e.g. { ar: '٤٩٩ جنيه', en: 'EGP 499' }
+  checkoutEnabled: false,     // turns on when the Paymob account exists
+  videoProvider: 'bunny',     // 'bunny' | 'none' — one interface, see videoUrl()
+  signedUrlEndpoint: '/functions/v1/course-video'
+};
+
+let LANG = localStorage.getItem('lanesync.lang') || 'ar';
+let data = null;
+const state = { ack: localStorage.getItem('lanesync.courseAck') === '1', done: new Set(JSON.parse(localStorage.getItem('lanesync.courseDone') || '[]')), open: null };
+
+const pick = (o) => (o && (o[LANG] ?? o.en)) || '';
+const nf = (v) => LANG === 'ar' ? String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]) : String(v);
+const $ = (s) => document.querySelector(s);
+
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  $('#langBtn').textContent = LANG === 'ar' ? 'EN' : 'عربي';
+  localStorage.setItem('lanesync.lang', LANG);
+}
+function applyDark(on) {
+  document.documentElement.dataset.dark = on ? '1' : '0';
+  $('#darkBtn').textContent = on ? '☀' : '☾';
+  localStorage.setItem('lanesync.dark', on ? '1' : '0');
+}
+
+const T = {
+  ar: {
+    h1: 'كورسات تعليم السباحة', sub: 'من أول مرة تنزل المية لحد ٢٥ متر متواصلة. ثلاث مستويات، والمستوى الأول مفتوح دلوقتي.',
+    level: 'المستوى', weeks: 'الأسابيع', open: 'مفتوح', soon: 'قريبًا',
+    lvl1: 'المستوى الأول — الدروس', week: 'الأسبوع', start: 'ابدأ الكورس', ackDone: 'تم التأكيد', confirm: 'أقر إن الشروط الأربعة متحققة في كل حصة.',
+    why: 'ليه الدرس ده', steps: 'الخطوات', mistakes: 'أخطاء شائعة', pass: 'شرط النجاح', finished: 'خلصت الدرس', done: 'تم',
+    videoNone: 'مكان الفيديو — هيتم تصويره', videoNote: 'الفيديو بيتفتح من السيرفر برابط مؤقت، مش ملف عام.',
+    free: 'مجاني', paid: 'يتطلب التسجيل', soonNote: 'المستوى ده هيفتح بعد ما يخلص المستوى اللي قبله ويعتمده مدرب.',
+    minutes: 'دقيقة', foot: 'الكورس للكبار ١٨+ فقط، والتدريب في حوض فيه منقذ.', close: 'اقفل',
+    priceSoon: 'السعر يتحدد قريبًا', enroll: 'سجّل في الكورس', lockedNote: 'الدروس من التالت لآخر المستوى بتفتح بعد التسجيل.'
+  },
+  en: {
+    h1: 'Swimming courses', sub: 'From your first time in the water to 25 m continuous. Three levels, level one is open now.',
+    level: 'Level', weeks: 'Weeks', open: 'Open', soon: 'Coming soon',
+    lvl1: 'Level one — the lessons', week: 'Week', start: 'Start the course', ackDone: 'Confirmed', confirm: 'I confirm all four conditions are true in every session.',
+    why: 'Why this lesson', steps: 'What you do', mistakes: 'Common mistakes', pass: 'Pass condition', finished: 'Lesson done', done: 'Done',
+    videoNone: 'Video slot — to be filmed', videoNote: 'The video opens from the server with a short-lived link, never as a public file.',
+    free: 'Free', paid: 'Needs enrolment', soonNote: 'This level opens after the one before it, approved by a coach.',
+    minutes: 'min', foot: 'Adult beginners only (18+), training in a pool with a lifeguard.', close: 'Close',
+    priceSoon: 'Price to be announced', enroll: 'Enrol', lockedNote: 'Lessons from the third one on open after enrolment.'
+  }
+};
+const t = (k) => T[LANG][k] ?? T.en[k] ?? k;
+
+function renderLevels() {
+  $('#levels').innerHTML = data.levels.map(l => `
+    <div class="level ${l.state === 'soon' ? 'soon' : ''}">
+      <div class="num">${nf(l.id)}</div>
+      <div style="flex:1;min-width:0">
+        <h3>${t('level')} ${nf(l.id)} — ${pick(l.title)}</h3>
+        <small>${t('weeks')} ${nf(l.weeks[0])}–${nf(l.weeks[1])}</small>
+      </div>
+      <span class="chip ${l.state === 'soon' ? 'soon' : 'ok'}">${l.state === 'soon' ? t('soon') : t('open')}</span>
+    </div>`).join('');
+}
+
+function renderGate() {
+  const g = $('#gate');
+  if (state.ack) { g.hidden = true; return; }
+  g.hidden = false;
+  $('#gateTitle').textContent = pick(data.safety.title);
+  $('#gateIntro').textContent = pick(data.safety.intro);
+  $('#gateList').innerHTML = data.safety.items.map(i => `<li>${pick(i)}</li>`).join('');
+  $('#gateConfirm').textContent = pick(data.safety.confirm);
+  const btn = $('#gateStart');
+  btn.textContent = t('start');
+  btn.disabled = !$('#gateCheck').checked;
+}
+
+function renderLessons() {
+  const total = data.lessons.length;
+  const done = data.lessons.filter(l => state.done.has(l.id)).length;
+  $('#lvl1Title').textContent = t('lvl1');
+  $('#doneChip').textContent = `${nf(done)} / ${nf(total)}`;
+  $('#bar').style.width = Math.round(done / total * 100) + '%';
+  $('#lessons').innerHTML = data.lessons.map(l => {
+    const locked = !l.free && !CONFIG.checkoutEnabled;
+    return `<button class="lesson ${state.done.has(l.id) ? 'done' : ''} ${locked ? 'locked' : ''}" data-lesson="${l.id}">
+      <span class="n">${state.done.has(l.id) ? '✓' : nf(l.no)}</span>
+      <span class="t"><b>${pick(l.title)}</b><small>${nf(l.minutes)} ${t('minutes')} · ${l.free ? t('free') : t('paid')}</small></span>
+      ${locked ? '<span class="chip soon">🔒</span>' : '<span class="chip">›</span>'}
+    </button>`;
+  }).join('');
+}
+
+function videoUrl(lesson) {
+  if (!lesson.video) return null;
+  // One interface for any provider: the page only asks for a signed link.
+  if (CONFIG.videoProvider === 'bunny') return `${CONFIG.signedUrlEndpoint}?lesson=${encodeURIComponent(lesson.id)}`;
+  return null;
+}
+
+function openLesson(id) {
+  const l = data.lessons.find(x => x.id === id);
+  if (!l) return;
+  state.open = id;
+  const url = videoUrl(l);
+  $('#sheet').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div>
+        <span class="chip">${t('level')} ${nf(1)} · ${t('week')} ${nf(l.week)}</span>
+        <h3>${nf(l.no)}. ${pick(l.title)}</h3>
+      </div>
+      <button class="icon-btn" id="closeSheet" aria-label="${t('close')}">✕</button>
+    </div>
+    <div class="video-slot">
+      ${url ? `<video src="${url}" controls playsinline style="width:100%;border-radius:12px"></video>`
+             : `<b>${t('videoNone')}</b><span class="small">${t('videoNote')}</span>`}
+    </div>
+    <div class="block"><h4>${t('why')}</h4><p style="margin:0">${pick(l.why)}</p></div>
+    <div class="block"><h4>${t('steps')}</h4><ul>${pick(l.steps).map(s => `<li>${s}</li>`).join('')}</ul></div>
+    <div class="block err"><h4>${t('mistakes')}</h4><ul>${pick(l.mistakes).map(s => `<li>${s}</li>`).join('')}</ul></div>
+    <div class="block pass"><h4>${t('pass')}</h4><p style="margin:0">${pick(l.pass)}</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+      <button class="btn" id="markDone">${state.done.has(l.id) ? t('done') : t('finished')}</button>
+      <button class="btn ghost" id="closeSheet2">${t('close')}</button>
+    </div>`;
+  $('#modal').classList.add('on');
+  const close = () => { $('#modal').classList.remove('on'); state.open = null; };
+  $('#closeSheet').onclick = close; $('#closeSheet2').onclick = close;
+  $('#markDone').onclick = () => {
+    state.done.add(l.id);
+    localStorage.setItem('lanesync.courseDone', JSON.stringify([...state.done]));
+    renderLessons(); close();
+  };
+}
+
+function renderAll() {
+  applyLang();
+  renderLevels();
+  renderGate();
+  renderLessons();
+  $('#h1').textContent = t('h1');
+  $('#sub').textContent = t('sub');
+  $('#foot').textContent = t('foot');
+}
+
+$('#langBtn').onclick = () => { LANG = LANG === 'ar' ? 'en' : 'ar'; renderAll(); };
+$('#darkBtn').onclick = () => applyDark(document.documentElement.dataset.dark !== '1');
+$('#gateCheck').onchange = (e) => { $('#gateStart').disabled = !e.target.checked; };
+$('#gateStart').onclick = () => { state.ack = true; localStorage.setItem('lanesync.courseAck', '1'); renderGate(); };
+$('#lessons').addEventListener('click', (e) => { const b = e.target.closest('[data-lesson]'); if (b) openLesson(b.dataset.lesson); });
+$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#modal').classList.remove('on'); });
+
+applyDark(localStorage.getItem('lanesync.dark') === '1');
+data = await fetch(DATA_URL, { cache: 'no-cache' }).then(r => r.json());
+renderAll();
+</script>
+</body>
+</html>

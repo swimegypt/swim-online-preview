@@ -1,0 +1,334 @@
+{
+  "course": "beginner-swimming",
+  "version": 1,
+  "source": "plans/freestyle-foundation-12w.json",
+  "levels": [
+    { "id": 1, "weeks": [1, 4], "title": { "ar": "الثقة في الماء", "en": "Water confidence" }, "state": "open" },
+    { "id": 2, "weeks": [5, 8], "title": { "ar": "التنفس الجانبي والضربة الكاملة", "en": "Side breathing and the whole stroke" }, "state": "soon" },
+    { "id": 3, "weeks": [9, 12], "title": { "ar": "المسافة والثقة", "en": "Distance and confidence" }, "state": "soon" }
+  ],
+  "safety": {
+    "title": { "ar": "قبل أول درس", "en": "Before the first lesson" },
+    "intro": {
+      "ar": "الكورس ده للكبار المبتدئين. أربع شروط لازم تكون موجودة في كل حصة، ومن غيرها منزلش المية.",
+      "en": "This course is for adult beginners. Four conditions must be true in every session. Without them, do not get in."
+    },
+    "items": [
+      { "ar": "سنك ١٨ سنة أو أكثر.", "en": "You are 18 or older." },
+      { "ar": "حوض فيه منقذ حاضر، مش مسبح خاص لوحدك.", "en": "A pool with a lifeguard on duty, not a private pool on your own." },
+      { "ar": "فيه شخص تاني معاك على الحافة، واعي إنك بتتدرب.", "en": "Someone else is with you on the deck and knows you are training." },
+      { "ar": "المية مش أعمق من صدرك في المكان اللي بتتدرب فيه.", "en": "The water is no deeper than your chest where you train." }
+    ],
+    "confirm": { "ar": "أقر إن الشروط الأربعة متحققة في كل حصة.", "en": "I confirm all four conditions are true in every session." }
+  },
+  "lessons": [
+    {
+      "id": "safety-entry",
+      "no": 1,
+      "free": true,
+      "week": 1,
+      "minutes": 20,
+      "title": { "ar": "الأمان ودخول المية والوقوف", "en": "Water safety, entering and standing" },
+      "video": null,
+      "why": {
+        "ar": "أول حاجة بتتعلمها مش الحركة، هي إنك تعرف تنزل وتقف بأمان. اللي بيعرف يقف في أي لحظة بيبقى أهدى، والهدوء ده هو اللي بيخلي التعلم أسرع.",
+        "en": "The first thing you learn is not a stroke, it is getting in and standing up safely. Knowing you can stop at any moment keeps you calm, and calm is what makes the rest come faster."
+      },
+      "steps": {
+        "ar": [
+          "انزل من السلم وانت ماسك الحافة، مش نطة.",
+          "امشي في المية بعرض الحوض والمية لحد صدرك، وإيدك قدامك.",
+          "قف واتنفس، واطلع نفسك من غير ما تسند.",
+          "اتمرن على الوقوف من وضع الطفو: ارجع رجلك تحتك، اضغط المية بإيديك لتحت، واقف."
+        ],
+        "en": [
+          "Enter by the ladder or the steps, holding the edge. No jumping in.",
+          "Walk across the shallow end with the water at chest height, hands in front of you.",
+          "Stand still and breathe, without holding on.",
+          "Practise standing up from a float: bring your knees under you, press the water down with your hands, stand."
+        ]
+      },
+      "mistakes": {
+        "ar": ["النزول بسرعة من غير ما يعرف عمق المية", "محاولة الوقوف بشد الرقبة لفوق بدل ما تنزل الرجل تحت", "الاعتماد على الحافة في كل مرة"],
+        "en": ["Getting in fast without checking the depth", "Trying to stand by lifting the head up instead of bringing the feet under", "Holding the wall every time instead of standing unaided"]
+      },
+      "pass": {
+        "ar": "تنزل من السلم، تمشي ١٠ أمتار والمية لحد صدرك، تقف وتتنفس ٣ مرات، وتقف من وضع الطفو ٥ مرات بدون مساعدة.",
+        "en": "Enter by the ladder, walk 10 m at chest depth, stand and breathe three times, and stand up from a float five times unaided."
+      }
+    },
+    {
+      "id": "breathe-out",
+      "no": 2,
+      "free": true,
+      "week": 1,
+      "minutes": 15,
+      "title": { "ar": "إخراج النفس تحت المية", "en": "Blowing out under water" },
+      "video": null,
+      "why": {
+        "ar": "اللي بيحبس نفسه هو اللي بيتعب بسرعة. لما تخرج نفسك في المية، بتبقى فاضي تقدر تاخد نفس جديد على طول، ومش بتحتاج ترفع راسك عشان تتنفس.",
+        "en": "Holding your breath is what makes you tired fast. Breathing out under water leaves you empty so the next breath goes in at once, and you stop needing to lift your head to breathe."
+      },
+      "steps": {
+        "ar": [
+          "خد نفس من البق، مش من الصدر.",
+          "حط وشك في المية واخرج النفس ببطء من الأنف أو الفم، ٥ ثوانٍ.",
+          "اطلع، خد نفس، وكرر ٨ مرات بهدوء.",
+          "بعدها اعملها وانت ماشي في المية، مش واقف."
+        ],
+        "en": [
+          "Breathe in from the belly, not the chest.",
+          "Put your face in and breathe out slowly through nose or mouth for 5 seconds.",
+          "Come up, breathe in, repeat eight times, calmly.",
+          "Then do it while walking through the water, not standing still."
+        ]
+      },
+      "mistakes": {
+        "ar": ["إخراج النفس بسرعة وبقوة فيخلص في ثانية", "حبس النفس لحد ما تطلع محتاج هواء", "رفع الراس لفوق بدل ما تحط الوش"],
+        "en": ["Blowing out hard and fast so it is gone in a second", "Holding the breath until you come up gasping", "Lifting the head instead of putting the face in"]
+      },
+      "pass": {
+        "ar": "٨ مرات إخراج نفس كامل تحت المية، كل مرة ٥ ثوانٍ على الأقل، وانت واقف أو ماشي، بدون عجلة.",
+        "en": "Eight full breaths out under water, at least 5 seconds each, standing or walking, without rushing."
+      }
+    },
+    {
+      "id": "front-float",
+      "no": 3,
+      "week": 1,
+      "minutes": 20,
+      "title": { "ar": "الطفو على الوش والرجوع للوقوف", "en": "Front float and returning to standing" },
+      "video": null,
+      "why": {
+        "ar": "الطفو مش مجهود، هو إنك تسيب المية تشيلك. لو جسمك طويل ومسترخي هتطفو، ولو شديت هتغرق. الدرس ده بيعلمك تسيب وتسيب بثقة.",
+        "en": "Floating is not effort, it is letting the water hold you. A long, loose body floats; a braced one sinks. This lesson teaches you to let go on purpose."
+      },
+      "steps": {
+        "ar": [
+          "امسك الحافة، حط وشك في المية، وارفع رجلك ورا.",
+          "سيب الحافة واحدة واحدة، وإيديك قدامك على شكل سهم.",
+          "عد ١٠ ثوانٍ، وبعدها قف بالطريقة اللي اتعلمتها.",
+          "كرر ٦ مرات، وبعدها جرب من غير حافة مع شخص جانبك."
+        ],
+        "en": [
+          "Hold the edge, put your face in, and let your legs come up behind you.",
+          "Let go one hand at a time, arms in front like an arrow.",
+          "Count 10 seconds, then stand up the way you learned.",
+          "Repeat six times, then try it away from the wall with someone beside you."
+        ]
+      },
+      "mistakes": {
+        "ar": ["شد الرقبة والراس لفوق", "حبس النفس بدل إخراجه", "رفع الرجلين بسرعة فبتهبط"],
+        "en": ["Lifting the head and neck", "Holding the breath instead of breathing out", "Kicking the legs up fast so the hips drop"]
+      },
+      "pass": {
+        "ar": "طفو أمامي ١٠ ثوانٍ بدون مساعدة، والوقوف بأمان في آخرها، ٣ مرات متتالية.",
+        "en": "A 10-second front float with no help, ending in a safe stand, three times in a row."
+      }
+    },
+    {
+      "id": "back-float",
+      "no": 4,
+      "week": 2,
+      "minutes": 15,
+      "title": { "ar": "الطفو على الضهر", "en": "Back float" },
+      "video": null,
+      "why": {
+        "ar": "الطفو على الضهر هو أسهل وضع للراحة والتنفس، ومهارة أمان: لو تعبت في نص الحوض، تنام على ضهرك وتاخد نفسك. كمان هو أساس الظهر في المستويات الجاية.",
+        "en": "The back float is the easiest way to rest and breathe, and a safety skill: if you tire mid-pool you roll onto your back and recover. It is also the base for backstroke later."
+      },
+      "steps": {
+        "ar": [
+          "امسك الحافة وانت واقف، ونزل لورا لحد ما ودانك تبقى في المية.",
+          "ارفع بطنك لفوق شوية، وسيب راسك على المية من غير ما تشدها.",
+          "اتنفس عادي وانت ممدد، ١٥ ثانية.",
+          "بعدها سيب الحافة، وارجع للوقوف بنفس الطريقة."
+        ],
+        "en": [
+          "Hold the edge standing, then lean back until your ears are in the water.",
+          "Lift the belly a little and let the head rest on the water without bracing it.",
+          "Breathe normally while lying long, for 15 seconds.",
+          "Then let go of the edge and return to standing the same way."
+        ]
+      },
+      "mistakes": {
+        "ar": ["رفع الراس لقدام فبتغرق", "شد الظهر", "الخوف من نزول الودان في المية"],
+        "en": ["Lifting the head forward so the hips sink", "Arching the back and bracing", "Avoiding the water over the ears"]
+      },
+      "pass": {
+        "ar": "طفو خلفي ١٥ ثانية وانت ممدد ومتنفس عادي، والوقوف بأمان، بدون مساعدة.",
+        "en": "A 15-second back float, long and breathing normally, ending in a safe stand, unaided."
+      }
+    },
+    {
+      "id": "glide",
+      "no": 5,
+      "week": 2,
+      "minutes": 20,
+      "title": { "ar": "الزحلقة", "en": "Gliding" },
+      "video": null,
+      "why": {
+        "ar": "الزحلقة هي الحركة اللي بتوصلك من غير مجهود. كل اللي بتعمله بعد كده في السباحة مبني على وضع طويل بعد الدفع، فالدرس ده هو أساس الجسم كله.",
+        "en": "The glide is how you travel without effort. Everything you add later sits on a long body after a push-off, so this lesson is the base of the whole stroke."
+      },
+      "steps": {
+        "ar": [
+          "قف على الحيطة، إيديك على شكل سهم فوق راسك.",
+          "خد نفس، نزل وشك، وادفع بالرجلين.",
+          "سيب الجسم ينزلق من غير ما ترفس، وعد لحد ما تقف.",
+          "جرب نفس الحاجة على الضهر، وكرر ٦ مرات في كل اتجاه."
+        ],
+        "en": [
+          "Stand at the wall with your arms in an arrow above your head.",
+          "Breathe in, put your face down, and push off with both legs.",
+          "Let the body glide without kicking, and count until you stop.",
+          "Do the same on your back, and repeat six times each way."
+        ]
+      },
+      "mistakes": {
+        "ar": ["الدفع بالرجلين في اتجاه تحت بدل ما يكون أفقي", "رفع الراس بعد الدفع على طول", "الرفس أثناء الزحلقة بدل ما تسيب الجسم يمشي"],
+        "en": ["Pushing down instead of along the water", "Lifting the head straight after the push", "Kicking during the glide instead of letting it run"]
+      },
+      "pass": {
+        "ar": "زحلقة ٥ أمتار على البطن و٥ أمتار على الضهر من الدفع، والوقوف بأمان في آخرها.",
+        "en": "A 5 m glide on the front and a 5 m glide on the back from a push-off, ending in a safe stand."
+      }
+    },
+    {
+      "id": "kick",
+      "no": 6,
+      "week": 3,
+      "minutes": 25,
+      "title": { "ar": "الرفس على الحيطة وبالبورد", "en": "Kicking on the wall and with a board" },
+      "video": null,
+      "why": {
+        "ar": "الرفس هو المحرك. رفس صغير من الفخد، من غير ثني الركبة كتير، بيحركك ويحافظ على الجسم طويل. لو الرفس جاي من الركبة، الجسم بيهبط.",
+        "en": "The kick is the engine. A small kick from the hip, without bending the knee much, moves you and keeps the body long. A kick that starts at the knee drops the legs."
+      },
+      "steps": {
+        "ar": [
+          "امسك الحافة، حط وشك في المية، ارفس ٣٠ ثانية بهدوء.",
+          "خد البورد، ارفس ١٠ أمتار من غير ما تحط رجلك.",
+          "حاول ترفس من الفخد: الرجل ممدودة والحركة صغيرة وسريعة.",
+          "آخر ١٠ دقايق: ارفس على الضهر بالبورد."
+        ],
+        "en": [
+          "Hold the edge with your face in and kick calmly for 30 seconds.",
+          "Take the board and kick 10 m without putting your feet down.",
+          "Kick from the hip: leg long, movement small and quick.",
+          "Last 10 minutes: kick on your back with the board."
+        ]
+      },
+      "mistakes": {
+        "ar": ["رفس من الركبة كأنك بترفس كورة", "رفس كبير بيخلي الجسم يهبط", "شد الكعبين"],
+        "en": ["Kicking from the knee like a football", "A big kick that makes the hips sink", "Pointing the toes stiffly"]
+      },
+      "pass": {
+        "ar": "رفس ٣٠ ثانية على الحيطة، و١٠ أمتار بالبورد من غير ما تحط رجلك، و١٠ أمتار على الضهر.",
+        "en": "A 30-second wall kick, 10 m with the board without standing up, and 10 m on your back."
+      }
+    },
+    {
+      "id": "side-breathing",
+      "no": 7,
+      "week": 4,
+      "minutes": 25,
+      "title": { "ar": "التنفس الجانبي", "en": "Side breathing" },
+      "video": null,
+      "why": {
+        "ar": "التنفس الجانبي هو اللي بيخليك تكمل مسافة. بتلف مع جسمك مش براسك، وبتاخد النفس وانت ماشي، وبعدها بترجع وشك في المية.",
+        "en": "Side breathing is what lets you keep going. You turn with the body, not the head, take the breath while moving, then put the face back in."
+      },
+      "steps": {
+        "ar": [
+          "بالبورد، ارفس، ولما تحتاج نفس لف الجسم على الجنب وطلّع بقك من المية.",
+          "خد نفس واحد، وارجع وشك في المية واخرج النفس.",
+          "كل ٣ رفسات نفس، ٦ مرات على كل جنب.",
+          "بعدها جربها من غير بورد في آخر ٥ دقايق."
+        ],
+        "en": [
+          "With the board, kick and when you need air roll the body to the side and take the mouth clear.",
+          "Take one breath, put the face back in and breathe out.",
+          "One breath every three kicks, six times on each side.",
+          "Then try it without the board in the last five minutes."
+        ]
+      },
+      "mistakes": {
+        "ar": ["لف الراس لوحدها فبتشد الرقبة", "رفع الراس لفوق بدل اللف على الجنب", "حبس النفس بدل إخراجه في المية"],
+        "en": ["Turning only the head and straining the neck", "Lifting the head up instead of rolling to the side", "Holding the breath instead of breathing out under water"]
+      },
+      "pass": {
+        "ar": "٦ أنفاس على كل جنب وانت بتتحرك بالبورد، ووشك بيرجع في المية بعد كل نفس.",
+        "en": "Six breaths on each side while moving with the board, with the face going back in after every breath."
+      }
+    },
+    {
+      "id": "arm-action",
+      "no": 8,
+      "week": 4,
+      "minutes": 25,
+      "title": { "ar": "حركة الذراع", "en": "Arm action" },
+      "video": null,
+      "why": {
+        "ar": "الذراع هي اللي بتدفعك لقدام. الإمساك بالماء بتبقى بإيد مسطحة وميل شوية لتحت، وبعدها سحب تحت الجسم. لو الإيد دخلت بعيدة أوي، الجسم بيتكسر.",
+        "en": "The arm is what pushes you forward. The catch is a flat hand angled slightly down, then a pull under the body. A hand that enters too wide breaks the body line."
+      },
+      "steps": {
+        "ar": [
+          "امشي في المية، وادخل الإيد قدام الكتف، وسحب لتحت الجسم.",
+          "جرب ١٠ أمتار: ذراع واحدة بس شغالة، والتانية ممدودة قدامك.",
+          "بعدها الذراعين بالتبادل، مع نفس كل ٣ حركات.",
+          "ركّز إن الإيد تدخل بهدوء، مش تتخبط في المية."
+        ],
+        "en": [
+          "Walk through the water, enter the hand in front of the shoulder and pull under the body.",
+          "Try 10 m with one arm working and the other long in front.",
+          "Then alternate arms, breathing every three strokes.",
+          "Keep the hand entering quietly, not slapping the water."
+        ]
+      },
+      "mistakes": {
+        "ar": ["دخول الإيد بعيد عن الكتف", "سحب بإيد مفرودة تمامًا زي المجداف", "الراس بتتحرك مع كل حركة"],
+        "en": ["The hand entering wide of the shoulder", "Pulling with a straight paddle arm", "The head moving with every stroke"]
+      },
+      "pass": {
+        "ar": "١٠ أمتار بحركة ذراع متبادلة مع نفس كل ٣ حركات، والجسم طويل من غير ما تحط رجلك.",
+        "en": "10 m of alternating arm action breathing every three strokes, body long, without standing up."
+      }
+    },
+    {
+      "id": "first-25",
+      "no": 9,
+      "week": 4,
+      "minutes": 30,
+      "title": { "ar": "أول ٢٥ متر واختبار العبور", "en": "First 25 m and the crossing test" },
+      "video": null,
+      "why": {
+        "ar": "ده اختبار المستوى الأول: ٢٥ متر متواصلة من غير ما تحط رجلك. مش لازم تكون سريع ولا مثالي، لازم تكون متواصل وهادي.",
+        "en": "This is the level-1 test: 25 m continuous without putting your feet down. It does not have to be fast or perfect, it has to be continuous and calm."
+      },
+      "steps": {
+        "ar": [
+          "سخّن ٥ دقايق: زحلقة ورفس بالبورد.",
+          "جرب ١٠ أمتار، وبعدها ١٥، وبعدها ٢٥.",
+          "في الـ٢٥: نفس كل ٣ حركات، ولو اتلخبطت ارجع لوضعك الطويل.",
+          "لو قدرت تكمل ٢٥ متر، ده اختبار العبور — سجله في التطبيق."
+        ],
+        "en": [
+          "Warm up for five minutes: glide and kick with the board.",
+          "Try 10 m, then 15 m, then 25 m.",
+          "On the 25: breathe every three strokes, and if it goes messy go back to a long body.",
+          "If you finish 25 m, that is the crossing test — record it in the app."
+        ]
+      },
+      "mistakes": {
+        "ar": ["البداية بسرعة عالية فال نفس بيخلص في نص المسافة", "الوقوف في النص من غير داعي", "الاستعجال في النفس فبيبلع مية"],
+        "en": ["Starting too fast so the breath runs out halfway", "Standing up mid-length for no reason", "Rushing the breath and swallowing water"]
+      },
+      "pass": {
+        "ar": "٢٥ متر متواصلة بدون توقف وبدون ما تحط رجلك، مع نفس منتظم.",
+        "en": "25 m continuous, no stops, no standing up, with steady breathing."
+      }
+    }
+  ]
+}
