@@ -483,6 +483,9 @@ main.shell-main{flex:1;padding:26px 0 90px}
 <div class="toast" id="toast"><div></div></div>
 <div id="boardRoot"></div>
 
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://sxznuhmkcndifpktwlho.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <script src="gsap.min.js" defer></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
@@ -624,6 +627,7 @@ const DICT = {
     'meas.dueBody':'Week {w} is one of the measurement weeks. Do the same tests again and record the numbers, so the change is real and not a feeling.',
     'meas.go':'Record them now',
     'prog.title':'Your numbers',
+    'prog.empty':'No sessions logged yet. Log your first swim and this chart starts filling in.','plan.empty':'No plan loaded yet.','plan.emptySub':'Open the dashboard and the plan appears with your week. If it still does not show, pick a plan from the dashboard and it loads here.',
     'prog.best':'Best pace',
     'prog.total':'Metres logged',
     'prog.logged':'Swims logged',
@@ -912,6 +916,7 @@ const DICT = {
     'meas.dueBody':'الأسبوع {w} من أسابيع القياس. اعمل نفس الاختبارات تاني وسجّل الأرقام، عشان الفرق يبقى حقيقي مش إحساس.',
     'meas.go':'سجّل دلوقتي',
     'prog.title':'أرقامك',
+    'prog.empty':'لسه مفيش جلسات مسجلة. سجّل أول سباحة والرسم هيبدأ يمتلي.','plan.empty':'لسه مفيش خطة متحمّلة.','plan.emptySub':'افتح اللوحة والخطة هتظهر بأسبوعك. لو لسه مش ظاهرة، اختار خطة من اللوحة وهتتحمل هنا.',
     'prog.best':'أفضل سرعة',
     'prog.total':'متر مسجل',
     'prog.logged':'سباحات مسجلة',
@@ -1799,6 +1804,7 @@ function renderDashboard(){
         <div><div class="small muted">${t('prog.logged')}</div><b style="font-size:18px">${numFmt(state.results.length)}</b></div>
       </div>
       <div style="margin-top:14px">${chartSVG()}</div>
+      ${(state.results || []).length ? '' : `<div class="tiny muted" style="margin-top:6px">${t('prog.empty')}</div>`}
     </div>
     <div class="card pad">
       <b style="font-size:15px">${t('prog.next')}</b>
@@ -1874,7 +1880,14 @@ function weekHTML(w){
 }
 function renderPlan(){
   const el = $('#view-plan');
-  if (!state.plan) { el.innerHTML = ''; return; }
+  if (!state.plan) {
+    el.innerHTML = `<div class="card pad reveal"><b style="font-size:16px">${t('plan.empty')}</b>
+      <p class="small muted" style="margin-top:8px">${t('plan.emptySub')}</p>
+      <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap">
+        <button class="btn" data-nav-go="dashboard">${t('dash.openPlan')}</button>
+      </div></div>`;
+    return;
+  }
   const cw = currentWeek();
   const tracks = (state.planIndex && state.planIndex.tracks) || [];
   const picker = tracks.length > 1 ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:16px">${tracks.map(x => `
