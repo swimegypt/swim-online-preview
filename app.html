@@ -761,6 +761,16 @@ const DICT = {
     'coach.sub':'Videos waiting for a written reply.',
     'coach.athletes':'Athletes',
     'coach.athletesSub':'This week for every member: sessions done, metres logged and the change on the first measurement test.',
+    'coach.onTrack':'On track',
+    'coach.behind':'Needs a nudge',
+    'coach.notStarted':'Not started',
+    'coach.lastSession':'Last session',
+    'coach.today':'today',
+    'coach.yesterday':'yesterday',
+    'coach.daysAgo':'{n} days ago',
+    'coach.daysAgoMany':'{n} days ago',
+    'coach.never':'nothing yet',
+    'coach.sortedNote':'Anyone who has not trained for more than 7 days comes first.',
     'coach.noAthletes':'No athletes yet.',
     'coach.addEmail':'swimmer email',
     'coach.addBtn':'Add',
@@ -1167,6 +1177,16 @@ const DICT = {
     'coach.sub':'فيديوهات مستنية رد مكتوب.',
     'coach.athletes':'السباحين',
     'coach.athletesSub':'أسبوع كل مشترك: الجلسات اللي خلصها، الأمتار، والفرق في أول اختبار قياس.',
+    'coach.onTrack':'ملتزم',
+    'coach.behind':'محتاج متابعة',
+    'coach.notStarted':'لسه ما بدأ',
+    'coach.lastSession':'آخر تسجيل',
+    'coach.today':'النهاردة',
+    'coach.yesterday':'امبارح',
+    'coach.daysAgo':'منذ {n} أيام',
+    'coach.daysAgoMany':'منذ {n} يومًا',
+    'coach.never':'مفيش',
+    'coach.sortedNote':'اللي بقاله أكتر من ٧ أيام ما سجلش بيظهر الأول.',
     'coach.noAthletes':'مفيش سباحين لسه.',
     'coach.addEmail':'إيميل السباح',
     'coach.addBtn':'ضيف',
@@ -1858,7 +1878,7 @@ async function loadAll(){
 async function loadCoachAthletes(){
   const [p, l, r, m] = await Promise.all([
     supabase.from('profiles').select('id,full_name,email,started_on,plan_slug,is_coach').limit(500),
-    supabase.from('session_logs').select('user_id,plan_slug,week_no,session_no').limit(8000),
+    supabase.from('session_logs').select('user_id,plan_slug,week_no,session_no,completed_on,created_at').limit(8000),
     supabase.from('session_results').select('user_id,plan_slug,week_no,distance_m,duration_s').limit(8000),
     supabase.from('measurements').select('user_id,test_no,week_no,value_num').limit(8000)
   ]);
@@ -1869,6 +1889,33 @@ function athleteWeek(p){
   const start = p.started_on || todayISO();
   return Math.min(12, Math.max(1, Math.floor(dayDiff(start, todayISO()) / 7) + 1));
 }
+function athleteLastLog(p){
+  const rows = (state.allLogs || []).filter(x => x.user_id === p.id);
+  let best = null;
+  for (const r of rows) {
+    const d = r.completed_on ? new Date(r.completed_on + 'T12:00:00') : (r.created_at ? new Date(r.created_at) : null);
+    if (d && !isNaN(d) && (!best || d > best)) best = d;
+  }
+  return best;
+}
+function daysSince(d){
+  const a = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const n = new Date(); const b = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  return Math.round((b - a) / 86400000);
+}
+function athleteStatus(p){
+  const last = athleteLastLog(p);
+  if (!last) return 'none';
+  return daysSince(last) <= 7 ? 'ontrack' : 'behind';
+}
+function agoTxt(last){
+  if (!last) return t('coach.never');
+  const days = daysSince(last);
+  if (days <= 0) return t('coach.today');
+  if (days === 1) return t('coach.yesterday');
+  const key = days >= 3 && days <= 10 ? 'coach.daysAgo' : 'coach.daysAgoMany';
+  return t(key).replace('{n}', numFmt(days));
+}
 function athleteCard(p){
   const w = athleteWeek(p);
   const logs = (state.allLogs || []).filter(x => x.user_id === p.id && x.week_no === w);
@@ -1877,11 +1924,16 @@ function athleteCard(p){
   const first = meas[0], last = meas[meas.length - 1];
   const delta = (first && last && first !== last && first.test_no === last.test_no) ? Number(last.value_num) - Number(first.value_num) : null;
   const deltaTxt = delta === null ? '-' : (delta > 0 ? '+' : '') + numFmt(delta);
-  return `<div class="meas-row">
-    <div class="meas-name"><div class="small" style="font-weight:700">${esc(p.full_name || p.email || '-')}</div>
-      <div class="tiny muted">${t('dash.week')} ${numFmt(w)} · ${esc(p.email || '')}</div></div>
-    <div class="meas-val"><div class="tiny muted">${t('dash.sessionsDone')}</div><b>${numFmt(logs.length)}/3</b></div>
+  const st = athleteStatus(p), lastLog = athleteLastLog(p);
+  const chip = st === 'ontrack' ? 'green' : st === 'behind' ? 'amber' : 'grey';
+  const stTxt = st === 'ontrack' ? t('coach.onTrack') : st === 'behind' ? t('coach.behind') : t('coach.notStarted');
+  return `<div class="meas-row ath-row">
+    <div class="meas-name"><div class="small" style="font-weight:700">${esc(p.full_name || p.email || '-')}
+        <span class="chip ${chip}" style="margin-inline-start:6px">${stTxt}</span></div>
+      <div class="tiny muted">${esc(p.email || '')}</div></div>
+    <div class="meas-val"><div class="tiny muted">${t('dash.sessionsDone')}</div><b>${numFmt(logs.length)}/${numFmt(3)}</b></div>
     <div class="meas-val"><div class="tiny muted">${t('dash.meters')}</div><b>${numFmt(metres)}</b></div>
+    <div class="meas-val"><div class="tiny muted">${t('coach.lastSession')}</div><b style="font-size:13px">${agoTxt(lastLog)}</b></div>
     <div class="meas-val"><div class="tiny muted">${t('meas.diff')}</div><b>${deltaTxt}</b></div>
   </div>`;
 }
@@ -2802,7 +2854,23 @@ function coachVideosBody(el){
       <button class="btn sm" data-add-athlete>${t('coach.addBtn')}</button>
     </div>
     <div id="athleteMsg" class="small" style="margin-top:8px"></div>
-    <div style="margin-top:10px">${(state.athletes||[]).length ? state.athletes.map(athleteCard).join('') : `<div class="small muted">${t('coach.noAthletes')}</div>`}</div>
+    ${(() => {
+      const list = (state.athletes || []);
+      if (!list.length) return `<div style="margin-top:10px"><div class="small muted">${t('coach.noAthletes')}</div></div>`;
+      const rank = { behind: 0, none: 1, ontrack: 2 };
+      const onTrack = list.filter(p => athleteStatus(p) === 'ontrack').length;
+      const behind = list.filter(p => athleteStatus(p) === 'behind').length;
+      const notYet = list.filter(p => athleteStatus(p) === 'none').length;
+      const sorted = [...list].sort((a, b) => (rank[athleteStatus(a)] - rank[athleteStatus(b)]) ||
+        String(a.full_name || a.email || '').localeCompare(String(b.full_name || b.email || ''), 'ar'));
+      const strip = `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
+          <span class="chip green">${t('coach.onTrack')} ${numFmt(onTrack)}</span>
+          <span class="chip amber">${t('coach.behind')} ${numFmt(behind)}</span>
+          ${notYet ? `<span class="chip grey">${t('coach.notStarted')} ${numFmt(notYet)}</span>` : ''}
+          <span class="tiny muted" style="margin-inline-start:auto">${t('coach.sortedNote')}</span>
+        </div>`;
+      return `${strip}<div style="margin-top:10px">${sorted.map(athleteCard).join('')}</div>`;
+    })()}
   </div>
   <div class="section-head reveal" style="margin-top:0"><div><h2 style="font-size:26px">${t('coach.title')}</h2>
     <p class="muted" style="margin-top:6px">${t('coach.sub')}</p></div><span class="chip amber">${pending.length}</span></div>
@@ -3917,6 +3985,8 @@ extraCSS.textContent = `
 @keyframes slideUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media(min-width:760px){.modal{place-items:center;padding:24px}.modal-card{border-radius:22px}}
 .meas-row{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.meas-row.ath-row{grid-template-columns:1fr auto auto auto auto}
+@media(max-width:620px){.meas-row.ath-row{grid-template-columns:1fr auto;row-gap:6px}.meas-row.ath-row .meas-name{grid-column:1/-1}}
 .meas-val{text-align:end;min-width:66px}
 .meas-act{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 @media(max-width:620px){.meas-row{grid-template-columns:1fr auto;row-gap:8px}.meas-name{grid-column:1/-1}.meas-act{grid-column:1/-1;justify-content:flex-start}}
