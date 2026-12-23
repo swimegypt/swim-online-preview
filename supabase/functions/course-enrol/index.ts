@@ -53,6 +53,39 @@ Deno.serve(async (req) => {
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
+
+  const admin0 = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey);
+
+  // Owner review of the requests learners send from the page.
+  //   { action: 'list' }                     -> every pending request
+  //   { action: 'approve' | 'reject', id }    -> decide one, same body as the
+  //                                             coach path in the database
+  const action = String(body.action || '').trim();
+  if (action === 'list') {
+    const { data, error } = await admin0
+      .from('enrollments')
+      .select('id, user_id, course_id, level_no, requested_at, status')
+      .eq('status', 'pending')
+      .order('requested_at', { ascending: true });
+    if (error) return json({ error: error.message }, 500);
+    const ids = [...new Set((data || []).map((r: any) => r.user_id))];
+    const people = ids.length
+      ? (await admin0.from('profiles').select('id, full_name, email').in('id', ids)).data || []
+      : [];
+    const byId = new Map(people.map((p: any) => [p.id, p]));
+    return json({ ok: true, pending: (data || []).map((r: any) => ({ ...r, person: byId.get(r.user_id) || null })) });
+  }
+  if (action === 'approve' || action === 'reject') {
+    const id = Number(body.id);
+    if (!id) return json({ error: 'id is required' }, 400);
+    const { data, error } = await admin0.rpc('decide_enrolment', {
+      p_id: id, p_approve: action === 'approve', p_by: null
+    });
+    if (error) return json({ error: error.message }, 500);
+    if (!data) return json({ error: 'that request is not pending any more' }, 409);
+    return json({ ok: true, decided: action, enrollment: data });
+  }
+
   const email = String(body.email || '').trim().toLowerCase();
   const course = String(body.course || 'beginner-swimming');
   const level = Number(body.level || 1);

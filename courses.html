@@ -46,6 +46,19 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--c
 .level .price{display:block;margin-top:6px;font-weight:900;font-size:15px;color:var(--gold-d);white-space:nowrap}
 .level .price span{font-size:12px;font-weight:700}
 .levels-note{color:var(--muted);font-size:13px;margin:10px 2px 0}
+.lv-actions{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lv-state{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px}
+.lv-state.ok{background:var(--ok-bg, #e8f6ee);color:#1d7a4d}
+.lv-state.wait{background:#fdf1dc;color:#8a5a12}
+.lv-signin{font-size:13px;font-weight:700;color:var(--muted);text-decoration:underline}
+.req-card{margin-top:16px}
+.req-card h2{font-size:17px;margin:0 0 10px}
+.req{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border-bottom:0}
+.req-who b{display:block;font-size:15px}
+.req-who small{color:var(--muted);font-size:12px}
+.req-btns{display:flex;gap:8px;flex:none}
+@media (max-width:420px){.req{flex-wrap:wrap}.req-btns{width:100%}}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;background:var(--soft);color:var(--ink)}
 .chip.ok{background:var(--ok-bg);color:var(--ok)}
 .chip.soon{background:var(--warn);color:#7A5A12}
@@ -115,6 +128,11 @@ html{scroll-padding-top:80px}
 
   <div class="levels" id="levels"></div>
 
+  <section class="card req-card" id="requestsCard" hidden>
+    <h2 id="requestsTitle"></h2>
+    <div id="requestsList"></div>
+  </section>
+
   <section class="card gate" id="gate" hidden>
     <h2 id="gateTitle"></h2>
     <p class="small" id="gateIntro" style="margin:0 0 4px"></p>
@@ -138,11 +156,19 @@ html{scroll-padding-top:80px}
 </div>
 
 <script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 const DATA_URL = 'plans/courses/level1.json';
 const INDEX_URL = 'plans/courses/lessons.json';
 /* Prices come from the catalogue data (plans/courses/level1.json), one price per
    level, paid once. checkoutEnabled stays false until a payment provider exists:
    today the coach enrols the learner from the server side. */
+const SUPABASE_URL = 'https://sxznuhmkcndifpktwlho.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uHLU-2QHm2AgPldu0IuhAw_2Mzls6vQ';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+});
+const COURSE_ID = 'beginner-swimming';
+
 const CONFIG = {
   checkoutEnabled: false,     // turns on when the Paymob account exists
   videoProvider: 'bunny',     // 'bunny' | 'none' — one interface, see videoUrl()
@@ -154,6 +180,38 @@ let data = null;
 let index = null;
 let shortSteps = null;
 const state = { ack: localStorage.getItem('lanesync.courseAck') === '1', done: new Set(JSON.parse(localStorage.getItem('lanesync.courseDone') || '[]')), open: null };
+
+/* Who is looking at the page, and what they are allowed to see.
+   A learner can only create a pending request; the decision happens server side. */
+const AUTH = { session: null, isCoach: false, enroll: new Map(), pending: [] };
+
+async function initAuth() {
+  try {
+    const { data } = await sb.auth.getSession();
+    AUTH.session = data.session || null;
+    if (!AUTH.session) return;
+    const me = AUTH.session.user.id;
+    const { data: prof } = await sb.from('profiles').select('id, full_name, is_coach').eq('id', me).maybeSingle();
+    AUTH.isCoach = !!(prof && prof.is_coach);
+    const { data: rows } = await sb.from('enrollments')
+      .select('id, level_no, status').eq('user_id', me).eq('course_id', COURSE_ID);
+    AUTH.enroll = new Map((rows || []).map(r => [r.level_no, r]));
+    if (AUTH.isCoach) await loadPending();
+  } catch (e) { /* the page still reads fine signed out */ }
+}
+
+async function loadPending() {
+  const { data } = await sb.from('enrollments')
+    .select('id, user_id, level_no, requested_at')
+    .eq('course_id', COURSE_ID).eq('status', 'pending')
+    .order('requested_at', { ascending: true });
+  const ids = [...new Set((data || []).map(r => r.user_id))];
+  const { data: people } = ids.length
+    ? await sb.from('profiles').select('id, full_name, email').in('id', ids)
+    : { data: [] };
+  const byId = new Map((people || []).map(p => [p.id, p]));
+  AUTH.pending = (data || []).map(r => ({ ...r, person: byId.get(r.user_id) || null }));
+}
 
 
 const ICON_SVG = {
@@ -211,7 +269,11 @@ const T = {
     free: 'مجاني', paid: 'يتطلب التسجيل', soonNote: 'يُفتح هذا المستوى بعد إتمام المستوى السابق واعتماده من مدرب.',
     minutes: 'دقيقة', foot: 'الكورس للكبار 18+ فقط، والتدريب في حوض فيه منقذ.', close: 'إغلاق',
     priceSoon: 'يُحدد السعر قريباً', enroll: 'سجّل في الكورس', lockedNote: 'الدروس من التالت لآخر المستوى بتفتح بعد التسجيل.',
-    egp: 'جنيه', priceNote: 'السعر لكل مستوى، دفعة واحدة. التسجيل بموافقة المدرب.'
+    egp: 'جنيه', priceNote: 'السعر لكل مستوى، دفعة واحدة. التسجيل بموافقة المدرب.',
+    request: 'اطلب التسجيل', requested: 'الطلب قيد المراجعة', enrolled: 'مفتوح لك', signInFirst: 'سجّل الدخول من التطبيق لتطلب التسجيل',
+    reqSent: 'تم إرسال الطلب. المدرب هيراجعه.', reqErr: 'تعذر إرسال الطلب',
+    requestsTitle: 'طلبات التسجيل', approve: 'موافقة', reject: 'رفض', noRequests: 'مفيش طلبات معلّقة.',
+    reqLevel: 'المستوى', reqBy: 'الاسم', reqWhen: 'الوقت', decided: 'تم', decideErr: 'تعذر تنفيذ القرار'
   },
   en: {
     h1: 'Swimming courses', sub: 'From your first time in the water to 25 m continuous. Three levels, level one is open now.',
@@ -222,10 +284,22 @@ const T = {
     free: 'Free', paid: 'Needs enrolment', soonNote: 'This level opens after the one before it, approved by a coach.',
     minutes: 'min', foot: 'Adult beginners only (18+), training in a pool with a lifeguard.', close: 'Close',
     priceSoon: 'Price to be announced', enroll: 'Enrol', lockedNote: 'Lessons from the third one on open after enrolment.',
-    egp: 'EGP', priceNote: 'Price per level, paid once. Enrolment is approved by a coach.'
+    egp: 'EGP', priceNote: 'Price per level, paid once. Enrolment is approved by a coach.',
+    request: 'Request enrolment', requested: 'Request under review', enrolled: 'Enrolled', signInFirst: 'Sign in from the app to request enrolment',
+    reqSent: 'Request sent. The coach will review it.', reqErr: 'Could not send the request',
+    requestsTitle: 'Enrolment requests', approve: 'Approve', reject: 'Reject', noRequests: 'No pending requests.',
+    reqLevel: 'Level', reqBy: 'Name', reqWhen: 'When', decided: 'Done', decideErr: 'Could not record that decision'
   }
 };
 const t = (k) => T[LANG][k] ?? T.en[k] ?? k;
+
+function levelAction(l) {
+  const row = AUTH.enroll.get(l.id);
+  if (row && row.status === 'active') return `<span class="lv-state ok">${t('enrolled')}</span>`;
+  if (row && row.status === 'pending') return `<span class="lv-state wait">${t('requested')}</span>`;
+  if (!AUTH.session) return `<a class="lv-signin" href="app.html">${t('signInFirst')}</a>`;
+  return `<button class="btn sm lv-ask" data-ask="${l.id}">${t('request')}</button>`;
+}
 
 function renderLevels() {
   $('#levels').innerHTML = data.levels.map(l => `
@@ -235,9 +309,37 @@ function renderLevels() {
         <h3>${t('level')} ${nf(l.id)} — ${pick(l.title)}</h3>
         <small>${t('weeks')} <span dir="ltr">${nf(l.weeks[0])}–${nf(l.weeks[1])}</span></small>
         ${l.price ? `<span class="price">${nf(l.price.amount)} <span>${t('egp')}</span></span>` : `<span class="price">${t('priceSoon')}</span>`}
+        <div class="lv-actions">${levelAction(l)}</div>
       </div>
       <span class="chip ${l.state === 'soon' ? 'soon' : 'ok'}">${l.state === 'soon' ? t('soon') : t('open')}</span>
     </div>`).join('') + `<p class="levels-note">${t('priceNote')}</p>`;
+  renderRequests();
+}
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${nf(d.getDate())}/${nf(d.getMonth() + 1)} ${nf(d.getHours())}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function renderRequests() {
+  const card = $('#requestsCard');
+  if (!card) return;
+  card.hidden = !AUTH.isCoach;
+  if (!AUTH.isCoach) return;
+  $('#requestsTitle').textContent = t('requestsTitle');
+  const rows = AUTH.pending;
+  $('#requestsList').innerHTML = rows.length ? rows.map(r => `
+    <div class="req" data-req="${r.id}">
+      <div class="req-who">
+        <b>${(r.person && (r.person.full_name || r.person.email)) || '—'}</b>
+        <small>${t('reqLevel')} ${nf(r.level_no)} · ${fmtDate(r.requested_at)}</small>
+      </div>
+      <div class="req-btns">
+        <button class="btn sm" data-decide="${r.id}" data-ok="1">${t('approve')}</button>
+        <button class="btn ghost sm" data-decide="${r.id}" data-ok="0">${t('reject')}</button>
+      </div>
+    </div>`).join('') : `<p class="small muted">${t('noRequests')}</p>`;
 }
 
 function renderGate() {
@@ -264,7 +366,8 @@ function renderLessons() {
   $('#doneChip').textContent = `${nf(done)} / ${nf(total)}`;
   $('#bar').style.width = Math.round(done / total * 100) + '%';
   $('#lessons').innerHTML = rows.map(l => {
-    const locked = !l.free && !CONFIG.checkoutEnabled;
+    const enrolled = (AUTH.enroll.get(1) || {}).status === 'active';
+    const locked = !l.free && !enrolled;
     return `<button class="lesson ${state.done.has(l.id) ? 'done' : ''} ${locked ? 'locked' : ''}" data-lesson="${l.id}">
       <span class="n">${state.done.has(l.id) ? '✓' : nf(l.no)}</span>
       <span class="t"><b>${pick(l.title)}</b><small>${nf(l.minutes)} ${t('minutes')} · ${l.free ? t('free') : t('paid')}</small></span>
@@ -358,12 +461,38 @@ $('#darkBtn').onclick = () => applyDark(document.documentElement.dataset.dark !=
 $('#gateCheck').onchange = (e) => { $('#gateStart').disabled = !e.target.checked; };
 $('#gateStart').onclick = () => { state.ack = true; localStorage.setItem('lanesync.courseAck', '1'); renderGate(); };
 $('#lessons').addEventListener('click', (e) => { const b = e.target.closest('[data-lesson]'); if (b) openLesson(b.dataset.lesson); });
+$('#levels').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-ask]');
+  if (!b) return;
+  const level = Number(b.dataset.ask);
+  b.disabled = true;
+  const { data, error } = await sb.rpc('request_enrolment', { p_course: COURSE_ID, p_level: level });
+  if (error) {
+    b.disabled = false;
+    alert(t('reqErr') + ': ' + error.message);
+    return;
+  }
+  AUTH.enroll.set(level, { id: data && data.id, level_no: level, status: (data && data.status) || 'pending' });
+  renderLevels();
+  alert(t('reqSent'));
+});
+$('#requestsCard').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-decide]');
+  if (!b) return;
+  b.disabled = true;
+  const id = Number(b.dataset.decide);
+  const { error } = await sb.rpc('decide_enrolment_coach', { p_id: id, p_approve: b.dataset.ok === '1' });
+  if (error) { b.disabled = false; alert(t('decideErr') + ': ' + error.message); return; }
+  await loadPending();
+  renderRequests();
+});
 $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#modal').classList.remove('on'); });
 
 applyDark(localStorage.getItem('lanesync.dark') === '1');
 data = await fetch(DATA_URL, { cache: 'no-cache' }).then(r => r.json());
 index = await fetch(INDEX_URL, { cache: 'no-cache' }).then(r => r.json()).catch(() => null);
 shortSteps = await fetch('plans/courses/steps-short.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null);
+await initAuth();
 renderAll();
 </script>
 </body>
