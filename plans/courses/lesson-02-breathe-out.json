@@ -1,0 +1,46 @@
+{
+  "lesson": "breathe-out",
+  "no": 2,
+  "level": 1,
+  "status": "draft",
+  "standard": "Same standard as lesson 1: every element carries its source, published numbers only, coach judgement labelled.",
+  "sources": [
+    { "id": "RC", "publisher": "American Red Cross", "title": "Learn-to-Swim course fact sheet and skills chart (WSI r.14 programme)", "year": "undated copy of the r.14 materials", "url": "https://campusrec.utsa.edu/aquatics/Learn-to-Swim_Course_Fact_Sheet_and_Skills_Chart.pdf" },
+    { "id": "SE", "publisher": "Swim England", "title": "Learn to Swim Stage 1-7 Awards — Stage 1 and Stage 2 outcomes", "year": "page dated 7 August 2018", "url": "https://www.swimming.org/learntoswim/swim-england-learn-to-swim-awards-1-7/" },
+    { "id": "WA", "publisher": "World Aquatics", "title": "Discover Water programme", "year": "2024", "url": "https://www.worldaquatics.com/news/4064866/world-aquatics-launches-innovative-discover-water-programme-world-drowning-prevention-day-paris-2024-olympic-games" }
+  ],
+  "title": { "ar": "إخراج النفس تحت المية", "en": "Blowing out under water" },
+  "objective": {
+    "text": { "ar": "إن المتدرب يخرج نفسه تحت المية بشكل منتظم، من أنفه وفمه، ثلاث مرات على الأقل.", "en": "The learner breathes out rhythmically under water through nose and mouth, at least three times." },
+    "source": ["SE", "RC"],
+    "sourceDetail": {
+      "en": "Swim England Stage 2 outcome 2: 'Blow bubbles a minimum of three times rhythmically, with nose and mouth submerged.' Red Cross Level 1: 'Blow bubbles, 3 seconds.'",
+      "ar": "مخرج Swim England المرحلة ٢ رقم ٢: «إخراج فقاعات ثلاث مرات على الأقل بشكل منتظم، والأنف والفم تحت الماء». وريد كروس المستوى ١: «إخراج فقاعات ٣ ثوانٍ»."
+    }
+  },
+  "why": {
+    "text": { "ar": "التحكم في النفس هو أول مهارة بتتطلب في المنهجين قبل أي طفو. ريد كروس بيحطها في «التحكم في النفس والغمر»، وSwim England بيحطها في المرحلة ١ (اغرف المية واغسل وشك) وبعدها المرحلة ٢ (فقاعات منتظمة).", "en": "Breath control comes before any float in both frameworks. Red Cross puts it under breath control and submerging; Swim England places it in Stage 1 (scoop and wash the face) and Stage 2 (rhythmic bubbles)." },
+    "source": ["SE", "RC"],
+    "sourceDetail": {
+      "en": "Swim England Stage 1 outcomes 5 and 6, Stage 2 outcome 2. Red Cross Level 1 'Breath Control and Submerging': blow bubbles 3 seconds, bobbing 5 times.",
+      "ar": "مخرجات Swim England المرحلة ١ رقم ٥ و٦، والمرحلة ٢ رقم ٢. وريد كروس المستوى ١ «التحكم في النفس والغمر»: فقاعات ٣ ثوانٍ، وطلوع ونزول ٥ مرات."
+    }
+  },
+  "steps": [
+    { "text": { "ar": "اغرف المية واغسل وشك، واتعود على المية بتنزل على راسك.", "en": "Scoop water and wash your face, and get used to water showered from overhead." }, "source": ["SE"], "sourceDetail": { "en": "Swim England Stage 1 outcomes 5 and 6.", "ar": "مخرجات Swim England المرحلة ١ رقم ٥ و٦." } },
+    { "text": { "ar": "اعمل ٥ حركات طلوع ونزول (bobbing) وإنت واقف في مية لحد الصدر.", "en": "Do five bobs standing in chest-deep water." }, "source": ["RC"], "sourceDetail": { "en": "Red Cross Level 1: 'Bobbing, 5 times.'", "ar": "ريد كروس المستوى ١: «طلوع ونزول ٥ مرات»." } },
+    { "text": { "ar": "حط أنفك وفمك تحت المية واخرج فقاعات ٣ ثوانٍ.", "en": "Put nose and mouth under and blow bubbles for 3 seconds." }, "source": ["RC"], "sourceDetail": { "en": "Red Cross Level 1: 'Blow bubbles, 3 seconds.'", "ar": "ريد كروس المستوى ١: «إخراج فقاعات ٣ ثوانٍ»." } },
+    { "text": { "ar": "كررها ثلاث مرات على الأقل بإيقاع منتظم.", "en": "Repeat at least three times, rhythmically." }, "source": ["SE"], "sourceDetail": { "en": "Swim England Stage 2 outcome 2.", "ar": "مخرج Swim England المرحلة ٢ رقم ٢." } }
+  ],
+  "mistakes": [
+    { "text": { "ar": "حبس النفس لفترة طويلة قبل إخراجها (فرط التهوية) عشان يعدّي مسافة أطول.", "en": "Taking a long series of breaths before going under (hyperventilation) to cover more distance." }, "source": ["RC"], "sourceDetail": { "en": "Red Cross lists 'Developing breath control safely' in water safety, and the Level 3 skill is worded 'swim underwater, 3 to 5 body lengths, without hyperventilating'.", "ar": "ريد كروس بيحط «تطوير التحكم في النفس بأمان» في السلامة المائية، ومهارة المستوى ٣ مكتوبة «السباحة تحت الماء ٣-٥ أطوال جسم، من غير فرط تهوية»." } },
+    { "text": { "ar": "رفع الراس فوق المية بدل ما يخرج النفس وهو تحت.", "en": "Lifting the head out of the water instead of breathing out under it." }, "source": ["coach-judgement"], "sourceDetail": { "en": "Coach judgement: the criteria ask for nose and mouth submerged while breathing out.", "ar": "اجتهاد مدرب: المعيار بيطلب الأنف والفم تحت الماء وقت إخراج النفس." } },
+    { "text": { "ar": "إخراج النفس بقوة في ثانية واحدة بدل الإيقاع المنتظم.", "en": "Blowing out hard in one second instead of a steady rhythm." }, "source": ["coach-judgement"], "sourceDetail": { "en": "Coach judgement: Swim England asks for a rhythmic blow, not a forceful one.", "ar": "اجتهاد مدرب: Swim England بيطلب إخراج منتظم مش بقوة." } }
+  ],
+  "pass": {
+    "text": { "ar": "ثلاث مرات إخراج نفس منتظم والأنف والفم تحت المية (Swim England المرحلة ٢)، وكل مرة ٣ ثوانٍ (ريد كروس المستوى ١)، مع ٥ حركات طلوع ونزول.", "en": "Three rhythmic breaths out with nose and mouth submerged (Swim England Stage 2), each of 3 seconds (Red Cross Level 1), plus five bobs." },
+    "source": ["SE", "RC"],
+    "sourceDetail": { "en": "Swim England Stage 2 outcome 2; Red Cross Level 1 breath control items.", "ar": "مخرج Swim England المرحلة ٢ رقم ٢؛ وبنود التحكم في النفس عند ريد كروس المستوى ١." }
+  },
+  "adaptationNote": { "text": { "ar": "المعايير مكتوبة للأطفال؛ تطبيقها على الكبار قرار تدريبي والمعايير نفسها ما اتغيرتش.", "en": "The criteria are written for children; applying them to adults is a coaching decision, the criteria are unchanged." }, "source": ["SE", "RC"] }
+}

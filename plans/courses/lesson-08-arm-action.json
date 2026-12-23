@@ -1,0 +1,148 @@
+{
+  "lesson": "arm-action",
+  "no": 8,
+  "level": 1,
+  "status": "draft",
+  "standard": "Same standard as lesson 1: every element carries its source, published numbers only, coach judgement labelled.",
+  "sources": [
+    {
+      "id": "RC",
+      "publisher": "American Red Cross",
+      "title": "Learn-to-Swim course fact sheet and skills chart (WSI r.14 programme)",
+      "year": "undated copy of the r.14 materials",
+      "url": "https://campusrec.utsa.edu/aquatics/Learn-to-Swim_Course_Fact_Sheet_and_Skills_Chart.pdf"
+    },
+    {
+      "id": "SE",
+      "publisher": "Swim England",
+      "title": "Learn to Swim Stage 1-7 Awards",
+      "year": "page dated 7 August 2018",
+      "url": "https://www.swimming.org/learntoswim/swim-england-learn-to-swim-awards-1-7/"
+    }
+  ],
+  "title": {
+    "ar": "حركة الذراع",
+    "en": "Arm action"
+  },
+  "objective": {
+    "text": {
+      "ar": "إن المتدرب يسبح بحركة ذراع متبادلة وحركة رجل مع بعض ٥ أطوال جسم على وشه، ويوصل ١٠ أمتار.",
+      "en": "The learner swims with alternating arms combined with the legs for five body lengths on the front, and covers 10 metres."
+    },
+    "source": [
+      "RC",
+      "SE"
+    ],
+    "sourceDetail": {
+      "en": "Red Cross Level 1: 'Alternating arm action, 2 body lengths'. Red Cross Level 2: 'Combined arm and leg actions on front, 5 body lengths'. Swim England Stage 4 outcome 10: 'Push and glide and swim 10 metres, choice of stroke is optional.'",
+      "ar": "ريد كروس المستوى ١: «حركة ذراع متبادلة، طولين جسم». والمستوى ٢: «حركة ذراع ورجل مجتمعة على البطن، ٥ أطوال جسم». ومخرج Swim England المرحلة ٤ رقم ١٠: «الدفع والزحلقة والسباحة ١٠ أمتار، والضربة اختيارية»."
+    }
+  },
+  "why": {
+    "text": {
+      "ar": "الذراع هي القوة الدافعة بعد ما الجسم يتعلم يطفو ويزحلق ويرفس. ريد كروس بيضيفها في المستوى ١ و٢، وSwim England بيطلب ١٠ أمتار بأي ضربة في المرحلة ٤.",
+      "en": "The arm is the propulsive piece once floating, gliding and kicking are in place. Red Cross adds it at Levels 1-2; Swim England asks for 10 m of any stroke at Stage 4."
+    },
+    "source": [
+      "RC",
+      "SE"
+    ],
+    "sourceDetail": {
+      "en": "Red Cross Level 1-2 'Swim on Front' items; Swim England Stage 4 outcome 10.",
+      "ar": "بنود «السباحة على البطن» عند ريد كروس المستوى ١-٢؛ ومخرج Swim England المرحلة ٤ رقم ١٠."
+    }
+  },
+  "steps": [
+    {
+      "text": {
+        "ar": "حركة ذراع متبادلة طولين جسم.",
+        "en": "Alternating arm action for two body lengths."
+      },
+      "source": [
+        "RC"
+      ],
+      "sourceDetail": {
+        "en": "Red Cross Level 1: alternating arm action, 2 body lengths.",
+        "ar": "ريد كروس المستوى ١: حركة ذراع متبادلة، طولين جسم."
+      }
+    },
+    {
+      "text": {
+        "ar": "اربط الذراع بالرفس: ٥ أطوال جسم على الوش.",
+        "en": "Combine arms with the kick: five body lengths on the front."
+      },
+      "source": [
+        "RC"
+      ],
+      "sourceDetail": {
+        "en": "Red Cross Level 2: combined arm and leg actions on front, 5 body lengths.",
+        "ar": "ريد كروس المستوى ٢: حركة ذراع ورجل مجتمعة على البطن، ٥ أطوال جسم."
+      }
+    },
+    {
+      "text": {
+        "ar": "دفع وزحلقة وسباحة ١٠ أمتار بأي ضربة.",
+        "en": "Push, glide and swim 10 metres with any stroke."
+      },
+      "source": [
+        "SE"
+      ],
+      "sourceDetail": {
+        "en": "Swim England Stage 4 outcome 10.",
+        "ar": "مخرج Swim England المرحلة ٤ رقم ١٠."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "text": {
+        "ar": "دخول الإيد بعيد عن الكتف.",
+        "en": "The hand entering wide of the shoulder."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement, no published criterion on entry width.",
+        "ar": "اجتهاد مدرب، مفيش معيار منشور لعرض الدخول."
+      }
+    },
+    {
+      "text": {
+        "ar": "سحب بإيد مفرودة زي المجداف.",
+        "en": "Pulling with a straight paddle arm."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement, no published criterion on elbow angle.",
+        "ar": "اجتهاد مدرب، مفيش معيار منشور لزاوية الكوع."
+      }
+    }
+  ],
+  "pass": {
+    "text": {
+      "ar": "٥ أطوال جسم بحركة ذراع ورجل مجتمعة على الوش (ريد كروس المستوى ٢)، و١٠ أمتار بعد دفع وزحلقة (Swim England المرحلة ٤ مخرج ١٠).",
+      "en": "Five body lengths of combined arm and leg action on the front (Red Cross Level 2), and 10 m after a push and glide (Swim England Stage 4 outcome 10)."
+    },
+    "source": [
+      "RC",
+      "SE"
+    ],
+    "sourceDetail": {
+      "en": "Red Cross Level 2 combined action item; Swim England Stage 4 outcome 10.",
+      "ar": "بند الحركة المجتمعة عند ريد كروس المستوى ٢؛ ومخرج Swim England المرحلة ٤ رقم ١٠."
+    }
+  },
+  "adaptationNote": {
+    "text": {
+      "ar": "المعايير دي مكتوبة للأطفال في المنهجين؛ تطبيقها على الكبار قرار تدريبي، والمعايير نفسها ما اتغيرتش.",
+      "en": "These criteria are written for children in both frameworks; applying them to adults is a coaching decision and the criteria themselves are unchanged."
+    },
+    "source": [
+      "SE",
+      "RC"
+    ]
+  }
+}

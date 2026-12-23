@@ -1,0 +1,155 @@
+{
+  "lesson": "first-25",
+  "no": 9,
+  "level": 1,
+  "status": "draft",
+  "standard": "Same standard as lesson 1: every element carries its source, published numbers only, coach judgement labelled.",
+  "sources": [
+    {
+      "id": "RC",
+      "publisher": "American Red Cross",
+      "title": "Learn-to-Swim course fact sheet and skills chart (WSI r.14 programme)",
+      "year": "undated copy of the r.14 materials",
+      "url": "https://campusrec.utsa.edu/aquatics/Learn-to-Swim_Course_Fact_Sheet_and_Skills_Chart.pdf"
+    },
+    {
+      "id": "SE",
+      "publisher": "Swim England",
+      "title": "Learn to Swim Stage 1-7 Awards",
+      "year": "page dated 7 August 2018",
+      "url": "https://www.swimming.org/learntoswim/swim-england-learn-to-swim-awards-1-7/"
+    },
+    {
+      "id": "WA",
+      "publisher": "World Aquatics",
+      "title": "Discover Water programme",
+      "year": "2024",
+      "url": "https://www.worldaquatics.com/news/4064866/world-aquatics-launches-innovative-discover-water-programme-world-drowning-prevention-day-paris-2024-olympic-games"
+    }
+  ],
+  "title": {
+    "ar": "أول ٢٥ متر واختبار العبور",
+    "en": "First 25 m and the crossing test"
+  },
+  "objective": {
+    "text": {
+      "ar": "هدف الكورس: إن المتدرب يسبح ٢٥ متر متواصلة. المعيار المنشور اللي بيقرب منه: اختبار الخروج للمستوى ٣ عند ريد كروس، اللي فيه سباحة زحف أمامي ٢٥ ياردة (حوالي ٢٣ متر).",
+      "en": "Course target: swim 25 metres without stopping. The published benchmark closest to it is the Red Cross Level 3 exit skills assessment, which includes 25 yards (about 23 m) of front crawl."
+    },
+    "source": [
+      "RC",
+      "SE"
+    ],
+    "sourceDetail": {
+      "en": "Red Cross Level 3 exit skills assessment, item 1: after 1 minute treading or floating and a full rotation, 'swim front crawl and/or elementary backstroke for 25 yards, then exit the water'. Item 2: swim front crawl 15 yards then elementary backstroke 15 yards. Swim England Stage 3 outcomes 8-9 top out at 10 m travel.",
+      "ar": "اختبار الخروج للمستوى ٣ عند ريد كروس، بند ١: بعد دقيقة طوفان أو طفو ولفة كاملة «سباحة زحف أمامي و/أو ظهر أساسي ٢٥ ياردة ثم الخروج». والبند ٢: زحف أمامي ١٥ ياردة ثم ظهر أساسي ١٥ ياردة. ومخرجات Swim England المرحلة ٣ رقم ٨-٩ بتقف عند ١٠ أمتار."
+    }
+  },
+  "why": {
+    "text": {
+      "ar": "ده اختبار تجميعي: بيقيس إن المهارات اللي فاتت اشتغلت مع بعض تحت مجهود مستمر. ريد كروس بيحطه في المستوى ٣ كاختبار خروج، مش كتمرين منفصل.",
+      "en": "This is a cumulative test: it checks that the earlier skills work together under continuous effort. Red Cross places it as the Level 3 exit assessment, not as a drill."
+    },
+    "source": [
+      "RC"
+    ],
+    "sourceDetail": {
+      "en": "Red Cross Level 3 exit skills assessment items 1-2.",
+      "ar": "بنود اختبار الخروج للمستوى ٣ عند ريد كروس ١-٢."
+    }
+  },
+  "steps": [
+    {
+      "text": {
+        "ar": "سخّن بالزحلقة والرفس اللي اتعلمتهم قبل الاختبار.",
+        "en": "Warm up with the glide and kick from the earlier lessons."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement on the warm-up; no published criterion covers it.",
+        "ar": "اجتهاد مدرب في التسخين؛ مفيش معيار منشور بيغطيه."
+      }
+    },
+    {
+      "text": {
+        "ar": "جرب مسافات أقصر الأول: ١٠ أمتار (معيار Swim England المرحلة ٣)، وبعدها المسافة الكاملة.",
+        "en": "Build up on shorter distances first: 10 m (the Swim England Stage 3 benchmark), then the full distance."
+      },
+      "source": [
+        "SE"
+      ],
+      "sourceDetail": {
+        "en": "Swim England Stage 3 outcomes 8-9: push, glide and travel 10 metres on the back and on the front.",
+        "ar": "مخرجات Swim England المرحلة ٣ رقم ٨-٩: دفع وزحلقة والتحرك ١٠ أمتار على الظهر وعلى البطن."
+      }
+    },
+    {
+      "text": {
+        "ar": "الاختبار: ٢٥ متر متواصلة — وده هدف الكورس بتاعنا، والرقم المنشور المقابل ليه ٢٥ ياردة عند ريد كروس المستوى ٣.",
+        "en": "The test: 25 m continuous — that is our course target; the published number it maps to is 25 yards in the Red Cross Level 3 assessment."
+      },
+      "source": [
+        "RC",
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Red Cross Level 3 exit assessment 25 yards; the 25 metre figure is the course's own target, not a published criterion.",
+        "ar": "٢٥ ياردة في اختبار ريد كروس المستوى ٣؛ أما رقم ٢٥ متر فهو هدف الكورس، مش معيار منشور."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "text": {
+        "ar": "البداية بسرعة عالية فالنفس يخلص في نص المسافة.",
+        "en": "Starting too fast so the breath runs out halfway."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement on pacing; no published criterion.",
+        "ar": "اجتهاد مدرب في توزيع الجهد؛ مفيش معيار منشور."
+      }
+    },
+    {
+      "text": {
+        "ar": "الوقوف في نص المسافة.",
+        "en": "Standing up mid-length."
+      },
+      "source": [
+        "RC"
+      ],
+      "sourceDetail": {
+        "en": "Red Cross Level 3 assessment asks for the swim to be completed before exiting the water.",
+        "ar": "اختبار ريد كروس المستوى ٣ بيطلب إكمال السباحة قبل الخروج من المية."
+      }
+    }
+  ],
+  "pass": {
+    "text": {
+      "ar": "٢٥ متر متواصلة (هدف الكورس)، والرقم المنشور المقابل: ٢٥ ياردة زحف أمامي و/أو ظهر أساسي في اختبار ريد كروس المستوى ٣.",
+      "en": "25 m continuous (course target); the published number it maps to is 25 yards of front crawl and/or elementary backstroke in the Red Cross Level 3 assessment."
+    },
+    "source": [
+      "RC",
+      "coach-judgement"
+    ],
+    "sourceDetail": {
+      "en": "Red Cross Level 3 exit skills assessment item 1; the 25 m distance is labelled as the course target.",
+      "ar": "بند ١ من اختبار الخروج للمستوى ٣ عند ريد كروس؛ ومسافة ٢٥ متر موسومة كهدف كورس."
+    }
+  },
+  "adaptationNote": {
+    "text": {
+      "ar": "المعايير دي مكتوبة للأطفال في المنهجين؛ تطبيقها على الكبار قرار تدريبي، والمعايير نفسها ما اتغيرتش.",
+      "en": "These criteria are written for children in both frameworks; applying them to adults is a coaching decision and the criteria themselves are unchanged."
+    },
+    "source": [
+      "SE",
+      "RC"
+    ]
+  }
+}

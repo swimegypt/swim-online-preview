@@ -127,6 +127,7 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;text-align:center}
 
 <script type="module">
 const DATA_URL = 'plans/courses/level1.json';
+const INDEX_URL = 'plans/courses/lessons.json';
 /* Price and enrolment come from configuration, never from this file.
    priceLabel stays null until Bilal sets a price; the UI then says "coming soon". */
 const CONFIG = {
@@ -138,6 +139,7 @@ const CONFIG = {
 
 let LANG = localStorage.getItem('lanesync.lang') || 'ar';
 let data = null;
+let index = null;
 const state = { ack: localStorage.getItem('lanesync.courseAck') === '1', done: new Set(JSON.parse(localStorage.getItem('lanesync.courseDone') || '[]')), open: null };
 
 const pick = (o) => (o && (o[LANG] ?? o.en)) || '';
@@ -161,7 +163,7 @@ const T = {
     h1: 'كورسات تعليم السباحة', sub: 'من أول مرة تنزل المية لحد ٢٥ متر متواصلة. ثلاث مستويات، والمستوى الأول مفتوح دلوقتي.',
     level: 'المستوى', weeks: 'الأسابيع', open: 'مفتوح', soon: 'قريبًا',
     lvl1: 'المستوى الأول — الدروس', week: 'الأسبوع', start: 'ابدأ الكورس', ackDone: 'تم التأكيد', confirm: 'أقر إن الشروط الأربعة متحققة في كل حصة.',
-    why: 'ليه الدرس ده', steps: 'الخطوات', mistakes: 'أخطاء شائعة', pass: 'شرط النجاح', finished: 'خلصت الدرس', done: 'تم',
+    why: 'ليه الدرس ده', objective: 'الهدف', source: 'المصدر', coachJudgement: 'اجتهاد مدرب', adapt: 'ملاحظة على المعايير', steps: 'الخطوات', mistakes: 'أخطاء شائعة', pass: 'شرط النجاح', finished: 'خلصت الدرس', done: 'تم',
     videoNone: 'مكان الفيديو — هيتم تصويره', videoNote: 'الفيديو بيتفتح من السيرفر برابط مؤقت، مش ملف عام.',
     free: 'مجاني', paid: 'يتطلب التسجيل', soonNote: 'المستوى ده هيفتح بعد ما يخلص المستوى اللي قبله ويعتمده مدرب.',
     minutes: 'دقيقة', foot: 'الكورس للكبار ١٨+ فقط، والتدريب في حوض فيه منقذ.', close: 'اقفل',
@@ -171,7 +173,7 @@ const T = {
     h1: 'Swimming courses', sub: 'From your first time in the water to 25 m continuous. Three levels, level one is open now.',
     level: 'Level', weeks: 'Weeks', open: 'Open', soon: 'Coming soon',
     lvl1: 'Level one — the lessons', week: 'Week', start: 'Start the course', ackDone: 'Confirmed', confirm: 'I confirm all four conditions are true in every session.',
-    why: 'Why this lesson', steps: 'What you do', mistakes: 'Common mistakes', pass: 'Pass condition', finished: 'Lesson done', done: 'Done',
+    why: 'Why this lesson', objective: 'Objective', source: 'Source', coachJudgement: 'coach judgement', adapt: 'Note on the criteria', steps: 'What you do', mistakes: 'Common mistakes', pass: 'Pass condition', finished: 'Lesson done', done: 'Done',
     videoNone: 'Video slot — to be filmed', videoNote: 'The video opens from the server with a short-lived link, never as a public file.',
     free: 'Free', paid: 'Needs enrolment', soonNote: 'This level opens after the one before it, approved by a coach.',
     minutes: 'min', foot: 'Adult beginners only (18+), training in a pool with a lifeguard.', close: 'Close',
@@ -205,13 +207,17 @@ function renderGate() {
   btn.disabled = !$('#gateCheck').checked;
 }
 
+function lessonRows() {
+  return (index && index.lessons && index.lessons.length) ? index.lessons : data.lessons.map(l => ({ ...l, file: null }));
+}
 function renderLessons() {
-  const total = data.lessons.length;
-  const done = data.lessons.filter(l => state.done.has(l.id)).length;
+  const rows = lessonRows();
+  const total = rows.length;
+  const done = rows.filter(l => state.done.has(l.id)).length;
   $('#lvl1Title').textContent = t('lvl1');
   $('#doneChip').textContent = `${nf(done)} / ${nf(total)}`;
   $('#bar').style.width = Math.round(done / total * 100) + '%';
-  $('#lessons').innerHTML = data.lessons.map(l => {
+  $('#lessons').innerHTML = rows.map(l => {
     const locked = !l.free && !CONFIG.checkoutEnabled;
     return `<button class="lesson ${state.done.has(l.id) ? 'done' : ''} ${locked ? 'locked' : ''}" data-lesson="${l.id}">
       <span class="n">${state.done.has(l.id) ? '✓' : nf(l.no)}</span>
@@ -221,6 +227,14 @@ function renderLessons() {
   }).join('');
 }
 
+const SRC_NAME = { RC: 'American Red Cross', SE: 'Swim England', WA: 'World Aquatics', STA: 'STA' };
+function srcTag(el, inline) {
+  if (!el || !el.source) return '';
+  const names = el.source.map(x => x === 'coach-judgement' ? t('coachJudgement') : (SRC_NAME[x] || x));
+  const label = names.join(' · ');
+  const cls = el.source.includes('coach-judgement') ? 'chip soon' : 'chip';
+  return `<div style="margin-top:6px"><span class="${cls}" style="font-size:11.5px">${t('source')}: ${label}</span></div>`;
+}
 function videoUrl(lesson) {
   if (!lesson.video) return null;
   // One interface for any provider: the page only asks for a signed link.
@@ -228,15 +242,21 @@ function videoUrl(lesson) {
   return null;
 }
 
-function openLesson(id) {
-  const l = data.lessons.find(x => x.id === id);
-  if (!l) return;
+async function openLesson(id) {
+  const row = lessonRows().find(x => x.id === id) || data.lessons.find(x => x.id === id);
+  if (!row) return;
+  let l = data.lessons.find(x => x.id === id) || row;
+  if (row.file) {
+    try { l = await fetch('plans/courses/' + row.file, { cache: 'no-cache' }).then(r => r.json()); }
+    catch (e) { /* keep the plain version if the sourced file is missing */ }
+  }
   state.open = id;
+  const lid = l.id || l.lesson;
   const url = videoUrl(l);
   $('#sheet').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
       <div>
-        <span class="chip">${t('level')} ${nf(1)} · ${t('week')} ${nf(l.week)}</span>
+        <span class="chip">${t('level')} ${nf(1)} · ${t('week')} ${nf(row.week ?? l.week)}</span>
         <h3>${nf(l.no)}. ${pick(l.title)}</h3>
       </div>
       <button class="icon-btn" id="closeSheet" aria-label="${t('close')}">✕</button>
@@ -245,19 +265,21 @@ function openLesson(id) {
       ${url ? `<video src="${url}" controls playsinline style="width:100%;border-radius:12px"></video>`
              : `<b>${t('videoNone')}</b><span class="small">${t('videoNote')}</span>`}
     </div>
-    <div class="block"><h4>${t('why')}</h4><p style="margin:0">${pick(l.why)}</p></div>
-    <div class="block"><h4>${t('steps')}</h4><ul>${pick(l.steps).map(s => `<li>${s}</li>`).join('')}</ul></div>
-    <div class="block err"><h4>${t('mistakes')}</h4><ul>${pick(l.mistakes).map(s => `<li>${s}</li>`).join('')}</ul></div>
-    <div class="block pass"><h4>${t('pass')}</h4><p style="margin:0">${pick(l.pass)}</p></div>
+    ${l.objective ? `<div class="block"><h4>${t('objective')}</h4><p style="margin:0">${pick(l.objective.text)}</p>${srcTag(l.objective)}</div>` : ''}
+    <div class="block"><h4>${t('why')}</h4><p style="margin:0">${pick(l.why.text || l.why)}</p>${srcTag(l.why)}</div>
+    <div class="block"><h4>${t('steps')}</h4><ul>${(l.steps || []).map(x => `<li>${pick(x.text || x)}${srcTag(x, true)}</li>`).join('')}</ul></div>
+    <div class="block err"><h4>${t('mistakes')}</h4><ul>${(l.mistakes || []).map(x => `<li>${pick(x.text || x)}${srcTag(x, true)}</li>`).join('')}</ul></div>
+    <div class="block pass"><h4>${t('pass')}</h4><p style="margin:0">${pick(l.pass.text || l.pass)}</p>${srcTag(l.pass)}</div>
+    ${l.adaptationNote ? `<div class="block"><h4>${t('adapt')}</h4><p style="margin:0" class="small">${pick(l.adaptationNote.text)}</p></div>` : ''}
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-      <button class="btn" id="markDone">${state.done.has(l.id) ? t('done') : t('finished')}</button>
+      <button class="btn" id="markDone">${state.done.has(lid) ? t('done') : t('finished')}</button>
       <button class="btn ghost" id="closeSheet2">${t('close')}</button>
     </div>`;
   $('#modal').classList.add('on');
   const close = () => { $('#modal').classList.remove('on'); state.open = null; };
   $('#closeSheet').onclick = close; $('#closeSheet2').onclick = close;
   $('#markDone').onclick = () => {
-    state.done.add(l.id);
+    state.done.add(lid);
     localStorage.setItem('lanesync.courseDone', JSON.stringify([...state.done]));
     renderLessons(); close();
   };
@@ -282,6 +304,7 @@ $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#
 
 applyDark(localStorage.getItem('lanesync.dark') === '1');
 data = await fetch(DATA_URL, { cache: 'no-cache' }).then(r => r.json());
+index = await fetch(INDEX_URL, { cache: 'no-cache' }).then(r => r.json()).catch(() => null);
 renderAll();
 </script>
 </body>

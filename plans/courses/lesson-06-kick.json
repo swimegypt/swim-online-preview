@@ -1,0 +1,147 @@
+{
+  "lesson": "kick",
+  "no": 6,
+  "level": 1,
+  "status": "draft",
+  "standard": "Same standard as lesson 1: every element carries its source, published numbers only, coach judgement labelled.",
+  "sources": [
+    {
+      "id": "SE",
+      "publisher": "Swim England",
+      "title": "Learn to Swim Stage 1-7 Awards",
+      "year": "page dated 7 August 2018",
+      "url": "https://www.swimming.org/learntoswim/swim-england-learn-to-swim-awards-1-7/"
+    },
+    {
+      "id": "RC",
+      "publisher": "American Red Cross",
+      "title": "Learn-to-Swim course fact sheet and skills chart (WSI r.14 programme)",
+      "year": "undated copy of the r.14 materials",
+      "url": "https://campusrec.utsa.edu/aquatics/Learn-to-Swim_Course_Fact_Sheet_and_Skills_Chart.pdf"
+    }
+  ],
+  "title": {
+    "ar": "الرفس على الحافة وبالبورد",
+    "en": "Kicking on the wall and with a board"
+  },
+  "objective": {
+    "text": {
+      "ar": "إن المتدرب يتحرك بالرفس ٥ أمتار على وشه و٥ أمتار على ضهره، من غير أدوات طفو.",
+      "en": "The learner travels 5 metres on the front and 5 metres on the back using a recognised leg action, without floatation equipment."
+    },
+    "source": [
+      "SE",
+      "RC"
+    ],
+    "sourceDetail": {
+      "en": "Swim England Stage 2 outcomes 7 and 8: 'Travel using a recognised leg action with feet off the pool floor on the back / on the front for 5 metres, without the use of floatation equipment.' Red Cross Level 1: 'Alternating leg action, 2 body lengths'.",
+      "ar": "مخرجات Swim England المرحلة ٢ رقم ٧ و٨: «التحرك بحركة رجل معروفة والرجلين مرفوعتين عن الأرض على الظهر / على البطن ٥ أمتار، من غير أدوات طفو». وريد كروس المستوى ١: «حركة رجل متبادلة، طولين جسم»."
+    }
+  },
+  "why": {
+    "text": {
+      "ar": "الرفس هو اللي بيحرك الجسم بعد الزحلقة. Swim England بيطلب الحركة من غير أدوات طفو في المرحلة ٢، وريد كروس بيربطها بحركة الرجل المتبادلة.",
+      "en": "The kick is what moves the body after the glide. Swim England asks for it without floatation equipment at Stage 2; Red Cross pairs it with an alternating leg action."
+    },
+    "source": [
+      "SE",
+      "RC"
+    ],
+    "sourceDetail": {
+      "en": "Swim England Stage 2 outcomes 7-8; Red Cross Level 1 'Swim on Front / Swim on Back — alternating leg action'.",
+      "ar": "مخرجات Swim England المرحلة ٢ رقم ٧-٨؛ وريد كروس المستوى ١ «حركة رجل متبادلة» على البطن والظهر."
+    }
+  },
+  "steps": [
+    {
+      "text": {
+        "ar": "ارفس على الحافة ووشك في المية، واتعلم الحركة من الفخد.",
+        "en": "Kick at the wall with the face in, learning the action from the hip."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement on the drill; the published requirement is the 5 m travel below.",
+        "ar": "اجتهاد مدرب في التمرين؛ المطلوب المنشور هو الـ٥ أمتار اللي تحت."
+      }
+    },
+    {
+      "text": {
+        "ar": "ارفس بالبورد ٥ أمتار على الوش و٥ على الضهر — البورد أداة تعليم، مش جزء من الاختبار.",
+        "en": "Kick with a board for 5 m on the front and 5 m on the back — the board is a teaching aid, not part of the test."
+      },
+      "source": [
+        "SE"
+      ],
+      "sourceDetail": {
+        "en": "Swim England Stage 2 outcomes 7-8 require the 5 m travel without floatation equipment; Stage 4 allows 'one item of equipment optional' when kicking 10 m.",
+        "ar": "مخرجات Swim England المرحلة ٢ رقم ٧-٨ بتطلب ٥ أمتار من غير أدوات طفو؛ والمرحلة ٤ بتسمح بـ«أداة واحدة اختيارية» في رفس ١٠ أمتار."
+      }
+    },
+    {
+      "text": {
+        "ar": "في المستوى الأعلى: رفس ١٠ أمتار على البطن و١٠ على الضهر، وأداة واحدة اختيارية.",
+        "en": "Later: kick 10 m on the front and 10 m on the back, with one item of equipment optional."
+      },
+      "source": [
+        "SE"
+      ],
+      "sourceDetail": {
+        "en": "Swim England Stage 4 outcomes 3 and 4.",
+        "ar": "مخرجات Swim England المرحلة ٤ رقم ٣ و٤."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "text": {
+        "ar": "الرفس من الركبة بدل الفخد.",
+        "en": "Kicking from the knee instead of the hip."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement, no published criterion on the joint.",
+        "ar": "اجتهاد مدرب، مفيش معيار منشور عن المفصل."
+      }
+    },
+    {
+      "text": {
+        "ar": "رفس كبير بيخلي الجسم يهبط.",
+        "en": "A big kick that drops the hips."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement, the published item only asks for travel with a recognised leg action.",
+        "ar": "اجتهاد مدرب؛ البند المنشور بيطلب التحرك بحركة رجل معروفة بس."
+      }
+    }
+  ],
+  "pass": {
+    "text": {
+      "ar": "٥ أمتار على الوش و٥ أمتار على الضهر بحركة رجل معروفة، من غير أدوات طفو (Swim England المرحلة ٢، مخرج ٧ و٨).",
+      "en": "5 m on the front and 5 m on the back with a recognised leg action, without floatation equipment (Swim England Stage 2, outcomes 7-8)."
+    },
+    "source": [
+      "SE"
+    ],
+    "sourceDetail": {
+      "en": "Swim England Stage 2 outcomes 7-8, quoted above.",
+      "ar": "مخرجات Swim England المرحلة ٢ رقم ٧-٨، منقولة فوق."
+    }
+  },
+  "adaptationNote": {
+    "text": {
+      "ar": "المعايير دي مكتوبة للأطفال في المنهجين؛ تطبيقها على الكبار قرار تدريبي، والمعايير نفسها ما اتغيرتش.",
+      "en": "These criteria are written for children in both frameworks; applying them to adults is a coaching decision and the criteria themselves are unchanged."
+    },
+    "source": [
+      "SE",
+      "RC"
+    ]
+  }
+}

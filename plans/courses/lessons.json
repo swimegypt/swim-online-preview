@@ -1,0 +1,112 @@
+{
+  "lessons": [
+    {
+      "no": 1,
+      "id": "safety-entry",
+      "file": "lesson-01-safety-entry.json",
+      "title": {
+        "ar": "الأمان ودخول المية والوقوف",
+        "en": "Water safety, entering and standing"
+      },
+      "minutes": 20,
+      "week": 1,
+      "free": true
+    },
+    {
+      "no": 2,
+      "id": "breathe-out",
+      "file": "lesson-02-breathe-out.json",
+      "title": {
+        "ar": "إخراج النفس تحت المية",
+        "en": "Blowing out under water"
+      },
+      "minutes": 15,
+      "week": 1,
+      "free": true
+    },
+    {
+      "no": 3,
+      "id": "front-float",
+      "file": "lesson-03-front-float.json",
+      "title": {
+        "ar": "الطفو على الوش والرجوع للوقوف",
+        "en": "Front float and returning to standing"
+      },
+      "minutes": 20,
+      "week": 1,
+      "free": false
+    },
+    {
+      "no": 4,
+      "id": "back-float",
+      "file": "lesson-04-back-float.json",
+      "title": {
+        "ar": "الطفو على الضهر",
+        "en": "Back float"
+      },
+      "minutes": 15,
+      "week": 2,
+      "free": false
+    },
+    {
+      "no": 5,
+      "id": "glide",
+      "file": "lesson-05-glide.json",
+      "title": {
+        "ar": "الزحلقة",
+        "en": "Gliding"
+      },
+      "minutes": 20,
+      "week": 2,
+      "free": false
+    },
+    {
+      "no": 6,
+      "id": "kick",
+      "file": "lesson-06-kick.json",
+      "title": {
+        "ar": "الرفس على الحافة وبالبورد",
+        "en": "Kicking on the wall and with a board"
+      },
+      "minutes": 25,
+      "week": 3,
+      "free": false
+    },
+    {
+      "no": 7,
+      "id": "side-breathing",
+      "file": "lesson-07-side-breathing.json",
+      "title": {
+        "ar": "التنفس الجانبي",
+        "en": "Side breathing"
+      },
+      "minutes": 25,
+      "week": 4,
+      "free": false
+    },
+    {
+      "no": 8,
+      "id": "arm-action",
+      "file": "lesson-08-arm-action.json",
+      "title": {
+        "ar": "حركة الذراع",
+        "en": "Arm action"
+      },
+      "minutes": 25,
+      "week": 4,
+      "free": false
+    },
+    {
+      "no": 9,
+      "id": "first-25",
+      "file": "lesson-09-first-25.json",
+      "title": {
+        "ar": "أول ٢٥ متر واختبار العبور",
+        "en": "First 25 m and the crossing test"
+      },
+      "minutes": 30,
+      "week": 4,
+      "free": false
+    }
+  ]
+}

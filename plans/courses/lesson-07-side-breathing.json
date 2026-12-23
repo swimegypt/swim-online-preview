@@ -1,0 +1,161 @@
+{
+  "lesson": "side-breathing",
+  "no": 7,
+  "level": 1,
+  "status": "draft",
+  "standard": "Same standard as lesson 1: every element carries its source, published numbers only, coach judgement labelled.",
+  "sources": [
+    {
+      "id": "RC",
+      "publisher": "American Red Cross",
+      "title": "Learn-to-Swim course fact sheet and skills chart (WSI r.14 programme)",
+      "year": "undated copy of the r.14 materials",
+      "url": "https://campusrec.utsa.edu/aquatics/Learn-to-Swim_Course_Fact_Sheet_and_Skills_Chart.pdf"
+    },
+    {
+      "id": "SE",
+      "publisher": "Swim England",
+      "title": "Learn to Swim Stage 1-7 Awards",
+      "year": "page dated 7 August 2018",
+      "url": "https://www.swimming.org/learntoswim/swim-england-learn-to-swim-awards-1-7/"
+    }
+  ],
+  "title": {
+    "ar": "التنفس الجانبي",
+    "en": "Side breathing"
+  },
+  "objective": {
+    "text": {
+      "ar": "إن المتدرب يعمل تنفس دوّار ٥ مرات مع السباحة.",
+      "en": "The learner performs rotary breathing five times while swimming."
+    },
+    "source": [
+      "RC",
+      "SE"
+    ],
+    "sourceDetail": {
+      "en": "Red Cross Level 2 'Breath Control and Submerging': 'Rotary breathing, 5 times' (Level 3 raises it to 15 times). Swim England Stage 5 outcome 7: swim 10 m front crawl to expected standards.",
+      "ar": "ريد كروس المستوى ٢ «التحكم في النفس والغمر»: «تنفس دوّار ٥ مرات» (والمستوى ٣ بيرفعها لـ١٥ مرة). ومخرج Swim England المرحلة ٥ رقم ٧: سباحة ١٠ أمتار زحف أمامي بالمعايير المتوقعة."
+    }
+  },
+  "why": {
+    "text": {
+      "ar": "التنفس الجانبي هو اللي بيسمح بالاستمرار من غير ما ترفع راسك. ريد كروس بيبدأه في المستوى ٢، وSwim England بيحاسبه في أداء الزحف الأمامي في المرحلة ٥.",
+      "en": "Side breathing is what lets you keep going without lifting the head. Red Cross introduces it at Level 2; Swim England judges it inside front crawl performance at Stage 5."
+    },
+    "source": [
+      "RC",
+      "SE"
+    ],
+    "sourceDetail": {
+      "en": "Red Cross Level 2 rotary breathing 5 times; Swim England Stage 5 outcomes 6-9 (swim 10 m of each stroke to expected standards).",
+      "ar": "ريد كروس المستوى ٢ تنفس دوّار ٥ مرات؛ ومخرجات Swim England المرحلة ٥ رقم ٦-٩ (سباحة ١٠ أمتار من كل ضربة بالمعايير المتوقعة)."
+    }
+  },
+  "steps": [
+    {
+      "text": {
+        "ar": "٥ حركات طلوع ونزول كتحضير للنفس.",
+        "en": "Five bobs as breath preparation."
+      },
+      "source": [
+        "RC"
+      ],
+      "sourceDetail": {
+        "en": "Red Cross Level 1: 'Bobbing, 5 times'.",
+        "ar": "ريد كروس المستوى ١: «طلوع ونزول ٥ مرات»."
+      }
+    },
+    {
+      "text": {
+        "ar": "لف الجسم على الجنب مع الحركة، وخد نفس واحد، وارجع وشك في المية.",
+        "en": "Roll the body to the side while moving, take one breath, put the face back in."
+      },
+      "source": [
+        "RC"
+      ],
+      "sourceDetail": {
+        "en": "Red Cross Level 2 rotary breathing, 5 times.",
+        "ar": "ريد كروس المستوى ٢ تنفس دوّار ٥ مرات."
+      }
+    },
+    {
+      "text": {
+        "ar": "اربطها بالزحف الأمامي ١٠ أمتار بالمعايير المتوقعة.",
+        "en": "Tie it to 10 m of front crawl to the expected standard."
+      },
+      "source": [
+        "SE"
+      ],
+      "sourceDetail": {
+        "en": "Swim England Stage 5 outcome 7.",
+        "ar": "مخرج Swim England المرحلة ٥ رقم ٧."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "text": {
+        "ar": "لف الراس لوحده بدل لف الجسم.",
+        "en": "Turning the head alone instead of rolling the body."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement, no published criterion on the roll amount.",
+        "ar": "اجتهاد مدرب، مفيش معيار منشور لمقدار اللف."
+      }
+    },
+    {
+      "text": {
+        "ar": "رفع الراس لفوق عشان النفس.",
+        "en": "Lifting the head up to breathe."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement; the published criterion is rotary breathing, not a head lift.",
+        "ar": "اجتهاد مدرب؛ المعيار المنشور تنفس دوّار مش رفع راس."
+      }
+    },
+    {
+      "text": {
+        "ar": "التنفس على ناحية واحدة بس.",
+        "en": "Breathing on one side only."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement: Red Cross says five rotary breaths and does not specify sides, so breathing both sides is a coaching requirement we add.",
+        "ar": "اجتهاد مدرب: ريد كروس بيقول ٥ أنفاس دوّارة ومحددش الناحيتين، فالتنفس على الجنبين شرط بنضيفه إحنا."
+      }
+    }
+  ],
+  "pass": {
+    "text": {
+      "ar": "٥ أنفاس دوّارة مع السباحة (ريد كروس المستوى ٢)، مع أداء زحف أمامي ١٠ أمتار بالمعايير المتوقعة (Swim England المرحلة ٥ مخرج ٧).",
+      "en": "Five rotary breaths while swimming (Red Cross Level 2), plus 10 m of front crawl to the expected standard (Swim England Stage 5 outcome 7)."
+    },
+    "source": [
+      "RC",
+      "SE"
+    ],
+    "sourceDetail": {
+      "en": "Red Cross Level 2 rotary breathing; Swim England Stage 5 outcome 7.",
+      "ar": "تنفس ريد كروس المستوى ٢ الدوّار؛ ومخرج Swim England المرحلة ٥ رقم ٧."
+    }
+  },
+  "adaptationNote": {
+    "text": {
+      "ar": "المعايير دي مكتوبة للأطفال في المنهجين؛ تطبيقها على الكبار قرار تدريبي، والمعايير نفسها ما اتغيرتش.",
+      "en": "These criteria are written for children in both frameworks; applying them to adults is a coaching decision and the criteria themselves are unchanged."
+    },
+    "source": [
+      "SE",
+      "RC"
+    ]
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "lesson": "front-float",
+  "no": 3,
+  "level": 1,
+  "status": "draft",
+  "standard": "Same standard as lesson 1: every element carries its source, published numbers only, coach judgement labelled.",
+  "sources": [
+    {
+      "id": "RC",
+      "publisher": "American Red Cross",
+      "title": "Learn-to-Swim course fact sheet and skills chart (WSI r.14 programme)",
+      "year": "undated copy of the r.14 materials",
+      "url": "https://campusrec.utsa.edu/aquatics/Learn-to-Swim_Course_Fact_Sheet_and_Skills_Chart.pdf"
+    },
+    {
+      "id": "SE",
+      "publisher": "Swim England",
+      "title": "Learn to Swim Stage 1-7 Awards",
+      "year": "page dated 7 August 2018",
+      "url": "https://www.swimming.org/learntoswim/swim-england-learn-to-swim-awards-1-7/"
+    }
+  ],
+  "title": {
+    "ar": "الطفو على الوش والرجوع للوقوف",
+    "en": "Front float and returning to standing"
+  },
+  "objective": {
+    "text": {
+      "ar": "إن المتدرب يطفو على وشه في وضع ممدد ١٠ ثوانٍ، وبعدها يرجع لوضع الوقوف بأمان.",
+      "en": "The learner floats face-down in a flat position for 10 seconds, then recovers to a standing position."
+    },
+    "source": [
+      "SE",
+      "RC"
+    ],
+    "sourceDetail": {
+      "en": "Swim England Stage 1 outcome 8: 'Move from a flat floating position on the front and return to standing.' Red Cross Level 2 buoyancy: 'Float in a face-down position, 10 seconds… recover from a front float or glide to a vertical position.'",
+      "ar": "مخرج Swim England المرحلة ١ رقم ٨: «الانتقال من وضع طفو مسطح على البطن والرجوع للوقوف». وريد كروس المستوى ٢: «الطفو على الوجه ١٠ ثوانٍ… والرجوع من الطفو أو الزحلقة لوضع رأسي»."
+    }
+  },
+  "why": {
+    "text": {
+      "ar": "الطفو هو الوضع اللي بيتبني عليه كل حاجة بعده: الزحلقة والرفس والضربة. ريد كروس بيحط الطفو في المستوى الأول والتاني، وSwim England بيطلبه في المرحلة الأولى نفسها.",
+      "en": "The float is the position everything later is built on: glide, kick, stroke. Red Cross teaches it across Levels 1 and 2, Swim England asks for it in Stage 1."
+    },
+    "source": [
+      "SE",
+      "RC"
+    ],
+    "sourceDetail": {
+      "en": "Swim England Stage 1 outcomes 7-8; Red Cross Level 1 back float 5 seconds, Level 2 face-down float 10 seconds.",
+      "ar": "مخرجات Swim England المرحلة ١ رقم ٧-٨؛ وريد كروس المستوى ١ طفو خلفي ٥ ثوانٍ، والمستوى ٢ طفو على الوجه ١٠ ثوانٍ."
+    }
+  },
+  "steps": [
+    {
+      "text": {
+        "ar": "ادفع من الحافة وازحلق على وشك مسافة طولين جسم.",
+        "en": "Push off the wall and glide on the front for two body lengths."
+      },
+      "source": [
+        "RC"
+      ],
+      "sourceDetail": {
+        "en": "Red Cross Level 1: 'Front glide, 2 body lengths' and 'Recover from a front glide to a vertical position'.",
+        "ar": "ريد كروس المستوى ١: «زحلقة أمامية طولين جسم» و«الرجوع من الزحلقة الأمامية لوضع رأسي»."
+      }
+    },
+    {
+      "text": {
+        "ar": "سيب الحافة، خلي جسمك ممدد ووشك في المية، وعد ١٠ ثوانٍ.",
+        "en": "Let go of the wall, keep the body long with the face in, and count 10 seconds."
+      },
+      "source": [
+        "RC"
+      ],
+      "sourceDetail": {
+        "en": "Red Cross Level 2: face-down float, 10 seconds.",
+        "ar": "ريد كروس المستوى ٢: طفو على الوجه ١٠ ثوانٍ."
+      }
+    },
+    {
+      "text": {
+        "ar": "ارجع لوضع الوقوف: نزّل رجلك تحتك واقف.",
+        "en": "Recover to standing: bring the legs under you and stand."
+      },
+      "source": [
+        "SE",
+        "RC"
+      ],
+      "sourceDetail": {
+        "en": "Swim England Stage 1 outcome 8; Red Cross Level 2 recovery to a vertical position.",
+        "ar": "مخرج Swim England المرحلة ١ رقم ٨؛ وريد كروس المستوى ٢ الرجوع لوضع رأسي."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "text": {
+        "ar": "رفع الراس لفوق وقت الطفو.",
+        "en": "Lifting the head during the float."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement: the criterion is a flat floating position, and a lifted head breaks it.",
+        "ar": "اجتهاد مدرب: المعيار بيطلب وضع طفو مسطح، ورفع الراس بيكسره."
+      }
+    },
+    {
+      "text": {
+        "ar": "شد الجسم والرقبة بدل الاسترخاء.",
+        "en": "Bracing the body and neck instead of staying loose."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement, no published criterion on muscle tone.",
+        "ar": "اجتهاد مدرب، مفيش معيار منشور عن شد العضلات."
+      }
+    },
+    {
+      "text": {
+        "ar": "محاولة الوقوف من غير ما ينزل الرجلين تحت الجسم.",
+        "en": "Trying to stand without bringing the legs under the body."
+      },
+      "source": [
+        "coach-judgement"
+      ],
+      "sourceDetail": {
+        "en": "Coach judgement on the recovery; the published requirement is only that recovery to standing happens.",
+        "ar": "اجتهاد مدرب في الرجوع للوقوف؛ المطلوب المنشور إن الرجوع يحصل."
+      }
+    }
+  ],
+  "pass": {
+    "text": {
+      "ar": "طفو على الوجه ١٠ ثوانٍ في وضع مسطح، والرجوع لوضع الوقوف بأمان (ريد كروس المستوى ٢ + Swim England المرحلة ١ مخرج ٨).",
+      "en": "A 10-second face-down float in a flat position, then a safe recovery to standing (Red Cross Level 2 + Swim England Stage 1 outcome 8)."
+    },
+    "source": [
+      "RC",
+      "SE"
+    ],
+    "sourceDetail": {
+      "en": "Red Cross Level 2 buoyancy item and recovery; Swim England Stage 1 outcome 8.",
+      "ar": "بند الطفو والرجوع عند ريد كروس المستوى ٢؛ ومخرج Swim England المرحلة ١ رقم ٨."
+    }
+  },
+  "adaptationNote": {
+    "text": {
+      "ar": "المعايير دي مكتوبة للأطفال في المنهجين؛ تطبيقها على الكبار قرار تدريبي، والمعايير نفسها ما اتغيرتش.",
+      "en": "These criteria are written for children in both frameworks; applying them to adults is a coaching decision and the criteria themselves are unchanged."
+    },
+    "source": [
+      "SE",
+      "RC"
+    ]
+  }
+}
