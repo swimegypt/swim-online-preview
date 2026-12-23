@@ -7,11 +7,11 @@
     "en": "Back float"
   },
   "objective": {
-    "ar": "إن المتدرب يطفو على ضهره ١٥ ثانية في وضع مسطح، ويرجع لوضع الوقوف.",
+    "ar": "أن يطفو المتدرب على ظهره 15 ثانية في وضع مسطح، ثم يعود إلى وضع الوقوف.",
     "en": "The learner floats on the back for 15 seconds in a flat position and recovers to standing."
   },
   "why": {
-    "ar": "الطفو على الضهر هو وضع الراحة والتنفس، وهو الأساس اللي بيتبني عليه الظهر بعد كده.",
+    "ar": "الطفو على الظهر هو وضع الراحة والتنفس، وهو الأساس الذي يُبنى عليه سباحة الظهر لاحقاً.",
     "en": "The back float is the rest-and-breathe position, and the base the backstroke is built on later."
   },
   "steps": [
@@ -20,7 +20,7 @@
       "en": "Glide on the back for two body lengths."
     },
     {
-      "ar": "طفو خلفي ٥ ثوانٍ في المستوى الأول، وبعدها ١٥ ثانية.",
+      "ar": "طفو خلفي 5 ثوانٍ في المستوى الأول، وبعدها 15 ثانية.",
       "en": "A 5-second back float first, then 15 seconds."
     },
     {
@@ -30,16 +30,16 @@
   ],
   "mistakes": [
     {
-      "ar": "رفع الراس لقدام فبتهبط الرجلين.",
+      "ar": "رفع الرأس إلى الأمام فيهبط الساقان.",
       "en": "Lifting the head forward so the legs sink."
     },
     {
-      "ar": "شد الظهر على شكل قوس.",
+      "ar": "تقويس الظهر وشدّه.",
       "en": "Arching the back."
     }
   ],
   "pass": {
-    "ar": "طفو خلفي ١٥ ثانية في وضع مسطح، والرجوع لوضع الوقوف.",
+    "ar": "طفو خلفي 15 ثانية في وضع مسطح، ثم العودة إلى وضع الوقوف.",
     "en": "A 15-second back float in a flat position, then a recovery to standing."
   }
 }

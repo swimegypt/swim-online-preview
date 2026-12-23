@@ -7,39 +7,39 @@
     "en": "Kicking on the wall and with a board"
   },
   "objective": {
-    "ar": "إن المتدرب يتحرك بالرفس ٥ أمتار على وشه و٥ أمتار على ضهره، من غير أدوات طفو.",
+    "ar": "أن يتحرك المتدرب بالرفس 5 أمتار على وجهه و5 أمتار على ظهره، دون أدوات طفو.",
     "en": "The learner travels 5 metres on the front and 5 metres on the back with a recognised leg action, without floatation equipment."
   },
   "why": {
-    "ar": "الرفس هو اللي بيحرك الجسم بعد الزحلقة. الحركة من الفخد بتحافظ على الجسم طويل، والرفس من الركبة بيهبط بالرجلين.",
+    "ar": "الرفس هو ما يحرك الجسم بعد الزحلقة. الحركة من الفخذ تحفظ الجسم ممتداً، والرفس من الركبة يُنزل الساقين.",
     "en": "The kick is what moves the body after the glide. A kick from the hip keeps the body long; a kick from the knee drops the legs."
   },
   "steps": [
     {
-      "ar": "ارفس على الحافة ووشك في المية، واتعلم الحركة من الفخد.",
+      "ar": "ارفس عند الحافة ووجهك في الماء، وتعلّم الحركة من الفخذ.",
       "en": "Kick at the wall with the face in, learning the action from the hip."
     },
     {
-      "ar": "ارفس بالبورد ٥ أمتار على الوش و٥ على الضهر — البورد أداة تعليم، مش جزء من الاختبار.",
+      "ar": "ارفس باللوح 5 أمتار على الوجه و5 على الظهر. اللوح أداة تعليم، وليس جزءاً من الاختبار.",
       "en": "Kick with a board for 5 m on the front and 5 m on the back — the board is a teaching aid, not part of the test."
     },
     {
-      "ar": "في المستوى الأعلى: رفس ١٠ أمتار على البطن و١٠ على الضهر، وأداة واحدة اختيارية.",
+      "ar": "في المستوى الأعلى: رفس 10 أمتار على البطن و10 على الضهر، وأداة واحدة اختيارية.",
       "en": "Later: kick 10 m on the front and 10 m on the back, with one item of equipment optional."
     }
   ],
   "mistakes": [
     {
-      "ar": "الرفس من الركبة بدل الفخد.",
+      "ar": "الرفس من الركبة بدلاً من الفخذ.",
       "en": "Kicking from the knee instead of the hip."
     },
     {
-      "ar": "رفس كبير بيخلي الجسم يهبط.",
+      "ar": "رفس واسع يجعل الجسم يهبط.",
       "en": "A big kick that drops the hips."
     }
   ],
   "pass": {
-    "ar": "٥ أمتار على الوش و٥ أمتار على الضهر بحركة رجل معروفة، من غير أدوات طفو.",
+    "ar": "5 أمتار على الوجه و5 أمتار على الظهر بحركة ساق معروفة، دون أدوات طفو.",
     "en": "5 m on the front and 5 m on the back with a recognised leg action, without floatation equipment."
   }
 }

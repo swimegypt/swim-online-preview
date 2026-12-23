@@ -7,11 +7,11 @@
     "en": "Blowing out under water"
   },
   "objective": {
-    "ar": "إن المتدرب يخرج نفسه تحت المية بشكل منتظم، من أنفه وفمه، ثلاث مرات على الأقل.",
+    "ar": "أن يخرج المتدرب نفسه تحت الماء بشكل منتظم من أنفه وفمه، ثلاث مرات على الأقل.",
     "en": "The learner breathes out rhythmically under water through nose and mouth, at least three times."
   },
   "why": {
-    "ar": "التحكم في النفس بيجي قبل أي طفو. لما تخرج نفسك تحت المية بانتظام، بتقدر تاخد نفس جديد على طول من غير ما ترفع راسك.",
+    "ar": "التحكم في النفس يأتي قبل أي طفو. عند إخراج النفس تحت الماء بانتظام يستطيع المتدرب أخذ نفس جديد فوراً دون رفع رأسه.",
     "en": "Breath control comes before any float. Breathing out steadily under water means the next breath goes in at once, without lifting your head."
   },
   "steps": [
@@ -20,11 +20,11 @@
       "en": "Scoop water and wash your face, and get used to water showered from overhead."
     },
     {
-      "ar": "اعمل ٥ حركات طلوع ونزول (bobbing) وإنت واقف في مية لحد الصدر.",
+      "ar": "اعمل 5 حركات طلوع ونزول (bobbing) وإنت واقف في مية لحد الصدر.",
       "en": "Do five bobs standing in chest-deep water."
     },
     {
-      "ar": "حط أنفك وفمك تحت المية واخرج فقاعات ٣ ثوانٍ.",
+      "ar": "حط أنفك وفمك تحت المية واخرج فقاعات 3 ثوانٍ.",
       "en": "Put nose and mouth under and blow bubbles for 3 seconds."
     },
     {
@@ -34,20 +34,20 @@
   ],
   "mistakes": [
     {
-      "ar": "حبس النفس لفترة طويلة قبل إخراجها (فرط التهوية) عشان يعدّي مسافة أطول.",
+      "ar": "حبس النفس مدة طويلة قبل إخراجها (فرط التهوية) لقطع مسافة أطول.",
       "en": "Taking a long series of breaths before going under (hyperventilation) to cover more distance."
     },
     {
-      "ar": "رفع الراس فوق المية بدل ما يخرج النفس وهو تحت.",
+      "ar": "رفع الرأس فوق الماء بدلاً من إخراج النفس تحته.",
       "en": "Lifting the head out of the water instead of breathing out under it."
     },
     {
-      "ar": "إخراج النفس بقوة في ثانية واحدة بدل الإيقاع المنتظم.",
+      "ar": "إخراج النفس بقوة في ثانية واحدة بدلاً من الإيقاع المنتظم.",
       "en": "Blowing out hard in one second instead of a steady rhythm."
     }
   ],
   "pass": {
-    "ar": "ثلاث مرات إخراج نفس منتظم والأنف والفم تحت المية، كل مرة ٣ ثوانٍ، مع ٥ حركات طلوع ونزول.",
+    "ar": "ثلاث مرات إخراج نفس منتظم والأنف والفم تحت الماء، كل مرة 3 ثوانٍ، مع 5 حركات صعود وهبوط.",
     "en": "Three rhythmic breaths out with nose and mouth submerged, 3 seconds each, plus five bobs."
   }
 }

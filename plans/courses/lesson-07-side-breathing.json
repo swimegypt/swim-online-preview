@@ -7,16 +7,16 @@
     "en": "Side breathing"
   },
   "objective": {
-    "ar": "إن المتدرب يعمل تنفس دوّار ٥ مرات مع السباحة.",
+    "ar": "أن ينفذ المتدرب تنفساً دوّاراً 5 مرات أثناء السباحة.",
     "en": "The learner performs rotary breathing five times while swimming."
   },
   "why": {
-    "ar": "التنفس الجانبي هو اللي بيسمح بالاستمرار من غير ما ترفع راسك: بتلف مع جسمك، تاخد نفس، وترجع وشك في المية.",
+    "ar": "التنفس الجانبي هو ما يتيح الاستمرار دون رفع الرأس: يلتف الجسم إلى الجانب، يأخذ المتدرب نفسه، ثم يعيد وجهه إلى الماء.",
     "en": "Side breathing is what lets you keep going without lifting the head: roll with the body, take the breath, put the face back in."
   },
   "steps": [
     {
-      "ar": "٥ حركات طلوع ونزول كتحضير للنفس.",
+      "ar": "5 حركات طلوع ونزول كتحضير للنفس.",
       "en": "Five bobs as breath preparation."
     },
     {
@@ -24,26 +24,26 @@
       "en": "Roll the body to the side while moving, take one breath, put the face back in."
     },
     {
-      "ar": "اربطها بالزحف الأمامي ١٠ أمتار بالمعايير المتوقعة.",
+      "ar": "اربطها بالزحف الأمامي 10 أمتار بالمعايير المتوقعة.",
       "en": "Tie it to 10 m of front crawl to the expected standard."
     }
   ],
   "mistakes": [
     {
-      "ar": "لف الراس لوحده بدل لف الجسم.",
+      "ar": "لف الرأس وحده بدلاً من لف الجسم.",
       "en": "Turning the head alone instead of rolling the body."
     },
     {
-      "ar": "رفع الراس لفوق عشان النفس.",
+      "ar": "رفع الرأس لأخذ النفس.",
       "en": "Lifting the head up to breathe."
     },
     {
-      "ar": "التنفس على ناحية واحدة بس.",
+      "ar": "التنفس على جانب واحد فقط.",
       "en": "Breathing on one side only."
     }
   ],
   "pass": {
-    "ar": "٥ أنفاس دوّارة مع السباحة، وأداء زحف أمامي ١٠ أمتار.",
+    "ar": "5 أنفاس دوّارة أثناء السباحة، وأداء زحف أمامي 10 أمتار.",
     "en": "Five rotary breaths while swimming, plus 10 m of front crawl."
   }
 }

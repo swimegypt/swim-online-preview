@@ -7,11 +7,11 @@
     "en": "Arm action"
   },
   "objective": {
-    "ar": "إن المتدرب يسبح بحركة ذراع متبادلة مع الرفس ٥ أطوال جسم على وشه، ويوصل ١٠ أمتار.",
+    "ar": "أن يسبح المتدرب بحركة ذراع متبادلة مع الرفس 5 أطوال جسم على وجهه، ويصل إلى 10 أمتار.",
     "en": "The learner swims with alternating arms combined with the legs for five body lengths on the front, and covers 10 metres."
   },
   "why": {
-    "ar": "الذراع هي القوة الدافعة بعد ما الطفو والزحلقة والرفس يشتغلوا مع بعض.",
+    "ar": "الذراع هي القوة الدافعة بعد أن يعمل الطفو والزحلقة والرفس معاً.",
     "en": "The arm is the propulsion once the float, glide and kick work together."
   },
   "steps": [
@@ -20,26 +20,26 @@
       "en": "Alternating arm action for two body lengths."
     },
     {
-      "ar": "اربط الذراع بالرفس: ٥ أطوال جسم على الوش.",
+      "ar": "اربط الذراع بالرفس: 5 أطوال جسم على الوش.",
       "en": "Combine arms with the kick: five body lengths on the front."
     },
     {
-      "ar": "دفع وزحلقة وسباحة ١٠ أمتار بأي ضربة.",
+      "ar": "دفع وزحلقة وسباحة 10 أمتار بأي ضربة.",
       "en": "Push, glide and swim 10 metres with any stroke."
     }
   ],
   "mistakes": [
     {
-      "ar": "دخول الإيد بعيد عن الكتف.",
+      "ar": "دخول اليد بعيداً عن الكتف.",
       "en": "The hand entering wide of the shoulder."
     },
     {
-      "ar": "سحب بإيد مفرودة زي المجداف.",
+      "ar": "السحب بذراع ممدودة بالكامل.",
       "en": "Pulling with a straight paddle arm."
     }
   ],
   "pass": {
-    "ar": "٥ أطوال جسم بحركة ذراع ورجل مجتمعة على الوش، و١٠ أمتار بعد دفع وزحلقة.",
+    "ar": "5 أطوال جسم بحركة ذراع وساق مجتمعة على الوجه، و10 أمتار بعد دفع وزحلقة.",
     "en": "Five body lengths of combined arm and leg action on the front, and 10 m after a push and glide."
   }
 }

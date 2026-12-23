@@ -7,11 +7,11 @@
     "en": "Front float and returning to standing"
   },
   "objective": {
-    "ar": "إن المتدرب يطفو على وشه في وضع ممدد ١٠ ثوانٍ، وبعدها يرجع لوضع الوقوف بأمان.",
+    "ar": "أن يطفو المتدرب على وجهه في وضع ممتد 10 ثوانٍ، ثم يعود إلى وضع الوقوف بأمان.",
     "en": "The learner floats face-down in a flat position for 10 seconds, then recovers to a standing position."
   },
   "why": {
-    "ar": "الطفو هو الوضع اللي بيتبني عليه كل حاجة بعده: الزحلقة والرفس والضربة. الجسم الممدد المسترخي بيطفو، والمشدود بيهبط.",
+    "ar": "الطفو هو الوضع الذي يُبنى عليه ما بعده: الزحلقة والرفس والضربة. الجسم الممتد المسترخي يطفو، والمشدود يهبط.",
     "en": "The float is the position everything later is built on: glide, kick, stroke. A long, loose body floats; a braced one sinks."
   },
   "steps": [
@@ -20,7 +20,7 @@
       "en": "Push off the wall and glide on the front for two body lengths."
     },
     {
-      "ar": "سيب الحافة، خلي جسمك ممدد ووشك في المية، وعد ١٠ ثوانٍ.",
+      "ar": "سيب الحافة، خلي جسمك ممدد ووشك في المية، وعد 10 ثوانٍ.",
       "en": "Let go of the wall, keep the body long with the face in, and count 10 seconds."
     },
     {
@@ -30,20 +30,20 @@
   ],
   "mistakes": [
     {
-      "ar": "رفع الراس لفوق وقت الطفو.",
+      "ar": "رفع الرأس أثناء الطفو.",
       "en": "Lifting the head during the float."
     },
     {
-      "ar": "شد الجسم والرقبة بدل الاسترخاء.",
+      "ar": "شد الجسم والرقبة بدلاً من الاسترخاء.",
       "en": "Bracing the body and neck instead of staying loose."
     },
     {
-      "ar": "محاولة الوقوف من غير ما ينزل الرجلين تحت الجسم.",
+      "ar": "محاولة الوقوف دون إنزال الساقين تحت الجسم.",
       "en": "Trying to stand without bringing the legs under the body."
     }
   ],
   "pass": {
-    "ar": "طفو على الوجه ١٠ ثوانٍ في وضع مسطح، والرجوع لوضع الوقوف بأمان.",
+    "ar": "طفو على الوجه 10 ثوانٍ في وضع مسطح، ثم العودة إلى وضع الوقوف بأمان.",
     "en": "A 10-second face-down float in a flat position, then a safe recovery to standing."
   }
 }

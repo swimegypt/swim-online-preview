@@ -3,43 +3,43 @@
   "no": 9,
   "level": 1,
   "title": {
-    "ar": "أول ٢٥ متر واختبار العبور",
+    "ar": "أول 25 متر واختبار العبور",
     "en": "First 25 m and the crossing test"
   },
   "objective": {
-    "ar": "هدف الكورس: إن المتدرب يسبح ٢٥ متر متواصلة.",
+    "ar": "هدف الكورس: أن يسبح المتدرب 25 متراً متواصلة.",
     "en": "Course target: the learner swims 25 metres without stopping."
   },
   "why": {
-    "ar": "ده اختبار تجميعي: بيقيس إن المهارات اللي فاتت اشتغلت مع بعض تحت مجهود مستمر، مش تمرين منفصل.",
+    "ar": "هذا اختبار تجميعي يقيس تكامل المهارات السابقة تحت مجهود مستمر، وليس تمريناً منفصلاً.",
     "en": "This is a cumulative test: it checks that the earlier skills work together under continuous effort, not a drill of its own."
   },
   "steps": [
     {
-      "ar": "سخّن بالزحلقة والرفس اللي اتعلمتهم قبل الاختبار.",
+      "ar": "سخّن بالزحلقة والرفس اللذين تعلمتهما قبل الاختبار.",
       "en": "Warm up with the glide and kick from the earlier lessons."
     },
     {
-      "ar": "جرب مسافات أقصر الأول: ١٠ أمتار، وبعدها المسافة الكاملة.",
+      "ar": "جرب مسافات أقصر الأول: 10 أمتار، وبعدها المسافة الكاملة.",
       "en": "Build up on shorter distances first: 10 m, then the full distance."
     },
     {
-      "ar": "الاختبار: ٢٥ متر متواصلة — هدف الكورس.",
+      "ar": "الاختبار: 25 متر متواصلة — هدف الكورس.",
       "en": "The test: 25 m continuous — the course target."
     }
   ],
   "mistakes": [
     {
-      "ar": "البداية بسرعة عالية فالنفس يخلص في نص المسافة.",
+      "ar": "البداية بسرعة عالية فينتهي النفس في منتصف المسافة.",
       "en": "Starting too fast so the breath runs out halfway."
     },
     {
-      "ar": "الوقوف في نص المسافة.",
+      "ar": "التوقف في منتصف المسافة.",
       "en": "Standing up mid-length."
     }
   ],
   "pass": {
-    "ar": "٢٥ متر متواصلة من غير توقف — ده هدف الكورس.",
+    "ar": "25 متراً متواصلة دون توقف — وهو هدف الكورس.",
     "en": "25 m continuous with no stops — the course target."
   }
 }

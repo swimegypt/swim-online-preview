@@ -7,11 +7,11 @@
     "en": "Gliding"
   },
   "objective": {
-    "ar": "إن المتدرب يدفع من الحافة ويزحلق على وشه وضهره مسافة طولين جسم في كل اتجاه.",
+    "ar": "أن يدفع المتدرب من الحافة وينزلق على وجهه وظهره مسافة طولي جسم في كل اتجاه.",
     "en": "The learner pushes off the wall and glides two body lengths on the front and on the back."
   },
   "why": {
-    "ar": "الزحلقة هي أول مرة الجسم بيتحرك في المية من غير مجهود، وهي المدخل للرفس والضربة بعدها.",
+    "ar": "الزحلقة هي المرة الأولى التي يتحرك فيها الجسم في الماء دون مجهود، وهي المدخل إلى الرفس والضربة.",
     "en": "The glide is the first time the body travels without effort, and the door to kicking and stroking."
   },
   "steps": [
@@ -30,16 +30,16 @@
   ],
   "mistakes": [
     {
-      "ar": "الدفع لتحت بدل الدفع في اتجاه المية.",
+      "ar": "الدفع إلى أسفل بدلاً من الدفع في اتجاه الماء.",
       "en": "Pushing down instead of along the water."
     },
     {
-      "ar": "رفع الراس بعد الدفع على طول.",
+      "ar": "رفع الرأس فور الدفع.",
       "en": "Lifting the head straight after the push."
     }
   ],
   "pass": {
-    "ar": "زحلقة طولين جسم على الوش وطولين على الضهر من الدفع.",
+    "ar": "زحلقة طولي جسم على الوجه وطولي جسم على الظهر من الدفع.",
     "en": "A two-body-length glide on the front and on the back from a push."
   }
 }

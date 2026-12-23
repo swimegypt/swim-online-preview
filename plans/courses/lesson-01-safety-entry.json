@@ -7,24 +7,24 @@
     "en": "Water safety, entering and standing"
   },
   "objective": {
-    "ar": "إن المتدرب يدخل المية ويخرج منها بأمان، ويتحرك ٥ أمتار لقدام ولورا وللجنب، ويقول قاعدتين من قواعد الحوض.",
+    "ar": "أن يدخل المتدرب الماء ويخرج منه بأمان، ويتحرك 5 أمتار إلى الأمام والخلف والجانب، ويذكر قاعدتين من قواعد الحوض.",
     "en": "The learner enters and exits the water safely, moves 5 metres forward, backward and sideways, and states two pool rules."
   },
   "why": {
-    "ar": "الدرس ده مش عن الحركة، هو عن إنك تعرف تدخل وتخرج بأمان. اللي بيعرف يقف ويخرج في أي لحظة بيبقى أهدى، والهدوء ده هو اللي بيخلي التعلم أسرع.",
+    "ar": "هذا الدرس لا يتناول حركة سباحة، بل كيفية الدخول والخروج بأمان. من يعرف أن يتوقف ويخرج في أي لحظة يبقى أكثر هدوءاً، والهدوء هو ما يجعل التعلم أسرع.",
     "en": "This lesson is not about a stroke, it is about getting in and out safely. Knowing you can stop and leave at any moment keeps you calm, and calm is what makes the rest come faster."
   },
   "steps": [
     {
-      "ar": "ادخل من السلم أو السلالم أو الحافة — مش نطة.",
+      "ar": "ادخل من السلم أو السلالم أو الحافة، دون قفز.",
       "en": "Enter by the ladder, the steps or the side — not a jump."
     },
     {
-      "ar": "اتحرك لقدام ٥ أمتار، والرجل ممكن تكون على الأرض أو مرفوعة.",
+      "ar": "اتحرك لقدام 5 أمتار، والرجل ممكن تكون على الأرض أو مرفوعة.",
       "en": "Move forward 5 metres, with the feet on or off the floor."
     },
     {
-      "ar": "اتحرك لورا ٥ أمتار، وبعدها للجنب ٥ أمتار.",
+      "ar": "اتحرك لورا 5 أمتار، وبعدها للجنب 5 أمتار.",
       "en": "Move backwards 5 metres, then sideways 5 metres."
     },
     {
@@ -42,20 +42,20 @@
   ],
   "mistakes": [
     {
-      "ar": "النزول بالراس في مية مش عميقة كفاية.",
+      "ar": "الدخول بالرأس في ماء غير عميق بما يكفي.",
       "en": "Diving or headfirst entry where the water is not deep enough."
     },
     {
-      "ar": "الاعتماد على الحافة أو على شخص تاني في كل خطوة بدل ما يقف لوحده.",
+      "ar": "الاعتماد على الحافة أو على شخص آخر في كل خطوة بدلاً من الوقوف بمفرده.",
       "en": "Holding the wall or another person for every step instead of standing unaided."
     },
     {
-      "ar": "الاستعجال في الخروج من المية من غير ما يتأكد إن المكان فاضي.",
+      "ar": "الاستعجال في الخروج دون التأكد من أن المكان خالٍ.",
       "en": "Rushing the exit without checking the space first."
     }
   ],
   "pass": {
-    "ar": "يدخل لوحده من المنحدر أو السلالم أو الحافة، يتحرك ٥ ياردات على الأقل، يعمل ٥ حركات طلوع ونزول، ويخرج بأمان، ويقول قاعدتين من قواعد الحوض.",
+    "ar": "يدخل بمفرده من المنحدر أو السلالم أو الحافة، ويتحرك 5 ياردات على الأقل، وينفذ 5 حركات صعود وهبوط، ويخرج بأمان، ويذكر قاعدتين من قواعد الحوض.",
     "en": "Enter unaided by the ramp, steps or side, travel at least 5 yards, bob 5 times, exit safely, and state two pool rules."
   }
 }
