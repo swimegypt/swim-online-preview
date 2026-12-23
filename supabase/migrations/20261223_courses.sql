@@ -88,30 +88,38 @@ alter table public.orders          enable row level security;
 alter table public.lesson_progress enable row level security;
 
 -- catalogue is public read, but the lesson body only for published lessons
+drop policy if exists courses_read on public.courses;
 create policy courses_read on public.courses for select to anon, authenticated using (true);
 
+drop policy if exists lessons_read_free on public.lessons;
 create policy lessons_read_free on public.lessons for select to anon, authenticated
   using (published and free);
+drop policy if exists lessons_read_enrolled on public.lessons;
 create policy lessons_read_enrolled on public.lessons for select to authenticated
   using (published and exists (
     select 1 from public.enrollments e
     where e.user_id = auth.uid() and e.course_id = lessons.course_id
       and e.level_no = lessons.level_no and e.status = 'active'));
 
+drop policy if exists enroll_read_own on public.enrollments;
 create policy enroll_read_own on public.enrollments for select to authenticated
   using (user_id = auth.uid());
 -- no insert/update/delete policy for anyone but the service role: the browser
 -- cannot enrol itself, by design.
 
+drop policy if exists orders_read_own on public.orders;
 create policy orders_read_own on public.orders for select to authenticated
   using (user_id = auth.uid());
 
+drop policy if exists progress_read_own on public.lesson_progress;
 create policy progress_read_own on public.lesson_progress for select to authenticated
   using (user_id = auth.uid());
+drop policy if exists progress_write_own on public.lesson_progress;
 create policy progress_write_own on public.lesson_progress for insert to authenticated
   with check (user_id = auth.uid() and exists (
     select 1 from public.lessons l
     where l.id = lesson_id and l.free));
+drop policy if exists progress_write_enrolled on public.lesson_progress;
 create policy progress_write_enrolled on public.lesson_progress for insert to authenticated
   with check (user_id = auth.uid() and exists (
     select 1 from public.lessons l join public.enrollments e
@@ -158,6 +166,7 @@ on conflict (id) do nothing;
 
 -- the owner's server side uploads; no client read policy exists, because the
 -- edge function signs a URL after it checks the enrolment.
+drop policy if exists course_videos_owner_write on storage.objects;
 create policy course_videos_owner_write on storage.objects for insert to service_role
   with check (bucket_id = 'course-videos');
 
@@ -175,6 +184,7 @@ create table if not exists public.course_levels (
 );
 
 alter table public.course_levels enable row level security;
+drop policy if exists course_levels_read on public.course_levels;
 create policy course_levels_read on public.course_levels for select to anon, authenticated using (true);
 -- the price is readable by everyone, and writable only from the server side
 grant select on public.course_levels to anon, authenticated;
