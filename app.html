@@ -1908,8 +1908,22 @@ function renderPlan(){
     <div class="small muted" style="margin-top:8px">${t('plan.makerHint')}</div>
     ${(state.plan.notes || []).map(n => `<div class="small" style="margin-top:6px">· ${esc(pick(n))}</div>`).join('')}
   </div>`;
+  const genCfg = state.genCfg || { minutes: 45, focus: 'technique', pool: 25 };
+  const genSel = (name, opts) => `<select data-gen="${name}" style="font:inherit;font-size:13px;padding:7px 10px;border-radius:10px;border:1px solid #E4DFD2;background:#fff;color:#243B52">${opts.map(o => `<option value="${o[0]}"${String(o[0]) === String(genCfg[name]) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+  const genCard = `<div class="card pad reveal" style="margin-bottom:16px">
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="chip aqua">${pick({en:'Session builder',ar:'مولّد جلسة'})}</span>
+      ${genSel('minutes', [[30, '30 ' + t('plan.min')], [45, '45 ' + t('plan.min')], [60, '60 ' + t('plan.min')]])}
+      ${genSel('focus', [['technique', pick({en:'Technique',ar:'تقنية'})], ['endurance', pick({en:'Endurance',ar:'تحمّل'})], ['speed', pick({en:'Speed',ar:'سرعة'})]])}
+      ${genSel('pool', [[25, '25 ' + t('plan.m')], [50, '50 ' + t('plan.m')]])}
+      <button class="btn sm" data-gen-run>${pick({en:'Build a session',ar:'ولّد الجلسة'})}</button>
+    </div>
+    <div class="small muted" style="margin-top:8px">${pick({en:'A session for today, built from easy swim, drills and rest. Distances are in lengths of your pool.',ar:'جلسة لليوم، مبنية من سباحة هادية وتمارين وراحة. المسافات بأطوال حوضك.'})}</div>
+    <div id="genOut" style="margin-top:12px">${state.genSession ? genHTML(state.genSession) : ''}</div>
+  </div>`;
   el.innerHTML = `
     ${maker}
+    ${genCard}
     ${picker}
     <div class="section-head reveal" style="margin-top:0">
       <div><h2 style="font-size:26px">${esc(pick(state.plan.title))}</h2>
@@ -2906,6 +2920,67 @@ function segmentsFor(s){
   });
   return segs;
 }
+const GEN_LIB = {
+  technique: [
+    { w: .30, en: 'Kick with a board', ar: 'رجل بلوح', ce: 'Small splash, steady rhythm.', ca: 'رشة صغيرة وإيقاع ثابت.', rest: 20 },
+    { w: .35, en: 'Catch-up drill', ar: 'تمرين كاتش-أب', ce: 'One hand waits for the other before it pulls.', ca: 'إيد بتستنى التانية قبل ما تسحب.', rest: 20 },
+    { w: .35, en: 'Swim with one cue', ar: 'سباحة بتركيز واحد', ce: 'Pick one thing and count strokes per length.', ca: 'اختار حاجة واحدة وعد الضربات في كل حوض.', rest: 30 }
+  ],
+  endurance: [
+    { w: .45, en: 'Steady swim', ar: 'سباحة ثابتة', ce: 'Same pace from the first length to the last.', ca: 'نفس الإيقاع من أول حوض لآخره.', rest: 30 },
+    { w: .35, en: 'Pull with a buoy', ar: 'سحب بالطفاحة', ce: 'Long reach, no kick.', ca: 'مد طويل بدون رجل.', rest: 30 },
+    { w: .20, en: 'Easy kick', ar: 'رجل هادية', ce: 'Loosen the legs.', ca: 'فك الرجل.', rest: 20 }
+  ],
+  speed: [
+    { w: .40, en: 'Fast length', ar: 'حوض سريع', ce: 'One length fast, then full rest. Quality over quantity.', ca: 'حوض واحد سريع وبعدها راحة كاملة. الجودة أهم من الكمية.', rest: 45, single: true },
+    { w: .35, en: 'Build to fast', ar: 'تسريع تدريجي', ce: 'Each length a little faster than the one before.', ca: 'كل حوض أسرع شوية من اللي قبله.', rest: 30 },
+    { w: .25, en: 'Easy swim', ar: 'سباحة هادية', ce: 'Recover without stopping.', ca: 'استشفاء من غير توقف.', rest: 20 }
+  ]
+};
+function buildSession(cfg){
+  const minutes = Number(cfg.minutes) || 45, focus = GEN_LIB[cfg.focus] ? cfg.focus : 'technique', pool = Number(cfg.pool) || 25;
+  const perMin = { technique: 28, endurance: 32, speed: 22 }[focus] || 30;
+  const target = Math.max(6 * pool, Math.round((minutes * perMin) / pool) * pool);
+  const warm = 4 * pool, cool = 2 * pool;
+  const steps = [{ block: 'warmup', label_en: 'Easy swim to warm up', label_ar: 'سباحة هادية للتسخين', reps: warm / pool, distance_m: pool, rest_s: 0 }];
+  const lib = GEN_LIB[focus];
+  const main = Math.max(pool * lib.length, target - warm - cool);
+  lib.forEach(t => {
+    let d = Math.max(pool, Math.round((main * t.w) / pool) * pool);
+    if (t.single) d = pool * Math.min(8, Math.max(4, Math.round(d / pool)));
+    steps.push({ block: 'main', label_en: t.en, label_ar: t.ar, cue_en: t.ce, cue_ar: t.ca, reps: d / pool, distance_m: pool, rest_s: t.rest });
+  });
+  steps.push({ block: 'cooldown', label_en: 'Easy swim to cool down', label_ar: 'سباحة هادية للتبريد', reps: cool / pool, distance_m: pool, rest_s: 0 });
+  const total = steps.reduce((a, x) => a + x.reps * x.distance_m, 0);
+  const restTotal = steps.reduce((a, x) => a + x.reps * (x.rest_s || 0), 0);
+  return { minutes, focus, pool, steps, total, restTotal, title: { en: 'Today: ' + focus + ' · ' + minutes + ' min', ar: 'جلسة اليوم: ' + ({ technique: 'تقنية', endurance: 'تحمّل', speed: 'سرعة' })[focus] + ' · ' + minutes + ' دقيقة' } };
+}
+function genHTML(g){
+  if (!g) return '';
+  const rows = g.steps.map(x => `<div class="between" style="gap:10px;padding:7px 0;border-top:1px solid #EDE8DC">
+      <div><div class="small" style="font-weight:700">${esc(pick({ en: x.label_en, ar: x.label_ar }))}</div>
+      ${x.cue_en ? `<div class="small muted">${esc(pick({ en: x.cue_en, ar: x.cue_ar }))}</div>` : ''}</div>
+      <div class="small" style="white-space:nowrap;font-weight:700">${x.reps} × ${x.distance_m}${t('plan.m')}${x.rest_s ? ` · ${t('plan.rest') || 'rest'} ${x.rest_s}s` : ''}</div>
+    </div>`).join('');
+  return `<div style="display:grid;gap:2px">${rows}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+      <span class="chip grey">${g.total} ${t('plan.m')}</span>
+      <span class="chip grey">${g.minutes} ${t('plan.min')}</span>
+      <button class="btn sm dark" data-gen-board>${pick({ en: 'Start on the board', ar: 'ابدأ على البورد' })}</button>
+      <span class="small muted">${pick({ en: 'Rest time is included; real time depends on your pace.', ar: 'الراحة محسوبة؛ الوقت الفعلي بيتوقف على سرعتك.' })}</span>
+    </div>`;
+}
+function openBoardGen(g){
+  if (!g) return;
+  const segs = segmentsFor({ steps: g.steps });
+  const planned = segs.filter(x => x.type === 'work').reduce((a, x) => a + (x.distance || 0), 0);
+  closeModal();
+  state.board = { key: 'gen', w: 0, s: 0, session: g, segs, planned, note: pick(g.title), startedAt: Date.now(), i: 0, t0: 0, left: 0, timer: null, done: false };
+  renderBoard();
+  document.body.style.overflow = 'hidden';
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (state.board) state.board.wake = l; }).catch(()=>{});
+  startSegment();
+}
 function openBoard(key){
   const [wn, sn] = key.split('-').map(Number);
   const w = weekByNo(wn), s = w && w.sessions.find(x => x.no === sn);
@@ -2972,10 +3047,10 @@ async function saveBoardSwim(){
   const uid = state.session.user.id;
   const { data, error } = await supabase.from('session_results').insert({
     user_id: uid, plan_slug: state.plan.slug, week_no: wn, session_no: sn,
-    distance_m: planned || null, duration_s: elapsed || null, rpe: null
+    distance_m: planned || null, duration_s: elapsed || null, rpe: null, note: b.note || null
   }).select().maybeSingle();
   if (!error && data) state.results.push(data);
-  if (!sessionDone(wn, sn)) await toggleDone(key);
+  if (wn > 0 && !sessionDone(wn, sn)) await toggleDone(key);
   const msg = t('board.saved').replace('{d}', planned || '-').replace('{t}', fmtClock(elapsed));
   toast(error ? t('err.generic') : msg);
   render();
@@ -2999,7 +3074,7 @@ function renderBoard(){
   $('#boardRoot').innerHTML = `<div class="board">
     <div class="board-top">
       <button class="btn on-dark sm" data-board-close>${t('board.exit')}</button>
-      <div style="text-align:center"><div class="tiny" style="color:rgba(255,255,255,.6)">${t('dash.week')} ${b.w} · ${esc(pick(b.session.title))}</div>
+      <div style="text-align:center"><div class="tiny" style="color:rgba(255,255,255,.6)">${b.w > 0 ? t('dash.week') + ' ' + b.w + ' · ' : ''}${esc(pick(b.session.title))}</div>
         <div class="tiny" style="color:rgba(255,255,255,.4)">${b.i+1} / ${total}</div></div>
       <button class="btn on-dark sm" data-board-next>${t('board.next')}</button>
     </div>
@@ -3103,6 +3178,20 @@ function renderReport(){
 }
 
 /* ---------------- events ---------------- */
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest('[data-gen]');
+  if (!sel) return;
+  state.genCfg = Object.assign({ minutes: 45, focus: 'technique', pool: 25 }, state.genCfg || {});
+  state.genCfg[sel.dataset.gen] = Number(sel.value) || sel.value;
+});
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-gen-run]')) {
+    state.genSession = buildSession(state.genCfg || { minutes: 45, focus: 'technique', pool: 25 });
+    const out = $('#genOut'); if (out) out.innerHTML = genHTML(state.genSession);
+    return;
+  }
+  if (e.target.closest('[data-gen-board]')) { openBoardGen(state.genSession); return; }
+});
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-add-athlete],[data-remove-athlete],[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file],[data-share-pb],[data-save-splits],[data-compare],[data-play-video],[data-ics]');
   if (!el) return;
