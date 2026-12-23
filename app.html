@@ -133,8 +133,7 @@ p{margin:0}
 .film-slot .weeks i:last-child{background:linear-gradient(180deg,var(--amber),rgba(240,168,0,.5))}
 @keyframes grow{from{transform:scaleY(.05)}}
 @media (prefers-reduced-motion: reduce){
-  .scene .caustic,.scene .rope,.scene .swimmer,.film-slot .weeks i{animation:none!important}
-}
+  .scene .caustic,.scene .rope,.scene .swimmer,}
 .film-slot.gsap-on .weeks i{animation:none!important}
 .film-slot.gsap-on .weeks i{transform:scaleY(1)}
 .film-slot .film-tag{
@@ -379,12 +378,12 @@ main.shell-main{flex:1;padding:26px 0 90px}
       </div>
       <div class="film-slot" id="filmSlot">
         <picture>
-          <source media="(max-width:640px)" srcset="hero-mobile.webp">
-          <img class="film-photo" id="filmPhoto" src="hero-desktop.webp" width="1440" height="810"
+          <source media="(max-width:640px)" srcset="hero-mobile-sm.webp">
+          <img class="film-photo" id="filmPhoto" src="hero-desktop-sm.webp" width="1440" height="810"
                alt="سبّاح في حارة تدريب داخل حمام سباحة" fetchpriority="high" decoding="async">
         </picture>
         <video class="film-video" id="filmVideo" muted loop playsinline preload="none"
-               poster="poster.webp" aria-hidden="true" tabindex="-1">
+               aria-hidden="true" tabindex="-1">
           <source src="hero-loop.mp4" type="video/mp4">
         </video>
         <div class="film-scrim" aria-hidden="true"></div>
@@ -487,7 +486,6 @@ main.shell-main{flex:1;padding:26px 0 90px}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://sxznuhmkcndifpktwlho.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-<script src="gsap.min.js" defer></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 let planGen = null;
@@ -3498,6 +3496,7 @@ function heroVideo(){
   const conn = navigator.connection || {};
   const slow = conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || '');
   if (reduce || slow || innerWidth < 760) return;
+  vid.poster = 'poster.webp';
   vid.preload = 'auto';
   const start = () => {
     const play = vid.play();
@@ -3522,23 +3521,10 @@ function reviewEmptyVideo(){
   if (vid.readyState >= 3) start(); else vid.addEventListener('loadeddata', start, { once: true });
 }
 function heroMotion(){
-  const g = window.gsap;
   const scene = document.querySelector('.film-slot');
-  if (!g || !scene) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const bars = scene.querySelectorAll('.weeks i');
-  const photo = scene.querySelector('.film-photo');
-  scene.classList.add('gsap-on');
-  if (reduce) { g.set(bars, { scaleY: 1 }); g.set(photo, { scale: 1, y: 0 }); return; }
-
-  const tl = g.timeline({ defaults: { ease: 'power2.out' } });
-  tl.from(bars, { scaleY: 0.05, duration: 0.7, stagger: 0.045, transformOrigin: 'bottom', ease: 'power2.out' }, 0.15);
-  if (photo) {
-    tl.from(photo, { scale: 1.08, y: 10, duration: 1.4, ease: 'power3.out' }, 0);
-    g.to(photo, { scale: 1.045, duration: 16, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.4 });
-  }
-  const copy = document.querySelector('.auth-copy');
-  if (copy) g.from(copy.children, { y: 12, opacity: 0, duration: 0.6, stagger: 0.07, clearProps: 'all' }, 0.05);
+  if (!scene) return;
+  // Bars and photo animate from CSS keyframes; no animation library to download.
+  scene.classList.add('motion-on');
 }
 heroMotion();
 heroVideo();
@@ -3688,6 +3674,9 @@ html[dir="rtl"] .hero-card h1{letter-spacing:0}
 #view-badges .card.pad{padding:12px 10px}
 #view-badges .card.pad .small.muted{font-size:11px;line-height:1.25}
 #view-badges .card.pad b{font-size:17px!important}}
+@keyframes filmZoom{from{transform:scale(1)}to{transform:scale(1.045)}}
+.film-photo{animation:filmZoom 18s ease-in-out 1.2s infinite alternate}
+@media(prefers-reduced-motion:reduce){.film-photo{animation:none}}
 </style>
 <script>
 (function(){
