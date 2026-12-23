@@ -80,6 +80,14 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--c
 .muted{color:var(--muted)}
 .small{font-size:13.5px}
 .tiny{font-size:12px}
+.steps-grid{display:grid;gap:10px;margin-top:14px}
+.step-card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
+.step-n{width:26px;height:26px;border-radius:9px;background:var(--gold);color:#1A1206;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+.step-ico{font-size:20px;line-height:1;flex:none;width:26px;text-align:center}
+.step-t{font-weight:700;color:var(--ink);font-size:14.5px;line-height:1.45}
+.pass-box{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px;border-radius:14px;background:var(--warn);border:1.5px solid var(--warn-line)}
+.pass-ico{font-size:20px;line-height:1}
+.pass-t{font-weight:800;color:var(--ink);font-size:15px;margin-top:2px}
 footer{margin-top:34px;color:var(--muted);font-size:12.5px;text-align:center}
 @media(max-width:520px){ .hero{padding-top:18px} .sheet{padding:16px;border-radius:16px} }
 </style>
@@ -140,8 +148,39 @@ const CONFIG = {
 let LANG = localStorage.getItem('lanesync.lang') || 'ar';
 let data = null;
 let index = null;
+let shortSteps = null;
 const state = { ack: localStorage.getItem('lanesync.courseAck') === '1', done: new Set(JSON.parse(localStorage.getItem('lanesync.courseDone') || '[]')), open: null };
 
+
+const ICON_SVG = {
+  door:  '<path d="M4 20V4h9v16"/><path d="M13 12h7"/><circle cx="16.5" cy="12" r="1"/>',
+  walk:  '<circle cx="12" cy="4" r="2"/><path d="M12 6v6l-3 3"/><path d="M12 12l3 3 1 5"/><path d="M9 9l-2 3"/>',
+  back:  '<path d="M9 6l-5 6 5 6"/><path d="M4 12h12a4 4 0 0 1 0 8h-2"/>',
+  right: '<path d="M15 6l5 6-5 6"/><path d="M20 12H8a4 4 0 0 1 0-8h2"/>',
+  water: '<path d="M12 3s6 6.5 6 10.5A6 6 0 0 1 6 13.5C6 9.5 12 3 12 3z"/>',
+  down:  '<path d="M12 4v14"/><path d="M6 12l6 6 6-6"/>',
+  bubble:'<circle cx="9" cy="14" r="4"/><circle cx="16" cy="8" r="2.5"/><circle cx="17" cy="15" r="1.6"/>',
+  repeat:'<path d="M4 10a6 6 0 0 1 6-6h6"/><path d="M20 14a6 6 0 0 1-6 6H8"/><path d="M14 2l3 2-3 2"/><path d="M10 18l-3 2 3 2"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  leg:   '<path d="M9 3v7a5 5 0 0 0 5 5h1a4 4 0 0 1 4 4v2"/><path d="M6 21h5"/>',
+  hand:  '<path d="M8 12V5a1.6 1.6 0 0 1 3.2 0v6"/><path d="M11.2 11V4a1.6 1.6 0 0 1 3.2 0v7"/><path d="M14.4 11V6a1.6 1.6 0 0 1 3.2 0v8a7 7 0 0 1-7 7H9a5 5 0 0 1-5-5v-3"/>',
+  ear:   '<path d="M7 9a5 5 0 1 1 10 0c0 3-3 3-3 6a3 3 0 0 1-3 3"/><path d="M10 9a2 2 0 1 1 4 0"/>',
+  wind:  '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+  kick:  '<path d="M4 16c4 0 6-3 6-7"/><path d="M10 9l4-3"/><path d="M14 18h6"/>',
+  wall:  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M9 4v8M15 12v8"/>',
+  swim:  '<circle cx="6" cy="8" r="2"/><path d="M4 16c2-3 4-4 6-4s4 1 6 1 3-1 4-3"/><path d="M8 12l4-4"/>',
+  no:    '<circle cx="12" cy="12" r="8"/><path d="M6 18L18 6"/>',
+  ruler: '<path d="M3 15l12-12 6 6-12 12z"/><path d="M8 10l2 2M11 7l2 2M5 13l2 2"/>',
+  fire:  '<path d="M12 3s5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3s1-3 1-8z"/>',
+  calm:  '<circle cx="12" cy="6" r="2"/><path d="M12 8v6"/><path d="M8 14l4 2 4-2"/><path d="M6 20h12"/>',
+  flag:  '<path d="M6 21V4"/><path d="M6 5h11l-2 4 2 4H6"/>'
+};
+const EMOJI_KEY = { '\u{1F6AA}':'door','\u{1F6B6}':'walk','\u21A9\uFE0F':'back','\u{1F4A7}':'water','\u{1F3C1}':'flag','\u{1FAC1}':'wind','\u{1F30A}':'water','\u2B07\uFE0F':'down','\u{1FAE7}':'bubble','\u{1F501}':'repeat','\u{1F9CD}':'calm','\u27A1\uFE0F':'right','\u{1F3F9}':'right','\u23F1\uFE0F':'clock','\u{1F9B5}':'leg','\u{1F590}\uFE0F':'hand','\u{1F442}':'ear','\u{1F32C}\uFE0F':'wind','\u{1F9B6}':'kick','\u{1F504}':'repeat','\u{1F9F1}':'wall','\u{1F3CA}':'swim','\u{1F6AB}':'no','\u270B}':'hand','\u{1F4CF}':'ruler','\u{1F525}':'fire','\u{1F9D8}':'calm' };
+function iconSvg(emoji) {
+  const key = EMOJI_KEY[emoji] || 'right';
+  const path = ICON_SVG[key] || ICON_SVG.right;
+  return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gold-d)">${path}</svg>`;
+}
 const pick = (o) => (o && (o[LANG] ?? o.en)) || '';
 const nf = (v) => LANG === 'ar' ? String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]) : String(v);
 const $ = (s) => document.querySelector(s);
@@ -163,7 +202,7 @@ const T = {
     h1: 'كورسات تعليم السباحة', sub: 'من أول مرة تنزل المية لحد ٢٥ متر متواصلة. ثلاث مستويات، والمستوى الأول مفتوح دلوقتي.',
     level: 'المستوى', weeks: 'الأسابيع', open: 'مفتوح', soon: 'قريبًا',
     lvl1: 'المستوى الأول — الدروس', week: 'الأسبوع', start: 'ابدأ الكورس', ackDone: 'تم التأكيد', confirm: 'أقر إن الشروط الأربعة متحققة في كل حصة.',
-    why: 'ليه الدرس ده', objective: 'الهدف', steps: 'الخطوات', mistakes: 'أخطاء شائعة', pass: 'شرط النجاح', finished: 'خلصت الدرس', done: 'تم',
+    why: 'ليه الدرس ده', objective: 'الهدف', showMistakes: 'شوف الأخطاء الشائعة', hideMistakes: 'اقفل الأخطاء', steps: 'الخطوات', mistakes: 'أخطاء شائعة', pass: 'شرط النجاح', finished: 'خلصت الدرس', done: 'تم',
     videoNone: 'مكان الفيديو — هيتم تصويره', videoNote: 'الفيديو بيتفتح من السيرفر برابط مؤقت، مش ملف عام.',
     free: 'مجاني', paid: 'يتطلب التسجيل', soonNote: 'المستوى ده هيفتح بعد ما يخلص المستوى اللي قبله ويعتمده مدرب.',
     minutes: 'دقيقة', foot: 'الكورس للكبار ١٨+ فقط، والتدريب في حوض فيه منقذ.', close: 'اقفل',
@@ -173,7 +212,7 @@ const T = {
     h1: 'Swimming courses', sub: 'From your first time in the water to 25 m continuous. Three levels, level one is open now.',
     level: 'Level', weeks: 'Weeks', open: 'Open', soon: 'Coming soon',
     lvl1: 'Level one — the lessons', week: 'Week', start: 'Start the course', ackDone: 'Confirmed', confirm: 'I confirm all four conditions are true in every session.',
-    why: 'Why this lesson', objective: 'Objective', steps: 'What you do', mistakes: 'Common mistakes', pass: 'Pass condition', finished: 'Lesson done', done: 'Done',
+    why: 'Why this lesson', objective: 'Objective', showMistakes: 'Common mistakes', hideMistakes: 'Hide mistakes', steps: 'What you do', mistakes: 'Common mistakes', pass: 'Pass condition', finished: 'Lesson done', done: 'Done',
     videoNone: 'Video slot — to be filmed', videoNote: 'The video opens from the server with a short-lived link, never as a public file.',
     free: 'Free', paid: 'Needs enrolment', soonNote: 'This level opens after the one before it, approved by a coach.',
     minutes: 'min', foot: 'Adult beginners only (18+), training in a pool with a lifeguard.', close: 'Close',
@@ -245,6 +284,7 @@ async function openLesson(id) {
   state.open = id;
   const lid = l.id || l.lesson;
   const url = videoUrl(l);
+  const cards = (shortSteps && shortSteps[lid]) ? shortSteps[lid] : (l.steps || []).map((x, i) => ({ icon: '•', ar: pick(x.text || x), en: pick(x.text || x) }));
   $('#sheet').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
       <div>
@@ -253,23 +293,42 @@ async function openLesson(id) {
       </div>
       <button class="icon-btn" id="closeSheet" aria-label="${t('close')}">✕</button>
     </div>
-    <div class="video-slot">
+    <div class="video-slot" style="margin-top:12px">
       ${url ? `<video src="${url}" controls playsinline style="width:100%;border-radius:12px"></video>`
              : `<b>${t('videoNone')}</b><span class="small">${t('videoNote')}</span>`}
     </div>
-    ${l.objective ? `<div class="block"><h4>${t('objective')}</h4><p style="margin:0">${pick(l.objective.text || l.objective)}</p></div>` : ''}
-    <div class="block"><h4>${t('why')}</h4><p style="margin:0">${pick(l.why.text || l.why)}</p></div>
-    <div class="block"><h4>${t('steps')}</h4><ul>${(l.steps || []).map(x => `<li>${pick(x.text || x)}</li>`).join('')}</ul></div>
-    <div class="block err"><h4>${t('mistakes')}</h4><ul>${(l.mistakes || []).map(x => `<li>${pick(x.text || x)}</li>`).join('')}</ul></div>
-    <div class="block pass"><h4>${t('pass')}</h4><p style="margin:0">${pick(l.pass.text || l.pass)}</p></div>
-
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+    <div class="steps-grid">
+      ${cards.map((c, i) => `<div class="step-card">
+        <span class="step-n">${nf(i + 1)}</span>
+        <span class="step-ico">${iconSvg(c.icon)}</span>
+        <span class="step-t">${pick(c)}</span>
+      </div>`).join('')}
+    </div>
+    <div style="margin-top:14px">
+      <button class="btn ghost sm" id="mistakesBtn" aria-expanded="false">${t('showMistakes')}</button>
+      <div id="mistakesBox" hidden style="margin-top:10px">
+        <div class="block err"><h4>${t('mistakes')}</h4><ul>${(l.mistakes || []).map(x => `<li>${pick(x.text || x)}</li>`).join('')}</ul></div>
+      </div>
+    </div>
+    <div class="pass-box">
+      <span class="pass-ico">${iconSvg('\u{1F3C1}')}</span>
+      <div><div class="tiny muted">${t('pass')}</div><div class="pass-t">${pick(l.pass.text || l.pass)}</div></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
       <button class="btn" id="markDone">${state.done.has(lid) ? t('done') : t('finished')}</button>
       <button class="btn ghost" id="closeSheet2">${t('close')}</button>
     </div>`;
   $('#modal').classList.add('on');
   const close = () => { $('#modal').classList.remove('on'); state.open = null; };
   $('#closeSheet').onclick = close; $('#closeSheet2').onclick = close;
+  const mb = $('#mistakesBtn');
+  if (mb) mb.onclick = () => {
+    const box = $('#mistakesBox');
+    const open = box.hidden;
+    box.hidden = !open;
+    mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mb.textContent = open ? t('hideMistakes') : t('showMistakes');
+  };
   $('#markDone').onclick = () => {
     state.done.add(lid);
     localStorage.setItem('lanesync.courseDone', JSON.stringify([...state.done]));
@@ -297,6 +356,7 @@ $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#
 applyDark(localStorage.getItem('lanesync.dark') === '1');
 data = await fetch(DATA_URL, { cache: 'no-cache' }).then(r => r.json());
 index = await fetch(INDEX_URL, { cache: 'no-cache' }).then(r => r.json()).catch(() => null);
+shortSteps = await fetch('plans/courses/steps-short.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null);
 renderAll();
 </script>
 </body>

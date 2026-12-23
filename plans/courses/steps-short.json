@@ -1,0 +1,245 @@
+{
+  "safety-entry": [
+    {
+      "icon": "🚪",
+      "ar": "ادخل من السلم أو الحافة",
+      "en": "Enter by the ladder or the side, not a jump"
+    },
+    {
+      "icon": "🚶",
+      "ar": "امشي ٥ أمتار لقدام",
+      "en": "Walk 5 metres forward at chest depth"
+    },
+    {
+      "icon": "↩️",
+      "ar": "ارجع ٥ أمتار لورا وللجنب",
+      "en": "Go back 5 metres, then 5 metres sideways"
+    },
+    {
+      "icon": "💧",
+      "ar": "اغرف المية على وشك",
+      "en": "Scoop water over your face and get used to it"
+    },
+    {
+      "icon": "🏁",
+      "ar": "اخرج وقول قاعدتين من القواعد",
+      "en": "Exit safely and say two pool rules"
+    }
+  ],
+  "breathe-out": [
+    {
+      "icon": "🫁",
+      "ar": "خد نفس من البق، مش من الصدر",
+      "en": "Breathe in from the belly, not the chest"
+    },
+    {
+      "icon": "🌊",
+      "ar": "اغرف المية على وشك",
+      "en": "Scoop water over your face and get used to it"
+    },
+    {
+      "icon": "⬇️",
+      "ar": "اعمل ٥ طلوع ونزول",
+      "en": "Do five bobs in chest-deep water"
+    },
+    {
+      "icon": "🫧",
+      "ar": "اخرج فقاعات ٣ ثوانٍ",
+      "en": "Nose and mouth under, blow bubbles for 3 seconds"
+    },
+    {
+      "icon": "🔁",
+      "ar": "كررها ٣ مرات بإيقاع منتظم",
+      "en": "Repeat at least three times, rhythmically"
+    }
+  ],
+  "front-float": [
+    {
+      "icon": "🧍",
+      "ar": "امسك الحافة ووشك في المية",
+      "en": "Hold the edge with your face in the water"
+    },
+    {
+      "icon": "➡️",
+      "ar": "ازحلق على وشك طولين جسم",
+      "en": "Push off and glide on the front two body lengths"
+    },
+    {
+      "icon": "🏹",
+      "ar": "سيب الحافة وجسمك ممدد",
+      "en": "Let go and keep the body long like an arrow"
+    },
+    {
+      "icon": "⏱️",
+      "ar": "عد ١٠ ثوانٍ ووشك في المية",
+      "en": "Count 10 seconds with your face in"
+    },
+    {
+      "icon": "🦵",
+      "ar": "نزّل رجلك واقف بأمان",
+      "en": "Bring your legs under you and stand up safely"
+    }
+  ],
+  "back-float": [
+    {
+      "icon": "🖐️",
+      "ar": "امسك الحافة وانت واقف",
+      "en": "Hold the edge standing"
+    },
+    {
+      "icon": "↩️",
+      "ar": "ازحلق على ضهرك طولين جسم",
+      "en": "Glide on your back two body lengths"
+    },
+    {
+      "icon": "👂",
+      "ar": "نزّل ودانك وسيب راسك",
+      "en": "Let your ears go under and rest your head"
+    },
+    {
+      "icon": "⏱️",
+      "ar": "طفو ١٥ ثانية وتنفس عادي",
+      "en": "Float 15 seconds, breathing normally"
+    },
+    {
+      "icon": "🦵",
+      "ar": "نزّل رجلك تحتك واقف",
+      "en": "Bring your legs under you and stand"
+    }
+  ],
+  "glide": [
+    {
+      "icon": "🧍",
+      "ar": "قف على الحافة وإيديك سهم",
+      "en": "Stand at the wall, arms in an arrow overhead"
+    },
+    {
+      "icon": "🌬️",
+      "ar": "خد نفس ونزّل وشك في المية",
+      "en": "Breathe in and put your face down"
+    },
+    {
+      "icon": "🦶",
+      "ar": "ادفع بالرجلين في اتجاه المية",
+      "en": "Push with both legs along the water"
+    },
+    {
+      "icon": "➡️",
+      "ar": "سيب الجسم ينزلق طولين جسم",
+      "en": "Let it glide with no kick, two body lengths"
+    },
+    {
+      "icon": "🔄",
+      "ar": "كررها على ضهرك كمان",
+      "en": "Repeat it on your back too"
+    }
+  ],
+  "kick": [
+    {
+      "icon": "🧱",
+      "ar": "ارفس على الحافة ٣٠ ثانية",
+      "en": "Kick at the wall with your face in for 30 seconds"
+    },
+    {
+      "icon": "🏊",
+      "ar": "ارفس بالبورد ٥ أمتار على وشك",
+      "en": "Kick with the board 5 metres on your front"
+    },
+    {
+      "icon": "🔄",
+      "ar": "ارفس بالبورد ٥ أمتار على ضهرك",
+      "en": "Kick with the board 5 metres on your back"
+    },
+    {
+      "icon": "🦵",
+      "ar": "الحركة من الفخد",
+      "en": "Kick from the hip with the leg long"
+    },
+    {
+      "icon": "🚫",
+      "ar": "جرّب ٥ أمتار من غير بورد",
+      "en": "Then try 5 metres without the board"
+    }
+  ],
+  "side-breathing": [
+    {
+      "icon": "🫧",
+      "ar": "اعمل ٥ حركات طلوع ونزول كتحضير",
+      "en": "Five bobs as preparation"
+    },
+    {
+      "icon": "🏊",
+      "ar": "ارفس ولف جسمك على الجنب",
+      "en": "Kick with the board and roll your body to the side"
+    },
+    {
+      "icon": "🌬️",
+      "ar": "طلّع بقك وخد نفس واحد",
+      "en": "Take your mouth clear and take one breath"
+    },
+    {
+      "icon": "⬇️",
+      "ar": "ارجع وشك واخرج النفس",
+      "en": "Put your face back in and breathe out"
+    },
+    {
+      "icon": "🔁",
+      "ar": "نفس كل ٣ رفسات، ٥ مرات",
+      "en": "One breath every three kicks, five times each side"
+    }
+  ],
+  "arm-action": [
+    {
+      "icon": "🏊",
+      "ar": "ارفس وإيدك ممدودة قدامك",
+      "en": "Kick with one arm long in front"
+    },
+    {
+      "icon": "✋",
+      "ar": "ادخل الإيد واسحب تحت جسمك",
+      "en": "Enter the hand in front of the shoulder, pull under the body"
+    },
+    {
+      "icon": "🔄",
+      "ar": "بدّل الذراعين كل حركة",
+      "en": "Alternate the arms every stroke"
+    },
+    {
+      "icon": "🌬️",
+      "ar": "خد نفس كل ٣ حركات",
+      "en": "Breathe every three strokes"
+    },
+    {
+      "icon": "➡️",
+      "ar": "كمل ١٠ أمتار بدون وقوف",
+      "en": "Keep going 10 metres without standing"
+    }
+  ],
+  "first-25": [
+    {
+      "icon": "🔥",
+      "ar": "سخّن ٥ دقايق",
+      "en": "Warm up five minutes of glide and kick"
+    },
+    {
+      "icon": "📏",
+      "ar": "جرب ١٠ أمتار الأول",
+      "en": "Try 10 metres first"
+    },
+    {
+      "icon": "🌬️",
+      "ar": "في الـ٢٥ نفس كل ٣ حركات",
+      "en": "On the 25, breathe every three strokes"
+    },
+    {
+      "icon": "🧘",
+      "ar": "لو اتلخبطت ارجع لوضعك الطويل",
+      "en": "If it goes messy, go back to a long body"
+    },
+    {
+      "icon": "🏁",
+      "ar": "كمل ٢٥ متر بدون توقف",
+      "en": "Finish 25 metres with no stops"
+    }
+  ]
+}
