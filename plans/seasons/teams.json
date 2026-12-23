@@ -1,913 +1,1394 @@
 {
- "version": 2,
- "updated": "2026-12-23",
- "source_note": {
-  "en": "The 13-14 squad's week-by-week metres and minutes are the live race-prep plan's own numbers (12 weeks, 3 units a week, 63,225 m). The younger squads start from the same shape scaled to their age band: a proposal, not a published prescription.",
-  "ar": "أمتار ودقائق فريق ١٣-١٤ هي أرقام خطة تحضير البطولات المنشورة نفسها (١٢ أسبوعًا، ٣ وحدات أسبوعيًا، ٦٣٬٢٢٥ مترًا). الفرق الأصغر تبدأ من نفس الشكل محسوبًا على مرحلتها العمرية: اقتراح، وليس وصفة منشورة."
- },
- "intensity": [
-  {
-   "code": "E",
-   "name": {
-    "en": "Easy · REC",
-    "ar": "سهل · REC"
-   }
+  "version": 2,
+  "updated": "2026-12-23",
+  "source_note": {
+    "en": "The 13-14 squad's week-by-week metres and minutes are the live race-prep plan's own numbers (12 weeks, 3 units a week, 63,225 m). The younger squads start from the same shape scaled to their age band: a proposal, not a published prescription.",
+    "ar": "أمتار ودقائق فريق ١٣-١٤ هي أرقام خطة تحضير البطولات المنشورة نفسها (١٢ أسبوعًا، ٣ وحدات أسبوعيًا، ٦٣٬٢٢٥ مترًا). الفرق الأصغر تبدأ من نفس الشكل محسوبًا على مرحلتها العمرية: اقتراح، وليس وصفة منشورة."
   },
-  {
-   "code": "S",
-   "name": {
-    "en": "Steady · EN1",
-    "ar": "ثابت · EN1"
-   }
+  "intensity": [
+    {
+      "code": "E",
+      "name": {
+        "en": "Easy · REC",
+        "ar": "سهل · REC"
+      }
+    },
+    {
+      "code": "S",
+      "name": {
+        "en": "Steady · EN1",
+        "ar": "ثابت · EN1"
+      }
+    },
+    {
+      "code": "T",
+      "name": {
+        "en": "Threshold · EN2-EN3",
+        "ar": "حد فاصل · EN2-EN3"
+      }
+    },
+    {
+      "code": "R",
+      "name": {
+        "en": "Race pace · SP1-SP2",
+        "ar": "سرعة السباق · SP1-SP2"
+      }
+    },
+    {
+      "code": "SP",
+      "name": {
+        "en": "Sprint · SP3",
+        "ar": "سبرنت · SP3"
+      }
+    }
+  ],
+  "phases": [
+    {
+      "code": "general",
+      "title": {
+        "en": "General preparation",
+        "ar": "الإعداد العام"
+      },
+      "focus": {
+        "en": "Aerobic base, stroke mechanics, and the first clean turns. Volume climbs and the last week drops back for the first re-test.",
+        "ar": "قاعدة هوائية وميكانيكا الضربة وأول لفات نظيفة. الحجم يزيد، والأسبوع الأخير يخف لإعادة القياس الأولى."
+      },
+      "gate": {
+        "en": "400 m and 200 m time trial, and a CSS number written down.",
+        "ar": "اختبار ٤٠٠ و٢٠٠ متر، ورقم سرعة حرجة مكتوب."
+      },
+      "weeks_share": 0.33,
+      "factor": 0.94,
+      "re_test": true,
+      "strategy": "1",
+      "length_note": {
+        "en": "Strategy 1: volume up, speed held. This phase and the next cover about 70% of the season (12 x 0.7 = 8 weeks).",
+        "ar": "الاستراتيجية ١: الحجم يزيد والسرعة ثابتة. هذه المرحلة والتي تليها نحو ٧٠٪ من الموسم (١٢ × ٠٫٧ = ٨ أسابيع)."
+      },
+      "short": {
+        "en": "General",
+        "ar": "إعداد عام"
+      },
+      "mix": "age_table"
+    },
+    {
+      "code": "specific",
+      "title": {
+        "en": "Specific preparation",
+        "ar": "الإعداد الخاص"
+      },
+      "focus": {
+        "en": "VO2 and race pace, broken swims, turns and starts under fatigue. The heaviest weeks of the season.",
+        "ar": "VO2 وسرعة السباق، سباحات مقطعة، لفات وبدايات مع التعب. أثقل أسابيع الموسم."
+      },
+      "gate": {
+        "en": "Re-test in the last week, and hold race pace for 100 m.",
+        "ar": "إعادة قياس في الأسبوع الأخير، والثبات على سرعة السباق ١٠٠ متر."
+      },
+      "weeks_share": 0.33,
+      "factor": 1.0,
+      "re_test": true,
+      "strategy": "1→2",
+      "length_note": {
+        "en": "Still strategy 1, at the highest volume of the season.",
+        "ar": "ما زالت الاستراتيجية ١، وأعلى حجم في الموسم."
+      },
+      "short": {
+        "en": "Specific",
+        "ar": "إعداد خاص"
+      },
+      "mix": "age_table"
+    },
+    {
+      "code": "competition",
+      "title": {
+        "en": "Competition",
+        "ar": "المنافسات"
+      },
+      "focus": {
+        "en": "Race-specific 50s and 100s, race simulation, and speed kept sharp on less volume.",
+        "ar": "خمسونات ومئات خاصة بالسباق، محاكاة سباق، وسرعة تبقى حادة على حجم أقل."
+      },
+      "gate": {
+        "en": "Two time trials at or near your best.",
+        "ar": "اختباران بالزمن عند أفضل رقم لك أو قريبًا منه."
+      },
+      "weeks_share": 0.25,
+      "factor": 0.95,
+      "re_test": false,
+      "strategy": "2",
+      "length_note": {
+        "en": "Strategy 2: volume flat or down, speed up. The last 30% (12 - 8 = 4 weeks) covers this phase and the taper.",
+        "ar": "الاستراتيجية ٢: الحجم ثابت أو ينزل والسرعة تزيد. آخر ٣٠٪ (١٢ − ٨ = ٤ أسابيع) تغطي هذه المرحلة والتخفيف."
+      },
+      "short": {
+        "en": "Competition",
+        "ar": "منافسات"
+      },
+      "mix": "age_table"
+    },
+    {
+      "code": "transition",
+      "title": {
+        "en": "Transition and taper",
+        "ar": "الانتقال والتخفيف"
+      },
+      "focus": {
+        "en": "Volume comes down, intensity stays short and sharp, then a real rest before the next block.",
+        "ar": "الحجم ينزل، والشدّة تبقى قصيرة وحادة، ثم راحة حقيقية قبل البلوك التالي."
+      },
+      "gate": {
+        "en": "Final time trial, then a week off the plan.",
+        "ar": "اختبار أخير بالزمن، ثم أسبوع خارج الخطة."
+      },
+      "weeks_share": 0.09,
+      "factor": 0.62,
+      "re_test": true,
+      "strategy": "—",
+      "length_note": {
+        "en": "Active rest and taper into the meet.",
+        "ar": "راحة نشطة وتخفيف حتى البطولة."
+      },
+      "short": {
+        "en": "Taper",
+        "ar": "انتقال"
+      },
+      "mix": "age_table"
+    }
+  ],
+  "age_stages": [
+    {
+      "id": "u10",
+      "label": {
+        "en": "8-10 years",
+        "ar": "٨-١٠ سنوات"
+      },
+      "age": 10,
+      "limits": {
+        "developmental": {
+          "max_week_m": 3200,
+          "units_week": [
+            2,
+            3
+          ],
+          "minutes": [
+            40,
+            50
+          ],
+          "source": "coach"
+        },
+        "competitive": {
+          "max_week_m": 14000,
+          "units_week": [
+            2,
+            6
+          ],
+          "minutes": [
+            60,
+            90
+          ]
+        }
+      },
+      "zone_target": {
+        "E": 56.5,
+        "S": 36.1,
+        "T": 5.0,
+        "R": 1.5,
+        "SP": 0.9
+      },
+      "adm": {
+        "level": "2-3",
+        "set": {
+          "en": "a 300 yd set of freestyle and backstroke on base intervals (level 3 exit)",
+          "ar": "مجموعة ٣٠٠ ياردة زحف وظهر على فواصل ثابتة (خروج المستوى ٣)"
+        },
+        "dry": {
+          "en": "movement games, no fixed load",
+          "ar": "ألعاب حركية، بدون حمل ثابت"
+        }
+      },
+      "water_hours": {
+        "min": 4,
+        "max": 7,
+        "ages": {
+          "en": "ASA: males 9-12 / females 8-11",
+          "ar": "ASA: ذكور ٩-١٢ / إناث ٨-١١"
+        }
+      }
+    },
+    {
+      "id": "u12",
+      "label": {
+        "en": "11-12 years",
+        "ar": "١١-١٢ سنة"
+      },
+      "age": 12,
+      "limits": {
+        "developmental": {
+          "max_week_m": 4800,
+          "units_week": [
+            3,
+            4
+          ],
+          "minutes": [
+            45,
+            60
+          ],
+          "source": "coach"
+        },
+        "competitive": {
+          "max_week_m": 24000,
+          "units_week": [
+            4,
+            8
+          ],
+          "minutes": [
+            60,
+            120
+          ]
+        }
+      },
+      "zone_target": {
+        "E": 54.3,
+        "S": 34.7,
+        "T": 7.3,
+        "R": 2.7,
+        "SP": 1.0
+      },
+      "adm": {
+        "level": "4",
+        "set": {
+          "en": "a 600 yd / 12-15 minute set of the four strokes (level 4 exit)",
+          "ar": "مجموعة ٦٠٠ ياردة / ١٢-١٥ دقيقة بالأربع سباحات (خروج المستوى ٤)"
+        },
+        "dry": {
+          "en": "about three times a week",
+          "ar": "نحو ٣ مرات أسبوعيًا"
+        }
+      },
+      "water_hours": {
+        "min": 4,
+        "max": 12,
+        "ages": {
+          "en": "ASA: males 9-12 up to 12-15",
+          "ar": "ASA: من ذكور ٩-١٢ إلى ١٢-١٥"
+        }
+      }
+    },
+    {
+      "id": "u14",
+      "label": {
+        "en": "13-14 years",
+        "ar": "١٣-١٤ سنة"
+      },
+      "age": 14,
+      "limits": {
+        "developmental": {
+          "max_week_m": 6500,
+          "units_week": [
+            3,
+            4
+          ],
+          "minutes": [
+            55,
+            75
+          ],
+          "source": "coach"
+        },
+        "competitive": {
+          "max_week_m": 49500,
+          "units_week": [
+            6,
+            12
+          ],
+          "minutes": [
+            90,
+            150
+          ]
+        }
+      },
+      "zone_target": {
+        "E": 48.1,
+        "S": 30.7,
+        "T": 15.3,
+        "R": 4.6,
+        "SP": 1.4
+      },
+      "adm": {
+        "level": "5",
+        "set": {
+          "en": "a T30 threshold set, 12 x 100 on 2:30 at 200 pace (level 5 exit)",
+          "ar": "مجموعة عتبة T30، و١٢ × ١٠٠ على ٢:٣٠ بسرعة ٢٠٠ (خروج المستوى ٥)"
+        },
+        "dry": {
+          "en": "three to five times a week",
+          "ar": "٣-٥ مرات أسبوعيًا"
+        }
+      },
+      "water_hours": {
+        "min": 12,
+        "max": 24,
+        "ages": {
+          "en": "ASA: males 12-15 / females 11-14",
+          "ar": "ASA: ذكور ١٢-١٥ / إناث ١١-١٤"
+        }
+      }
+    },
+    {
+      "id": "u17",
+      "label": {
+        "en": "15-17 years",
+        "ar": "١٥-١٧ سنة"
+      },
+      "age": 16,
+      "limits": {
+        "developmental": {
+          "max_week_m": 9000,
+          "units_week": [
+            4,
+            6
+          ],
+          "minutes": [
+            70,
+            90
+          ],
+          "source": "coach"
+        },
+        "competitive": {
+          "max_week_m": 49500,
+          "units_week": [
+            6,
+            12
+          ],
+          "minutes": [
+            90,
+            150
+          ]
+        }
+      },
+      "zone_target": {
+        "E": 44.3,
+        "S": 28.4,
+        "T": 20.3,
+        "R": 5.4,
+        "SP": 1.6
+      },
+      "adm": {
+        "level": "6",
+        "set": {
+          "en": "T30, 12 x 100 on 2:30, and 12 x 25 on 3:00 max velocity (level 6 exit)",
+          "ar": "T30، و١٢ × ١٠٠ على ٢:٣٠، و١٢ × ٢٥ على ٣:٠٠ بأقصى سرعة (خروج المستوى ٦)"
+        },
+        "dry": {
+          "en": "four to five times a week, 40-60 minutes",
+          "ar": "٤-٥ مرات أسبوعيًا، ٤٠-٦٠ دقيقة"
+        }
+      },
+      "water_hours": {
+        "min": 14,
+        "max": 24,
+        "ages": {
+          "en": "ASA: males 15-18 / females 14-16",
+          "ar": "ASA: ذكور ١٥-١٨ / إناث ١٤-١٦"
+        }
+      }
+    }
+  ],
+  "teams": [
+    {
+      "id": "squad-13-14",
+      "name": {
+        "en": "Age group squad 13-14",
+        "ar": "فريق الناشئين ١٣-١٤"
+      },
+      "age_stage": "u14",
+      "pool": {
+        "en": "25 m, 6 lanes",
+        "ar": "٢٥ مترًا، ٦ حارات"
+      },
+      "coach": {
+        "en": "Captain Bilal",
+        "ar": "كابتن بلال"
+      },
+      "season": {
+        "name": {
+          "en": "Season 2026-27 · first block",
+          "ar": "موسم ٢٠٢٦-٢٠٢٧ · البلوك الأول"
+        },
+        "start": "2026-09-06",
+        "weeks": 12,
+        "from_plan": "race-prep-12w",
+        "units": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "minutes": [
+          68,
+          67,
+          67,
+          58,
+          70,
+          70,
+          70,
+          67,
+          68,
+          67,
+          62,
+          55
+        ],
+        "metres": [
+          5850,
+          5650,
+          5410,
+          4495,
+          5300,
+          6200,
+          6175,
+          4595,
+          5400,
+          5400,
+          5100,
+          3650
+        ],
+        "meet": {
+          "name": {
+            "en": "National age group championships",
+            "ar": "بطولة الجمهورية للناشئين"
+          },
+          "date": "2026-11-29"
+        },
+        "track": "developmental",
+        "tracks": [
+          "developmental",
+          "competitive"
+        ]
+      },
+      "tests": [
+        {
+          "week": 4,
+          "set": "T30",
+          "src": "adm",
+          "what": {
+            "en": "A 30-minute swim for distance. The aerobic number the rest of the block is dosed from, and the CSS re-test from the 400 and 200.",
+            "ar": "سباحة ٣٠ دقيقة لأقصى مسافة. الرقم الهوائي الذي يُحسب عليه باقي البلوك، مع إعادة حساب السرعة الحرجة من ٤٠٠ و٢٠٠ متر."
+          }
+        },
+        {
+          "week": 8,
+          "set": "12 × 100 @ 2:30",
+          "src": "adm",
+          "what": {
+            "en": "Lactate tolerance: hold your current 200 pace (second 100 split) through the set. The paces for the next block come from it.",
+            "ar": "تحمّل اللاكتات: الثبات على سرعة الـ٢٠٠ الحالية (تقسيم المئة الثانية) خلال المجموعة. منها تُحسب سرعات البلوك التالي."
+          }
+        },
+        {
+          "week": 12,
+          "set": "12 × 25 @ 3:00 + 400/200",
+          "src": "adm",
+          "what": {
+            "en": "Sprint capacity at maximum velocity, then the 400 and 200 time trials that set the pace zones for the next season.",
+            "ar": "سعة السرعة القصوى، ثم اختبارا ٤٠٠ و٢٠٠ اللذان يحدّدان مناطق السرعة للموسم التالي."
+          }
+        }
+      ],
+      "swimmers": [
+        {
+          "name": "Swimmer 1",
+          "css": 112,
+          "attended": 34,
+          "planned": 36,
+          "metres": 60200,
+          "last_test": "1:50"
+        },
+        {
+          "name": "Swimmer 2",
+          "css": 118,
+          "attended": 31,
+          "planned": 36,
+          "metres": 55800,
+          "last_test": "1:56"
+        },
+        {
+          "name": "Swimmer 3",
+          "css": 125,
+          "attended": 27,
+          "planned": 36,
+          "metres": 47600,
+          "last_test": "2:03"
+        },
+        {
+          "name": "Swimmer 4",
+          "css": 131,
+          "attended": 22,
+          "planned": 36,
+          "metres": 39100,
+          "last_test": "2:09"
+        }
+      ]
+    },
+    {
+      "id": "squad-11-12",
+      "name": {
+        "en": "Age group squad 11-12",
+        "ar": "فريق الناشئين ١١-١٢"
+      },
+      "age_stage": "u12",
+      "pool": {
+        "en": "25 m, 4 lanes",
+        "ar": "٢٥ مترًا، ٤ حارات"
+      },
+      "coach": {
+        "en": "Captain Manar",
+        "ar": "كابتن منار"
+      },
+      "season": {
+        "name": {
+          "en": "Season 2026-27 · first block",
+          "ar": "موسم ٢٠٢٦-٢٠٢٧ · البلوك الأول"
+        },
+        "start": "2026-09-06",
+        "weeks": 12,
+        "units_week": 3,
+        "minutes_unit": 50,
+        "metres_unit": 1150,
+        "meet": {
+          "name": {
+            "en": "National age group championships",
+            "ar": "بطولة الجمهورية للناشئين"
+          },
+          "date": "2026-11-29"
+        },
+        "track": "developmental",
+        "tracks": [
+          "developmental",
+          "competitive"
+        ]
+      },
+      "tests": [
+        {
+          "week": 4,
+          "set": "T30",
+          "src": "adm",
+          "what": {
+            "en": "A 30-minute swim for distance. The aerobic number the rest of the block is dosed from, and the CSS re-test from the 400 and 200.",
+            "ar": "سباحة ٣٠ دقيقة لأقصى مسافة. الرقم الهوائي الذي يُحسب عليه باقي البلوك، مع إعادة حساب السرعة الحرجة من ٤٠٠ و٢٠٠ متر."
+          }
+        },
+        {
+          "week": 8,
+          "set": "12 × 100 @ 2:30",
+          "src": "adm",
+          "what": {
+            "en": "Lactate tolerance: hold your current 200 pace (second 100 split) through the set. The paces for the next block come from it.",
+            "ar": "تحمّل اللاكتات: الثبات على سرعة الـ٢٠٠ الحالية (تقسيم المئة الثانية) خلال المجموعة. منها تُحسب سرعات البلوك التالي."
+          }
+        },
+        {
+          "week": 12,
+          "set": "12 × 25 @ 3:00 + 400/200",
+          "src": "adm",
+          "what": {
+            "en": "Sprint capacity at maximum velocity, then the 400 and 200 time trials that set the pace zones for the next season.",
+            "ar": "سعة السرعة القصوى، ثم اختبارا ٤٠٠ و٢٠٠ اللذان يحدّدان مناطق السرعة للموسم التالي."
+          }
+        }
+      ],
+      "swimmers": []
+    },
+    {
+      "id": "squad-8-10",
+      "name": {
+        "en": "Age group squad 8-10",
+        "ar": "فريق البراعم ٨-١٠"
+      },
+      "age_stage": "u10",
+      "pool": {
+        "en": "25 m, shallow end",
+        "ar": "٢٥ مترًا، الجزء الضحل"
+      },
+      "coach": {
+        "en": "Captain Momen",
+        "ar": "كابتن مؤمن"
+      },
+      "season": {
+        "name": {
+          "en": "Season 2026-27 · first block",
+          "ar": "موسم ٢٠٢٦-٢٠٢٧ · البلوك الأول"
+        },
+        "start": "2026-09-06",
+        "weeks": 12,
+        "units_week": 2,
+        "minutes_unit": 45,
+        "metres_unit": 1050,
+        "meet": {
+          "name": {
+            "en": "National age group championships",
+            "ar": "بطولة الجمهورية للناشئين"
+          },
+          "date": "2026-11-29"
+        },
+        "track": "developmental",
+        "tracks": [
+          "developmental",
+          "competitive"
+        ]
+      },
+      "tests": [
+        {
+          "week": 4,
+          "set": "T30",
+          "src": "adm",
+          "what": {
+            "en": "A 30-minute swim for distance. The aerobic number the rest of the block is dosed from, and the CSS re-test from the 400 and 200.",
+            "ar": "سباحة ٣٠ دقيقة لأقصى مسافة. الرقم الهوائي الذي يُحسب عليه باقي البلوك، مع إعادة حساب السرعة الحرجة من ٤٠٠ و٢٠٠ متر."
+          }
+        },
+        {
+          "week": 8,
+          "set": "12 × 100 @ 2:30",
+          "src": "adm",
+          "what": {
+            "en": "Lactate tolerance: hold your current 200 pace (second 100 split) through the set. The paces for the next block come from it.",
+            "ar": "تحمّل اللاكتات: الثبات على سرعة الـ٢٠٠ الحالية (تقسيم المئة الثانية) خلال المجموعة. منها تُحسب سرعات البلوك التالي."
+          }
+        },
+        {
+          "week": 12,
+          "set": "12 × 25 @ 3:00 + 400/200",
+          "src": "adm",
+          "what": {
+            "en": "Sprint capacity at maximum velocity, then the 400 and 200 time trials that set the pace zones for the next season.",
+            "ar": "سعة السرعة القصوى، ثم اختبارا ٤٠٠ و٢٠٠ اللذان يحدّدان مناطق السرعة للموسم التالي."
+          }
+        }
+      ],
+      "swimmers": []
+    }
+  ],
+  "zone_note": {
+    "en": "The age table gives four groups (EN1-REC, EN2-3, SP2-1, SP3); EN1-REC is split here into easy (61%) and steady (39%). The published season in the same source keeps these percentages nearly constant across the whole season (about 20% REC, 47% EN1, 14% EN2, 10% EN3, 3.5% SP1, 2.4% SP2, 2% SP3, week 1 through week 18): what changes phase to phase is the metres, not the mix. So every phase carries the same percentages for the age, and the volume moves.",
+    "ar": "جدول الأعمار يعطي أربع مجموعات (EN1-REC، EN2-3، SP2-1، SP3)، وهنا تُقسم EN1-REC إلى سهل ٦١٪ وثابت ٣٩٪. الموسم المنشور في نفس المصدر يحافظ على هذه النِسَب تقريبًا طول الموسم (نحو ٢٠٪ REC و٤٧٪ EN1 و١٤٪ EN2 و١٠٪ EN3 و٣٫٥٪ SP1 و٢٫٤٪ SP2 و٢٪ SP3 من الأسبوع ١ إلى ١٨): اللي يتغيّر من مرحلة لمرحلة هو الأمتار، مش التوزيع. فكل مرحلة تحمل نِسَب عمرها نفسها، والحجم هو اللي يتحرّك."
   },
-  {
-   "code": "T",
-   "name": {
-    "en": "Threshold · EN2-EN3",
-    "ar": "حد فاصل · EN2-EN3"
-   }
+  "sources": [
+    {
+      "title": "USA Swimming ADM — exit competencies by level (Levels 1-6)",
+      "url": "https://www.gomotionapp.com/bsepap/UserFiles/File/american-development-model-for-swimming.pdf",
+      "used": {
+        "en": "The test sets and their frequency (T30 and threshold sets two to three times a season, 12 x 100 on 2:30 at 200 pace, 12 x 25 on 3:00 max velocity), the largest set a level can hold, and dry-land frequency per level. The age-stage limits card is built from these.",
+        "ar": "مجموعات القياس وتكرارها (T30 ومجموعة العتبة مرتين إلى ثلاث في الموسم، و١٢ × ١٠٠ على ٢:٣٠ بسرعة ٢٠٠، و١٢ × ٢٥ على ٣:٠٠ بأقصى سرعة)، وأكبر مجموعة يقدر عليها كل مستوى، وتكرار التدريب الجاف لكل مستوى. ومنها بطاقة حدود المرحلة العمرية."
+      },
+      "edition": {
+        "en": "USA Swimming ADM exit competencies (undated file, newest available)",
+        "ar": "كفايات خروج ADM من USA Swimming (ملف بدون تاريخ، أحدث نسخة متاحة)"
+      },
+      "newer": {
+        "en": "The ADM Implementation Guidebook (2024) is the newest ADM document; it sets the standard but does not restate the exit competencies, so both are used.",
+        "ar": "دليل تنفيذ ADM (٢٠٢٤) هو أحدث وثيقة ADM، ويضع المعيار لكنه لا يعيد كفايات الخروج، فبنستخدم الاتنين."
+      },
+      "id": "src1"
+    },
+    {
+      "title": "OSI Swimposium — Seasonal Plan Design (A. Nikitin, 2021)",
+      "url": "https://www.oregonswimming.org/wzorlsc/UserFiles/Image/QuickUpload/osi-swimposium-talk-2-season-and-weekly-plan-design_072470.pdf",
+      "used": {
+        "en": "The phase structure and the 70/30 split, peak week = last season's peak + about 5%, 70% aerobic, the training-volume percentages by age (the zone mix here), the fact that the mix stays near-constant while volume moves, and the control-set ladder.",
+        "ar": "هيكل المراحل وقاعدة ٧٠/٣٠، وأسبوع الذروة = ذروة الموسم السابق + نحو ٥٪، و٧٠٪ هوائي، ونِسَب حجم التدريب حسب العمر (وهي توزيع الشدّة هنا)، وأن النِسَب تبقى شبه ثابتة والحجم هو المتحرّك، وسلّم مجموعات القياس."
+      },
+      "edition": {
+        "en": "OSI Swimposium, October 2021 (newest season-design talk published by the LSC)",
+        "ar": "محاضرة تصميم الموسم في OSI Swimposium، أكتوبر ٢٠٢١ (أحدث محاضرة منشورة في تصميم الموسم من الاتحاد المحلي)"
+      },
+      "newer": {
+        "en": "No newer published edition of this talk was found.",
+        "ar": "مفيش إصدار أحدث منشور للمحاضرة دي."
+      },
+      "id": "src2"
+    },
+    {
+      "title": "USA Swimming — Athlete Development Charts (Foundations of Coaching)",
+      "url": "https://www.gomotionapp.com/snsasos/UserFiles/Image/QuickUpload/foundations-of-coaching-resources_022211.pdf",
+      "used": {
+        "en": "Training speeds are set from the swimmer's own competitive times, and practice length and dry-land load grow with the level.",
+        "ar": "سرعات التدريب تُشتق من أزمنة السباح نفسه في البطولات، وطول الحصة وحمل التدريب الجاف يزيدان مع المستوى."
+      },
+      "edition": {
+        "en": "USA Swimming Athlete Development Charts, 2007",
+        "ar": "جداول تطوّر السباح من USA Swimming، ٢٠٠٧"
+      },
+      "newer": {
+        "en": "This is the oldest source here: the American Development Model (2024 guidebook) has replaced it as USA Swimming's development framework. Kept only for one line (training speeds come from the swimmer's own times), which the ADM also states.",
+        "ar": "ده أقدم مصدر هنا: حلّ محله American Development Model (دليل ٢٠٢٤) كإطار تطوّر USA Swimming. مبقّى لسطر واحد بس (إن سرعات التدريب من أزمنة السباح نفسه)، وADM بيقولها كمان."
+      },
+      "id": "src3"
+    },
+    {
+      "title": "Prescott SC — Guidance to Swim Training duration and frequency (reproducing the ASA LTAD table)",
+      "url": "https://www.prescotswimmingclub.org/S/pdf/Guidance%20to%20Swim%20Training%20duration%20and%20frequency.pdf",
+      "edition": {
+        "en": "Published club guidance reproducing the ASA LTAD training table (R. Gorgon, ASA)",
+        "ar": "إرشاد منشور لنادٍ يعيد جدول التدريب من دليل ASA LTAD (ر. جورجون، ASA)"
+      },
+      "newer": {
+        "en": "The ASA table itself is the source; the Aquatics GB OADF (2024) is newer but publishes no weekly hours.",
+        "ar": "الجدول نفسه من ASA هو المصدر؛ إطار OADF (٢٠٢٤) أحدث لكنه مش بينشر ساعات أسبوعية."
+      },
+      "used": {
+        "en": "Weekly water hours by age: 4-7 h at 9-12, 12-24 h at 12-15, 14-24 h at 15-18. This is the range the squad's own hours are measured against.",
+        "ar": "ساعات الماء الأسبوعية حسب العمر: ٤-٧ ساعات عند ٩-١٢، و١٢-٢٤ عند ١٢-١٥، و١٤-٢٤ عند ١٥-١٨. وهو النطاق اللي بنقيس عليه ساعات المجموعة."
+      },
+      "id": "src4"
+    },
+    {
+      "title": "Aquatics GB — Optimal Athlete Development Framework (revitalised 2024)",
+      "url": "https://www.britishswimming.org/news/general-swimming-news/revitalised-optimal-athlete-development-framework-launched/",
+      "edition": {
+        "en": "Revitalised July 2024",
+        "ar": "محدَّث يوليو ٢٠٢٤"
+      },
+      "newer": {
+        "en": "The newest British framework; it covers athlete characteristics, not weekly volumes.",
+        "ar": "أحدث إطار بريطاني؛ بيغطي خصائص السباح مش الأحجام الأسبوعية."
+      },
+      "used": {
+        "en": "The current British pathway framework: what a swimmer at each stage should be able to do, which the plan's gates follow.",
+        "ar": "إطار المسار البريطاني الحالي: المهارات المتوقعة في كل مرحلة، وشرط الانتقال في الخطة بيتبعه."
+      },
+      "id": "src5"
+    },
+    {
+      "title": "ASA / British Swimming — Long Term Athlete Development",
+      "url": "https://www.yorkcitybathsclub.org.uk/wp-content/uploads/2015/04/ASA-Long-Term-Athlete-Development.pdf",
+      "used": {
+        "en": "One or two training cycles in a year, and the adolescence (training-to-train) stage built on high volume and low intensity first.",
+        "ar": "دورة أو دورتان تدريبيتان في السنة، ومرحلة المراهقة (التدريب للتدريب) تُبنى على حجم عالٍ وشدّة منخفضة أولًا."
+      },
+      "edition": {
+        "en": "ASA / British Swimming, A Shorter Guide to LTAD (R. Gorgon) — the edition that carries the weekly water-hours table",
+        "ar": "دليل LTAD المختصر من ASA / British Swimming (ر. جورجون) — الإصدار اللي فيه جدول ساعات الماء الأسبوعية"
+      },
+      "newer": {
+        "en": "Newer British framework exists: Aquatics GB's Optimal Athlete Development Framework, revitalised July 2024. It describes athlete characteristics and pathway stages but does not publish weekly water hours, so the hours table still comes from the LTAD guide and that is stated on screen.",
+        "ar": "في إطار بريطاني أحدث: Optimal Athlete Development Framework من Aquatics GB، محدَّث يوليو ٢٠٢٤. بيوصف خصائص السباح ومراحل المسار لكنه مش بينشر ساعات ماء أسبوعية، فجدول الساعات لسه من دليل LTAD وده مكتوب على الشاشة."
+      },
+      "id": "src6"
+    },
+    {
+      "title": "USA Swimming — American Development Model",
+      "url": "https://www.usaswimming.org/coaches-leaders/coaches/american-development-model",
+      "used": {
+        "en": "Six development levels, so a squad's plan follows the athletes' level and not only their age.",
+        "ar": "ستة مستويات تطوّر، فتتبع خطة المجموعة مستوى السباحين لا أعمارهم وحدها."
+      },
+      "edition": {
+        "en": "USA Swimming ADM (current page) + ADM Implementation Guidebook, 2024",
+        "ar": "صفحة ADM الحالية + دليل تنفيذ ADM، ٢٠٢٤"
+      },
+      "newer": {
+        "en": "This is the newest ADM material.",
+        "ar": "ده أحدث مواد ADM."
+      },
+      "id": "src7"
+    },
+    {
+      "title": "European Aquatics (LEN) — Level 1 Swimming Coaches' Course",
+      "url": "https://europeanaquatics.org/european-aquatics-launches-first-ever-level-1-swimming-coaches-course/",
+      "used": {
+        "en": "The federation coach-education framework the phase names and the season checklist follow.",
+        "ar": "إطار تعليم المدربين في الاتحاد الأوروبي، تتبعه أسماء المراحل وقائمة مراجعة الموسم."
+      },
+      "edition": {
+        "en": "European Aquatics (LEN) Level 1 Swimming Coaches' Course — the current federation course",
+        "ar": "دورة المستوى الأول لمدربي السباحة من European Aquatics (LEN) — الدورة الحالية للاتحاد"
+      },
+      "newer": {
+        "en": "The federation's current coach-education course; nothing newer published.",
+        "ar": "دورة تعليم المدربين الحالية للاتحاد؛ مفيش أحدث منها منشور."
+      },
+      "id": "src8"
+    },
+    {
+      "title": "Piatrikova et al., Int J Sports Physiol Perform 2020 (PMID 31991399)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31991399/",
+      "used": {
+        "en": "Interval work dosed from the swimmer's own critical speed (400/200 test), which anchors the pace zones.",
+        "ar": "العمل الفتري محسوب من السرعة الحرجة للسباح نفسه (اختبار ٤٠٠/٢٠٠)، وهي مرتكز مناطق السرعة."
+      },
+      "edition": {
+        "en": "Piatrikova et al., Int J Sports Physiol Perform, 2020",
+        "ar": "Piatrikova وآخرون، Int J Sports Physiol Perform، ٢٠٢٠"
+      },
+      "newer": {
+        "en": "A research paper, not a framework: it is cited for the method, not for an edition.",
+        "ar": "بحث علمي مش إطار: مستشهد بيه للطريقة مش لإصدار."
+      },
+      "id": "src9"
+    },
+    {
+      "id": "dl26",
+      "title": "BMC Sports Science, Medicine and Rehabilitation 2026 — dry-land training in developmental competitive swimmers: systematic review and meta-analysis",
+      "url": "https://link.springer.com/article/10.1186/s13102-026-01971-8",
+      "edition": {
+        "en": "2026 (searched to 15 February 2026)",
+        "ar": "٢٠٢٦ (بحث حتى ١٥ فبراير ٢٠٢٦)"
+      },
+      "newer": {
+        "en": "The newest meta-analysis on dry-land in this age group.",
+        "ar": "أحدث تحليل بعدي للتدريب الجاف في المرحلة دي."
+      },
+      "used": {
+        "en": "Dry-land works and all three modalities help (core, plyometric, resistance), with plyometric strongest for swimming performance in this review; the dose-response is exploratory, so no fixed prescription is claimed.",
+        "ar": "التدريب الجاف بيفرق والتلات أنواع بتساعد (كور، بلايومترك، مقاومة)، والبلايومترك أقوى أثر على أداء السباحة في المراجعة دي؛ والعلاقة بالجرعة استكشافية، فمفيش وصفة ثابتة بننسبها له."
+      },
+      "short": "BMC 2026 (dry-land)"
+    }
+  ],
+  "phase_rule": {
+    "en": "Phase lengths follow the 70/30 split of the published season design: strategy 1 (volume up, speed held) for about 70% of the weeks, strategy 2 (volume flat, speed up) for the last 30%, with a taper week into the meet.",
+    "ar": "أطوال المراحل على قاعدة ٧٠/٣٠ في تصميم الموسم المنشور: الاستراتيجية ١ (الحجم يزيد والسرعة ثابتة) لنحو ٧٠٪ من الأسابيع، والاستراتيجية ٢ (الحجم ثابت والسرعة تزيد) لآخر ٣٠٪، مع أسبوع تخفيف قبل البطولة."
   },
-  {
-   "code": "R",
-   "name": {
-    "en": "Race pace · SP1-SP2",
-    "ar": "سرعة السباق · SP1-SP2"
-   }
+  "reviewed": {
+    "season": "2026-27",
+    "date": "2026-12-23",
+    "line": {
+      "en": "Reviewed for season 2026-27 · 23 December 2026",
+      "ar": "مُراجَع لموسم ٢٠٢٦-٢٠٢٧ · ٢٣ ديسمبر ٢٠٢٦"
+    },
+    "note": {
+      "en": "Every source below is the newest edition we could reach on that date. Before each new season starts, the editions are checked again and the numbers are re-derived: a framework that publishes a new edition is not left on the old one.",
+      "ar": "كل مصدر تحت هو أحدث إصدار قدرنا نوصله في التاريخ ده. قبل بداية كل موسم تُراجع الإصدارات وتُعاد الأرقام: أي إطار ينشر إصدارًا جديدًا مش بنسيب البرنامج على القديم."
+    }
   },
-  {
-   "code": "SP",
-   "name": {
-    "en": "Sprint · SP3",
-    "ar": "سبرنت · SP3"
-   }
-  }
- ],
- "phases": [
-  {
-   "code": "general",
-   "title": {
-    "en": "General preparation",
-    "ar": "الإعداد العام"
-   },
-   "focus": {
-    "en": "Aerobic base, stroke mechanics, and the first clean turns. Volume climbs and the last week drops back for the first re-test.",
-    "ar": "قاعدة هوائية وميكانيكا الضربة وأول لفات نظيفة. الحجم يزيد، والأسبوع الأخير يخف لإعادة القياس الأولى."
-   },
-   "gate": {
-    "en": "400 m and 200 m time trial, and a CSS number written down.",
-    "ar": "اختبار ٤٠٠ و٢٠٠ متر، ورقم سرعة حرجة مكتوب."
-   },
-   "weeks_share": 0.33,
-   "factor": 0.94,
-   "re_test": true,
-   "strategy": "1",
-   "length_note": {
-    "en": "Strategy 1: volume up, speed held. This phase and the next cover about 70% of the season (12 x 0.7 = 8 weeks).",
-    "ar": "الاستراتيجية ١: الحجم يزيد والسرعة ثابتة. هذه المرحلة والتي تليها نحو ٧٠٪ من الموسم (١٢ × ٠٫٧ = ٨ أسابيع)."
-   },
-   "short": {
-    "en": "General",
-    "ar": "إعداد عام"
-   },
-   "mix": "age_table"
+  "derivation": {
+    "css_s": 112,
+    "css_label": "1:52",
+    "swim_share": 0.57,
+    "metres_per_min": 28.3,
+    "note": {
+      "en": "Metres a minute on the clock = the squad's swimming pace from its own 400/200 test, weighted by the age zone mix, times the share of a session actually spent swimming (57%, measured from the live plan: 5,850 m in 205 minutes).",
+      "ar": "متر/دقيقة على الساعة = سرعة سباحة المجموعة من اختبار ٤٠٠/٢٠٠ نفسه، موزونة بنِسَب الشدّة للعمر، مضروبة في نسبة وقت الحصة اللي بيتصرف في السباحة فعلًا (٥٧٪، محسوبة من الخطة اللايف: ٥٬٨٥٠ متر في ٢٠٥ دقايق)."
+    }
   },
-  {
-   "code": "specific",
-   "title": {
-    "en": "Specific preparation",
-    "ar": "الإعداد الخاص"
-   },
-   "focus": {
-    "en": "VO2 and race pace, broken swims, turns and starts under fatigue. The heaviest weeks of the season.",
-    "ar": "VO2 وسرعة السباق، سباحات مقطعة، لفات وبدايات مع التعب. أثقل أسابيع الموسم."
-   },
-   "gate": {
-    "en": "Re-test in the last week, and hold race pace for 100 m.",
-    "ar": "إعادة قياس في الأسبوع الأخير، والثبات على سرعة السباق ١٠٠ متر."
-   },
-   "weeks_share": 0.33,
-   "factor": 1.0,
-   "re_test": true,
-   "strategy": "1→2",
-   "length_note": {
-    "en": "Still strategy 1, at the highest volume of the season.",
-    "ar": "ما زالت الاستراتيجية ١، وأعلى حجم في الموسم."
-   },
-   "short": {
-    "en": "Specific",
-    "ar": "إعداد خاص"
-   },
-   "mix": "age_table"
-  },
-  {
-   "code": "competition",
-   "title": {
-    "en": "Competition",
-    "ar": "المنافسات"
-   },
-   "focus": {
-    "en": "Race-specific 50s and 100s, race simulation, and speed kept sharp on less volume.",
-    "ar": "خمسونات ومئات خاصة بالسباق، محاكاة سباق، وسرعة تبقى حادة على حجم أقل."
-   },
-   "gate": {
-    "en": "Two time trials at or near your best.",
-    "ar": "اختباران بالزمن عند أفضل رقم لك أو قريبًا منه."
-   },
-   "weeks_share": 0.25,
-   "factor": 0.95,
-   "re_test": false,
-   "strategy": "2",
-   "length_note": {
-    "en": "Strategy 2: volume flat or down, speed up. The last 30% (12 - 8 = 4 weeks) covers this phase and the taper.",
-    "ar": "الاستراتيجية ٢: الحجم ثابت أو ينزل والسرعة تزيد. آخر ٣٠٪ (١٢ − ٨ = ٤ أسابيع) تغطي هذه المرحلة والتخفيف."
-   },
-   "short": {
-    "en": "Competition",
-    "ar": "منافسات"
-   },
-   "mix": "age_table"
-  },
-  {
-   "code": "transition",
-   "title": {
-    "en": "Transition and taper",
-    "ar": "الانتقال والتخفيف"
-   },
-   "focus": {
-    "en": "Volume comes down, intensity stays short and sharp, then a real rest before the next block.",
-    "ar": "الحجم ينزل، والشدّة تبقى قصيرة وحادة، ثم راحة حقيقية قبل البلوك التالي."
-   },
-   "gate": {
-    "en": "Final time trial, then a week off the plan.",
-    "ar": "اختبار أخير بالزمن، ثم أسبوع خارج الخطة."
-   },
-   "weeks_share": 0.09,
-   "factor": 0.62,
-   "re_test": true,
-   "strategy": "—",
-   "length_note": {
-    "en": "Active rest and taper into the meet.",
-    "ar": "راحة نشطة وتخفيف حتى البطولة."
-   },
-   "short": {
-    "en": "Taper",
-    "ar": "انتقال"
-   },
-   "mix": "age_table"
-  }
- ],
- "age_stages": [
-  {
-   "id": "u10",
-   "label": {
-    "en": "8-10 years",
-    "ar": "٨-١٠ سنوات"
-   },
-   "age": 10,
-   "limits": {
+  "tracks": {
     "developmental": {
-     "max_week_m": 3200,
-     "units_week": [
-      2,
-      3
-     ],
-     "minutes": [
-      40,
-      50
-     ],
-     "source": "coach"
+      "label": {
+        "en": "Developmental",
+        "ar": "تطويري"
+      },
+      "units_week": 3,
+      "minutes_unit": 68,
+      "metres_unit": null,
+      "mpmin": 28.3,
+      "basis": {
+        "en": "The live 12-week plan: 3 units a week of 60-75 minutes, 5,850-6,200 m a week, 63,225 m in the season. Measured swim share 57%.",
+        "ar": "الخطة اللايف ١٢ أسبوعًا: ٣ وحدات أسبوعيًا من ٦٠-٧٥ دقيقة، ٥٬٨٥٠-٦٬٢٠٠ متر في الأسبوع، ٦٣٬٢٢٥ مترًا في الموسم. نسبة السباحة المقيسة ٥٧٪."
+      },
+      "source": {
+        "en": "OSI published season design + the live plan's own numbers",
+        "ar": "تصميم الموسم المنشور من OSI + أرقام الخطة اللايف نفسها"
+      }
     },
     "competitive": {
-     "max_week_m": 14000,
-     "units_week": [
-      2,
-      6
-     ],
-     "minutes": [
-      60,
-      90
-     ]
+      "label": {
+        "en": "Competitive",
+        "ar": "تنافسي"
+      },
+      "units_week": 8,
+      "minutes_unit": 120,
+      "metres_unit": 4128,
+      "mpmin": 34.4,
+      "phase_units": {
+        "general": 6,
+        "specific": 8,
+        "competition": 8,
+        "transition": 4
+      },
+      "basis": {
+        "en": "6-10 sessions a week of two hours: the ASA LTAD table puts 12-15 year olds at 12-24 hours of water a week, and at two hours a session that is 6-12 sessions; the published OSI season runs 5 to 10 workouts a week. Per-session volume 4,100-5,800 m is that season's own range (20,650 m over 5 workouts = 4,130 m, up to 57,850 m over 10 = 5,785 m).",
+        "ar": "٦-١٠ حصص أسبوعيًا مدة كل واحدة ساعتان: جدول ASA LTAD يحط عمر ١٢-١٥ على ١٢-٢٤ ساعة ماء أسبوعيًا، وعلى حصة ساعتين يبقى ٦-١٢ حصة؛ والموسم المنشور من OSI بيمشي من ٥ إلى ١٠ حصص أسبوعيًا. حجم الحصة ٤٬١٠٠-٥٬٨٠٠ متر هو نطاق الموسم المنشور نفسه (٢٠٬٦٥٠ م على ٥ حصص = ٤٬١٣٠، لحد ٥٧٬٨٥٠ م على ١٠ = ٥٬٧٨٥)."
+      },
+      "source": {
+        "en": "ASA LTAD weekly water hours + the OSI published season (workouts and volume)",
+        "ar": "ساعات الماء الأسبوعية من ASA LTAD + الموسم المنشور من OSI (عدد الحصص والحجم)"
+      }
     }
-   },
-   "zone_target": {
-    "E": 56.5,
-    "S": 36.1,
-    "T": 5.0,
-    "R": 1.5,
-    "SP": 0.9
-   },
-   "adm": {
-    "level": "2-3",
-    "set": {
-     "en": "a 300 yd set of freestyle and backstroke on base intervals (level 3 exit)",
-     "ar": "مجموعة ٣٠٠ ياردة زحف وظهر على فواصل ثابتة (خروج المستوى ٣)"
-    },
-    "dry": {
-     "en": "movement games, no fixed load",
-     "ar": "ألعاب حركية، بدون حمل ثابت"
-    }
-   },
-   "water_hours": {
-    "min": 4,
-    "max": 7,
-    "ages": {
-     "en": "ASA: males 9-12 / females 8-11",
-     "ar": "ASA: ذكور ٩-١٢ / إناث ٨-١١"
-    }
-   }
   },
-  {
-   "id": "u12",
-   "label": {
-    "en": "11-12 years",
-    "ar": "١١-١٢ سنة"
-   },
-   "age": 12,
-   "limits": {
+  "track_note": {
+    "en": "Two ready templates per team. Developmental is the live 12-week plan as it is. Competitive is the published competitive volume for this age. The coach picks one per team; the switch changes the numbers, never the swimmer's own logs.",
+    "ar": "قالبين جاهزين لكل فريق. التطويري هو الخطة اللايف ١٢ أسبوعًا زي ما هي. التنافسي هو الحجم التنافسي المنشور لهذا العمر. المدرب يختار واحد لكل فريق؛ التبديل بيغيّر الأرقام وبس، ومش بيلمس سجلات السباحين."
+  },
+  "limits_note": {
     "developmental": {
-     "max_week_m": 4800,
-     "units_week": [
-      3,
-      4
-     ],
-     "minutes": [
-      45,
-      60
-     ],
-     "source": "coach"
+      "en": "Set by the coach: no federation publishes a weekly metre figure by age.",
+      "ar": "يضبطها المدرب: مفيش اتحاد بينشر رقم أمتار أسبوعية بالعمر."
     },
     "competitive": {
-     "max_week_m": 24000,
-     "units_week": [
-      4,
-      8
-     ],
-     "minutes": [
-      60,
-      120
-     ]
+      "en": "From the published competitive range: 12-24 water hours a week at two-hour sessions gives 6-12 sessions and about 49,500 m at the top, using the published 34.4 m a minute.",
+      "ar": "من النطاق التنافسي المنشور: ١٢-٢٤ ساعة ماء أسبوعيًا على حصص ساعتين = ٦-١٢ حصة، ونحو ٤٩٬٥٠٠ متر في الحد الأعلى بمعدل ٣٤٫٤ متر في الدقيقة المنشور."
     }
-   },
-   "zone_target": {
-    "E": 54.3,
-    "S": 34.7,
-    "T": 7.3,
-    "R": 2.7,
-    "SP": 1.0
-   },
-   "adm": {
-    "level": "4",
-    "set": {
-     "en": "a 600 yd / 12-15 minute set of the four strokes (level 4 exit)",
-     "ar": "مجموعة ٦٠٠ ياردة / ١٢-١٥ دقيقة بالأربع سباحات (خروج المستوى ٤)"
-    },
-    "dry": {
-     "en": "about three times a week",
-     "ar": "نحو ٣ مرات أسبوعيًا"
-    }
-   },
-   "water_hours": {
-    "min": 4,
-    "max": 12,
-    "ages": {
-     "en": "ASA: males 9-12 up to 12-15",
-     "ar": "ASA: من ذكور ٩-١٢ إلى ١٢-١٥"
-    }
-   }
   },
-  {
-   "id": "u14",
-   "label": {
-    "en": "13-14 years",
-    "ar": "١٣-١٤ سنة"
-   },
-   "age": 14,
-   "limits": {
-    "developmental": {
-     "max_week_m": 6500,
-     "units_week": [
-      3,
-      4
-     ],
-     "minutes": [
-      55,
-      75
-     ],
-     "source": "coach"
-    },
-    "competitive": {
-     "max_week_m": 49500,
-     "units_week": [
-      6,
-      12
-     ],
-     "minutes": [
-      90,
-      150
-     ]
-    }
-   },
-   "zone_target": {
-    "E": 48.1,
-    "S": 30.7,
-    "T": 15.3,
-    "R": 4.6,
-    "SP": 1.4
-   },
-   "adm": {
-    "level": "5",
-    "set": {
-     "en": "a T30 threshold set, 12 x 100 on 2:30 at 200 pace (level 5 exit)",
-     "ar": "مجموعة عتبة T30، و١٢ × ١٠٠ على ٢:٣٠ بسرعة ٢٠٠ (خروج المستوى ٥)"
-    },
-    "dry": {
-     "en": "three to five times a week",
-     "ar": "٣-٥ مرات أسبوعيًا"
-    }
-   },
-   "water_hours": {
-    "min": 12,
-    "max": 24,
-    "ages": {
-     "en": "ASA: males 12-15 / females 11-14",
-     "ar": "ASA: ذكور ١٢-١٥ / إناث ١١-١٤"
-    }
-   }
-  },
-  {
-   "id": "u17",
-   "label": {
-    "en": "15-17 years",
-    "ar": "١٥-١٧ سنة"
-   },
-   "age": 16,
-   "limits": {
-    "developmental": {
-     "max_week_m": 9000,
-     "units_week": [
-      4,
-      6
-     ],
-     "minutes": [
-      70,
-      90
-     ],
-     "source": "coach"
-    },
-    "competitive": {
-     "max_week_m": 49500,
-     "units_week": [
-      6,
-      12
-     ],
-     "minutes": [
-      90,
-      150
-     ]
-    }
-   },
-   "zone_target": {
-    "E": 44.3,
-    "S": 28.4,
-    "T": 20.3,
-    "R": 5.4,
-    "SP": 1.6
-   },
-   "adm": {
-    "level": "6",
-    "set": {
-     "en": "T30, 12 x 100 on 2:30, and 12 x 25 on 3:00 max velocity (level 6 exit)",
-     "ar": "T30، و١٢ × ١٠٠ على ٢:٣٠، و١٢ × ٢٥ على ٣:٠٠ بأقصى سرعة (خروج المستوى ٦)"
-    },
-    "dry": {
-     "en": "four to five times a week, 40-60 minutes",
-     "ar": "٤-٥ مرات أسبوعيًا، ٤٠-٦٠ دقيقة"
-    }
-   },
-   "water_hours": {
-    "min": 14,
-    "max": 24,
-    "ages": {
-     "en": "ASA: males 15-18 / females 14-16",
-     "ar": "ASA: ذكور ١٥-١٨ / إناث ١٤-١٦"
-    }
-   }
-  }
- ],
- "teams": [
-  {
-   "id": "squad-13-14",
-   "name": {
-    "en": "Age group squad 13-14",
-    "ar": "فريق الناشئين ١٣-١٤"
-   },
-   "age_stage": "u14",
-   "pool": {
-    "en": "25 m, 6 lanes",
-    "ar": "٢٥ مترًا، ٦ حارات"
-   },
-   "coach": {
-    "en": "Captain Bilal",
-    "ar": "كابتن بلال"
-   },
-   "season": {
-    "name": {
-     "en": "Season 2026-27 · first block",
-     "ar": "موسم ٢٠٢٦-٢٠٢٧ · البلوك الأول"
-    },
-    "start": "2026-09-06",
-    "weeks": 12,
-    "from_plan": "race-prep-12w",
-    "units": [
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3
-    ],
-    "minutes": [
-     68,
-     67,
-     67,
-     58,
-     70,
-     70,
-     70,
-     67,
-     68,
-     67,
-     62,
-     55
-    ],
-    "metres": [
-     5850,
-     5650,
-     5410,
-     4495,
-     5300,
-     6200,
-     6175,
-     4595,
-     5400,
-     5400,
-     5100,
-     3650
-    ],
-    "meet": {
-     "name": {
-      "en": "National age group championships",
-      "ar": "بطولة الجمهورية للناشئين"
-     },
-     "date": "2026-11-29"
-    },
-    "track": "developmental",
-    "tracks": [
-     "developmental",
-     "competitive"
-    ]
-   },
-   "tests": [
+  "goals": [
     {
-     "week": 4,
-     "set": "T30",
-     "src": "adm",
-     "what": {
-      "en": "A 30-minute swim for distance. The aerobic number the rest of the block is dosed from, and the CSS re-test from the 400 and 200.",
-      "ar": "سباحة ٣٠ دقيقة لأقصى مسافة. الرقم الهوائي الذي يُحسب عليه باقي البلوك، مع إعادة حساب السرعة الحرجة من ٤٠٠ و٢٠٠ متر."
-     }
+      "id": "sprint",
+      "title": {
+        "en": "Sprint — 50 and 100 m",
+        "ar": "سرعة — ٥٠ و١٠٠ متر"
+      },
+      "ages": [
+        "u10",
+        "u12",
+        "u14",
+        "u17"
+      ],
+      "track": "competitive",
+      "units": {
+        "u10": 4,
+        "u12": 5,
+        "u14": 7,
+        "u17": 8
+      },
+      "minutes": {
+        "u10": 75,
+        "u12": 90,
+        "u14": 105,
+        "u17": 120
+      },
+      "mpmin": {
+        "u10": 22,
+        "u12": 22,
+        "u14": 22,
+        "u17": 22
+      },
+      "weeks": 12,
+      "tests": [
+        4,
+        8,
+        12
+      ],
+      "zones_focus": {
+        "en": "Race pace (R) and sprint (SP) sets carry the quality; E and S are the base between them.",
+        "ar": "مجموعات سرعة السباق (R) والسرعة (SP) هي الجودة؛ وE وS هي القاعدة بينها."
+      },
+      "test_sets": {
+        "en": [
+          "12 x 25 m on 3:00 at maximum velocity (the ADM test set)",
+          "50 m and 100 m time trial from a dive"
+        ],
+        "ar": [
+          "١٢ × ٢٥ متر على ٣:٠٠ بأقصى سرعة (مجموعة اختبار ADM)",
+          "اختبار ٥٠ و١٠٠ متر من البداية"
+        ]
+      },
+      "taper": {
+        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call — my sources do not give a taper percentage.",
+        "ar": "آخر أسبوع في المنافسات هو التخفيف: الأمتار تنزل والمجموعات السريعة تفضل. حجم النزول قرار المدرب — مراجعي مابتديش نسبة تخفيف."
+      },
+      "why": {
+        "en": "The 50 and the 100 are decided by top speed, the start and the turn, so the week spends its water on short fast repeats with full rest, inside the published age mix. Density is held low on purpose: fewer metres, higher quality.",
+        "ar": "الـ٥٠ والـ١٠٠ بيتحسموا بالسرعة القصوى والبداية واللفة، فالأسبوع بيصرف مياهه على تكرارات قصيرة سريعة براحة كاملة، جوه توزيع السن المنشور. الكثافة منخفضة بقصد: أمتار أقل وجودة أعلى."
+      },
+      "flag": {
+        "en": "No published source gives an event-specific zone split. The percentages shown are the published age-table mix unchanged; the event goal changes set length, rest and density, and the density is a coach-set number. The taper percentage is also unsourced.",
+        "ar": "مفيش مصدر منشور بيدي توزيع شدة خاص بنوع السباق. النسب الظاهرة هي توزيع جدول السن المنشور زي ما هو؛ الهدف بيغيّر طول المجموعة والراحة والكثافة، والكثافة رقم بيحدده المدرب. ونسبة التخفيف كمان بلا مصدر."
+      },
+      "phase_objectives": {
+        "general": {
+          "en": [
+            "A repeatable 25 m sprint with the same stroke count every time",
+            "Short-rest repeats at 100-200 pace to build the base"
+          ],
+          "ar": [
+            "٢٥ متر سرعة يتكرر بنفس عدد الضربات كل مرة",
+            "تكرارات براحة قصيرة على سرعة ١٠٠-٢٠٠ لبناء القاعدة"
+          ]
+        },
+        "specific": {
+          "en": [
+            "Race-pace 50s with full recovery",
+            "A start and a turn in every session"
+          ],
+          "ar": [
+            "٥٠ متر على سرعة السباق براحة كاملة",
+            "بداية ولفة في كل حصة"
+          ]
+        },
+        "competition": {
+          "en": [
+            "Broken 100s and dive starts at meet pace",
+            "Taper into the target meet"
+          ],
+          "ar": [
+            "١٠٠ مقسمة وبدايات من فوق على سرعة البطولة",
+            "تخفيف لحد البطولة المستهدفة"
+          ]
+        },
+        "transition": {
+          "en": [
+            "Easy swimming and stroke work",
+            "One fast 25 a week to keep the feel"
+          ],
+          "ar": [
+            "سباحة سهلة وشغل على الضربة",
+            "٢٥ متر سريعة مرة في الأسبوع للحفاظ على الإحساس"
+          ]
+        }
+      },
+      "basis": [
+        "src7",
+        "src2",
+        "src1",
+        "src4",
+        "dl26"
+      ]
     },
     {
-     "week": 8,
-     "set": "12 × 100 @ 2:30",
-     "src": "adm",
-     "what": {
-      "en": "Lactate tolerance: hold your current 200 pace (second 100 split) through the set. The paces for the next block come from it.",
-      "ar": "تحمّل اللاكتات: الثبات على سرعة الـ٢٠٠ الحالية (تقسيم المئة الثانية) خلال المجموعة. منها تُحسب سرعات البلوك التالي."
-     }
+      "id": "middle",
+      "title": {
+        "en": "Middle distance — 200 and 400 m",
+        "ar": "مسافات متوسطة — ٢٠٠ و٤٠٠ متر"
+      },
+      "ages": [
+        "u10",
+        "u12",
+        "u14",
+        "u17"
+      ],
+      "track": "competitive",
+      "units": {
+        "u10": 4,
+        "u12": 5,
+        "u14": 7,
+        "u17": 8
+      },
+      "minutes": {
+        "u10": 75,
+        "u12": 90,
+        "u14": 105,
+        "u17": 120
+      },
+      "mpmin": {
+        "u10": 28,
+        "u12": 28,
+        "u14": 28,
+        "u17": 28
+      },
+      "weeks": 12,
+      "tests": [
+        4,
+        8,
+        12
+      ],
+      "zones_focus": {
+        "en": "Threshold (T) and race pace (R) carry the week; E and S hold the base.",
+        "ar": "العتبة (T) وسرعة السباق (R) بيحملوا الأسبوع؛ وE وS بيمسكوا القاعدة."
+      },
+      "test_sets": {
+        "en": [
+          "12 x 100 m on 2:30 at 200 pace (the ADM test set)",
+          "200 m and 400 m time trial"
+        ],
+        "ar": [
+          "١٢ × ١٠٠ متر على ٢:٣٠ على سرعة ٢٠٠ (مجموعة اختبار ADM)",
+          "اختبار ٢٠٠ و٤٠٠ متر"
+        ]
+      },
+      "taper": {
+        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call — my sources do not give a taper percentage.",
+        "ar": "آخر أسبوع في المنافسات هو التخفيف: الأمتار تنزل والمجموعات السريعة تفضل. حجم النزول قرار المدرب — مراجعي مابتديش نسبة تخفيف."
+      },
+      "why": {
+        "en": "The 200 and 400 are won at a pace just under race speed held for longer, so the week mixes a threshold block with race-pace repeats inside the published age mix.",
+        "ar": "الـ٢٠٠ والـ٤٠٠ بيتحسموا على سرعة أقل شوية من سرعة السباق ومتمسكة لوقت أطول، فالأسبوع بيخلط بلوك عتبة مع تكرارات على سرعة السباق جوه توزيع السن المنشور."
+      },
+      "flag": {
+        "en": "No published event-specific zone split exists in my sources; the percentages are the age-table mix unchanged. Density and the length of the threshold block are coach-set numbers.",
+        "ar": "مفيش في مراجعي توزيع شدة منشور خاص بنوع السباق؛ النسب هي توزيع جدول السن زي ما هو. الكثافة وطول بلوك العتبة أرقام بيحددها المدرب."
+      },
+      "phase_objectives": {
+        "general": {
+          "en": [
+            "Aerobic base with short-rest repeats",
+            "A repeatable 100 pace that the threshold block can build on"
+          ],
+          "ar": [
+            "قاعدة هوائية بتكرارات براحة قصيرة",
+            "سرعة ١٠٠ تتكرر، يبني عليها بلوك العتبة"
+          ]
+        },
+        "specific": {
+          "en": [
+            "Threshold sets of 400-800 m total",
+            "Race-pace 100s and 200s with measured recovery"
+          ],
+          "ar": [
+            "مجموعات عتبة بإجمالي ٤٠٠-٨٠٠ متر",
+            "١٠٠ و٢٠٠ على سرعة السباق براحة محسوبة"
+          ]
+        },
+        "competition": {
+          "en": [
+            "Broken 200s at meet pace",
+            "Taper into the target meet"
+          ],
+          "ar": [
+            "٢٠٠ مقسمة على سرعة البطولة",
+            "تخفيف لحد البطولة المستهدفة"
+          ]
+        },
+        "transition": {
+          "en": [
+            "Easy swimming, stroke count work",
+            "Keep one threshold set a week"
+          ],
+          "ar": [
+            "سباحة سهلة وشغل على عدد الضربات",
+            "مجموعة عتبة واحدة في الأسبوع"
+          ]
+        }
+      },
+      "basis": [
+        "src2",
+        "src9",
+        "src7",
+        "src4",
+        "dl26"
+      ]
     },
     {
-     "week": 12,
-     "set": "12 × 25 @ 3:00 + 400/200",
-     "src": "adm",
-     "what": {
-      "en": "Sprint capacity at maximum velocity, then the 400 and 200 time trials that set the pace zones for the next season.",
-      "ar": "سعة السرعة القصوى، ثم اختبارا ٤٠٠ و٢٠٠ اللذان يحدّدان مناطق السرعة للموسم التالي."
-     }
+      "id": "distance",
+      "title": {
+        "en": "Distance — 800 and 1500 m",
+        "ar": "مسافات طويلة — ٨٠٠ و١٥٠٠ متر"
+      },
+      "ages": [
+        "u10",
+        "u12",
+        "u14",
+        "u17"
+      ],
+      "track": "competitive",
+      "units": {
+        "u10": 4,
+        "u12": 5,
+        "u14": 7,
+        "u17": 8
+      },
+      "minutes": {
+        "u10": 75,
+        "u12": 90,
+        "u14": 105,
+        "u17": 120
+      },
+      "mpmin": {
+        "u10": 34,
+        "u12": 34,
+        "u14": 34,
+        "u17": 34
+      },
+      "weeks": 12,
+      "tests": [
+        4,
+        8,
+        12
+      ],
+      "zones_focus": {
+        "en": "Endurance (E) and extensive speed (S) carry most of the week; T sets lift the ceiling.",
+        "ar": "التحمل (E) والسرعة الممتدة (S) بيحملوا معظم الأسبوع؛ ومجموعات T بترفع السقف."
+      },
+      "test_sets": {
+        "en": [
+          "T30 — a 30-minute swim for distance (the ADM test set)",
+          "400 m and 800 m time trial"
+        ],
+        "ar": [
+          "T30 — سباحة ٣٠ دقيقة لقياس المسافة (مجموعة اختبار ADM)",
+          "اختبار ٤٠٠ و٨٠٠ متر"
+        ]
+      },
+      "taper": {
+        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call — my sources do not give a taper percentage.",
+        "ar": "آخر أسبوع في المنافسات هو التخفيف: الأمتار تنزل والمجموعات السريعة تفضل. حجم النزول قرار المدرب — مراجعي مابتديش نسبة تخفيف."
+      },
+      "why": {
+        "en": "The 800 and the 1500 are an aerobic event: the week is built on the biggest volume the age band allows, with threshold sets to lift the ceiling. Density here is the published OSI session density (4,130 m in a two-hour session).",
+        "ar": "الـ٨٠٠ والـ١٥٠٠ سباق هوائي: الأسبوع مبني على أكبر حجم يسمح بيه نطاق السن، مع مجموعات عتبة ترفع السقف. الكثافة هنا هي كثافة حصة OSI المنشورة (٤٬١٣٠ متر في حصة ساعتين)."
+      },
+      "flag": {
+        "en": "The event-specific zone split is not published; the percentages are the age-table mix unchanged. What is grounded is the volume ceiling (the age band) and the session density (OSI).",
+        "ar": "توزيع الشدة الخاص بالسباق مش منشور؛ النسب هي توزيع جدول السن زي ما هو. اللي له مصدر هو سقف الحجم (نطاق السن) وكثافة الحصة (OSI)."
+      },
+      "phase_objectives": {
+        "general": {
+          "en": [
+            "Long aerobic sets with short rest",
+            "A steady pace the swimmer can repeat for 800 m"
+          ],
+          "ar": [
+            "مجموعات هوائية طويلة براحة قصيرة",
+            "إيقاع ثابت يقدر السباح يكرره لـ٨٠٠ متر"
+          ]
+        },
+        "specific": {
+          "en": [
+            "Threshold blocks of 800-1500 m total",
+            "Negative-split 400s"
+          ],
+          "ar": [
+            "بلوكات عتبة بإجمالي ٨٠٠-١٥٠٠ متر",
+            "٤٠٠ متر بنص تاني أسرع"
+          ]
+        },
+        "competition": {
+          "en": [
+            "Race-pace blocks at 800/1500 speed",
+            "Taper into the target meet"
+          ],
+          "ar": [
+            "بلوكات على سرعة ٨٠٠/١٥٠٠",
+            "تخفيف لحد البطولة المستهدفة"
+          ]
+        },
+        "transition": {
+          "en": [
+            "Easy distance, no watch",
+            "One threshold set a week"
+          ],
+          "ar": [
+            "مسافة سهلة بدون ساعة",
+            "مجموعة عتبة واحدة في الأسبوع"
+          ]
+        }
+      },
+      "basis": [
+        "src2",
+        "src7",
+        "src6",
+        "src3",
+        "dl26"
+      ]
+    },
+    {
+      "id": "imstroke",
+      "title": {
+        "en": "IM and stroke — 100, 200 and 400 IM",
+        "ar": "فردي متنوع وتخصص ضربة — ١٠٠ و٢٠٠ و٤٠٠ متنوع"
+      },
+      "ages": [
+        "u10",
+        "u12",
+        "u14",
+        "u17"
+      ],
+      "track": "competitive",
+      "units": {
+        "u10": 4,
+        "u12": 5,
+        "u14": 7,
+        "u17": 8
+      },
+      "minutes": {
+        "u10": 75,
+        "u12": 90,
+        "u14": 105,
+        "u17": 120
+      },
+      "mpmin": {
+        "u10": 25,
+        "u12": 25,
+        "u14": 25,
+        "u17": 25
+      },
+      "weeks": 12,
+      "tests": [
+        4,
+        8,
+        12
+      ],
+      "zones_focus": {
+        "en": "Extensive speed (S) and threshold (T) in all four strokes; the specialist stroke gets the technical work.",
+        "ar": "سرعة ممتدة (S) وعتبة (T) في الأربع ضربات؛ والضربة الأساسية بتاخد الشغل التقني."
+      },
+      "test_sets": {
+        "en": [
+          "12 x 100 m on 2:30 at 200 pace (the ADM test set)",
+          "100 m and 200 m in the specialist stroke, plus a 200 m IM trial"
+        ],
+        "ar": [
+          "١٢ × ١٠٠ متر على ٢:٣٠ على سرعة ٢٠٠ (مجموعة اختبار ADM)",
+          "١٠٠ و٢٠٠ متر في الضربة الأساسية، واختبار ٢٠٠ متنوع"
+        ]
+      },
+      "taper": {
+        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call — my sources do not give a taper percentage.",
+        "ar": "آخر أسبوع في المنافسات هو التخفيف: الأمتار تنزل والمجموعات السريعة تفضل. حجم النزول قرار المدرب — مراجعي مابتديش نسبة تخفيف."
+      },
+      "why": {
+        "en": "A stroke or IM specialist has to hold technique in four strokes while still training at pace, so the week keeps a technical block in the specialist stroke and an IM block at race pace inside the published age mix.",
+        "ar": "المتخصص في ضربة أو في المتنوع لازم يحافظ على التقنية في أربع ضربات وهو بيتدرب على السرعة، فالأسبوع فيه بلوك تقني في الضربة الأساسية وبلوك متنوع على سرعة السباق جوه توزيع السن المنشور."
+      },
+      "flag": {
+        "en": "No published event-specific zone split; the percentages are the age-table mix unchanged. The technical block length and the density are coach-set numbers.",
+        "ar": "مفيش توزيع شدة منشور خاص بالسباق؛ النسب هي توزيع جدول السن زي ما هو. طول البلوك التقني والكثافة أرقام بيحددها المدرب."
+      },
+      "phase_objectives": {
+        "general": {
+          "en": [
+            "Technique block in the specialist stroke every session",
+            "Aerobic base in all four strokes"
+          ],
+          "ar": [
+            "بلوك تقني في الضربة الأساسية كل حصة",
+            "قاعدة هوائية في الأربع ضربات"
+          ]
+        },
+        "specific": {
+          "en": [
+            "IM sets at race pace, stroke by stroke",
+            "Underwater work off every wall"
+          ],
+          "ar": [
+            "مجموعات متنوع على سرعة السباق، ضربة ضربة",
+            "شغل تحت الماء من كل حيطة"
+          ]
+        },
+        "competition": {
+          "en": [
+            "Broken 200 IM at meet pace",
+            "Taper into the target meet"
+          ],
+          "ar": [
+            "٢٠٠ متنوع مقسمة على سرعة البطولة",
+            "تخفيف لحد البطولة المستهدفة"
+          ]
+        },
+        "transition": {
+          "en": [
+            "Easy swimming, drills only",
+            "One fast 50 in each stroke a week"
+          ],
+          "ar": [
+            "سباحة سهلة وتمارين تقنية بس",
+            "٥٠ سريعة في كل ضربة مرة في الأسبوع"
+          ]
+        }
+      },
+      "basis": [
+        "src1",
+        "src7",
+        "src2",
+        "src4",
+        "dl26"
+      ]
     }
-   ],
-   "swimmers": [
-    {
-     "name": "Swimmer 1",
-     "css": 112,
-     "attended": 34,
-     "planned": 36,
-     "metres": 60200,
-     "last_test": "1:50"
-    },
-    {
-     "name": "Swimmer 2",
-     "css": 118,
-     "attended": 31,
-     "planned": 36,
-     "metres": 55800,
-     "last_test": "1:56"
-    },
-    {
-     "name": "Swimmer 3",
-     "css": 125,
-     "attended": 27,
-     "planned": 36,
-     "metres": 47600,
-     "last_test": "2:03"
-    },
-    {
-     "name": "Swimmer 4",
-     "css": 131,
-     "attended": 22,
-     "planned": 36,
-     "metres": 39100,
-     "last_test": "2:09"
-    }
-   ]
-  },
-  {
-   "id": "squad-11-12",
-   "name": {
-    "en": "Age group squad 11-12",
-    "ar": "فريق الناشئين ١١-١٢"
-   },
-   "age_stage": "u12",
-   "pool": {
-    "en": "25 m, 4 lanes",
-    "ar": "٢٥ مترًا، ٤ حارات"
-   },
-   "coach": {
-    "en": "Captain Manar",
-    "ar": "كابتن منار"
-   },
-   "season": {
-    "name": {
-     "en": "Season 2026-27 · first block",
-     "ar": "موسم ٢٠٢٦-٢٠٢٧ · البلوك الأول"
-    },
-    "start": "2026-09-06",
-    "weeks": 12,
-    "units_week": 3,
-    "minutes_unit": 50,
-    "metres_unit": 1150,
-    "meet": {
-     "name": {
-      "en": "National age group championships",
-      "ar": "بطولة الجمهورية للناشئين"
-     },
-     "date": "2026-11-29"
-    },
-    "track": "developmental",
-    "tracks": [
-     "developmental",
-     "competitive"
-    ]
-   },
-   "tests": [
-    {
-     "week": 4,
-     "set": "T30",
-     "src": "adm",
-     "what": {
-      "en": "A 30-minute swim for distance. The aerobic number the rest of the block is dosed from, and the CSS re-test from the 400 and 200.",
-      "ar": "سباحة ٣٠ دقيقة لأقصى مسافة. الرقم الهوائي الذي يُحسب عليه باقي البلوك، مع إعادة حساب السرعة الحرجة من ٤٠٠ و٢٠٠ متر."
-     }
-    },
-    {
-     "week": 8,
-     "set": "12 × 100 @ 2:30",
-     "src": "adm",
-     "what": {
-      "en": "Lactate tolerance: hold your current 200 pace (second 100 split) through the set. The paces for the next block come from it.",
-      "ar": "تحمّل اللاكتات: الثبات على سرعة الـ٢٠٠ الحالية (تقسيم المئة الثانية) خلال المجموعة. منها تُحسب سرعات البلوك التالي."
-     }
-    },
-    {
-     "week": 12,
-     "set": "12 × 25 @ 3:00 + 400/200",
-     "src": "adm",
-     "what": {
-      "en": "Sprint capacity at maximum velocity, then the 400 and 200 time trials that set the pace zones for the next season.",
-      "ar": "سعة السرعة القصوى، ثم اختبارا ٤٠٠ و٢٠٠ اللذان يحدّدان مناطق السرعة للموسم التالي."
-     }
-    }
-   ],
-   "swimmers": []
-  },
-  {
-   "id": "squad-8-10",
-   "name": {
-    "en": "Age group squad 8-10",
-    "ar": "فريق البراعم ٨-١٠"
-   },
-   "age_stage": "u10",
-   "pool": {
-    "en": "25 m, shallow end",
-    "ar": "٢٥ مترًا، الجزء الضحل"
-   },
-   "coach": {
-    "en": "Captain Momen",
-    "ar": "كابتن مؤمن"
-   },
-   "season": {
-    "name": {
-     "en": "Season 2026-27 · first block",
-     "ar": "موسم ٢٠٢٦-٢٠٢٧ · البلوك الأول"
-    },
-    "start": "2026-09-06",
-    "weeks": 12,
-    "units_week": 2,
-    "minutes_unit": 45,
-    "metres_unit": 1050,
-    "meet": {
-     "name": {
-      "en": "National age group championships",
-      "ar": "بطولة الجمهورية للناشئين"
-     },
-     "date": "2026-11-29"
-    },
-    "track": "developmental",
-    "tracks": [
-     "developmental",
-     "competitive"
-    ]
-   },
-   "tests": [
-    {
-     "week": 4,
-     "set": "T30",
-     "src": "adm",
-     "what": {
-      "en": "A 30-minute swim for distance. The aerobic number the rest of the block is dosed from, and the CSS re-test from the 400 and 200.",
-      "ar": "سباحة ٣٠ دقيقة لأقصى مسافة. الرقم الهوائي الذي يُحسب عليه باقي البلوك، مع إعادة حساب السرعة الحرجة من ٤٠٠ و٢٠٠ متر."
-     }
-    },
-    {
-     "week": 8,
-     "set": "12 × 100 @ 2:30",
-     "src": "adm",
-     "what": {
-      "en": "Lactate tolerance: hold your current 200 pace (second 100 split) through the set. The paces for the next block come from it.",
-      "ar": "تحمّل اللاكتات: الثبات على سرعة الـ٢٠٠ الحالية (تقسيم المئة الثانية) خلال المجموعة. منها تُحسب سرعات البلوك التالي."
-     }
-    },
-    {
-     "week": 12,
-     "set": "12 × 25 @ 3:00 + 400/200",
-     "src": "adm",
-     "what": {
-      "en": "Sprint capacity at maximum velocity, then the 400 and 200 time trials that set the pace zones for the next season.",
-      "ar": "سعة السرعة القصوى، ثم اختبارا ٤٠٠ و٢٠٠ اللذان يحدّدان مناطق السرعة للموسم التالي."
-     }
-    }
-   ],
-   "swimmers": []
-  }
- ],
- "zone_note": {
-  "en": "The age table gives four groups (EN1-REC, EN2-3, SP2-1, SP3); EN1-REC is split here into easy (61%) and steady (39%). The published season in the same source keeps these percentages nearly constant across the whole season (about 20% REC, 47% EN1, 14% EN2, 10% EN3, 3.5% SP1, 2.4% SP2, 2% SP3, week 1 through week 18): what changes phase to phase is the metres, not the mix. So every phase carries the same percentages for the age, and the volume moves.",
-  "ar": "جدول الأعمار يعطي أربع مجموعات (EN1-REC، EN2-3، SP2-1، SP3)، وهنا تُقسم EN1-REC إلى سهل ٦١٪ وثابت ٣٩٪. الموسم المنشور في نفس المصدر يحافظ على هذه النِسَب تقريبًا طول الموسم (نحو ٢٠٪ REC و٤٧٪ EN1 و١٤٪ EN2 و١٠٪ EN3 و٣٫٥٪ SP1 و٢٫٤٪ SP2 و٢٪ SP3 من الأسبوع ١ إلى ١٨): اللي يتغيّر من مرحلة لمرحلة هو الأمتار، مش التوزيع. فكل مرحلة تحمل نِسَب عمرها نفسها، والحجم هو اللي يتحرّك."
- },
- "sources": [
-  {
-   "title": "USA Swimming ADM — exit competencies by level (Levels 1-6)",
-   "url": "https://www.gomotionapp.com/bsepap/UserFiles/File/american-development-model-for-swimming.pdf",
-   "used": {
-    "en": "The test sets and their frequency (T30 and threshold sets two to three times a season, 12 x 100 on 2:30 at 200 pace, 12 x 25 on 3:00 max velocity), the largest set a level can hold, and dry-land frequency per level. The age-stage limits card is built from these.",
-    "ar": "مجموعات القياس وتكرارها (T30 ومجموعة العتبة مرتين إلى ثلاث في الموسم، و١٢ × ١٠٠ على ٢:٣٠ بسرعة ٢٠٠، و١٢ × ٢٥ على ٣:٠٠ بأقصى سرعة)، وأكبر مجموعة يقدر عليها كل مستوى، وتكرار التدريب الجاف لكل مستوى. ومنها بطاقة حدود المرحلة العمرية."
-   },
-   "edition": {
-    "en": "USA Swimming ADM exit competencies (undated file, newest available)",
-    "ar": "كفايات خروج ADM من USA Swimming (ملف بدون تاريخ، أحدث نسخة متاحة)"
-   },
-   "newer": {
-    "en": "The ADM Implementation Guidebook (2024) is the newest ADM document; it sets the standard but does not restate the exit competencies, so both are used.",
-    "ar": "دليل تنفيذ ADM (٢٠٢٤) هو أحدث وثيقة ADM، ويضع المعيار لكنه لا يعيد كفايات الخروج، فبنستخدم الاتنين."
-   }
-  },
-  {
-   "title": "OSI Swimposium — Seasonal Plan Design (A. Nikitin, 2021)",
-   "url": "https://www.oregonswimming.org/wzorlsc/UserFiles/Image/QuickUpload/osi-swimposium-talk-2-season-and-weekly-plan-design_072470.pdf",
-   "used": {
-    "en": "The phase structure and the 70/30 split, peak week = last season's peak + about 5%, 70% aerobic, the training-volume percentages by age (the zone mix here), the fact that the mix stays near-constant while volume moves, and the control-set ladder.",
-    "ar": "هيكل المراحل وقاعدة ٧٠/٣٠، وأسبوع الذروة = ذروة الموسم السابق + نحو ٥٪، و٧٠٪ هوائي، ونِسَب حجم التدريب حسب العمر (وهي توزيع الشدّة هنا)، وأن النِسَب تبقى شبه ثابتة والحجم هو المتحرّك، وسلّم مجموعات القياس."
-   },
-   "edition": {
-    "en": "OSI Swimposium, October 2021 (newest season-design talk published by the LSC)",
-    "ar": "محاضرة تصميم الموسم في OSI Swimposium، أكتوبر ٢٠٢١ (أحدث محاضرة منشورة في تصميم الموسم من الاتحاد المحلي)"
-   },
-   "newer": {
-    "en": "No newer published edition of this talk was found.",
-    "ar": "مفيش إصدار أحدث منشور للمحاضرة دي."
-   }
-  },
-  {
-   "title": "USA Swimming — Athlete Development Charts (Foundations of Coaching)",
-   "url": "https://www.gomotionapp.com/snsasos/UserFiles/Image/QuickUpload/foundations-of-coaching-resources_022211.pdf",
-   "used": {
-    "en": "Training speeds are set from the swimmer's own competitive times, and practice length and dry-land load grow with the level.",
-    "ar": "سرعات التدريب تُشتق من أزمنة السباح نفسه في البطولات، وطول الحصة وحمل التدريب الجاف يزيدان مع المستوى."
-   },
-   "edition": {
-    "en": "USA Swimming Athlete Development Charts, 2007",
-    "ar": "جداول تطوّر السباح من USA Swimming، ٢٠٠٧"
-   },
-   "newer": {
-    "en": "This is the oldest source here: the American Development Model (2024 guidebook) has replaced it as USA Swimming's development framework. Kept only for one line (training speeds come from the swimmer's own times), which the ADM also states.",
-    "ar": "ده أقدم مصدر هنا: حلّ محله American Development Model (دليل ٢٠٢٤) كإطار تطوّر USA Swimming. مبقّى لسطر واحد بس (إن سرعات التدريب من أزمنة السباح نفسه)، وADM بيقولها كمان."
-   }
-  },
-  {
-   "title": "Prescott SC — Guidance to Swim Training duration and frequency (reproducing the ASA LTAD table)",
-   "url": "https://www.prescotswimmingclub.org/S/pdf/Guidance%20to%20Swim%20Training%20duration%20and%20frequency.pdf",
-   "edition": {
-    "en": "Published club guidance reproducing the ASA LTAD training table (R. Gorgon, ASA)",
-    "ar": "إرشاد منشور لنادٍ يعيد جدول التدريب من دليل ASA LTAD (ر. جورجون، ASA)"
-   },
-   "newer": {
-    "en": "The ASA table itself is the source; the Aquatics GB OADF (2024) is newer but publishes no weekly hours.",
-    "ar": "الجدول نفسه من ASA هو المصدر؛ إطار OADF (٢٠٢٤) أحدث لكنه مش بينشر ساعات أسبوعية."
-   },
-   "used": {
-    "en": "Weekly water hours by age: 4-7 h at 9-12, 12-24 h at 12-15, 14-24 h at 15-18. This is the range the squad's own hours are measured against.",
-    "ar": "ساعات الماء الأسبوعية حسب العمر: ٤-٧ ساعات عند ٩-١٢، و١٢-٢٤ عند ١٢-١٥، و١٤-٢٤ عند ١٥-١٨. وهو النطاق اللي بنقيس عليه ساعات المجموعة."
-   }
-  },
-  {
-   "title": "Aquatics GB — Optimal Athlete Development Framework (revitalised 2024)",
-   "url": "https://www.britishswimming.org/news/general-swimming-news/revitalised-optimal-athlete-development-framework-launched/",
-   "edition": {
-    "en": "Revitalised July 2024",
-    "ar": "محدَّث يوليو ٢٠٢٤"
-   },
-   "newer": {
-    "en": "The newest British framework; it covers athlete characteristics, not weekly volumes.",
-    "ar": "أحدث إطار بريطاني؛ بيغطي خصائص السباح مش الأحجام الأسبوعية."
-   },
-   "used": {
-    "en": "The current British pathway framework: what a swimmer at each stage should be able to do, which the plan's gates follow.",
-    "ar": "إطار المسار البريطاني الحالي: المهارات المتوقعة في كل مرحلة، وشرط الانتقال في الخطة بيتبعه."
-   }
-  },
-  {
-   "title": "ASA / British Swimming — Long Term Athlete Development",
-   "url": "https://www.yorkcitybathsclub.org.uk/wp-content/uploads/2015/04/ASA-Long-Term-Athlete-Development.pdf",
-   "used": {
-    "en": "One or two training cycles in a year, and the adolescence (training-to-train) stage built on high volume and low intensity first.",
-    "ar": "دورة أو دورتان تدريبيتان في السنة، ومرحلة المراهقة (التدريب للتدريب) تُبنى على حجم عالٍ وشدّة منخفضة أولًا."
-   },
-   "edition": {
-    "en": "ASA / British Swimming, A Shorter Guide to LTAD (R. Gorgon) — the edition that carries the weekly water-hours table",
-    "ar": "دليل LTAD المختصر من ASA / British Swimming (ر. جورجون) — الإصدار اللي فيه جدول ساعات الماء الأسبوعية"
-   },
-   "newer": {
-    "en": "Newer British framework exists: Aquatics GB's Optimal Athlete Development Framework, revitalised July 2024. It describes athlete characteristics and pathway stages but does not publish weekly water hours, so the hours table still comes from the LTAD guide and that is stated on screen.",
-    "ar": "في إطار بريطاني أحدث: Optimal Athlete Development Framework من Aquatics GB، محدَّث يوليو ٢٠٢٤. بيوصف خصائص السباح ومراحل المسار لكنه مش بينشر ساعات ماء أسبوعية، فجدول الساعات لسه من دليل LTAD وده مكتوب على الشاشة."
-   }
-  },
-  {
-   "title": "USA Swimming — American Development Model",
-   "url": "https://www.usaswimming.org/coaches-leaders/coaches/american-development-model",
-   "used": {
-    "en": "Six development levels, so a squad's plan follows the athletes' level and not only their age.",
-    "ar": "ستة مستويات تطوّر، فتتبع خطة المجموعة مستوى السباحين لا أعمارهم وحدها."
-   },
-   "edition": {
-    "en": "USA Swimming ADM (current page) + ADM Implementation Guidebook, 2024",
-    "ar": "صفحة ADM الحالية + دليل تنفيذ ADM، ٢٠٢٤"
-   },
-   "newer": {
-    "en": "This is the newest ADM material.",
-    "ar": "ده أحدث مواد ADM."
-   }
-  },
-  {
-   "title": "European Aquatics (LEN) — Level 1 Swimming Coaches' Course",
-   "url": "https://europeanaquatics.org/european-aquatics-launches-first-ever-level-1-swimming-coaches-course/",
-   "used": {
-    "en": "The federation coach-education framework the phase names and the season checklist follow.",
-    "ar": "إطار تعليم المدربين في الاتحاد الأوروبي، تتبعه أسماء المراحل وقائمة مراجعة الموسم."
-   },
-   "edition": {
-    "en": "European Aquatics (LEN) Level 1 Swimming Coaches' Course — the current federation course",
-    "ar": "دورة المستوى الأول لمدربي السباحة من European Aquatics (LEN) — الدورة الحالية للاتحاد"
-   },
-   "newer": {
-    "en": "The federation's current coach-education course; nothing newer published.",
-    "ar": "دورة تعليم المدربين الحالية للاتحاد؛ مفيش أحدث منها منشور."
-   }
-  },
-  {
-   "title": "Piatrikova et al., Int J Sports Physiol Perform 2020 (PMID 31991399)",
-   "url": "https://pubmed.ncbi.nlm.nih.gov/31991399/",
-   "used": {
-    "en": "Interval work dosed from the swimmer's own critical speed (400/200 test), which anchors the pace zones.",
-    "ar": "العمل الفتري محسوب من السرعة الحرجة للسباح نفسه (اختبار ٤٠٠/٢٠٠)، وهي مرتكز مناطق السرعة."
-   },
-   "edition": {
-    "en": "Piatrikova et al., Int J Sports Physiol Perform, 2020",
-    "ar": "Piatrikova وآخرون، Int J Sports Physiol Perform، ٢٠٢٠"
-   },
-   "newer": {
-    "en": "A research paper, not a framework: it is cited for the method, not for an edition.",
-    "ar": "بحث علمي مش إطار: مستشهد بيه للطريقة مش لإصدار."
-   }
-  }
- ],
- "phase_rule": {
-  "en": "Phase lengths follow the 70/30 split of the published season design: strategy 1 (volume up, speed held) for about 70% of the weeks, strategy 2 (volume flat, speed up) for the last 30%, with a taper week into the meet.",
-  "ar": "أطوال المراحل على قاعدة ٧٠/٣٠ في تصميم الموسم المنشور: الاستراتيجية ١ (الحجم يزيد والسرعة ثابتة) لنحو ٧٠٪ من الأسابيع، والاستراتيجية ٢ (الحجم ثابت والسرعة تزيد) لآخر ٣٠٪، مع أسبوع تخفيف قبل البطولة."
- },
- "reviewed": {
-  "season": "2026-27",
-  "date": "2026-12-23",
-  "line": {
-   "en": "Reviewed for season 2026-27 · 23 December 2026",
-   "ar": "مُراجَع لموسم ٢٠٢٦-٢٠٢٧ · ٢٣ ديسمبر ٢٠٢٦"
-  },
-  "note": {
-   "en": "Every source below is the newest edition we could reach on that date. Before each new season starts, the editions are checked again and the numbers are re-derived: a framework that publishes a new edition is not left on the old one.",
-   "ar": "كل مصدر تحت هو أحدث إصدار قدرنا نوصله في التاريخ ده. قبل بداية كل موسم تُراجع الإصدارات وتُعاد الأرقام: أي إطار ينشر إصدارًا جديدًا مش بنسيب البرنامج على القديم."
-  }
- },
- "derivation": {
-  "css_s": 112,
-  "css_label": "1:52",
-  "swim_share": 0.57,
-  "metres_per_min": 28.3,
-  "note": {
-   "en": "Metres a minute on the clock = the squad's swimming pace from its own 400/200 test, weighted by the age zone mix, times the share of a session actually spent swimming (57%, measured from the live plan: 5,850 m in 205 minutes).",
-   "ar": "متر/دقيقة على الساعة = سرعة سباحة المجموعة من اختبار ٤٠٠/٢٠٠ نفسه، موزونة بنِسَب الشدّة للعمر، مضروبة في نسبة وقت الحصة اللي بيتصرف في السباحة فعلًا (٥٧٪، محسوبة من الخطة اللايف: ٥٬٨٥٠ متر في ٢٠٥ دقايق)."
-  }
- },
- "tracks": {
-  "developmental": {
-   "label": {
-    "en": "Developmental",
-    "ar": "تطويري"
-   },
-   "units_week": 3,
-   "minutes_unit": 68,
-   "metres_unit": null,
-   "mpmin": 28.3,
-   "basis": {
-    "en": "The live 12-week plan: 3 units a week of 60-75 minutes, 5,850-6,200 m a week, 63,225 m in the season. Measured swim share 57%.",
-    "ar": "الخطة اللايف ١٢ أسبوعًا: ٣ وحدات أسبوعيًا من ٦٠-٧٥ دقيقة، ٥٬٨٥٠-٦٬٢٠٠ متر في الأسبوع، ٦٣٬٢٢٥ مترًا في الموسم. نسبة السباحة المقيسة ٥٧٪."
-   },
-   "source": {
-    "en": "OSI published season design + the live plan's own numbers",
-    "ar": "تصميم الموسم المنشور من OSI + أرقام الخطة اللايف نفسها"
-   }
-  },
-  "competitive": {
-   "label": {
-    "en": "Competitive",
-    "ar": "تنافسي"
-   },
-   "units_week": 8,
-   "minutes_unit": 120,
-   "metres_unit": 4128,
-   "mpmin": 34.4,
-   "phase_units": {
-    "general": 6,
-    "specific": 8,
-    "competition": 8,
-    "transition": 4
-   },
-   "basis": {
-    "en": "6-10 sessions a week of two hours: the ASA LTAD table puts 12-15 year olds at 12-24 hours of water a week, and at two hours a session that is 6-12 sessions; the published OSI season runs 5 to 10 workouts a week. Per-session volume 4,100-5,800 m is that season's own range (20,650 m over 5 workouts = 4,130 m, up to 57,850 m over 10 = 5,785 m).",
-    "ar": "٦-١٠ حصص أسبوعيًا مدة كل واحدة ساعتان: جدول ASA LTAD يحط عمر ١٢-١٥ على ١٢-٢٤ ساعة ماء أسبوعيًا، وعلى حصة ساعتين يبقى ٦-١٢ حصة؛ والموسم المنشور من OSI بيمشي من ٥ إلى ١٠ حصص أسبوعيًا. حجم الحصة ٤٬١٠٠-٥٬٨٠٠ متر هو نطاق الموسم المنشور نفسه (٢٠٬٦٥٠ م على ٥ حصص = ٤٬١٣٠، لحد ٥٧٬٨٥٠ م على ١٠ = ٥٬٧٨٥)."
-   },
-   "source": {
-    "en": "ASA LTAD weekly water hours + the OSI published season (workouts and volume)",
-    "ar": "ساعات الماء الأسبوعية من ASA LTAD + الموسم المنشور من OSI (عدد الحصص والحجم)"
-   }
-  }
- },
- "track_note": {
-  "en": "Two ready templates per team. Developmental is the live 12-week plan as it is. Competitive is the published competitive volume for this age. The coach picks one per team; the switch changes the numbers, never the swimmer's own logs.",
-  "ar": "قالبين جاهزين لكل فريق. التطويري هو الخطة اللايف ١٢ أسبوعًا زي ما هي. التنافسي هو الحجم التنافسي المنشور لهذا العمر. المدرب يختار واحد لكل فريق؛ التبديل بيغيّر الأرقام وبس، ومش بيلمس سجلات السباحين."
- },
- "limits_note": {
-  "developmental": {
-   "en": "Set by the coach: no federation publishes a weekly metre figure by age.",
-   "ar": "يضبطها المدرب: مفيش اتحاد بينشر رقم أمتار أسبوعية بالعمر."
-  },
-  "competitive": {
-   "en": "From the published competitive range: 12-24 water hours a week at two-hour sessions gives 6-12 sessions and about 49,500 m at the top, using the published 34.4 m a minute.",
-   "ar": "من النطاق التنافسي المنشور: ١٢-٢٤ ساعة ماء أسبوعيًا على حصص ساعتين = ٦-١٢ حصة، ونحو ٤٩٬٥٠٠ متر في الحد الأعلى بمعدل ٣٤٫٤ متر في الدقيقة المنشور."
-  }
- }
+  ]
 }

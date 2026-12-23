@@ -843,6 +843,23 @@ const DICT = {
     'se.reviewed':'Reviewed',
     'se.hoursWeek':'hours/week',
     'se.programHours':'Your program',
+    'se.recTitle':'Find the program',
+    'se.minShort':'min',
+    'se.recSub':'Pick the goal, the age and how many sessions the pool actually gives you.',
+    'se.goal':'Goal',
+    'se.age':'Age',
+    'se.unitsAvail':'Sessions a week',
+    'se.recProgram':'The program that fits',
+    'se.recObjectives':'What the weeks are for',
+    'se.recWhy':'Why this one',
+    'se.recFlag':'What the evidence does not say',
+    'se.recApply':'Apply to this team',
+    'se.recApplied':'Applied. The weeks and the totals below are now this program.',
+    'se.recBasis':'Built on',
+    'se.recMix':'Intensity mix',
+    'se.recTests':'Test sets',
+    'se.recTaper':'Taper before the meet',
+    'se.recWeeks':'weeks',
     'se.mPerMin':'m/min',
     'se.derTitle':'Where the weekly metres come from',
     'se.derChip':'every step sourced',
@@ -1232,6 +1249,23 @@ const DICT = {
     'se.reviewed':'مراجعة',
     'se.hoursWeek':'ساعة/أسبوع',
     'se.programHours':'برنامجك',
+    'se.recTitle':'اختيار البرنامج',
+    'se.minShort':'دقيقة',
+    'se.recSub':'اختار الهدف والسن وعدد الحصص اللي الحوض بيدّيها فعلًا.',
+    'se.goal':'الهدف',
+    'se.age':'السن',
+    'se.unitsAvail':'حصص في الأسبوع',
+    'se.recProgram':'البرنامج المناسب',
+    'se.recObjectives':'الأسابيع معمولة لإيه',
+    'se.recWhy':'ليه البرنامج ده',
+    'se.recFlag':'اللي الأدلة مش بتقوله',
+    'se.recApply':'طبّقه على الفريق',
+    'se.recApplied':'اتطبق. الأسابيع والإجماليات تحت بقت البرنامج ده.',
+    'se.recBasis':'قائم على',
+    'se.recMix':'توزيع الشدة',
+    'se.recTests':'مجموعات الاختبار',
+    'se.recTaper':'التخفيف قبل البطولة',
+    'se.recWeeks':'أسبوعًا',
     'se.mPerMin':'م/دقيقة',
     'se.derTitle':'من أين جاءت أمتار الأسبوع',
     'se.derChip':'كل خطوة لها مصدر',
@@ -1289,7 +1323,7 @@ const state = {
   lang: localStorage.getItem('swim.lang') || 'en',
   session: null, profile: null, plan: null,
   logs: [], videos: [], adjustments: [], coachVideos: [], results: [], athletes: [], allLogs: [], allResults: [], allMeas: [],
-  view: 'dashboard', openWeek: null, board: null, authMode: 'signin', coachTab: 'videos', seasonTeam: null, seasonTrack: null
+  view: 'dashboard', openWeek: null, board: null, authMode: 'signin', coachTab: 'videos', seasonTeam: null, seasonTrack: null, seasonStage: null
 };
 const t = (k) => (DICT[state.lang] && DICT[state.lang][k]) || DICT.en[k] || k;
 const pick = (o) => !o ? '' : (typeof o === 'string' ? o : (o[state.lang] || o.en || ''));
@@ -2882,6 +2916,7 @@ function seasonRows(team, data){
   const tr = activeTrack(team, data);
   const cfg = tr.cfg || {};
   const ov = (seasonOverrides()[team.id + ':' + tr.id] || {});
+  const tw = Array.isArray(ov.__test_weeks) ? ov.__test_weeks : null;
   const counts = phaseWeekCounts(team.season.weeks, data.phases);
   const rows = [];
   let no = 1;
@@ -2906,7 +2941,7 @@ function seasonRows(team, data){
         metres = Math.round(units * base * (ph.factor || 1) * ramp * down * taper / 50) * 50;
       }
       rows.push({ no: no, phase: ph.code, ph: ph, units: units, minutes: minutes, metres: metres,
-        test: !!(ph.re_test && k === n - 1 && !custom) });
+        test: tw ? tw.indexOf(no) >= 0 : !!(ph.re_test && k === n - 1 && !custom) });
       no++;
     }
   });
@@ -2985,6 +3020,56 @@ function seasonReset(teamId){
   writeSeasonOverrides(all);
   renderCoach();
 }
+function recFor(data, goalId, age, units){
+  const goals = data.goals || [];
+  const g = goals.find(x => x.id === goalId) || goals[0];
+  if (!g) return null;
+  const ages = g.ages || [];
+  const a = ages.indexOf(age) >= 0 ? age : ages[0];
+  const want = units || (g.units || {})[a] || 4;
+  const trackId = g.track || 'competitive';
+  const cfg = (data.tracks || {})[trackId] || {};
+  const mpmin = (g.mpmin || {})[a] || cfg.mpmin || 28.3;
+  const minutes = (g.minutes || {})[a] || 90;
+  const week = Math.round(want * minutes * mpmin / 50) * 50;
+  return { g: g, a: a, units: want, trackId: trackId, minutes: minutes, mpmin: mpmin, week: week, tests: g.tests || [], total: week * (g.weeks || 12) };
+}
+/* The season the coach will actually get: same phase ramp, factors and taper
+   the season table uses, so the recommendation's total matches the applied one. */
+function recSeasonTotal(data, rec){
+  const counts = phaseWeekCounts(rec.g.weeks || 12, data.phases || []);
+  const base = rec.minutes * rec.mpmin;
+  let metres = 0, units = 0, minutes = 0;
+  (data.phases || []).forEach((ph, i) => {
+    const n = counts[i] || 0;
+    for (let k = 0; k < n; k++) {
+      const ramp = n > 1 ? 0.88 + 0.12 * (k / (n - 1)) : 1;
+      const down = (ph.re_test && k === n - 1) ? 0.86 : 1;
+      const taper = ph.code === 'transition' ? 1 - 0.18 * k : 1;
+      metres += Math.round(rec.units * base * (ph.factor || 1) * ramp * down * taper / 50) * 50;
+      units += rec.units; minutes += rec.minutes * rec.units;
+    }
+  });
+  return { units: units, metres: metres, hours: Math.round(minutes / 6) / 10 };
+}
+function applyRec(teamId, goalId, age, units){
+  const data = _seasons;
+  if (!data) return;
+  const rec = recFor(data, goalId, age, units);
+  if (!rec) return;
+  const all = seasonOverrides();
+  const key = teamId + ':' + rec.trackId;
+  all[key] = all[key] || {};
+  (data.phases || []).forEach(ph => {
+    all[key][ph.code] = { units: rec.units, minutes: rec.minutes, metres: Math.round(rec.minutes * rec.mpmin) };
+  });
+  all[key].__test_weeks = rec.tests || [];
+  writeSeasonOverrides(all);
+  state.seasonTrack = rec.trackId;
+  state.seasonStage = rec.a || null;
+  renderCoach();
+  toast(t('se.recApplied'));
+}
 function seasonStepper(field, label, value, teamId, code){
   return `<div class="se-step"><label>${esc(label)}</label>
     <button data-se-step="${teamId}:${code}:${field}:-1" aria-label="-">−</button>
@@ -3023,7 +3108,7 @@ async function renderSeason(host){
   const team = (data.teams || []).find(x => x.id === state.seasonTeam) || (data.teams || [])[0];
   if (!team) { host.innerHTML = `<div class="card pad">${t('se.fail')}</div>`; return; }
   state.seasonTeam = team.id;
-  const stage = (data.age_stages || []).find(s => s.id === team.age_stage);
+  const stage = (data.age_stages || []).find(s => s.id === (state.seasonStage || team.age_stage)) || (data.age_stages || []).find(s => s.id === team.age_stage);
   const track = activeTrack(team, data);
   const tcfg = track.cfg || {};
   const rows = seasonRows(team, data);
@@ -3213,6 +3298,54 @@ async function renderSeason(host){
         ${s.newer ? `<div class="tiny muted" style="margin-top:3px">${t('se.newer')}: ${esc(pick(s.newer))}</div>` : ''}</div>`).join('')}</div>
     </div>`;
 
+  const goals = data.goals || [];
+  const gSel = goals.find(x => x.id === state.recGoal) || goals[0];
+  const rec = gSel ? recFor(data, gSel.id, state.recAge, state.recUnits) : null;
+  const recHtml = !rec ? '' : `<div class="card pad reveal se-card se-rec">
+      <div class="between" style="flex-wrap:wrap;gap:8px"><b style="font-size:15px">${t('se.recTitle')}</b>
+        <span class="chip grey">${t('se.recSub')}</span></div>
+      <div class="se-rec-grid">
+        <label class="se-field"><span>${t('se.goal')}</span>
+          <select data-rec="goal">${goals.map(x => `<option value="${x.id}" ${x.id === rec.g.id ? 'selected' : ''}>${esc(pick(x.title))}</option>`).join('')}</select></label>
+        <label class="se-field"><span>${t('se.age')}</span>
+          <select data-rec="age">${(rec.g.ages || []).map(x => {
+            const stx = (data.age_stages || []).find(z => z.id === x);
+            let lab = stx ? pick(stx.label) : x;
+            if (state.lang === 'ar') lab = lab.replace(/\s*[-–]\s*/, ' إلى ');
+            return `<option value="${esc(x)}" ${x === rec.a ? 'selected' : ''}>${esc(lab)}</option>`;}).join('')}</select></label>
+        <label class="se-field"><span>${t('se.unitsAvail')}</span>
+          <select data-rec="units">${Array.from({length: 12}, (_, i) => i + 1).map(n => `<option value="${n}" ${n === rec.units ? 'selected' : ''}>${numFmt(n)}</option>`).join('')}</select></label>
+      </div>
+      <div class="se-rec-res">
+        <div class="between" style="flex-wrap:wrap;gap:8px;align-items:flex-start">
+          <div>
+            <div class="se-eyebrow" style="margin:0 0 4px">${t('se.recProgram')}</div>
+            <div style="font-weight:800;font-size:17px">${esc(pick(rec.g.title))}</div>
+            <div class="small muted" style="margin-top:4px">${numFmt(rec.units)} × ${numFmt(rec.minutes)} ${t('se.minShort')} · ${seNum(rec.week)} ${t('se.mWeek')} · ${numFmt(rec.g.weeks)} ${t('se.recWeeks')} · ${seNum(recSeasonTotal(data, rec).metres)} ${t('se.m')} · ${numFmt(recSeasonTotal(data, rec).hours)} ${t('se.totalH')}</div>
+          </div>
+          <span class="chip ${rec.trackId === 'competitive' ? 'green' : 'amber'}">${esc(pick(((data.tracks || {})[rec.trackId] || {}).label || { en: rec.trackId, ar: rec.trackId }))}</span>
+        </div>
+        <div class="small" style="margin-top:10px"><b>${t('se.recObjectives')}:</b></div>
+        ${rec.g.phase_objectives ? `<div class="se-rec-ph">${(data.phases || []).map(ph => {
+          const o = (rec.g.phase_objectives || {})[ph.code];
+          if (!o) return '';
+          const lines = (o[state.lang] || o.en || []);
+          return `<div class="se-rp"><b>${esc(pick(ph.short || ph.title))}</b><span>${lines.map(esc).join(' · ')}</span></div>`;
+        }).join('')}</div>` : `<ul class="se-rec-list">${((rec.g.objectives || {})[state.lang] || (rec.g.objectives || {}).en || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}
+        ${stage && stage.zone_target ? `<div class="small" style="margin-top:10px"><b>${t('se.recMix')}:</b> ${esc(pick(rec.g.zones_focus || {}))}</div>
+        <div style="margin-top:6px">${zoneBar(stage.zone_target)}</div>${zoneLegend(stage.zone_target, data)}` : ''}
+        ${rec.g.test_sets ? `<div class="small" style="margin-top:10px"><b>${t('se.recTests')}:</b>${((rec.g.test_sets[state.lang] || rec.g.test_sets.en) || []).map(x => `<div class="se-rt">• ${esc(x)}</div>`).join('')}</div>` : ''}
+        ${rec.g.taper ? `<div class="small" style="margin-top:8px"><b>${t('se.recTaper')}:</b> ${esc(pick(rec.g.taper))}</div>` : ''}
+        <div class="small" style="margin-top:8px"><b>${t('se.recWhy')}:</b> ${esc(pick(rec.g.why))}</div>
+        <div class="se-rec-flag"><b class="small">${t('se.recFlag')}:</b> <span class="small">${esc(pick(rec.g.flag))}</span></div>
+        <div class="small muted" style="margin-top:8px"><b>${t('se.recBasis')}:</b> ${(rec.g.basis || []).map(id => {
+          const src = (data.sources || []).find(x => x.id === id);
+          return src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener" dir="ltr" style="margin-inline-end:10px">${esc(src.short || src.title.split('—')[0].trim())}</a>` : '';
+        }).join('')}</div>
+        <button class="btn sm" style="margin-top:12px" data-se-apply="${team.id}|${rec.g.id}|${esc(rec.a)}|${rec.units}">${t('se.recApply')}</button>
+      </div>
+    </div>`;
+
   const trackPicker = `<div class="se-tracks reveal">${(team.season.tracks || ['developmental']).map(id => {
     const tcfgx = (data.tracks || {})[id] || {};
     return `<button class="se-track ${id === track.id ? 'on' : ''}" data-se-track="${id}">
@@ -3222,6 +3355,7 @@ async function renderSeason(host){
 
   host.innerHTML = `
   <div class="se-teams reveal">${teamsHtml}</div>
+  ${recHtml}
   ${trackPicker}
   <div class="small muted reveal" style="margin:-6px 0 14px">${t('se.trackNote')}</div>
   <div class="card pad reveal se-head">
@@ -3276,13 +3410,23 @@ document.addEventListener('click', (e) => {
   const tab = e.target.closest('[data-se-tab]');
   if (tab) { state.coachTab = tab.dataset.seTab; renderCoach(); return; }
   const tm = e.target.closest('[data-se-team]');
-  if (tm) { state.seasonTeam = tm.dataset.seTeam; renderCoach(); return; }
+  if (tm) { state.seasonTeam = tm.dataset.seTeam; state.seasonStage = null; renderCoach(); return; }
   const tr = e.target.closest('[data-se-track]');
   if (tr) { state.seasonTrack = tr.dataset.seTrack; renderCoach(); return; }
   const sp = e.target.closest('[data-se-step]');
   if (sp) { const p = sp.dataset.seStep.split(':'); seasonStep(p[0], p[1], p[2], Number(p[3])); return; }
   const rs = e.target.closest('[data-se-reset]');
   if (rs) { seasonReset(rs.dataset.seReset); return; }
+  const ar = e.target.closest('[data-se-apply]');
+  if (ar) { const p = ar.dataset.seApply.split('|'); applyRec(p[0], p[1], p[2], Number(p[3])); return; }
+});
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest('[data-rec]');
+  if (!sel) return;
+  if (sel.dataset.rec === 'goal') { state.recGoal = sel.value; state.recAge = null; state.recUnits = null; }
+  if (sel.dataset.rec === 'age') state.recAge = sel.value;
+  if (sel.dataset.rec === 'units') state.recUnits = Number(sel.value);
+  renderCoach();
 });
 
 /* ---------------- watch ---------------- */
@@ -4523,6 +4667,21 @@ html[data-dark="1"] .se-der-n{background:rgba(255,255,255,.12);color:#fff}
 .se-band{margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,193,47,.12);border:1px solid rgba(255,193,47,.3)}
 .se-src .chip{font-size:10px;padding:2px 7px}
 .se-tracks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.se-rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.se-field{display:flex;flex-direction:column;gap:5px}
+.se-field span{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.se-field select{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.se-rec-res{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.se-rec-list{margin:6px 0 0;padding-inline-start:18px}
+.se-rec-list li{font-size:13px;margin-bottom:3px}
+.se-rec-flag{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(180,67,47,.10);border:1px solid rgba(180,67,47,.28)}
+.se-rec-ph{margin-top:8px;display:grid;gap:6px}
+.se-rp{display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:13px;align-items:start}
+.se-rp b{font-weight:800}
+.se-rt{font-size:13px;margin-top:3px}
+.se-rec a{color:var(--navy);text-decoration:underline}
+html[data-dark="1"] .se-rec a{color:#8FD7FF}
+@media(max-width:760px){.se-rec-grid{grid-template-columns:1fr}}
 .se-track{text-align:start;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);box-shadow:var(--shadow-sm)}
 .se-track b{display:block;font-size:14.5px;margin-bottom:4px}
 .se-track span{font-size:11.5px;color:var(--muted);line-height:1.45;display:block}
