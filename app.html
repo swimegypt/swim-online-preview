@@ -553,6 +553,9 @@ const DICT = {
     'dash.nextUp':'Next session',
     'dash.today':"Today's session",
     'dash.start':'Start',
+    'dash.done':'Done, log it',
+    'quick.title':'Log today\u2019s session',
+    'quick.hint':'Two numbers and it\u2019s saved. You can change them later.',
     'dash.openPlan':'Open the plan',
     'dash.startBoard':'Pool board',
     'dash.cal':'Add to calendar',
@@ -872,6 +875,9 @@ const DICT = {
     'dash.nextUp':'الجلسة الجاية',
     'dash.today':'تمرين النهاردة',
     'dash.start':'ابدأ',
+    'dash.done':'خلصت — سجّل',
+    'quick.title':'سجّل تمرين النهاردة',
+    'quick.hint':'رقمين وبيتسجل. تقدر تعدّلهم بعدين.',
     'dash.openPlan':'افتح الخطة',
     'dash.startBoard':'بوردة السباحة',
     'dash.cal':'ضيف للتقويم',
@@ -1819,6 +1825,7 @@ function renderDashboard(){
       </div>
       <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
         <button class="btn" data-board="${wk.no}-${nextS.no}">${t('dash.start')}</button>
+        <button class="btn ghost sm" data-quick-log="${wk.no}-${nextS.no}">${t('dash.done')}</button>
         <button class="tiny muted" style="background:none;border:0;padding:4px 2px;cursor:pointer;text-decoration:underline" data-ics="1">${t('dash.cal')}</button>
       </div>
     </div>
@@ -3317,6 +3324,30 @@ function renderBoard(){
 }
 
 /* ---------------- results + weekly report ---------------- */
+function quickLog(key){
+  const [wn, sn] = key.split('-').map(Number);
+  const w = weekByNo(wn); const ses = w && w.sessions.find(x => x.no === sn);
+  const mins = (ses && ses.duration_min) || 45;
+  const mets = (ses && ses.target_distance_m) || 0;
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true">
+    <div class="between"><b>${t('quick.title')}</b><button class="btn ghost sm" data-close-modal>\u2715</button></div>
+    <p class="small muted" style="margin-top:8px">${t('quick.hint')}</p>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+      <div><div class="small muted">${t('log.dist')}</div>
+        <input id="logDist" type="number" inputmode="numeric" value="${mets || ''}" style="margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);width:100%;font-size:17px;font-weight:700"></div>
+      <div><div class="small muted">${t('log.time')}</div>
+        <input id="logTime" value="${mins}:00" style="margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);width:100%;font-size:17px;font-weight:700"></div>
+    </div>
+    <div class="row" style="margin-top:16px;gap:10px">
+      <button class="btn" data-save-result="${wn}-${sn}">${t('log.save')}</button>
+      <button class="btn ghost" data-close-modal>${t('common.close')}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+  document.body.style.overflow = 'hidden';
+}
 async function saveResult(key){
   const [wn, sn] = key.split('-').map(Number);
   const dist = Number(((($('#logDist')||{}).value)||'').replace(/[^0-9]/g,'')) || null;
@@ -3430,7 +3461,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-badge-share]')) { shareAchievementsImage(); return; }
 });
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-add-athlete],[data-remove-athlete],[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file],[data-share-pb],[data-save-splits],[data-compare],[data-play-video],[data-ics]');
+  const el = e.target.closest('[data-add-athlete],[data-remove-athlete],[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-quick-log],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file],[data-share-pb],[data-save-splits],[data-compare],[data-play-video],[data-ics]');
   if (!el) return;
   const d = el.dataset;
   if ('addAthlete' in d) { addAthlete(); return; }
@@ -3466,6 +3497,7 @@ document.addEventListener('click', (e) => {
   if (d.compare) return openCompare();
   if (d.playVideo) return playOwnVideo(d.playVideo);
   if (d.dlFit) return downloadWorkoutFit(d.dlFit);
+  if (d.quickLog) return quickLog(d.quickLog);
   if (d.saveResult) return saveResult(d.saveResult);
   if (d.report) return renderReport();
   if (d.print) return window.print();
