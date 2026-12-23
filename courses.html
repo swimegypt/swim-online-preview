@@ -186,7 +186,7 @@ function renderLevels() {
       <div class="num">${nf(l.id)}</div>
       <div style="flex:1;min-width:0">
         <h3>${t('level')} ${nf(l.id)} — ${pick(l.title)}</h3>
-        <small>${t('weeks')} ${nf(l.weeks[0])}–${nf(l.weeks[1])}</small>
+        <small>${t('weeks')} <span dir="ltr">${nf(l.weeks[0])}–${nf(l.weeks[1])}</span></small>
       </div>
       <span class="chip ${l.state === 'soon' ? 'soon' : 'ok'}">${l.state === 'soon' ? t('soon') : t('open')}</span>
     </div>`).join('');
