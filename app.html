@@ -1338,6 +1338,9 @@ function toast(msg){
   const box = $('#toast'); box.firstElementChild.textContent = msg;
   box.classList.add('show'); clearTimeout(box._t); box._t = setTimeout(()=>box.classList.remove('show'), 2600);
 }
+function persistLang(){
+  if (state.profile && state.profile.id) supabase.from('profiles').update({ locale: state.lang }).eq('id', state.profile.id).then(() => {}, () => {});
+}
 function applyLang(){
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
@@ -1831,6 +1834,10 @@ async function loadAll(){
     }
     state.profile = data || { id: uid, full_name: meta.full_name || '', email: state.session.user.email, started_on: todayISO(), plan_slug: 'freestyle-foundation-12w', is_coach: false };
   } else state.profile = prof;
+  if (state.profile) {
+    if (typeof state.profile.dark_mode === 'boolean') applyDark(state.profile.dark_mode, false);
+    if (state.profile.locale && state.profile.locale !== state.lang) { state.lang = state.profile.locale; applyLang(); }
+  }
   if (!savedCustom) {
     const cfg = parseCustomSlug(state.profile && state.profile.plan_slug);
     if (cfg) {
@@ -2041,9 +2048,9 @@ function renderDashboard(){
       <div style="margin-top:14px">${chartSVG()}</div>
       ${(state.results || []).length ? '' : `<div class="tiny muted" style="margin-top:6px">${t('prog.empty')}</div>`}
     </div>
-    <div class="card pad">
+    <div class="card pad today-card">
       <b style="font-size:15px">${t('dash.today')}</b>
-      <p class="small muted" style="margin-top:8px">${esc(pick(nextS.purpose))}</p>
+      <p class="small muted today-why" style="margin-top:8px">${esc(pick(nextS.purpose))}</p>
       <div class="row" style="margin-top:10px;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--ink)">
         <span>${nextS.duration_min} ${t('plan.min')}</span><span class="muted">·</span><span>${nextS.target_distance_m} ${t('plan.m')}</span>
       </div>
@@ -4316,7 +4323,7 @@ document.addEventListener('submit', (e) => {
 });
 $('#tabSignin').addEventListener('click', () => setAuthMode('signin'));
 $('#tabSignup').addEventListener('click', () => setAuthMode('signup'));
-$('#langBtn').addEventListener('click', () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; applyLang(); });
+$('#langBtn').addEventListener('click', () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; applyLang(); persistLang(); });
 $('#langBtnAuth').addEventListener('click', () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; applyLang(); });
 $('#avatar').addEventListener('click', async () => {
   if (confirm(t('auth.signout') + '?')) { await supabase.auth.signOut(); }
@@ -4370,7 +4377,10 @@ heroVideo();
 function applyDark(on, save){
   document.documentElement.dataset.dark = on ? '1' : '0';
   const b = $('#darkBtn'); if (b) { b.textContent = on ? '☀' : '☾'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-  if (save) { try { localStorage.setItem('swim.dark', on ? '1' : '0'); } catch (e) {} }
+  if (save) {
+    try { localStorage.setItem('swim.dark', on ? '1' : '0'); } catch (e) {}
+    if (state.profile && state.profile.id) supabase.from('profiles').update({ dark_mode: on }).eq('id', state.profile.id).then(() => {}, () => {});
+  }
 }
 function initDark(){
   let saved = null;
@@ -4550,6 +4560,17 @@ html[data-dark="1"] .chip.aqua{background:rgba(47,211,198,.18);color:#7FE6DB}
 html[data-dark="1"] .chip.green{background:rgba(31,168,116,.20);color:#7FE0B4}
 html[data-dark="1"] .btn[disabled],html[data-dark="1"] .btn[aria-disabled="true"]{background:rgba(255,255,255,.08);color:#9FB3C6;border-color:rgba(255,255,255,.14);opacity:1}
 html[data-dark="1"] .pill,html[data-dark="1"] .badge{background:rgba(255,255,255,.08);color:#CFE0EE}
+@media(max-width:760px){
+  html #view-dashboard{display:flex;flex-direction:column}
+  html #view-dashboard>.grid[style*="1.25fr"]{display:contents}
+  html #view-dashboard .card.today-card{order:-1;position:sticky;top:60px;z-index:35;margin:8px 0 4px;padding:12px 14px;border-radius:16px;overflow:visible;
+    box-shadow:0 18px 34px -26px rgba(7,26,47,.55)}
+  html #view-dashboard .card.today-card .today-why{display:none}
+  html #view-dashboard .card.today-card>b{font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+  html #view-dashboard .card.today-card .row{margin-top:6px!important}
+  html #view-dashboard .card.today-card .btn{padding:9px 16px}
+}
+html[data-dark="1"] #view-dashboard .today-card{background:var(--card);border-color:rgba(255,255,255,.10)}
 html[data-dark="1"] .state{background:rgba(255,255,255,.08);color:#CFE0EE;border-color:rgba(255,255,255,.14)}
 html[data-dark="1"] .btn.ghost{color:var(--ink);border-color:rgba(255,255,255,.22);background:transparent}
 html[data-dark="1"] .btn.dark{background:#EAF1F7;color:#0B1B2B}
