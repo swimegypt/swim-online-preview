@@ -12,7 +12,12 @@
         "ar": "الثقة في الماء",
         "en": "Water confidence"
       },
-      "state": "open"
+      "state": "open",
+      "price": {
+        "amount": 400,
+        "currency": "EGP",
+        "per": "level"
+      }
     },
     {
       "id": 2,
@@ -24,7 +29,12 @@
         "ar": "التنفس الجانبي والضربة الكاملة",
         "en": "Side breathing and the whole stroke"
       },
-      "state": "soon"
+      "state": "soon",
+      "price": {
+        "amount": 500,
+        "currency": "EGP",
+        "per": "level"
+      }
     },
     {
       "id": 3,
@@ -36,7 +46,12 @@
         "ar": "المسافة والثقة",
         "en": "Distance and confidence"
       },
-      "state": "soon"
+      "state": "soon",
+      "price": {
+        "amount": 600,
+        "currency": "EGP",
+        "per": "level"
+      }
     }
   ],
   "safety": {

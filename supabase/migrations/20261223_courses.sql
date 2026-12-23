@@ -161,7 +161,36 @@ on conflict (id) do nothing;
 create policy course_videos_owner_write on storage.objects for insert to service_role
   with check (bucket_id = 'course-videos');
 
--- 9. seed the catalogue (content lives in plans/courses/level1.json) ---------
+-- 9. prices: one price per level, paid once (set by the owner, 23 Dec 2026) --
+-- A learner buys a level, not a bundle and not the whole course, so the price
+-- lives here and not on public.courses. No discounts exist today.
+create table if not exists public.course_levels (
+  course_id     text not null references public.courses(id) on delete cascade,
+  level_no      integer not null check (level_no between 1 and 3),
+  title         jsonb,                            -- { ar, en }, mirrors plans/courses/level1.json
+  price_cents   integer not null check (price_cents >= 0),
+  currency      text not null default 'EGP',
+  active        boolean not null default true,     -- false hides the level from sale
+  primary key (course_id, level_no)
+);
+
+alter table public.course_levels enable row level security;
+create policy course_levels_read on public.course_levels for select to anon, authenticated using (true);
+-- the price is readable by everyone, and writable only from the server side
+grant select on public.course_levels to anon, authenticated;
+grant select on public.course_levels to service_role;
+
+insert into public.course_levels (course_id, level_no, title, price_cents, currency, active) values
+  ('beginner-swimming', 1, '{"ar":"الثقة في الماء","en":"Water confidence"}'::jsonb, 40000, 'EGP', true),
+  ('beginner-swimming', 2, '{"ar":"التنفس الجانبي والضربة الكاملة","en":"Side breathing and the whole stroke"}'::jsonb, 50000, 'EGP', true),
+  ('beginner-swimming', 3, '{"ar":"المسافة والثقة","en":"Distance and confidence"}'::jsonb, 60000, 'EGP', true)
+on conflict (course_id, level_no) do update
+  set price_cents = excluded.price_cents,
+      title = coalesce(excluded.title, public.course_levels.title),
+      currency = excluded.currency,
+      active = true;
+
+-- 9b. seed the catalogue (content lives in plans/courses/level1.json) --------
 insert into public.courses (id, title, summary, level_count, price_cents, active)
 values ('beginner-swimming',
         '{"ar":"كورسات تعليم السباحة","en":"Swimming courses"}'::jsonb,

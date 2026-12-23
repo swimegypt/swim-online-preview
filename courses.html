@@ -43,6 +43,9 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--c
 .level h3{margin:0;font-size:17px;color:var(--ink)}
 .level small{color:var(--muted)}
 .level.soon{opacity:.72}
+.level .price{display:block;margin-top:6px;font-weight:900;font-size:15px;color:var(--gold-d);white-space:nowrap}
+.level .price span{font-size:12px;font-weight:700}
+.levels-note{color:var(--muted);font-size:13px;margin:10px 2px 0}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;background:var(--soft);color:var(--ink)}
 .chip.ok{background:var(--ok-bg);color:var(--ok)}
 .chip.soon{background:var(--warn);color:#7A5A12}
@@ -136,10 +139,10 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;text-align:center}
 <script type="module">
 const DATA_URL = 'plans/courses/level1.json';
 const INDEX_URL = 'plans/courses/lessons.json';
-/* Price and enrolment come from configuration, never from this file.
-   priceLabel stays null until Bilal sets a price; the UI then says "coming soon". */
+/* Prices come from the catalogue data (plans/courses/level1.json), one price per
+   level, paid once. checkoutEnabled stays false until a payment provider exists:
+   today the coach enrols the learner from the server side. */
 const CONFIG = {
-  priceLabel: null,           // e.g. { ar: '499 جنيه', en: 'EGP 499' }
   checkoutEnabled: false,     // turns on when the Paymob account exists
   videoProvider: 'bunny',     // 'bunny' | 'none' — one interface, see videoUrl()
   signedUrlEndpoint: '/functions/v1/course-video'
@@ -206,7 +209,8 @@ const T = {
     videoNone: 'مكان الفيديو — سيتم تصويره', videoNote: 'يُفتح الفيديو من الخادم برابط مؤقت، وليس ملفاً عاماً.',
     free: 'مجاني', paid: 'يتطلب التسجيل', soonNote: 'يُفتح هذا المستوى بعد إتمام المستوى السابق واعتماده من مدرب.',
     minutes: 'دقيقة', foot: 'الكورس للكبار 18+ فقط، والتدريب في حوض فيه منقذ.', close: 'إغلاق',
-    priceSoon: 'يُحدد السعر قريباً', enroll: 'سجّل في الكورس', lockedNote: 'الدروس من التالت لآخر المستوى بتفتح بعد التسجيل.'
+    priceSoon: 'يُحدد السعر قريباً', enroll: 'سجّل في الكورس', lockedNote: 'الدروس من التالت لآخر المستوى بتفتح بعد التسجيل.',
+    egp: 'جنيه', priceNote: 'السعر لكل مستوى، دفعة واحدة. التسجيل بموافقة المدرب.'
   },
   en: {
     h1: 'Swimming courses', sub: 'From your first time in the water to 25 m continuous. Three levels, level one is open now.',
@@ -216,7 +220,8 @@ const T = {
     videoNone: 'Video slot — to be filmed', videoNote: 'The video opens from the server with a short-lived link, never as a public file.',
     free: 'Free', paid: 'Needs enrolment', soonNote: 'This level opens after the one before it, approved by a coach.',
     minutes: 'min', foot: 'Adult beginners only (18+), training in a pool with a lifeguard.', close: 'Close',
-    priceSoon: 'Price to be announced', enroll: 'Enrol', lockedNote: 'Lessons from the third one on open after enrolment.'
+    priceSoon: 'Price to be announced', enroll: 'Enrol', lockedNote: 'Lessons from the third one on open after enrolment.',
+    egp: 'EGP', priceNote: 'Price per level, paid once. Enrolment is approved by a coach.'
   }
 };
 const t = (k) => T[LANG][k] ?? T.en[k] ?? k;
@@ -228,9 +233,10 @@ function renderLevels() {
       <div style="flex:1;min-width:0">
         <h3>${t('level')} ${nf(l.id)} — ${pick(l.title)}</h3>
         <small>${t('weeks')} <span dir="ltr">${nf(l.weeks[0])}–${nf(l.weeks[1])}</span></small>
+        ${l.price ? `<span class="price">${nf(l.price.amount)} <span>${t('egp')}</span></span>` : `<span class="price">${t('priceSoon')}</span>`}
       </div>
       <span class="chip ${l.state === 'soon' ? 'soon' : 'ok'}">${l.state === 'soon' ? t('soon') : t('open')}</span>
-    </div>`).join('');
+    </div>`).join('') + `<p class="levels-note">${t('priceNote')}</p>`;
 }
 
 function renderGate() {
