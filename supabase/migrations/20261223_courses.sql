@@ -23,6 +23,16 @@ create table if not exists public.courses (
   created_at    timestamptz not null default now()
 );
 
+-- 1b. the one course row. It must exist before anything references it (the
+-- price rows below carry a foreign key to it), and `active` stays false until
+-- the owner switches it on.
+insert into public.courses (id, title, summary, level_count, price_cents, active)
+values ('beginner-swimming',
+        '{"ar":"كورسات تعليم السباحة","en":"Swimming courses"}'::jsonb,
+        '{"ar":"من أول مرة تنزل المية لحد ٢٥ متر متواصلة.","en":"From your first time in the water to 25 m continuous."}'::jsonb,
+        3, null, false)
+on conflict (id) do nothing;
+
 -- 2. levels + lessons --------------------------------------------------------
 create table if not exists public.lessons (
   id            text primary key,                  -- 'safety-entry'
@@ -200,10 +210,3 @@ on conflict (course_id, level_no) do update
       currency = excluded.currency,
       active = true;
 
--- 9b. seed the catalogue (content lives in plans/courses/level1.json) --------
-insert into public.courses (id, title, summary, level_count, price_cents, active)
-values ('beginner-swimming',
-        '{"ar":"كورسات تعليم السباحة","en":"Swimming courses"}'::jsonb,
-        '{"ar":"من أول مرة تنزل المية لحد ٢٥ متر متواصلة.","en":"From your first time in the water to 25 m continuous."}'::jsonb,
-        3, null, false)
-on conflict (id) do nothing;
