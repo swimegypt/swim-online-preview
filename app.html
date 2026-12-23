@@ -462,6 +462,7 @@ main.shell-main{flex:1;padding:26px 0 90px}
       <section id="view-videos" class="view" hidden></section>
       <!-- watch -->
       <section id="view-skills" class="view" hidden></section>
+      <section id="view-badges" class="view" hidden></section>
       <section id="view-watch" class="view" hidden></section>
       <!-- coach -->
       <section id="view-coach" class="view" hidden></section>
@@ -1687,10 +1688,11 @@ function nav(view){
   render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function render(){
-  ['dashboard','plan','skills','videos','watch','coach'].forEach(v => { const el = $('#view-'+v); if (el) el.hidden = v !== state.view; });
+  ['dashboard','plan','skills','badges','videos','watch','coach'].forEach(v => { const el = $('#view-'+v); if (el) el.hidden = v !== state.view; });
   if (state.view === 'dashboard') renderDashboard();
   if (state.view === 'plan') renderPlan();
   if (state.view === 'skills') renderSkills();
+  if (state.view === 'badges') renderBadges();
   if (state.view === 'videos') renderVideos();
   if (state.view === 'watch') renderWatch();
   if (state.view === 'coach') renderCoach();
@@ -1797,7 +1799,8 @@ function renderDashboard(){
   <div class="grid reveal" style="margin-top:16px;grid-template-columns:1.25fr .75fr;gap:16px">
     <div class="card pad">
       <div class="between"><b style="font-size:15px">${t('prog.title')}</b>
-        <button class="btn ghost sm" data-report="1">${t('prog.report')}</button></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-nav="badges">${pick({ar:'الإنجازات',en:'Achievements'})}</button>
+        <button class="btn ghost sm" data-report="1">${t('prog.report')}</button></div></div>
       <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">
         <div><div class="small muted">${t('prog.best')}</div><b style="font-size:18px">${fmtPace(bestPace())}</b></div>
         <div><div class="small muted">${t('prog.total')}</div><b style="font-size:18px">${numFmt(totalMetres())} ${t('plan.m')}</b></div>
@@ -2083,53 +2086,232 @@ const SKILLS = [
     err_en:['Slowing into the wall, so the push is weak','Lifting the head straight after the push-off'],
     drill_ar:'٦ × ٢٥ متر لفة كل ٢٥ متر، راحة ٣٠ ثانية', drill_en:'6 × 25 m with a turn each length, 30 s rest' }
 ];
-const DRILLS = {
-  float:      { reps: 6, dist: 0,  sec: 15, rest: 15 },
-  streamline: { reps: 8, dist: 10, rest: 20 },
-  breath:     { reps: 6, dist: 25, rest: 20 },
-  catch:      { reps: 8, dist: 25, rest: 25 },
-  kick:       { reps: 8, dist: 25, rest: 25 },
-  turn:       { reps: 6, dist: 25, rest: 30 }
+const DRILL_LIB = {
+  float: [
+    { id:'float-1', level:'learn', reps:6, sec:15, rest:15,
+      ar:'٦ × طفو على البطن ١٥ ثانية مع نفس هادي', en:'6 × 15 s front float with calm breathing' },
+    { id:'float-2', level:'build', reps:6, dist:25, rest:20,
+      ar:'٦ × ٢٥ متر سباحة بطيئة جدًا مع زفير كامل تحت الماء', en:'6 × 25 m very slow swim with a full exhale under water' },
+    { id:'float-3', level:'test', reps:4, dist:50, rest:30,
+      ar:'٤ × ٥٠ متر بزفير منتظم من غير حبس نفس', en:'4 × 50 m with a steady exhale and no breath holding' }
+  ],
+  streamline: [
+    { id:'streamline-1', level:'learn', reps:8, dist:10, rest:20,
+      ar:'٨ × ١٠ متر انسيابي من الحيط من غير رفس', en:'8 × 10 m streamline push-off, no kick' },
+    { id:'streamline-2', level:'build', reps:6, dist:15, rest:25,
+      ar:'٦ × ١٥ متر انسيابي بعد الغطسة مع رفسة دولفين خفيفة', en:'6 × 15 m streamline after the dive with a light dolphin kick' },
+    { id:'streamline-3', level:'test', reps:4, dist:25, rest:30,
+      ar:'٤ × ٢٥ متر انسيابي كامل مع عد الرفسات لحد أول سحبة', en:'4 × 25 m full streamline, counting kicks until the first pull' }
+  ],
+  breath: [
+    { id:'breath-1', level:'learn', reps:6, dist:25, rest:20,
+      ar:'٦ × ٢٥ متر تنفس كل ٣ تبديلات، نفس هادي', en:'6 × 25 m breathing every 3 strokes, calm exhale' },
+    { id:'breath-2', level:'build', reps:8, dist:25, rest:25,
+      ar:'٨ × ٢٥ متر تنفس كل ٥ تبديلات', en:'8 × 25 m breathing every 5 strokes' },
+    { id:'breath-3', level:'test', reps:4, dist:50, rest:35,
+      ar:'٤ × ٥٠ متر: أول ٢٥ تنفس كل ٣، والتانية كل ٥', en:'4 × 50 m: first 25 breathing every 3, second every 5' }
+  ],
+  catch: [
+    { id:'catch-1', level:'learn', reps:8, dist:25, rest:25,
+      ar:'٨ × ٢٥ متر سكابينج (إمساك متأخر) ببطء', en:'8 × 25 m slow sculling with a delayed catch' },
+    { id:'catch-2', level:'build', reps:6, dist:25, rest:25,
+      ar:'٦ × ٢٥ متر إمساك بكف مقفولة (زي الـfist) وبطء', en:'6 × 25 m with a closed fist to feel the forearm catch' },
+    { id:'catch-3', level:'test', reps:4, dist:50, rest:35,
+      ar:'٤ × ٥٠ متر: ٢٥ سكابينج و٢٥ سباحة كاملة بنفس الإحساس', en:'4 × 50 m: 25 sculling then 25 full swim with the same feel' }
+  ],
+  kick: [
+    { id:'kick-1', level:'learn', reps:8, dist:25, rest:25,
+      ar:'٨ × ٢٥ متر رفس بلوح، ٢٥ ثانية راحة', en:'8 × 25 m kick with a board, 25 s rest' },
+    { id:'kick-2', level:'build', reps:6, dist:25, rest:30,
+      ar:'٦ × ٢٥ متر رفس على الجنب من غير لوح', en:'6 × 25 m kick on the side without a board' },
+    { id:'kick-3', level:'test', reps:4, dist:50, rest:40,
+      ar:'٤ × ٥٠ متر رفس سريع بلوح، راحة كاملة', en:'4 × 50 m fast kick with a board, full rest' }
+  ],
+  turn: [
+    { id:'turn-1', level:'learn', reps:6, dist:25, rest:30,
+      ar:'٦ × ٢٥ متر لفة كل ٢٥ متر، راحة ٣٠ ثانية', en:'6 × 25 m with a turn each length, 30 s rest' },
+    { id:'turn-2', level:'build', reps:8, dist:10, rest:25,
+      ar:'٨ × ١٠ متر لفة من غير نفس قبل الحيط', en:'8 × 10 m turns without breathing into the wall' },
+    { id:'turn-3', level:'test', reps:4, dist:50, rest:40,
+      ar:'٤ × ٥٠ متر لفة كاملة مع ٣ رفسات دولفين بعد الحيط', en:'4 × 50 m full turns with 3 dolphin kicks off the wall' }
+  ]
 };
-function drillSpec(k){ return DRILLS[k.id] || { reps: 6, dist: 25, rest: 20 }; }
-function skillSession(k){
-  const d = drillSpec(k);
-  const label_en = d.sec ? `${k.drill_en}` : k.drill_en;
-  const label_ar = d.sec ? `${k.drill_ar}` : k.drill_ar;
-  const steps = [{ block: 'drill', label_en, label_ar, reps: d.reps, distance_m: d.dist || 0, rest_s: d.rest }];
-  const total = d.reps * (d.dist || 0);
-  return { minutes: 0, focus: 'drill', pool: d.dist || 0, steps, total, restTotal: d.reps * d.rest,
+function skillDrills(k){
+  return (DRILL_LIB[k.id] || []).slice();
+}
+function drillFitsPool(d, pool){ return !d.dist || d.dist <= pool; }
+function drillSession(k, d){
+  const steps = [{ block: 'drill', label_en: d.en, label_ar: d.ar, reps: d.reps, distance_m: d.dist || 0, rest_s: d.rest }];
+  return { minutes: 0, focus: 'drill', pool: d.dist || 0, steps,
+    total: d.reps * (d.dist || 0), restTotal: d.reps * d.rest,
     title: { en: 'Drill: ' + k.en, ar: 'تمرين: ' + k.ar } };
 }
-function drillDose(k){
-  const d = drillSpec(k);
-  return `${numFmt(d.reps)} × ${d.dist ? numFmt(d.dist) + t('plan.m') : numFmt(d.sec) + pick({ ar: 'ث', en: 's' })}`;
+const DRILL_LEVELS = [['any',''],['learn',''],['build',''],['test','']];
+function drillLevelLabel(lv){
+  const m = {
+    any:  { ar: 'الكل', en: 'All' },
+    learn:{ ar: 'تعلّم', en: 'Learn' },
+    build:{ ar: 'بناء', en: 'Build' },
+    test: { ar: 'اختبار', en: 'Test' }
+  };
+  return pick(m[lv] || m.any);
+}
+function drillPoolLabel(pv){
+  const m = { any: { ar: 'أي حوض', en: 'Any pool' }, 25: { ar: 'حوض ٢٥م', en: '25 m pool' }, 50: { ar: 'حوض ٥٠م', en: '50 m pool' } };
+  return pick(m[pv] || m.any);
 }
 function renderSkills(){
   const el = $('#view-skills');
   if (!el) return;
-  const cards = SKILLS.map((k, i) => `<details class="card pad reveal" style="margin-top:14px"${i === 0 ? ' open' : ''}>
-    <summary style="cursor:pointer;font-weight:800;font-size:16px">${numFmt(i + 1)} · ${esc(pick({ar:k.ar,en:k.en}))}</summary>
+  const f = state.drillFilter || (state.drillFilter = { pool: 'any', level: 'any' });
+  const poolNum = f.pool === 'any' ? 0 : Number(f.pool);
+  let shown = 0, total = 0;
+  const cards = SKILLS.map((k, i) => {
+    const all = skillDrills(k);
+    total += all.length;
+    const list = all.filter(d => (f.level === 'any' || d.level === f.level) && (!poolNum || drillFitsPool(d, poolNum)));
+    if (!list.length) return '';
+    shown += list.length;
+    const rows = list.map(d => `<div class="drill-row">
+        <div style="min-width:0"><div class="small" style="font-weight:700">${esc(pick({ ar: d.ar, en: d.en }))}</div>
+          <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">
+            <span class="chip grey">${drillLevelLabel(d.level)}</span>
+            <span class="chip grey">${pick({ ar: 'راحة ' + numFmt(d.rest) + ' ث', en: 'rest ' + numFmt(d.rest) + ' s' })}</span>
+          </div></div>
+        <button class="btn sm" data-drill-run="${esc(k.id)}|${esc(d.id)}">${pick({ ar: 'ابدأ على البورد', en: 'Start on the board' })}</button>
+      </div>`).join('');
+    return `<details class="card pad reveal" style="margin-top:14px"${i === 0 ? ' open' : ''}>
+    <summary style="cursor:pointer;font-weight:800;font-size:16px">${numFmt(i + 1)} · ${esc(pick({ar:k.ar,en:k.en}))} <span class="small muted" style="font-weight:600">· ${numFmt(list.length)} ${pick({ar:'تمرين',en:'drills'})}</span></summary>
     <p class="small muted" style="margin-top:8px">${esc(pick({ar:k.why_ar,en:k.why_en}))}</p>
     <div class="small" style="margin-top:10px"><b>${t('sk.cues')}</b></div>
     <ul class="small muted" style="margin:6px 0 0 18px">${pick({ar:k.cues_ar,en:k.cues_en}).map(c => `<li style="margin-top:4px">${esc(c)}</li>`).join('')}</ul>
     <div class="small" style="margin-top:12px"><b>${t('sk.errors')}</b></div>
     <ul class="small muted" style="margin:6px 0 0 18px">${pick({ar:k.err_ar,en:k.err_en}).map(c => `<li style="margin-top:4px">${esc(c)}</li>`).join('')}</ul>
-    <div class="small" style="margin-top:12px"><b>${t('sk.drill')}:</b> ${esc(pick({ar:k.drill_ar,en:k.drill_en}))}</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
-      <span class="chip grey">${drillDose(k)}</span>
-      <span class="chip grey">${pick({ ar: 'راحة ' + numFmt(drillSpec(k).rest) + ' ث', en: 'rest ' + numFmt(drillSpec(k).rest) + ' s' })}</span>
-      <button class="btn sm" data-drill-start="${esc(k.id)}">${pick({ar:'ابدأ التمرين على البورد',en:'Start this drill on the board'})}</button>
-    </div>
-  </details>`).join('');
+    <div class="small" style="margin-top:12px"><b>${t('sk.drill')}</b></div>
+    <div style="margin-top:8px">${rows}</div>
+  </details>`;
+  }).join('');
+  const chipRow = (kind, opts, cur) => opts.map(o => `<button class="chip ${o[0] === cur ? 'amber' : 'grey'}" data-drill-filter="${kind}:${o[0]}" style="border:0;cursor:pointer;font-family:inherit">${kind === 'level' ? drillLevelLabel(o[0]) : drillPoolLabel(o[0])}</button>`).join('');
   el.innerHTML = `<div class="section-head reveal" style="margin-top:0"><div><h2 style="font-size:26px">${t('sk.title')}</h2>
-      <p class="muted" style="margin-top:6px">${t('sk.sub')}</p></div><span class="chip aqua">${numFmt(SKILLS.length)}</span></div>
-    <div class="card pad reveal" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <span class="chip amber">${pick({ar:'كل تمرين جاهز للتنفيذ',en:'Every drill is ready to run'})}</span>
-      <span class="small muted">${pick({ar:'افتح أي بند واضغط «ابدأ التمرين على البورد» — البورد بيعد التكرارات والراحة بنفسه، والنتيجة بتتسجل في تقدّمك.',en:'Open any point and press “Start this drill on the board” — the board counts the reps and the rest, and the result lands in your progress.'})}</span>
-    </div>${cards}`;
+      <p class="muted" style="margin-top:6px">${t('sk.sub')}</p></div><span class="chip aqua">${numFmt(shown)} / ${numFmt(total)}</span></div>
+    <div class="card pad reveal" style="margin-top:14px">
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="small" style="font-weight:800">${pick({ ar: 'الحوض', en: 'Pool' })}</span>
+        ${chipRow('pool', [['any'], [25], [50]], f.pool)}
+        <span class="small" style="font-weight:800;margin-inline-start:8px">${pick({ ar: 'المستوى', en: 'Level' })}</span>
+        ${chipRow('level', [['any'], ['learn'], ['build'], ['test']], f.level)}
+      </div>
+      <div class="small muted" style="margin-top:10px">${pick({ ar:'كل تمرين بيبدأ على البورد بضغطة، والبورد بيعد التكرارات والراحة، والنتيجة بتتسجل في تقدّمك.', en:'Every drill starts on the board in one tap; the board counts the reps and the rest, and the result lands in your progress.' })}</div>
+    </div>${cards || `<div class="card pad muted small">${pick({ ar:'مفيش تمرين يطابق الفلتر ده — جرّب «أي حوض» أو «كل المستويات».', en:'No drill matches this filter — try “Any pool” or “All levels”.' })}</div>`}`;
 }
 
+function badgeStats(){
+  const results = state.results || [], videos = state.videos || [], meas = state.meas || [];
+  const metres = totalMetres();
+  const drills = results.filter(r => /^(Drill:|تمرين)/.test(r.note || '')).length;
+  const own = results.filter(r => r.week_no === 0 && !/^(Drill:|تمرين)/.test(r.note || '')).length;
+  return { results, videos, meas, metres, drills, own, streak: weekStreak(), week: currentWeek(), sessions: results.length };
+}
+function badgeList(){
+  const s = badgeStats();
+  const row = (id, ar, en, got, hintAr, hintEn) => ({ id, ar, en, got: !!got, hintAr, hintEn });
+  return [
+    row('first', 'أول سباحة مسجّلة', 'First swim logged', s.sessions >= 1, 'سجّل جلسة واحدة', 'Log one session'),
+    row('five', '٥ جلسات', 'Five sessions', s.sessions >= 5, `${numFmt(s.sessions)} / ${numFmt(5)}`, `${s.sessions} / 5`),
+    row('ten', '١٠ جلسات', 'Ten sessions', s.sessions >= 10, `${numFmt(s.sessions)} / ${numFmt(10)}`, `${s.sessions} / 10`),
+    row('streak3', '٣ أسابيع متواصلة', 'Three weeks in a row', s.streak >= 3, `${numFmt(s.streak)} / ${numFmt(3)}`, `${s.streak} / 3`),
+    row('streak6', '٦ أسابيع متواصلة', 'Six weeks in a row', s.streak >= 6, `${numFmt(s.streak)} / ${numFmt(6)}`, `${s.streak} / 6`),
+    row('km1', 'أول ١٠٠٠ متر', 'First 1,000 m', s.metres >= 1000, `${numFmt(s.metres)} / ${numFmt(1000)} ${t('plan.m')}`, `${s.metres} / 1,000 m`),
+    row('km5', '٥٠٠٠ متر', '5,000 m', s.metres >= 5000, `${numFmt(s.metres)} / ${numFmt(5000)} ${t('plan.m')}`, `${s.metres} / 5,000 m`),
+    row('video', 'أول فيديو للمراجعة', 'First video sent', s.videos.length >= 1, pick({ar:'ارفع مقطع واحد',en:'Send one clip'}), pick({ar:'ارفع مقطع واحد',en:'Send one clip'})),
+    row('meas', 'أول قياس', 'First measurement', s.meas.length >= 1, pick({ar:'سجّل قياس واحد',en:'Record one measurement'}), pick({ar:'سجّل قياس واحد',en:'Record one measurement'})),
+    row('drill', 'أول تمرين تقنية', 'First technique drill', s.drills >= 1, pick({ar:'ابدأ تمرين من مكتبة التقنية',en:'Start a drill from the technique library'}), pick({ar:'ابدأ دليل التقنية',en:'Start a technique drill'})),
+    row('own', 'جلسة من عندك', 'A session you built', s.own >= 1, pick({ar:'ولّد جلسة من «خطتي»',en:'Build one from My plan'}), pick({ar:'ولّد جلسة من «خطتي»',en:'Build one from My plan'})),
+    row('week4', 'وصلت الأسبوع ٤', 'Reached week 4', s.week >= 4, `${numFmt(s.week)} / ${numFmt(4)}`, `${s.week} / 4`)
+  ];
+}
+function renderBadges(){
+  const el = $('#view-badges');
+  if (!el) return;
+  const list = badgeList(), got = list.filter(b => b.got).length, s = badgeStats();
+  const consent = !!(state.profile && state.profile.share_achievements);
+  const cards = list.map(b => `<div class="card pad ${b.got ? 'badge-on' : 'badge-off'}" style="display:flex;gap:12px;align-items:flex-start">
+      <div class="badge-dot" aria-hidden="true">${b.got ? '★' : '·'}</div>
+      <div style="min-width:0"><div style="font-weight:800;font-size:14.5px">${esc(pick({ ar: b.ar, en: b.en }))}</div>
+        <div class="small muted" style="margin-top:4px">${b.got ? pick({ ar: 'تم', en: 'Earned' }) : esc(pick({ ar: b.hintAr, en: b.hintEn }))}</div></div>
+    </div>`).join('');
+  el.innerHTML = `<div class="section-head reveal" style="margin-top:0"><div><h2 style="font-size:26px">${pick({ ar: 'إنجازاتي', en: 'My achievements' })}</h2>
+      <p class="muted" style="margin-top:6px">${pick({ ar: 'بتقارن نفسك بنفسك بس — مفيش مقارنة مع أي سباح تاني، ومفيش ترتيب.', en: 'You against yourself only — no comparison with other swimmers and no ranking.' })}</p></div>
+      <span class="chip aqua"><bdi dir="ltr">${numFmt(got)} / ${numFmt(list.length)}</bdi></span></div>
+    <div class="grid reveal" style="grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">
+      <div class="card pad"><div class="small muted">${pick({ ar: 'أسابيع متواصلة', en: 'Weeks in a row' })}</div><b style="font-size:20px">${numFmt(s.streak)}</b></div>
+      <div class="card pad"><div class="small muted">${pick({ ar: 'إجمالي الأمتار', en: 'Total metres' })}</div><b style="font-size:20px">${numFmt(s.metres)} ${t('plan.m')}</b></div>
+      <div class="card pad"><div class="small muted">${pick({ ar: 'جلسات مسجّلة', en: 'Sessions logged' })}</div><b style="font-size:20px">${numFmt(s.sessions)}</b></div>
+    </div>
+    <div class="card pad reveal" style="margin-top:14px">
+      <div class="between" style="gap:12px;flex-wrap:wrap">
+        <div style="min-width:0"><b style="font-size:15px">${pick({ ar: 'مشاركة الإنجازات', en: 'Sharing achievements' })}</b>
+          <div class="small muted" style="margin-top:6px;max-width:52ch">${pick({ ar: 'الصورة بتطلع على موبايلك انت وبس، ومبتتبعتش لأي حد من عندنا. لو الاسمح مقفول، مش بنعمل صورة أصلاً.', en: 'The image is made on your phone only and is never sent anywhere by us. With permission off, we do not create one at all.' })}</div></div>
+        <button class="btn ${consent ? 'dark' : 'ghost'} sm" data-badge-consent="1">${consent ? pick({ ar: 'الاسماح مفعّل — اقفله', en: 'Permission on — turn off' }) : pick({ ar: 'اسمح بمشاركة إنجازاتي', en: 'Allow sharing my achievements' })}</button>
+      </div>
+      <div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn sm" data-badge-share="1" ${consent ? '' : 'disabled style="opacity:.45"'}>${pick({ ar: 'اعمل صورة إنجازاتي', en: 'Make my achievements image' })}</button>
+        <span class="small muted">${consent ? pick({ ar: 'جاهزة — هتفتح المشاركة على موبايلك.', en: 'Ready — your phone share sheet opens.' }) : pick({ ar: 'محتاجة الاسماح الأول.', en: 'Needs permission first.' })}</span>
+      </div>
+    </div>
+    <div class="grid reveal" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px">${cards}</div>`;
+}
+async function toggleBadgeConsent(){
+  if (!state.profile) return;
+  const next = !state.profile.share_achievements;
+  state.profile.share_achievements = next;
+  renderBadges();
+  const { error } = await supabase.from('profiles').update({ share_achievements: next }).eq('id', state.profile.id);
+  toast(error ? t('err.generic') : pick({ ar: next ? 'تم الاسماح' : 'الاسماح اتقفل', en: next ? 'Permission saved' : 'Permission off' }));
+}
+async function shareAchievementsImage(){
+  const s = badgeStats(), list = badgeList(), got = list.filter(b => b.got);
+  if (!got.length) { toast(pick({ ar: 'لسه مفيش إنجاز يتحط في صورة.', en: 'No achievement to put on an image yet.' })); return; }
+  const W = 1080, H = 1080, c = document.createElement('canvas');
+  c.width = W; c.height = H; const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0A2540'); bg.addColorStop(0.62, '#0D2E4E'); bg.addColorStop(1, '#123A5C');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 3;
+  for (let y = 190; y < H; y += 90) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.fillStyle = '#FFFFFF'; g.font = '800 62px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  g.fillText('LANESYNC', 84, 126);
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '600 26px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  g.fillText('by Swim Egypt', 84, 166);
+  g.fillStyle = '#FFC12F'; g.font = '800 120px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  g.fillText(String(got.length) + '/' + String(list.length), 78, 340);
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '600 34px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  g.fillText('achievements', 84, 392);
+  got.slice(0, 6).forEach((b, i) => {
+    g.fillStyle = '#FFFFFF'; g.font = '700 34px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+    g.fillText('★  ' + b.en, 84, 480 + i * 62);
+  });
+  g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(84, 880); g.lineTo(W - 84, 880); g.stroke();
+  g.fillStyle = '#FFFFFF'; g.font = '800 56px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  g.fillText(String(s.streak), 84, 960); g.fillText(String(s.metres), 470, 960);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  g.fillText('weeks in a row', 84, 998); g.fillText('metres', 470, 998);
+  g.fillStyle = 'rgba(255,255,255,.4)'; g.font = '600 22px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  g.fillText('lanesync · swim egypt online', 84, H - 52);
+  try {
+    const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+    const file = new File([blob], 'lanesync-achievements.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'LANESYNC' }); toast(t('share.made')); return; } catch (e) {}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'lanesync-achievements.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast(t('share.made'));
+  } catch (e) { toast(t('share.err')); }
+}
 function renderVideos(){
   const el = $('#view-videos');
   const cw = currentWeek();
@@ -3224,10 +3406,24 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-gen-board]')) { openBoardGen(state.genSession); return; }
 });
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-drill-start]');
+  const fchip = e.target.closest('[data-drill-filter]');
+  if (fchip) {
+    const [kind, val] = fchip.dataset.drillFilter.split(':');
+    state.drillFilter = Object.assign({ pool: 'any', level: 'any' }, state.drillFilter || {});
+    state.drillFilter[kind] = kind === 'pool' && val !== 'any' ? Number(val) : val;
+    renderSkills();
+    return;
+  }
+  const b = e.target.closest('[data-drill-run]');
   if (!b) return;
-  const k = SKILLS.find(x => x.id === b.dataset.drillStart);
-  if (k) openBoardGen(skillSession(k));
+  const [sid, did] = b.dataset.drillRun.split('|');
+  const k = SKILLS.find(x => x.id === sid);
+  const d = k && skillDrills(k).find(x => x.id === did);
+  if (k && d) openBoardGen(drillSession(k, d));
+});
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-badge-consent]')) { toggleBadgeConsent(); return; }
+  if (e.target.closest('[data-badge-share]')) { shareAchievementsImage(); return; }
 });
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-add-athlete],[data-remove-athlete],[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file],[data-share-pb],[data-save-splits],[data-compare],[data-play-video],[data-ics]');
@@ -3477,6 +3673,21 @@ html[dir="rtl"] .hero-card h1{letter-spacing:0}
 /* contrast: chips sitting on the hero photo */
 .hero-card .chip.amber{background:#FFC12F;color:#0A2540;border-color:#FFC12F;font-weight:800}
 .hero-card .chip.grey{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.28)}
+.drill-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(10,37,64,.09)}
+.drill-row:first-child{border-top:0;padding-top:2px}
+.drill-row .btn{flex:0 0 auto}
+@media(max-width:640px){.drill-row{flex-direction:column;align-items:stretch;gap:8px}.drill-row .btn{width:100%}}
+.badge-on{border-color:rgba(255,193,47,.55)}
+.badge-off{opacity:.62}
+.badge-dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;flex:0 0 auto;
+  background:rgba(10,37,64,.06);color:#0A2540}
+.badge-on .badge-dot{background:#FFC12F;color:#0A2540;font-weight:900}
+@media(max-width:640px){#view-badges .grid[style*="repeat(3,1fr)"]{grid-template-columns:1fr 1fr!important}}
+.chip{white-space:nowrap}
+@media(max-width:640px){#view-badges .grid[style*="repeat(3,1fr)"]{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+#view-badges .card.pad{padding:12px 10px}
+#view-badges .card.pad .small.muted{font-size:11px;line-height:1.25}
+#view-badges .card.pad b{font-size:17px!important}}
 </style>
 <script>
 (function(){

@@ -1,5 +1,5 @@
 /* SWIM EGYPT ONLINE — offline shell. App shell cached, plan cached after first read. */
-const VERSION = 'swe-v9';
+const VERSION = 'swe-v10';
 const SHELL = [
   'app.html', 'manifest.webmanifest', 'hero-film.jpg', 'hero-bg-sm.webp', 'icon-192.png', 'icon-512.png',
   'plan.json', 'review-poster.webp', 'plans/freestyle-foundation-12w.json', 'plans/freestyle-technique-12w.json', 'plans/race-prep-12w.json'
