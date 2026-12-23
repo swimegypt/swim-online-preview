@@ -551,6 +551,8 @@ const DICT = {
     'dash.nextUp':'Next session',
     'dash.openPlan':'Open the plan',
     'dash.startBoard':'Pool board',
+    'dash.cal':'Add to calendar',
+    'cal.hint':'Your week goes into your phone calendar as three swims, each with a reminder 30 minutes before.','cal.time':'Time','cal.download':'Download calendar file','cal.note':'Works with the calendar app on iPhone and Android. Change the time in the calendar afterwards if you swim at another hour.',
     'dash.markDone':'Mark done',
     'dash.done':'Done',
     'dash.reopen':'Undo',
@@ -865,6 +867,8 @@ const DICT = {
     'dash.nextUp':'الجلسة الجاية',
     'dash.openPlan':'افتح الخطة',
     'dash.startBoard':'بوردة السباحة',
+    'dash.cal':'ضيف للتقويم',
+    'cal.hint':'أسبوعك هيتحط في تقويم موبايلك تلات سباحات، وكل واحدة فيها تنبيه قبلها بنص ساعة.','cal.time':'الساعة','cal.download':'نزّل ملف التقويم','cal.note':'بيشتغل مع تقويم الآيفون والأندرويد. غيّر الساعة في التقويم بعد كده لو بتسبح في وقت تاني.',
     'dash.markDone':'تم',
     'dash.done':'خلصت',
     'dash.reopen':'رجّع',
@@ -1232,6 +1236,59 @@ function measBanner(){
 /* Personal bests: only ever this swimmer against themselves. A best is the
    lowest value a measurement test has produced, and a badge appears when the
    latest result beats it. Nothing here compares one swimmer with another. */
+function icsEsc(str){ return String(str || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
+function icsStamp(d){
+  const p = n => String(n).padStart(2, '0');
+  return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + 'T' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + '00Z';
+}
+function openCalendarSheet(){
+  const wk = weekByNo(currentWeek()) || weeks()[0];
+  if (!wk) return;
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" style="width:min(520px,100%)">
+    <div class="between"><b>${t('dash.cal')}</b><button class="btn ghost sm" data-close-modal>✕</button></div>
+    <p class="small muted" style="margin-top:10px">${t('cal.hint')}</p>
+    <div class="row" style="gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap">
+      <label class="small">${t('cal.time')} <input id="calTime" type="time" value="18:00" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line)"></label>
+      <button class="btn" id="calGo">${t('cal.download')}</button>
+    </div>
+    <div class="tiny muted" style="margin-top:10px">${t('cal.note')}</div>
+  </div>`;
+  document.body.appendChild(modal);
+  document.body.style.overflow = 'hidden';
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  modal.querySelector('#calGo').addEventListener('click', () => {
+    const val = (modal.querySelector('#calTime').value || '18:00').split(':');
+    const hh = Number(val[0]) || 18, mm = Number(val[1]) || 0;
+    const sessions = wk.sessions.slice(0, Math.max(1, (state.plan && state.plan.days) || 3));
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LANESYNC//Swim Egypt//EN', 'CALSCALE:GREGORIAN'];
+    sessions.forEach((s, i) => {
+      const start = new Date();
+      start.setDate(start.getDate() + 1 + i * 2);
+      start.setHours(hh, mm, 0, 0);
+      const end = new Date(start.getTime() + 60 * 60000);
+      const title = 'LANESYNC · W' + wk.no + ' S' + s.no + ' · ' + pick(s.title);
+      lines.push('BEGIN:VEVENT',
+        'UID:lanesync-' + wk.no + '-' + s.no + '-' + start.getTime() + '@swimegypt',
+        'DTSTAMP:' + icsStamp(new Date()),
+        'DTSTART:' + icsStamp(start),
+        'DTEND:' + icsStamp(end),
+        'SUMMARY:' + icsEsc(title),
+        'DESCRIPTION:' + icsEsc(pick(s.purpose)),
+        'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(title), 'END:VALARM',
+        'END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'lanesync-week-' + wk.no + '.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    closeModal();
+  });
+}
 function bestNumbers(){
   return planTests().map((x, i) => {
     const no = i + 1, all = measFor(no);
@@ -1749,6 +1806,7 @@ function renderDashboard(){
       <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
         <button class="btn sm" data-board="${wk.no}-${nextS.no}">${t('dash.startBoard')}</button>
         <button class="btn ghost sm" data-open-session="${wk.no}-${nextS.no}">${t('plan.steps')}</button>
+        <button class="btn ghost sm" data-ics="1">${t('dash.cal')}</button>
       </div>
     </div>
   </div>
@@ -3033,7 +3091,7 @@ function renderReport(){
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-add-athlete],[data-remove-athlete],[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file],[data-share-pb],[data-save-splits],[data-compare],[data-play-video]');
+  const el = e.target.closest('[data-add-athlete],[data-remove-athlete],[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file],[data-share-pb],[data-save-splits],[data-compare],[data-play-video],[data-ics]');
   if (!el) return;
   const d = el.dataset;
   if ('addAthlete' in d) { addAthlete(); return; }
@@ -3064,6 +3122,7 @@ document.addEventListener('click', (e) => {
   if (d.openVideo) return openVideo(d.openVideo);
   if (d.sendFeedback) return sendFeedback(d.sendFeedback);
   if (d.sharePb) return sharePbImage();
+  if (d.ics) return openCalendarSheet();
   if (d.saveSplits) return saveSplits(d.saveSplits);
   if (d.compare) return openCompare();
   if (d.playVideo) return playOwnVideo(d.playVideo);
