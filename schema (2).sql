@@ -1,4 +1,6 @@
 -- SWIM EGYPT ONLINE — phase 1 schema (free tier: Supabase Auth + Postgres + Storage)
+-- Mirrors the live database (swim-egypt-online). Kept in step with the columns
+-- that were added after phase 1: profiles.coach_id, share_achievements, dark_mode.
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text,
@@ -7,7 +9,10 @@ create table if not exists public.profiles (
   started_on date not null default current_date,
   locale text not null default 'en',
   is_coach boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  coach_id uuid references auth.users(id) on delete set null,
+  share_achievements boolean not null default false,
+  dark_mode boolean not null default false
 );
 
 create or replace function public.is_coach(uid uuid) returns boolean
@@ -144,3 +149,9 @@ create policy swim_videos_select on storage.objects for select to authenticated
 drop policy if exists swim_videos_delete on storage.objects;
 create policy swim_videos_delete on storage.objects for delete to authenticated
   using (bucket_id = 'swim-videos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- server-side access: the edge functions and the owner's scripts run as
+-- service_role, which needs its own grants on a fresh project.
+grant select, insert, update, delete on
+  public.profiles, public.session_logs, public.video_requests, public.week_adjustments
+  to service_role;

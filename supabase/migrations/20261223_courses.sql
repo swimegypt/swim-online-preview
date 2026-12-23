@@ -124,6 +124,13 @@ grant select on public.enrollments to authenticated;
 grant select on public.orders to authenticated;
 grant select, insert on public.lesson_progress to authenticated;
 
+-- the edge functions (course-video, course-enrol) run as service_role. A fresh
+-- project does not give service_role table privileges by default, so without
+-- these the functions fail with "permission denied for table lessons".
+grant select on public.courses, public.lessons, public.orders, public.lesson_progress to service_role;
+grant select, insert, update on public.enrollments to service_role;
+grant select, insert, update on public.orders to service_role;
+
 -- 7. the one way in: manual enrolment by the owner ---------------------------
 -- SECURITY DEFINER and revoked from every client role, so it can only be called
 -- with the service-role key (the owner's server side) — never from a browser.
