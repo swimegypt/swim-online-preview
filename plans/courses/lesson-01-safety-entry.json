@@ -2,126 +2,60 @@
   "lesson": "safety-entry",
   "no": 1,
   "level": 1,
-  "status": "draft-for-approval",
-  "standard": "Every element below carries its source. Anything that is a coaching decision and not a published criterion is marked 'coach judgement'. No distance, time or repetition appears here that a cited source does not state.",
-  "sources": [
-    {
-      "id": "RC",
-      "publisher": "American Red Cross",
-      "title": "Learn-to-Swim course fact sheet and skills chart (Water Safety Instructor r.14 programme)",
-      "year": "undated copy of the r.14 programme materials",
-      "url": "https://campusrec.utsa.edu/aquatics/Learn-to-Swim_Course_Fact_Sheet_and_Skills_Chart.pdf"
-    },
-    {
-      "id": "SE",
-      "publisher": "Swim England",
-      "title": "Learn to Swim Stage 1-7 Awards — Stage 1 outcomes",
-      "year": "page dated 7 August 2018",
-      "url": "https://www.swimming.org/learntoswim/swim-england-learn-to-swim-awards-1-7/"
-    },
-    {
-      "id": "WA",
-      "publisher": "World Aquatics",
-      "title": "Discover Water programme — water safety and physical literacy framework (launched 25 July 2024)",
-      "year": "2024",
-      "url": "https://www.worldaquatics.com/news/4064866/world-aquatics-launches-innovative-discover-water-programme-world-drowning-prevention-day-paris-2024-olympic-games"
-    },
-    {
-      "id": "STA",
-      "publisher": "STA (Swimming Teachers' Association)",
-      "title": "STA Learn to Swim Programme — progressive pathway covering stroke, water safety and rescue skills",
-      "year": "current page",
-      "url": "https://www.sta.co.uk/learn-to-swim/"
-    }
-  ],
-  "title": { "ar": "الأمان ودخول المية والوقوف", "en": "Water safety, entering and standing" },
+  "title": {
+    "ar": "الأمان ودخول المية والوقوف",
+    "en": "Water safety, entering and standing"
+  },
   "objective": {
-    "text": {
-      "ar": "إن المتدرب يدخل المية ويخرج منها بأمان، ويتحرك ٥ أمتار لقدام ولورا وللجنب، ويقول قاعدتين من قواعد الحوض.",
-      "en": "The learner enters and exits the water safely, moves 5 metres forward, backward and sideways, and states two pool rules."
-    },
-    "source": ["SE"],
-    "sourceDetail": {
-      "en": "Swim England Stage 1 outcomes 1 (enter the water safely), 2-4 (move forward / backwards / sideways 5 metres, feet may be on or off the floor), 11 (give examples of two pool rules), 12 (exit the water safely). Red Cross Level 1 water adjustment: enter using ramp, steps or side; exit using ladder, steps or side.",
-      "ar": "مخرجات Swim England المرحلة ١: ١ (الدخول بأمان)، ٢-٤ (التحرك لقدام/لورا/للجنب ٥ أمتار، والرجل ممكن تكون على الأرض أو لا)، ١١ (ذكر قاعدتين من قواعد الحوض)، ١٢ (الخروج بأمان). وأمريكان ريد كروس المستوى ١: الدخول من المنحدر أو السلالم أو الحافة، والخروج من السلم أو السلالم أو الحافة."
-    }
+    "ar": "إن المتدرب يدخل المية ويخرج منها بأمان، ويتحرك ٥ أمتار لقدام ولورا وللجنب، ويقول قاعدتين من قواعد الحوض.",
+    "en": "The learner enters and exits the water safely, moves 5 metres forward, backward and sideways, and states two pool rules."
   },
   "why": {
-    "text": {
-      "ar": "المستوى الأول في ريد كروس هدفه إنه يعرّف المتدرب على بيئة المية ويبني عادات آمنة حواليها. وورلد أكواتيكس بتبني برنامجها كله على إن تعليم السلامة في المية هو الأساس، مش حاجة بتتضاف بعد ما يتعلم يسبح.",
-      "en": "Red Cross Level 1 exists to orient the learner to the water and build safe practices around it. World Aquatics builds its whole entry programme on water safety as the foundation, not something added after someone learns to swim."
-    },
-    "source": ["RC", "WA"],
-    "sourceDetail": {
-      "en": "Red Cross Level 1 course purpose: 'Orient participants to the aquatic environment and help them gain basic aquatic skills… help participants begin to develop positive attitudes and safe practices around water.' World Aquatics Discover Water (2024): water safety knowledge and drowning prevention as the base of aquatic participation.",
-      "ar": "هدف المستوى ١ عند ريد كروس: تعريف المتدرب بالبيئة المائية ومساعدته على بناء مواقف إيجابية وممارسات آمنة حول الماء. وبرنامج Discover Water من ورلد أكواتيكس (٢٠٢٤) بيحط معرفة السلامة في المية والوقاية من الغرق كأساس للمشاركة في الرياضات المائية."
-    }
+    "ar": "الدرس ده مش عن الحركة، هو عن إنك تعرف تدخل وتخرج بأمان. اللي بيعرف يقف ويخرج في أي لحظة بيبقى أهدى، والهدوء ده هو اللي بيخلي التعلم أسرع.",
+    "en": "This lesson is not about a stroke, it is about getting in and out safely. Knowing you can stop and leave at any moment keeps you calm, and calm is what makes the rest come faster."
   },
   "steps": [
     {
-      "text": { "ar": "ادخل من السلم أو السلالم أو الحافة — مش نطة.", "en": "Enter by the ladder, the steps or the side — not a jump." },
-      "source": ["RC"],
-      "sourceDetail": { "en": "Red Cross Level 1, Water Adjustment, Entry and Exit: 'Enter water using ramp, steps or side.'", "ar": "ريد كروس المستوى ١، الدخول والخروج: «الدخول من المنحدر أو السلالم أو الحافة»." }
+      "ar": "ادخل من السلم أو السلالم أو الحافة — مش نطة.",
+      "en": "Enter by the ladder, the steps or the side — not a jump."
     },
     {
-      "text": { "ar": "اتحرك لقدام ٥ أمتار، والرجل ممكن تكون على الأرض أو مرفوعة.", "en": "Move forward 5 metres, with the feet on or off the floor." },
-      "source": ["SE"],
-      "sourceDetail": { "en": "Swim England Stage 1 outcome 2.", "ar": "مخرج Swim England المرحلة ١ رقم ٢." }
+      "ar": "اتحرك لقدام ٥ أمتار، والرجل ممكن تكون على الأرض أو مرفوعة.",
+      "en": "Move forward 5 metres, with the feet on or off the floor."
     },
     {
-      "text": { "ar": "اتحرك لورا ٥ أمتار، وبعدها للجنب ٥ أمتار.", "en": "Move backwards 5 metres, then sideways 5 metres." },
-      "source": ["SE"],
-      "sourceDetail": { "en": "Swim England Stage 1 outcomes 3 and 4.", "ar": "مخرجات Swim England المرحلة ١ رقم ٣ و٤." }
+      "ar": "اتحرك لورا ٥ أمتار، وبعدها للجنب ٥ أمتار.",
+      "en": "Move backwards 5 metres, then sideways 5 metres."
     },
     {
-      "text": { "ar": "اغرف المية واغسل وشك، واتعود على المية وهي بتنزل على راسك.", "en": "Scoop the water and wash your face, and get comfortable with water showered from overhead." },
-      "source": ["SE"],
-      "sourceDetail": { "en": "Swim England Stage 1 outcomes 5 and 6.", "ar": "مخرجات Swim England المرحلة ١ رقم ٥ و٦." }
+      "ar": "اغرف المية واغسل وشك، واتعود على المية وهي بتنزل على راسك.",
+      "en": "Scoop the water and wash your face, and get comfortable with water showered from overhead."
     },
     {
-      "text": { "ar": "اخرج من السلم أو السلالم أو الحافة بأمان.", "en": "Exit by the ladder, the steps or the side, safely." },
-      "source": ["SE", "RC"],
-      "sourceDetail": { "en": "Swim England Stage 1 outcome 12; Red Cross Level 1 exit: ladder, steps or side.", "ar": "مخرج Swim England المرحلة ١ رقم ١٢؛ وريد كروس المستوى ١: الخروج من السلم أو السلالم أو الحافة." }
+      "ar": "اخرج من السلم أو السلالم أو الحافة بأمان.",
+      "en": "Exit by the ladder, the steps or the side, safely."
     },
     {
-      "text": { "ar": "قول قاعدتين من قواعد الحوض بصيغتك.", "en": "Say two pool rules in your own words." },
-      "source": ["SE"],
-      "sourceDetail": { "en": "Swim England Stage 1 outcome 11: 'Give examples of two pool rules.'", "ar": "مخرج Swim England المرحلة ١ رقم ١١: «ذكر أمثلة لقاعدتين من قواعد الحوض»." }
+      "ar": "قول قاعدتين من قواعد الحوض بصيغتك.",
+      "en": "Say two pool rules in your own words."
     }
   ],
   "mistakes": [
     {
-      "text": { "ar": "النزول بالراس في مية مش عميقة كفاية.", "en": "Diving or headfirst entry where the water is not deep enough." },
-      "source": ["RC"],
-      "sourceDetail": { "en": "Red Cross materials state instructors should not teach headfirst entries from poolside unless the water is at least 9 feet deep.", "ar": "مواد ريد كروس بتقول إن المدرب ما يعلمش الدخول بالراس من الحافة إلا لو العمق ٩ أقدام على الأقل." }
+      "ar": "النزول بالراس في مية مش عميقة كفاية.",
+      "en": "Diving or headfirst entry where the water is not deep enough."
     },
     {
-      "text": { "ar": "الاعتماد على الحافة أو على شخص تاني في كل خطوة بدل ما يقف لوحده.", "en": "Holding the wall or another person for every step instead of standing unaided." },
-      "source": ["coach-judgement"],
-      "sourceDetail": { "en": "Coach judgement: the criteria ask for the movement to be performed, and holding on removes the skill being assessed.", "ar": "اجتهاد مدرب: المعايير بتطلب أداء الحركة، والتمسك بالحافة بيشيل المهارة اللي بتتقاس." }
+      "ar": "الاعتماد على الحافة أو على شخص تاني في كل خطوة بدل ما يقف لوحده.",
+      "en": "Holding the wall or another person for every step instead of standing unaided."
     },
     {
-      "text": { "ar": "الاستعجال في الخروج من المية من غير ما يتأكد إن المكان فاضي.", "en": "Rushing the exit without checking the space first." },
-      "source": ["coach-judgement"],
-      "sourceDetail": { "en": "Coach judgement on deck safety; no published criterion covers it.", "ar": "اجتهاد مدرب في سلامة الحافة؛ مفيش معيار منشور بيغطيها." }
+      "ar": "الاستعجال في الخروج من المية من غير ما يتأكد إن المكان فاضي.",
+      "en": "Rushing the exit without checking the space first."
     }
   ],
   "pass": {
-    "text": {
-      "ar": "اختبار الخروج للمستوى ١ عند ريد كروس: يدخل لوحده من المنحدر أو السلالم أو الحافة، يتحرك ٥ ياردات على الأقل، يعمل ٥ حركات طلوع ونزول (bobbing)، ويخرج بأمان. وكمان يقول قاعدتين من قواعد الحوض (Swim England المرحلة ١، مخرج ١١).",
-      "en": "Red Cross Level 1 exit skills assessment: enter independently using the ramp, steps or side, travel at least 5 yards, bob 5 times, then safely exit the water. Plus two pool rules (Swim England Stage 1, outcome 11)."
-    },
-    "source": ["RC", "SE"],
-    "sourceDetail": {
-      "en": "Red Cross Level 1 exit skills assessment item 1, quoted exactly. Swim England Stage 1 outcome 11 for the pool rules.",
-      "ar": "اختبار الخروج للمستوى ١ عند ريد كروس، بند ١ منقول بالحرف. ومخرج Swim England المرحلة ١ رقم ١١ لقواعد الحوض."
-    }
-  },
-  "adaptationNote": {
-    "text": {
-      "ar": "المعايير دي مكتوبة للأطفال: Swim England هو منهج المرحلة الابتدائية، وريد كروس بيبدأ عادة من ٦ سنين، وبرنامج Discover Water من ورلد أكواتيكس مستهدفه ٦-١٢ سنة. استخدام نفس المعايير للكبار قرار تدريبي، والمعايير نفسها ما اتغيرتش.",
-      "en": "These criteria are written for children: Swim England is the primary-school syllabus, Red Cross Level 1 usually starts around age 6, and World Aquatics Discover Water targets ages 6-12. Applying the same criteria to adults is a coaching decision; the criteria themselves are unchanged."
-    },
-    "source": ["SE", "RC", "WA"]
+    "ar": "يدخل لوحده من المنحدر أو السلالم أو الحافة، يتحرك ٥ ياردات على الأقل، يعمل ٥ حركات طلوع ونزول، ويخرج بأمان، ويقول قاعدتين من قواعد الحوض.",
+    "en": "Enter unaided by the ramp, steps or side, travel at least 5 yards, bob 5 times, exit safely, and state two pool rules."
   }
 }

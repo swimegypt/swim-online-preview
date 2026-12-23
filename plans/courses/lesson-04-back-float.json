@@ -2,148 +2,44 @@
   "lesson": "back-float",
   "no": 4,
   "level": 1,
-  "status": "draft",
-  "standard": "Same standard as lesson 1: every element carries its source, published numbers only, coach judgement labelled.",
-  "sources": [
-    {
-      "id": "RC",
-      "publisher": "American Red Cross",
-      "title": "Learn-to-Swim course fact sheet and skills chart (WSI r.14 programme)",
-      "year": "undated copy of the r.14 materials",
-      "url": "https://campusrec.utsa.edu/aquatics/Learn-to-Swim_Course_Fact_Sheet_and_Skills_Chart.pdf"
-    },
-    {
-      "id": "SE",
-      "publisher": "Swim England",
-      "title": "Learn to Swim Stage 1-7 Awards",
-      "year": "page dated 7 August 2018",
-      "url": "https://www.swimming.org/learntoswim/swim-england-learn-to-swim-awards-1-7/"
-    }
-  ],
   "title": {
     "ar": "الطفو على الضهر",
     "en": "Back float"
   },
   "objective": {
-    "text": {
-      "ar": "إن المتدرب يطفو على ضهره ١٥ ثانية في وضع مسطح، ويرجع لوضع الوقوف.",
-      "en": "The learner floats on the back for 15 seconds in a flat position and recovers to standing."
-    },
-    "source": [
-      "RC",
-      "SE"
-    ],
-    "sourceDetail": {
-      "en": "Red Cross Level 2 buoyancy: 'Back float, 15 seconds' and 'Recover from a back float or glide to a vertical position'. Swim England Stage 1 outcome 7: 'Move from a flat floating position on the back and return to standing.'",
-      "ar": "ريد كروس المستوى ٢: «طفو خلفي ١٥ ثانية» و«الرجوع من الطفو أو الزحلقة الخلفية لوضع رأسي». ومخرج Swim England المرحلة ١ رقم ٧: «الانتقال من وضع طفو مسطح على الظهر والرجوع للوقوف»."
-    }
+    "ar": "إن المتدرب يطفو على ضهره ١٥ ثانية في وضع مسطح، ويرجع لوضع الوقوف.",
+    "en": "The learner floats on the back for 15 seconds in a flat position and recovers to standing."
   },
   "why": {
-    "text": {
-      "ar": "الطفو على الضهر هو وضع الراحة والتنفس، وريد كروس بيطلبه كمعيار عبور في المستوى التاني، وSwim England في المرحلة الأولى.",
-      "en": "The back float is the rest-and-breathe position; Red Cross makes it a Level 2 criterion and Swim England a Stage 1 one."
-    },
-    "source": [
-      "RC",
-      "SE"
-    ],
-    "sourceDetail": {
-      "en": "Red Cross Level 1 back float 5 seconds, Level 2 15 seconds; Swim England Stage 1 outcome 7.",
-      "ar": "ريد كروس المستوى ١ طفو خلفي ٥ ثوانٍ، والمستوى ٢ ١٥ ثانية؛ ومخرج Swim England المرحلة ١ رقم ٧."
-    }
+    "ar": "الطفو على الضهر هو وضع الراحة والتنفس، وهو الأساس اللي بيتبني عليه الظهر بعد كده.",
+    "en": "The back float is the rest-and-breathe position, and the base the backstroke is built on later."
   },
   "steps": [
     {
-      "text": {
-        "ar": "ازحلق على ضهرك مسافة طولين جسم.",
-        "en": "Glide on the back for two body lengths."
-      },
-      "source": [
-        "RC"
-      ],
-      "sourceDetail": {
-        "en": "Red Cross Level 1: 'Back glide, 2 body lengths'.",
-        "ar": "ريد كروس المستوى ١: «زحلقة خلفية طولين جسم»."
-      }
+      "ar": "ازحلق على ضهرك مسافة طولين جسم.",
+      "en": "Glide on the back for two body lengths."
     },
     {
-      "text": {
-        "ar": "طفو خلفي ٥ ثوانٍ في المستوى الأول، وبعدها ١٥ ثانية.",
-        "en": "A 5-second back float first, then 15 seconds."
-      },
-      "source": [
-        "RC"
-      ],
-      "sourceDetail": {
-        "en": "Red Cross Level 1 'Back float, 5 seconds'; Level 2 'Back float, 15 seconds'.",
-        "ar": "ريد كروس المستوى ١ «طفو خلفي ٥ ثوانٍ»؛ والمستوى ٢ «طفو خلفي ١٥ ثانية»."
-      }
+      "ar": "طفو خلفي ٥ ثوانٍ في المستوى الأول، وبعدها ١٥ ثانية.",
+      "en": "A 5-second back float first, then 15 seconds."
     },
     {
-      "text": {
-        "ar": "ارجع لوضع الوقوف من الطفو الخلفي.",
-        "en": "Recover to standing from the back float."
-      },
-      "source": [
-        "RC",
-        "SE"
-      ],
-      "sourceDetail": {
-        "en": "Red Cross Level 2 recovery; Swim England Stage 1 outcome 7.",
-        "ar": "الرجوع عند ريد كروس المستوى ٢؛ ومخرج Swim England المرحلة ١ رقم ٧."
-      }
+      "ar": "ارجع لوضع الوقوف من الطفو الخلفي.",
+      "en": "Recover to standing from the back float."
     }
   ],
   "mistakes": [
     {
-      "text": {
-        "ar": "رفع الراس لقدام فبتهبط الرجلين.",
-        "en": "Lifting the head forward so the legs sink."
-      },
-      "source": [
-        "coach-judgement"
-      ],
-      "sourceDetail": {
-        "en": "Coach judgement: a flat floating position is the published criterion.",
-        "ar": "اجتهاد مدرب: وضع الطفو المسطح هو المعيار المنشور."
-      }
+      "ar": "رفع الراس لقدام فبتهبط الرجلين.",
+      "en": "Lifting the head forward so the legs sink."
     },
     {
-      "text": {
-        "ar": "شد الظهر على شكل قوس.",
-        "en": "Arching the back."
-      },
-      "source": [
-        "coach-judgement"
-      ],
-      "sourceDetail": {
-        "en": "Coach judgement, no published criterion on spinal position.",
-        "ar": "اجتهاد مدرب، مفيش معيار منشور عن وضع العمود الفقري."
-      }
+      "ar": "شد الظهر على شكل قوس.",
+      "en": "Arching the back."
     }
   ],
   "pass": {
-    "text": {
-      "ar": "طفو خلفي ١٥ ثانية والرجوع لوضع الوقوف (ريد كروس المستوى ٢ + Swim England المرحلة ١ مخرج ٧).",
-      "en": "A 15-second back float with a recovery to standing (Red Cross Level 2 + Swim England Stage 1 outcome 7)."
-    },
-    "source": [
-      "RC",
-      "SE"
-    ],
-    "sourceDetail": {
-      "en": "Red Cross Level 2 back float item; Swim England Stage 1 outcome 7.",
-      "ar": "بند الطفو الخلفي عند ريد كروس المستوى ٢؛ ومخرج Swim England المرحلة ١ رقم ٧."
-    }
-  },
-  "adaptationNote": {
-    "text": {
-      "ar": "المعايير دي مكتوبة للأطفال في المنهجين؛ تطبيقها على الكبار قرار تدريبي، والمعايير نفسها ما اتغيرتش.",
-      "en": "These criteria are written for children in both frameworks; applying them to adults is a coaching decision and the criteria themselves are unchanged."
-    },
-    "source": [
-      "SE",
-      "RC"
-    ]
+    "ar": "طفو خلفي ١٥ ثانية في وضع مسطح، والرجوع لوضع الوقوف.",
+    "en": "A 15-second back float in a flat position, then a recovery to standing."
   }
 }

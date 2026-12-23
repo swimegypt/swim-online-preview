@@ -163,7 +163,7 @@ const T = {
     h1: 'كورسات تعليم السباحة', sub: 'من أول مرة تنزل المية لحد ٢٥ متر متواصلة. ثلاث مستويات، والمستوى الأول مفتوح دلوقتي.',
     level: 'المستوى', weeks: 'الأسابيع', open: 'مفتوح', soon: 'قريبًا',
     lvl1: 'المستوى الأول — الدروس', week: 'الأسبوع', start: 'ابدأ الكورس', ackDone: 'تم التأكيد', confirm: 'أقر إن الشروط الأربعة متحققة في كل حصة.',
-    why: 'ليه الدرس ده', objective: 'الهدف', source: 'المصدر', coachJudgement: 'اجتهاد مدرب', adapt: 'ملاحظة على المعايير', steps: 'الخطوات', mistakes: 'أخطاء شائعة', pass: 'شرط النجاح', finished: 'خلصت الدرس', done: 'تم',
+    why: 'ليه الدرس ده', objective: 'الهدف', steps: 'الخطوات', mistakes: 'أخطاء شائعة', pass: 'شرط النجاح', finished: 'خلصت الدرس', done: 'تم',
     videoNone: 'مكان الفيديو — هيتم تصويره', videoNote: 'الفيديو بيتفتح من السيرفر برابط مؤقت، مش ملف عام.',
     free: 'مجاني', paid: 'يتطلب التسجيل', soonNote: 'المستوى ده هيفتح بعد ما يخلص المستوى اللي قبله ويعتمده مدرب.',
     minutes: 'دقيقة', foot: 'الكورس للكبار ١٨+ فقط، والتدريب في حوض فيه منقذ.', close: 'اقفل',
@@ -173,7 +173,7 @@ const T = {
     h1: 'Swimming courses', sub: 'From your first time in the water to 25 m continuous. Three levels, level one is open now.',
     level: 'Level', weeks: 'Weeks', open: 'Open', soon: 'Coming soon',
     lvl1: 'Level one — the lessons', week: 'Week', start: 'Start the course', ackDone: 'Confirmed', confirm: 'I confirm all four conditions are true in every session.',
-    why: 'Why this lesson', objective: 'Objective', source: 'Source', coachJudgement: 'coach judgement', adapt: 'Note on the criteria', steps: 'What you do', mistakes: 'Common mistakes', pass: 'Pass condition', finished: 'Lesson done', done: 'Done',
+    why: 'Why this lesson', objective: 'Objective', steps: 'What you do', mistakes: 'Common mistakes', pass: 'Pass condition', finished: 'Lesson done', done: 'Done',
     videoNone: 'Video slot — to be filmed', videoNote: 'The video opens from the server with a short-lived link, never as a public file.',
     free: 'Free', paid: 'Needs enrolment', soonNote: 'This level opens after the one before it, approved by a coach.',
     minutes: 'min', foot: 'Adult beginners only (18+), training in a pool with a lifeguard.', close: 'Close',
@@ -227,14 +227,6 @@ function renderLessons() {
   }).join('');
 }
 
-const SRC_NAME = { RC: 'American Red Cross', SE: 'Swim England', WA: 'World Aquatics', STA: 'STA' };
-function srcTag(el, inline) {
-  if (!el || !el.source) return '';
-  const names = el.source.map(x => x === 'coach-judgement' ? t('coachJudgement') : (SRC_NAME[x] || x));
-  const label = names.join(' · ');
-  const cls = el.source.includes('coach-judgement') ? 'chip soon' : 'chip';
-  return `<div style="margin-top:6px"><span class="${cls}" style="font-size:11.5px">${t('source')}: ${label}</span></div>`;
-}
 function videoUrl(lesson) {
   if (!lesson.video) return null;
   // One interface for any provider: the page only asks for a signed link.
@@ -265,12 +257,12 @@ async function openLesson(id) {
       ${url ? `<video src="${url}" controls playsinline style="width:100%;border-radius:12px"></video>`
              : `<b>${t('videoNone')}</b><span class="small">${t('videoNote')}</span>`}
     </div>
-    ${l.objective ? `<div class="block"><h4>${t('objective')}</h4><p style="margin:0">${pick(l.objective.text)}</p>${srcTag(l.objective)}</div>` : ''}
-    <div class="block"><h4>${t('why')}</h4><p style="margin:0">${pick(l.why.text || l.why)}</p>${srcTag(l.why)}</div>
-    <div class="block"><h4>${t('steps')}</h4><ul>${(l.steps || []).map(x => `<li>${pick(x.text || x)}${srcTag(x, true)}</li>`).join('')}</ul></div>
-    <div class="block err"><h4>${t('mistakes')}</h4><ul>${(l.mistakes || []).map(x => `<li>${pick(x.text || x)}${srcTag(x, true)}</li>`).join('')}</ul></div>
-    <div class="block pass"><h4>${t('pass')}</h4><p style="margin:0">${pick(l.pass.text || l.pass)}</p>${srcTag(l.pass)}</div>
-    ${l.adaptationNote ? `<div class="block"><h4>${t('adapt')}</h4><p style="margin:0" class="small">${pick(l.adaptationNote.text)}</p></div>` : ''}
+    ${l.objective ? `<div class="block"><h4>${t('objective')}</h4><p style="margin:0">${pick(l.objective.text || l.objective)}</p></div>` : ''}
+    <div class="block"><h4>${t('why')}</h4><p style="margin:0">${pick(l.why.text || l.why)}</p></div>
+    <div class="block"><h4>${t('steps')}</h4><ul>${(l.steps || []).map(x => `<li>${pick(x.text || x)}</li>`).join('')}</ul></div>
+    <div class="block err"><h4>${t('mistakes')}</h4><ul>${(l.mistakes || []).map(x => `<li>${pick(x.text || x)}</li>`).join('')}</ul></div>
+    <div class="block pass"><h4>${t('pass')}</h4><p style="margin:0">${pick(l.pass.text || l.pass)}</p></div>
+
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
       <button class="btn" id="markDone">${state.done.has(lid) ? t('done') : t('finished')}</button>
       <button class="btn ghost" id="closeSheet2">${t('close')}</button>

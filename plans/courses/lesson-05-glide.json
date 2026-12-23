@@ -2,147 +2,44 @@
   "lesson": "glide",
   "no": 5,
   "level": 1,
-  "status": "draft",
-  "standard": "Same standard as lesson 1: every element carries its source, published numbers only, coach judgement labelled.",
-  "sources": [
-    {
-      "id": "RC",
-      "publisher": "American Red Cross",
-      "title": "Learn-to-Swim course fact sheet and skills chart (WSI r.14 programme)",
-      "year": "undated copy of the r.14 materials",
-      "url": "https://campusrec.utsa.edu/aquatics/Learn-to-Swim_Course_Fact_Sheet_and_Skills_Chart.pdf"
-    },
-    {
-      "id": "SE",
-      "publisher": "Swim England",
-      "title": "Learn to Swim Stage 1-7 Awards",
-      "year": "page dated 7 August 2018",
-      "url": "https://www.swimming.org/learntoswim/swim-england-learn-to-swim-awards-1-7/"
-    }
-  ],
   "title": {
     "ar": "الزحلقة",
     "en": "Gliding"
   },
   "objective": {
-    "text": {
-      "ar": "إن المتدرب يدفع من الحافة ويزحلق على وشه وضهره مسافة طولين جسم في كل اتجاه.",
-      "en": "The learner pushes off the wall and glides two body lengths on the front and on the back."
-    },
-    "source": [
-      "SE",
-      "RC"
-    ],
-    "sourceDetail": {
-      "en": "Swim England Stage 1 outcomes 9 and 10: 'Push and glide in a flat position on the front / on the back from a wall.' Red Cross Level 1: front glide 2 body lengths, back glide 2 body lengths.",
-      "ar": "مخرجات Swim England المرحلة ١ رقم ٩ و١٠: «الدفع والزحلقة في وضع مسطح على البطن / على الظهر من الحافة». وريد كروس المستوى ١: زحلقة أمامية طولين جسم، وزحلقة خلفية طولين جسم."
-    }
+    "ar": "إن المتدرب يدفع من الحافة ويزحلق على وشه وضهره مسافة طولين جسم في كل اتجاه.",
+    "en": "The learner pushes off the wall and glides two body lengths on the front and on the back."
   },
   "why": {
-    "text": {
-      "ar": "الزحلقة هي أول مرة الجسم بيتحرك في المية من غير مجهود، وهي المدخل للرفس والضربة بعدها. المنهجان بيطلبوها في أول مرحلة.",
-      "en": "The glide is the first time the body travels without effort, and it is the door to kicking and stroking. Both frameworks ask for it in the first stage."
-    },
-    "source": [
-      "SE",
-      "RC"
-    ],
-    "sourceDetail": {
-      "en": "Swim England Stage 1 outcomes 9-10; Red Cross Level 1 buoyancy items.",
-      "ar": "مخرجات Swim England المرحلة ١ رقم ٩-١٠؛ وبنود الطفو عند ريد كروس المستوى ١."
-    }
+    "ar": "الزحلقة هي أول مرة الجسم بيتحرك في المية من غير مجهود، وهي المدخل للرفس والضربة بعدها.",
+    "en": "The glide is the first time the body travels without effort, and the door to kicking and stroking."
   },
   "steps": [
     {
-      "text": {
-        "ar": "قف على الحافة، ادفع، وازحلق على وشك طولين جسم.",
-        "en": "Stand at the wall, push off, glide on the front for two body lengths."
-      },
-      "source": [
-        "RC"
-      ],
-      "sourceDetail": {
-        "en": "Red Cross Level 1: 'Front glide, 2 body lengths'.",
-        "ar": "ريد كروس المستوى ١: «زحلقة أمامية طولين جسم»."
-      }
+      "ar": "قف على الحافة، ادفع، وازحلق على وشك طولين جسم.",
+      "en": "Stand at the wall, push off, glide on the front for two body lengths."
     },
     {
-      "text": {
-        "ar": "نفس الحاجة على الضهر.",
-        "en": "The same on the back."
-      },
-      "source": [
-        "RC"
-      ],
-      "sourceDetail": {
-        "en": "Red Cross Level 1: 'Back glide, 2 body lengths'.",
-        "ar": "ريد كروس المستوى ١: «زحلقة خلفية طولين جسم»."
-      }
+      "ar": "نفس الحاجة على الضهر.",
+      "en": "The same on the back."
     },
     {
-      "text": {
-        "ar": "في المستوى الأعلى: دفع وزحلقة مع لف الجسم من الوش للضهر والعكس.",
-        "en": "Later: push, glide, then log roll from front to back and back to front."
-      },
-      "source": [
-        "SE"
-      ],
-      "sourceDetail": {
-        "en": "Swim England Stage 3 outcomes 3 and 4.",
-        "ar": "مخرجات Swim England المرحلة ٣ رقم ٣ و٤."
-      }
+      "ar": "في المستوى الأعلى: دفع وزحلقة مع لف الجسم من الوش للضهر والعكس.",
+      "en": "Later: push, glide, then log roll from front to back and back to front."
     }
   ],
   "mistakes": [
     {
-      "text": {
-        "ar": "الدفع لتحت بدل الدفع في اتجاه المية.",
-        "en": "Pushing down instead of along the water."
-      },
-      "source": [
-        "coach-judgement"
-      ],
-      "sourceDetail": {
-        "en": "Coach judgement: the criterion is a flat position, a downward push breaks it.",
-        "ar": "اجتهاد مدرب: المعيار وضع مسطح، والدفع لتحت بيكسره."
-      }
+      "ar": "الدفع لتحت بدل الدفع في اتجاه المية.",
+      "en": "Pushing down instead of along the water."
     },
     {
-      "text": {
-        "ar": "رفع الراس بعد الدفع على طول.",
-        "en": "Lifting the head straight after the push."
-      },
-      "source": [
-        "coach-judgement"
-      ],
-      "sourceDetail": {
-        "en": "Coach judgement, the published item is a glide in a flat position.",
-        "ar": "اجتهاد مدرب؛ البند المنشور زحلقة في وضع مسطح."
-      }
+      "ar": "رفع الراس بعد الدفع على طول.",
+      "en": "Lifting the head straight after the push."
     }
   ],
   "pass": {
-    "text": {
-      "ar": "زحلقة طولين جسم على الوش وطولين على الضهر من الدفع (ريد كروس المستوى ١ + Swim England المرحلة ١ مخرج ٩ و١٠).",
-      "en": "A two-body-length glide on the front and on the back from a push (Red Cross Level 1 + Swim England Stage 1 outcomes 9-10)."
-    },
-    "source": [
-      "RC",
-      "SE"
-    ],
-    "sourceDetail": {
-      "en": "Red Cross Level 1 glide items; Swim England Stage 1 outcomes 9-10.",
-      "ar": "بنود الزحلقة عند ريد كروس المستوى ١؛ ومخرجات Swim England المرحلة ١ رقم ٩-١٠."
-    }
-  },
-  "adaptationNote": {
-    "text": {
-      "ar": "المعايير دي مكتوبة للأطفال في المنهجين؛ تطبيقها على الكبار قرار تدريبي، والمعايير نفسها ما اتغيرتش.",
-      "en": "These criteria are written for children in both frameworks; applying them to adults is a coaching decision and the criteria themselves are unchanged."
-    },
-    "source": [
-      "SE",
-      "RC"
-    ]
+    "ar": "زحلقة طولين جسم على الوش وطولين على الضهر من الدفع.",
+    "en": "A two-body-length glide on the front and on the back from a push."
   }
 }
