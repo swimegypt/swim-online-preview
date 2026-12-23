@@ -2083,6 +2083,28 @@ const SKILLS = [
     err_en:['Slowing into the wall, so the push is weak','Lifting the head straight after the push-off'],
     drill_ar:'٦ × ٢٥ متر لفة كل ٢٥ متر، راحة ٣٠ ثانية', drill_en:'6 × 25 m with a turn each length, 30 s rest' }
 ];
+const DRILLS = {
+  float:      { reps: 6, dist: 0,  sec: 15, rest: 15 },
+  streamline: { reps: 8, dist: 10, rest: 20 },
+  breath:     { reps: 6, dist: 25, rest: 20 },
+  catch:      { reps: 8, dist: 25, rest: 25 },
+  kick:       { reps: 8, dist: 25, rest: 25 },
+  turn:       { reps: 6, dist: 25, rest: 30 }
+};
+function drillSpec(k){ return DRILLS[k.id] || { reps: 6, dist: 25, rest: 20 }; }
+function skillSession(k){
+  const d = drillSpec(k);
+  const label_en = d.sec ? `${k.drill_en}` : k.drill_en;
+  const label_ar = d.sec ? `${k.drill_ar}` : k.drill_ar;
+  const steps = [{ block: 'drill', label_en, label_ar, reps: d.reps, distance_m: d.dist || 0, rest_s: d.rest }];
+  const total = d.reps * (d.dist || 0);
+  return { minutes: 0, focus: 'drill', pool: d.dist || 0, steps, total, restTotal: d.reps * d.rest,
+    title: { en: 'Drill: ' + k.en, ar: 'تمرين: ' + k.ar } };
+}
+function drillDose(k){
+  const d = drillSpec(k);
+  return `${numFmt(d.reps)} × ${d.dist ? numFmt(d.dist) + t('plan.m') : numFmt(d.sec) + pick({ ar: 'ث', en: 's' })}`;
+}
 function renderSkills(){
   const el = $('#view-skills');
   if (!el) return;
@@ -2094,9 +2116,18 @@ function renderSkills(){
     <div class="small" style="margin-top:12px"><b>${t('sk.errors')}</b></div>
     <ul class="small muted" style="margin:6px 0 0 18px">${pick({ar:k.err_ar,en:k.err_en}).map(c => `<li style="margin-top:4px">${esc(c)}</li>`).join('')}</ul>
     <div class="small" style="margin-top:12px"><b>${t('sk.drill')}:</b> ${esc(pick({ar:k.drill_ar,en:k.drill_en}))}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
+      <span class="chip grey">${drillDose(k)}</span>
+      <span class="chip grey">${pick({ ar: 'راحة ' + numFmt(drillSpec(k).rest) + ' ث', en: 'rest ' + numFmt(drillSpec(k).rest) + ' s' })}</span>
+      <button class="btn sm" data-drill-start="${esc(k.id)}">${pick({ar:'ابدأ التمرين على البورد',en:'Start this drill on the board'})}</button>
+    </div>
   </details>`).join('');
   el.innerHTML = `<div class="section-head reveal" style="margin-top:0"><div><h2 style="font-size:26px">${t('sk.title')}</h2>
-      <p class="muted" style="margin-top:6px">${t('sk.sub')}</p></div><span class="chip aqua">${numFmt(SKILLS.length)}</span></div>${cards}`;
+      <p class="muted" style="margin-top:6px">${t('sk.sub')}</p></div><span class="chip aqua">${numFmt(SKILLS.length)}</span></div>
+    <div class="card pad reveal" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <span class="chip amber">${pick({ar:'كل تمرين جاهز للتنفيذ',en:'Every drill is ready to run'})}</span>
+      <span class="small muted">${pick({ar:'افتح أي بند واضغط «ابدأ التمرين على البورد» — البورد بيعد التكرارات والراحة بنفسه، والنتيجة بتتسجل في تقدّمك.',en:'Open any point and press “Start this drill on the board” — the board counts the reps and the rest, and the result lands in your progress.'})}</span>
+    </div>${cards}`;
 }
 
 function renderVideos(){
@@ -3191,6 +3222,12 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('[data-gen-board]')) { openBoardGen(state.genSession); return; }
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-drill-start]');
+  if (!b) return;
+  const k = SKILLS.find(x => x.id === b.dataset.drillStart);
+  if (k) openBoardGen(skillSession(k));
 });
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-add-athlete],[data-remove-athlete],[data-build-plan],[data-reset-plan],[data-track],[data-nav],[data-nav-go],[data-week-toggle],[data-open-session],[data-toggle-done],[data-board],[data-board-close],[data-board-next],[data-board-prev],[data-board-save],[data-del-video],[data-open-video],[data-send-feedback],[data-close-modal],[data-save-result],[data-report],[data-print],[data-save-meas],[data-scroll-meas],[data-watch-connect],[data-watch-sync],[data-watch-off],[data-dl-fit],[data-watch-file],[data-share-pb],[data-save-splits],[data-compare],[data-play-video],[data-ics]');
