@@ -1,8 +1,8 @@
 /* SWIM EGYPT ONLINE — offline shell. App shell cached, plan cached after first read. */
-const VERSION = 'swe-v15';
+const VERSION = 'swe-v16';
 const SHELL = [
   'app.html', 'manifest.webmanifest', 'hero-film.jpg', 'hero-bg-sm.webp', 'hero-mobile-sm.webp', 'icon-192.png', 'icon-512.png',
-  'plan.json', 'review-poster.webp', 'plans/freestyle-foundation-12w.json', 'plans/freestyle-technique-12w.json', 'plans/race-prep-12w.json'
+  'plan.json', 'review-poster.webp', 'plans/freestyle-foundation-12w.json', 'plans/freestyle-technique-12w.json', 'plans/race-prep-12w.json', 'plans/seasons/teams.json'
 ];
 
 self.addEventListener('install', (e) => {
