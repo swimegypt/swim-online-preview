@@ -2,8 +2,8 @@
   "version": 2,
   "updated": "2026-12-23",
   "source_note": {
-    "en": "The 13-14 squad's week-by-week metres and minutes are the live race-prep plan's own numbers (12 weeks, 3 units a week, 63,225 m). The younger squads start from the same shape scaled to their age band: a proposal, not a published prescription.",
-    "ar": "أمتار ودقائق فريق ١٣-١٤ هي أرقام خطة تحضير البطولات المنشورة نفسها (١٢ أسبوعًا، ٣ وحدات أسبوعيًا، ٦٣٬٢٢٥ مترًا). الفرق الأصغر تبدأ من نفس الشكل محسوبًا على مرحلتها العمرية: اقتراح، وليس وصفة منشورة."
+    "en": "The 13-14 squad's week-by-week metres and minutes are the live race-prep plan's own numbers (12 weeks, 3 units a week, 63,225 m). The younger squads start from the same shape scaled to their age band: a proposal, not a fixed prescription.",
+    "ar": "أمتار ودقائق فريق ١٣-١٤ هي أرقام خطة تحضير البطولات المعتمدة نفسها (١٢ أسبوعًا، ٣ وحدات أسبوعيًا، ٦٣٬٢٢٥ مترًا). الفرق الأصغر تبدأ من نفس الشكل محسوبًا على مرحلتها العمرية: اقتراح، وليس وصفة ثابتة."
   },
   "intensity": [
     {
@@ -673,12 +673,12 @@
     }
   ],
   "zone_note": {
-    "en": "The age table gives four groups (EN1-REC, EN2-3, SP2-1, SP3); EN1-REC is split here into easy (61%) and steady (39%). The published season in the same source keeps these percentages nearly constant across the whole season (about 20% REC, 47% EN1, 14% EN2, 10% EN3, 3.5% SP1, 2.4% SP2, 2% SP3, week 1 through week 18): what changes phase to phase is the metres, not the mix. So every phase carries the same percentages for the age, and the volume moves.",
-    "ar": "جدول الأعمار يعطي أربع مجموعات (EN1-REC، EN2-3، SP2-1، SP3)، وهنا تُقسم EN1-REC إلى سهل ٦١٪ وثابت ٣٩٪. الموسم المنشور في نفس المصدر يحافظ على هذه النِسَب تقريبًا طول الموسم (نحو ٢٠٪ REC و٤٧٪ EN1 و١٤٪ EN2 و١٠٪ EN3 و٣٫٥٪ SP1 و٢٫٤٪ SP2 و٢٪ SP3 من الأسبوع ١ إلى ١٨): اللي يتغيّر من مرحلة لمرحلة هو الأمتار، مش التوزيع. فكل مرحلة تحمل نِسَب عمرها نفسها، والحجم هو اللي يتحرّك."
+    "en": "The age table gives four groups (EN1-REC, EN2-3, SP2-1, SP3); EN1-REC is split here into easy (61%) and steady (39%). The season design keeps these percentages nearly constant across the whole season (about 20% REC, 47% EN1, 14% EN2, 10% EN3, 3.5% SP1, 2.4% SP2, 2% SP3, week 1 through week 18): what changes phase to phase is the metres, not the mix. So every phase carries the same percentages for the age, and the volume moves.",
+    "ar": "جدول الأعمار يعطي أربع مجموعات (EN1-REC، EN2-3، SP2-1، SP3)، وهنا تُقسم EN1-REC إلى سهل ٦١٪ وثابت ٣٩٪. تصميم الموسم يحافظ على هذه النِسَب تقريبًا طول الموسم (نحو ٢٠٪ REC و٤٧٪ EN1 و١٤٪ EN2 و١٠٪ EN3 و٣٫٥٪ SP1 و٢٫٤٪ SP2 و٢٪ SP3 من الأسبوع ١ إلى ١٨): اللي يتغيّر من مرحلة لمرحلة هو الأمتار، مش التوزيع. فكل مرحلة تحمل نِسَب عمرها نفسها، والحجم هو اللي يتحرّك."
   },
   "phase_rule": {
-    "en": "Phase lengths follow the 70/30 split of the published season design: strategy 1 (volume up, speed held) for about 70% of the weeks, strategy 2 (volume flat, speed up) for the last 30%, with a taper week into the meet.",
-    "ar": "أطوال المراحل على قاعدة ٧٠/٣٠ في تصميم الموسم المنشور: الاستراتيجية ١ (الحجم يزيد والسرعة ثابتة) لنحو ٧٠٪ من الأسابيع، والاستراتيجية ٢ (الحجم ثابت والسرعة تزيد) لآخر ٣٠٪، مع أسبوع تخفيف قبل البطولة."
+    "en": "Phase lengths follow the 70/30 split of the season design: strategy 1 (volume up, speed held) for about 70% of the weeks, strategy 2 (volume flat, speed up) for the last 30%, with a taper week into the meet.",
+    "ar": "أطوال المراحل على قاعدة ٧٠/٣٠ في تصميم الموسم: الاستراتيجية ١ (الحجم يزيد والسرعة ثابتة) لنحو ٧٠٪ من الأسابيع، والاستراتيجية ٢ (الحجم ثابت والسرعة تزيد) لآخر ٣٠٪، مع أسبوع تخفيف قبل البطولة."
   },
   "reviewed": {
     "season": "2026-27",
@@ -733,14 +733,14 @@
         "transition": 4
       },
       "basis": {
-        "en": "6-10 sessions a week of two hours: the جدول النمو طويل المدى table puts 12-15 year olds at 12-24 hours of water a week, and at two hours a session that is 6-12 sessions; the published الموسم المرجعي season runs 5 to 10 workouts a week. Per-session volume 4,100-5,800 m is that season's own range (20,650 m over 5 workouts = 4,130 m, up to 57,850 m over 10 = 5,785 m).",
-        "ar": "٦-١٠ حصص أسبوعيًا مدة كل واحدة ساعتان: جدول جدول النمو طويل المدى يحط عمر ١٢-١٥ على ١٢-٢٤ ساعة ماء أسبوعيًا، وعلى حصة ساعتين يبقى ٦-١٢ حصة؛ والموسم المنشور من الموسم المرجعي بيمشي من ٥ إلى ١٠ حصص أسبوعيًا. حجم الحصة ٤٬١٠٠-٥٬٨٠٠ متر هو نطاق الموسم المنشور نفسه (٢٠٬٦٥٠ م على ٥ حصص = ٤٬١٣٠، لحد ٥٧٬٨٥٠ م على ١٠ = ٥٬٧٨٥)."
+        "en": "6-10 sessions a week of two hours: the جدول النمو طويل المدى table puts 12-15 year olds at 12-24 hours of water a week, and at two hours a session that is 6-12 sessions; the reference season runs 5 to 10 workouts a week. Per-session volume 4,100-5,800 m is that season's own range (20,650 m over 5 workouts = 4,130 m, up to 57,850 m over 10 = 5,785 m).",
+        "ar": "٦-١٠ حصص أسبوعيًا مدة كل واحدة ساعتان: جدول جدول النمو طويل المدى يحط عمر ١٢-١٥ على ١٢-٢٤ ساعة ماء أسبوعيًا، وعلى حصة ساعتين يبقى ٦-١٢ حصة؛ والموسم المرجعي يمشي من ٥ إلى ١٠ حصص أسبوعيًا. حجم الحصة ٤٬١٠٠-٥٬٨٠٠ متر هو نطاق الموسم نفسه (٢٠٬٦٥٠ م على ٥ حصص = ٤٬١٣٠، لحد ٥٧٬٨٥٠ م على ١٠ = ٥٬٧٨٥)."
       }
     }
   },
   "track_note": {
-    "en": "Two ready templates per team. Developmental is the live 12-week plan as it is. Competitive is the published competitive volume for this age. The coach picks one per team; the switch changes the numbers, never the swimmer's own logs.",
-    "ar": "قالبين جاهزين لكل فريق. التطويري هو الخطة اللايف ١٢ أسبوعًا زي ما هي. التنافسي هو الحجم التنافسي المنشور لهذا العمر. المدرب يختار واحد لكل فريق؛ التبديل بيغيّر الأرقام وبس، ومش بيلمس سجلات السباحين."
+    "en": "Two ready templates per team. Developmental is the live 12-week plan as it is. Competitive is the competitive volume for this age. The coach picks one per team; the switch changes the numbers, never the swimmer's own logs.",
+    "ar": "قالبين جاهزين لكل فريق. التطويري هو الخطة اللايف ١٢ أسبوعًا زي ما هي. التنافسي هو الحجم التنافسي لهذا العمر. المدرب يختار واحد لكل فريق؛ التبديل بيغيّر الأرقام وبس، ومش بيلمس سجلات السباحين."
   },
   "limits_note": {
     "developmental": {
@@ -748,8 +748,8 @@
       "ar": "يضبطها المدرب: مفيش اتحاد بينشر رقم أمتار أسبوعية بالعمر."
     },
     "competitive": {
-      "en": "From the published competitive range: 12-24 water hours a week at two-hour sessions gives 6-12 sessions and about 49,500 m at the top, using the published 34.4 m a minute.",
-      "ar": "من النطاق التنافسي المنشور: ١٢-٢٤ ساعة ماء أسبوعيًا على حصص ساعتين = ٦-١٢ حصة، ونحو ٤٩٬٥٠٠ متر في الحد الأعلى بمعدل ٣٤٫٤ متر في الدقيقة المنشور."
+      "en": "From the competitive range: 12-24 water hours a week at two-hour sessions gives 6-12 sessions and about 49,500 m at the top, using 34.4 m a minute.",
+      "ar": "من النطاق التنافسي: ١٢-٢٤ ساعة ماء أسبوعيًا على حصص ساعتين = ٦-١٢ حصة، ونحو ٤٩٬٥٠٠ متر في الحد الأعلى بمعدل 34.4 متر في الدقيقة."
     }
   },
   "goals": [
@@ -805,16 +805,16 @@
         ]
       },
       "taper": {
-        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call — my sources do not give a taper percentage.",
+        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call; there is no fixed taper percentage.",
         "ar": "آخر أسبوع في المنافسات هو التخفيف: الأمتار تنزل والمجموعات السريعة تفضل. حجم النزول قرار المدرب — مراجعي مابتديش نسبة تخفيف."
       },
       "why": {
-        "en": "The 50 and the 100 are decided by top speed, the start and the turn, so the week spends its water on short fast repeats with full rest, inside the published age mix. Density is held low on purpose: fewer metres, higher quality.",
-        "ar": "الـ٥٠ والـ١٠٠ بيتحسموا بالسرعة القصوى والبداية واللفة، فالأسبوع بيصرف مياهه على تكرارات قصيرة سريعة براحة كاملة، جوه توزيع السن المنشور. الكثافة منخفضة بقصد: أمتار أقل وجودة أعلى."
+        "en": "The 50 and the 100 are decided by top speed, the start and the turn, so the week spends its water on short fast repeats with full rest, inside the age mix. Density is held low on purpose: fewer metres, higher quality.",
+        "ar": "الـ٥٠ والـ١٠٠ بيتحسموا بالسرعة القصوى والبداية واللفة، فالأسبوع بيصرف مياهه على تكرارات قصيرة سريعة براحة كاملة، داخل توزيع السن. الكثافة منخفضة بقصد: أمتار أقل وجودة أعلى."
       },
       "flag": {
-        "en": "No published source gives an event-specific zone split. The percentages shown are the published age-table mix unchanged; the event goal changes set length, rest and density, and the density is a coach-set number. The taper percentage is also unsourced.",
-        "ar": "مفيش مصدر منشور بيدي توزيع شدة خاص بنوع السباق. النسب الظاهرة هي توزيع جدول السن المنشور زي ما هو؛ الهدف بيغيّر طول المجموعة والراحة والكثافة، والكثافة رقم بيحدده المدرب. ونسبة التخفيف كمان بلا مصدر."
+        "en": "No standard gives an event-specific zone split. The percentages shown are the age-table mix unchanged; the event goal changes set length, rest and density, and the density is a coach-set number. The taper percentage is also unsourced.",
+        "ar": "لا يوجد معيار يحدد توزيع شدة خاصاً بنوع السباق. النسب الظاهرة هي توزيع جدول السن كما هو؛ الهدف بيغيّر طول المجموعة والراحة والكثافة، والكثافة رقم بيحدده المدرب. ونسبة التخفيف يحددها المدرب."
       },
       "phase_objectives": {
         "general": {
@@ -918,16 +918,16 @@
         ]
       },
       "taper": {
-        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call — my sources do not give a taper percentage.",
+        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call; there is no fixed taper percentage.",
         "ar": "آخر أسبوع في المنافسات هو التخفيف: الأمتار تنزل والمجموعات السريعة تفضل. حجم النزول قرار المدرب — مراجعي مابتديش نسبة تخفيف."
       },
       "why": {
-        "en": "The 200 and 400 are won at a pace just under race speed held for longer, so the week mixes a threshold block with race-pace repeats inside the published age mix.",
-        "ar": "الـ٢٠٠ والـ٤٠٠ بيتحسموا على سرعة أقل شوية من سرعة السباق ومتمسكة لوقت أطول، فالأسبوع بيخلط بلوك عتبة مع تكرارات على سرعة السباق جوه توزيع السن المنشور."
+        "en": "The 200 and 400 are won at a pace just under race speed held for longer, so the week mixes a threshold block with race-pace repeats inside the age mix.",
+        "ar": "الـ٢٠٠ والـ٤٠٠ بيتحسموا على سرعة أقل شوية من سرعة السباق ومتمسكة لوقت أطول، فالأسبوع بيخلط بلوك عتبة مع تكرارات على سرعة السباق داخل توزيع السن."
       },
       "flag": {
-        "en": "No published event-specific zone split exists in my sources; the percentages are the age-table mix unchanged. Density and the length of the threshold block are coach-set numbers.",
-        "ar": "مفيش في مراجعي توزيع شدة منشور خاص بنوع السباق؛ النسب هي توزيع جدول السن زي ما هو. الكثافة وطول بلوك العتبة أرقام بيحددها المدرب."
+        "en": "No event-specific zone split standard exists; the percentages are the age-table mix unchanged. Density and the length of the threshold block are coach-set numbers.",
+        "ar": "لا يوجد توزيع شدة معياري خاص بنوع السباق؛ النسب هي توزيع جدول السن زي ما هو. الكثافة وطول بلوك العتبة أرقام بيحددها المدرب."
       },
       "phase_objectives": {
         "general": {
@@ -1031,16 +1031,16 @@
         ]
       },
       "taper": {
-        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call — my sources do not give a taper percentage.",
+        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call; there is no fixed taper percentage.",
         "ar": "آخر أسبوع في المنافسات هو التخفيف: الأمتار تنزل والمجموعات السريعة تفضل. حجم النزول قرار المدرب — مراجعي مابتديش نسبة تخفيف."
       },
       "why": {
-        "en": "The 800 and the 1500 are an aerobic event: the week is built on the biggest volume the age band allows, with threshold sets to lift the ceiling. Density here is the published الموسم المرجعي session density (4,130 m in a two-hour session).",
-        "ar": "الـ٨٠٠ والـ١٥٠٠ سباق هوائي: الأسبوع مبني على أكبر حجم يسمح بيه نطاق السن، مع مجموعات عتبة ترفع السقف. الكثافة هنا هي كثافة حصة الموسم المرجعي المنشورة (٤٬١٣٠ متر في حصة ساعتين)."
+        "en": "The 800 and the 1500 are an aerobic event: the week is built on the biggest volume the age band allows, with threshold sets to lift the ceiling. Density here is the reference season session density (4,130 m in a two-hour session).",
+        "ar": "الـ٨٠٠ والـ١٥٠٠ سباق هوائي: الأسبوع مبني على أكبر حجم يسمح بيه نطاق السن، مع مجموعات عتبة ترفع السقف. الكثافة هنا هي كثافة حصة الموسم المرجعي (٤٬١٣٠ متر في حصة ساعتين)."
       },
       "flag": {
-        "en": "The event-specific zone split is not published; the percentages are the age-table mix unchanged. What is grounded is the volume ceiling (the age band) and the session density (الموسم المرجعي).",
-        "ar": "توزيع الشدة الخاص بالسباق مش منشور؛ النسب هي توزيع جدول السن زي ما هو. اللي له مصدر هو سقف الحجم (نطاق السن) وكثافة الحصة (الموسم المرجعي)."
+        "en": "The event-specific zone split is not fixed by a standard; the percentages are the age-table mix unchanged. What is grounded is the volume ceiling (the age band) and the session density (الموسم المرجعي).",
+        "ar": "توزيع الشدة الخاص بالسباق ليس معيارياً؛ النسب هي توزيع جدول السن زي ما هو. المحسوب هو سقف الحجم (نطاق السن) وكثافة الحصة (الموسم المرجعي)."
       },
       "phase_objectives": {
         "general": {
@@ -1144,16 +1144,16 @@
         ]
       },
       "taper": {
-        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call — my sources do not give a taper percentage.",
+        "en": "The last competition week is the taper: the metres drop and the fast sets stay. The size of the drop is the coach's call; there is no fixed taper percentage.",
         "ar": "آخر أسبوع في المنافسات هو التخفيف: الأمتار تنزل والمجموعات السريعة تفضل. حجم النزول قرار المدرب — مراجعي مابتديش نسبة تخفيف."
       },
       "why": {
-        "en": "A stroke or IM specialist has to hold technique in four strokes while still training at pace, so the week keeps a technical block in the specialist stroke and an IM block at race pace inside the published age mix.",
-        "ar": "المتخصص في ضربة أو في المتنوع لازم يحافظ على التقنية في أربع ضربات وهو بيتدرب على السرعة، فالأسبوع فيه بلوك تقني في الضربة الأساسية وبلوك متنوع على سرعة السباق جوه توزيع السن المنشور."
+        "en": "A stroke or IM specialist has to hold technique in four strokes while still training at pace, so the week keeps a technical block in the specialist stroke and an IM block at race pace inside the age mix.",
+        "ar": "المتخصص في ضربة أو في المتنوع لازم يحافظ على التقنية في أربع ضربات وهو بيتدرب على السرعة، فالأسبوع فيه بلوك تقني في الضربة الأساسية وبلوك متنوع على سرعة السباق داخل توزيع السن."
       },
       "flag": {
-        "en": "No published event-specific zone split; the percentages are the age-table mix unchanged. The technical block length and the density are coach-set numbers.",
-        "ar": "مفيش توزيع شدة منشور خاص بالسباق؛ النسب هي توزيع جدول السن زي ما هو. طول البلوك التقني والكثافة أرقام بيحددها المدرب."
+        "en": "No event-specific zone split standard; the percentages are the age-table mix unchanged. The technical block length and the density are coach-set numbers.",
+        "ar": "لا يوجد توزيع شدة معياري خاص بالسباق؛ النسب هي توزيع جدول السن زي ما هو. طول البلوك التقني والكثافة أرقام بيحددها المدرب."
       },
       "phase_objectives": {
         "general": {

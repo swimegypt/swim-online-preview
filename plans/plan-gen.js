@@ -1,6 +1,6 @@
 /* Personal plan generator.
  *
- * Builds a 4, 8 or 12 week plan from the published track banks (learn,
+ * Builds a 4, 8 or 12 week plan from the track banks (learn,
  * technique, race) for one swimmer: level, days a week, goal, session length.
  * Runs in the browser and in Node with no server.
  *
@@ -16,7 +16,7 @@
  *     skill, placed after the hardest session (between two tests in a test
  *     week), with no threshold or race work in it;
  *   - weekly volume grows by at most 18% over the week before;
- *   - a 4 or 8 week plan says which part of the published progression it
+ *   - a 4 or 8 week plan says which part of the progression it
  *     covers and does not claim the outcome of the full 12 weeks.
  */
 
@@ -614,8 +614,8 @@ export function buildPlan(opts, banks) {
       ar: `خطتك: ${levelText(level, "ar")} · ${fmtDigits(days, true)} أيام أسبوعيًا · ${fmtDigits(weeks, true)} أسابيع`,
     },
     subtitle: {
-      en: `${goalText(goal, "en")}. Sessions of ${rangeEn}, built from the published "${bank.title.en}" progression, with a measurement at the end of the block.`,
-      ar: `${goalText(goal, "ar")}. جلسات من ${rangeAr}، مبنية على تدرج «${bank.title.ar}» المنشور، مع قياس في نهاية البلوك.`,
+      en: `${goalText(goal, "en")}. Sessions of ${rangeEn}, built from the "${bank.title.en}" progression, with a measurement at the end of the block.`,
+      ar: `${goalText(goal, "ar")}. جلسات من ${rangeAr}، مبنية على تدرج «${bank.title.ar}»، مع قياس في نهاية البلوك.`,
     },
     level: { en: levelText(level, "en"), ar: levelText(level, "ar") },
     weeks: built.length,
@@ -625,7 +625,6 @@ export function buildPlan(opts, banks) {
     equipment: bank.equipment,
     intensity: bank.intensity,
     baseline: { ...bank.baseline, retest_weeks: bank.baseline.retest_weeks.filter((x) => x <= weeks) },
-    evidence: bank.evidence,
     claim_note: bank.claim_note,
     notes,
     phases: bank.phases.filter((p) => phaseNos.includes(p.no)),
@@ -642,8 +641,8 @@ export function buildPlan(opts, banks) {
     }));
     const gate = { en: last.gate.en, ar: last.gate.ar };
     plan.scope = {
-      en: `A ${weeks}-week block: weeks 1-${weeks} of the published 12-week progression, not the whole progression. At the end you should meet the week ${weeks} gate - "${gate.en}" - and the rest of the progression continues from there.`,
-      ar: `بلوك من ${fmtDigits(weeks, true)} أسابيع: الأسابيع ١-${fmtDigits(weeks, true)} من التدرج المنشور الكامل (١٢ أسبوعًا)، وليس التدرج كله. في نهايته يفترض أن تحقق بوابة الأسبوع ${fmtDigits(weeks, true)}: «${gate.ar}» وما بعده يستمر من هذه النقطة.`,
+      en: `A ${weeks}-week block: weeks 1-${weeks} of the 12-week progression, not the whole progression. At the end you should meet the week ${weeks} gate - "${gate.en}" - and the rest of the progression continues from there.`,
+      ar: `بلوك من ${fmtDigits(weeks, true)} أسابيع: الأسابيع ١-${fmtDigits(weeks, true)} من التدرج الكامل (١٢ أسبوعًا)، وليس التدرج كله. في نهايته يفترض أن تحقق بوابة الأسبوع ${fmtDigits(weeks, true)}: «${gate.ar}» وما بعده يستمر من هذه النقطة.`,
     };
   }
 

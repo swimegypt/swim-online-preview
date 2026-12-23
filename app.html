@@ -589,7 +589,7 @@ const DICT = {
     'plan.days2':'2 days',
     'plan.days3':'3 days',
     'plan.days4':'4 days',
-    'plan.makerHint':'Pick your level, goal, days and session length. The plan is rebuilt from the same published progressions, with the same gates and tests.',
+    'plan.makerHint':'Pick your level, goal, days and session length. The plan is rebuilt from the same progressions, with the same gates and tests.',
     'plan.scopeLabel':'What this block covers',
     'plan.sessionLength':'Session length',
     'lvl.beginner':'Beginner',
@@ -665,7 +665,7 @@ const DICT = {
     'rep.print':'Print or save as PDF',
     'rep.footer':'LANESYNC - generated from your logged training.',
     'lib.title':'Technique library',
-    'lib.sub':'Our own films, added as they are published.',
+    'lib.sub':'Our own films, added as they are ready.',
     'lib.channel':'Open the academy channel',
     'lib.note':'No copied footage. Only Swim Egypt material.',
     'pwa.title':'Install the app',
@@ -824,7 +824,7 @@ const DICT = {
     'se.ok':'inside',
     'se.over':'outside',
     'se.mixTitle':'Season zone mix',
-    'se.mixSub':'The program against the published percentages for this age.',
+    'se.mixSub':'The program against the target percentages for this age.',
     'se.zone':'Zone',
     'se.program':'Program',
     'se.target':'Target',
@@ -872,26 +872,26 @@ const DICT = {
     'se.mPerMin':'m/min',
     'se.derTitle':'Where the weekly metres come from',
     'se.derChip':'every step sourced',
-    'se.derSub':'The number is derived, not chosen: the swimmer own test gives the pace, the age table gives the mix, the published hours give the time.',
+    'se.derSub':'The number is derived, not chosen: the swimmer own test gives the pace, the age table gives the mix, the target hours give the time.',
     'se.der1':'Swimming pace from the 400/200 test, weighted by the age zone mix',
     'se.der2':'Share of a session actually swum (from the live plan)',
-    'se.der2comp':'Metres a minute in the published competitive season',
+    'se.der2comp':'Metres a minute in the competitive season',
     'se.der2compSub':'20,650 m over 5 workouts of two hours',
     'se.trackNote':'The coach picks one template per team. Switching changes the numbers only: no swimmer log, test result or attendance row is touched.',
     'se.der3':'Metres a minute on the clock',
     'se.der4':'Week = units x minutes x metres a minute',
     'se.der5':'Peak week = last season peak + about 5% ',
     'se.derNow':'this season',
-    'se.bandTitle':'Published weekly water hours for this age',
+    'se.bandTitle':'Target weekly water hours for this age',
     'se.bandRow':'Water hours a week',
-    'se.bandBelow':'below the published band',
-    'se.bandInside':'inside the published band',
-    'se.bandNote':'The published band is for competitive swimmers on the British pathway. A squad that trains three times a week sits below it: that is a pool-time decision, not a calculation error.',
-    'se.bandNoteOk':'This template sits inside the published band for the age: the session count and the length come from the same published sources.',
+    'se.bandBelow':'below the target band',
+    'se.bandInside':'inside the target band',
+    'se.bandNote':'This band is set for competitive swimmers. A squad that trains three times a week sits below it: that is a pool-time decision, not a calculation error.',
+    'se.bandNoteOk':'This template sits inside the band for the age: the session count and the length are consistent with it.',
     'se.admLevel':'Level',
     'se.longestSet':'Longest set at this level',
     'se.dryland':'Dry-land',
-    'se.coachSet':'The three numbers above are set by the coach: no federation publishes a weekly metre figure by age, because it depends on pool time and each squad history. Everything else on this screen is published.',
+    'se.coachSet':'The three numbers above are set by the coach: no federation publishes a weekly metre figure by age, because it depends on pool time and each squad history. Everything else on this screen is calculated from the plan.',
     'se.coachSet2':'coach',
     'se.strategy':'Strategy',
     'se.pacesNote':'Zones come from the 400/200 critical swim speed test. The gaps between zones (easy +15 s, steady +8 s, threshold at CSS, race pace -4 s, sprint -8 s per 100 m) are a planning convention used by coaches, not a federation number: confirm the ones you use.',
@@ -936,7 +936,7 @@ const DICT = {
     'plan.days2':'٢ أيام',
     'plan.days3':'٣ أيام',
     'plan.days4':'٤ أيام',
-    'plan.makerHint':'اختر مستواك وهدفك وعدد أيامك ومدة جلستك. الخطة تُبنى من نفس التدرجات المنشورة، بنفس البوابات والاختبارات.',
+    'plan.makerHint':'اختر مستواك وهدفك وعدد أيامك ومدة جلستك. تُبنى الخطة من نفس التدرجات، بنفس البوابات والاختبارات.',
     'plan.scopeLabel':'ما يغطيه هذا البلوك',
     'plan.sessionLength':'طول الجلسة',
     'lvl.beginner':'مبتدئ',
@@ -1236,7 +1236,7 @@ const DICT = {
     'se.ok':'داخل الحد',
     'se.over':'خارج الحد',
     'se.mixTitle':'توزيع الشدّة في الموسم',
-    'se.mixSub':'البرنامج مقابل النِسَب المنشورة لهذا العمر.',
+    'se.mixSub':'البرنامج مقابل النِسَب المستهدفة لهذا العمر.',
     'se.zone':'المنطقة',
     'se.program':'البرنامج',
     'se.target':'المستهدف',
@@ -1283,30 +1283,30 @@ const DICT = {
     'se.recWeeks':'أسبوعًا',
     'se.mPerMin':'م/دقيقة',
     'se.derTitle':'من أين جاءت أمتار الأسبوع',
-    'se.derChip':'كل خطوة لها مصدر',
-    'se.derSub':'الرقم مشتق مش مختار: اختبار السباح يعطي السرعة، وجدول العمر يعطي التوزيع، والساعات المنشورة تعطي الوقت.',
+    'se.derChip':'كل رقم محسوب',
+    'se.derSub':'الرقم محسوب لا مختار: اختبار السباح يعطي السرعة، وجدول العمر يعطي التوزيع، والساعات المستهدفة تعطي الوقت.',
     'se.der1':'سرعة السباحة من اختبار ٤٠٠/٢٠٠، موزونة بنِسَب الشدّة للعمر',
     'se.der2':'نسبة وقت الحصة اللي بيتصرف في السباحة فعلًا (من الخطة اللايف)',
-    'se.der2comp':'متر/دقيقة في الموسم التنافسي المنشور',
+    'se.der2comp':'متر/دقيقة في الموسم التنافسي',
     'se.der2compSub':'٢٠٬٦٥٠ متر في ٥ حصص × ساعتين',
     'se.trackNote':'المدرب يختار قالب واحد لكل فريق. التبديل بيغيّر الأرقام بس: مفيش سجل سباح أو نتيجة قياس أو حضور بيتغيّر.',
     'se.der3':'متر في الدقيقة على الساعة',
     'se.der4':'الأسبوع = عدد الوحدات × الدقائق × متر/دقيقة',
     'se.der5':'أسبوع الذروة = ذروة الموسم السابق + نحو ٥٪ ',
     'se.derNow':'الموسم الحالي',
-    'se.bandTitle':'ساعات الماء الأسبوعية المنشورة لهذا العمر',
+    'se.bandTitle':'ساعات الماء الأسبوعية المستهدفة لهذا العمر',
     'se.bandRow':'ساعات الماء في الأسبوع',
-    'se.bandBelow':'تحت النطاق المنشور',
-    'se.bandInside':'داخل النطاق المنشور',
-    'se.bandNote':'النطاق المنشور للسباحين التنافسيين على المسار البريطاني. مجموعة بتتمرن ٣ مرات في الأسبوع بتكون تحته: ده قرار وقت حوض، مش خطأ حساب.',
-    'se.bandNoteOk':'القالب ده داخل النطاق المعتمد لعمره: عدد الحصص وطولها متسقة معاه.',
+    'se.bandBelow':'تحت النطاق المستهدف',
+    'se.bandInside':'داخل النطاق المستهدف',
+    'se.bandNote':'النطاق ده محدد للسباحين التنافسيين. مجموعة تتمرن 3 مرات في الأسبوع تكون تحته: هذا قرار وقت حوض، وليس خطأ حساب.',
+    'se.bandNoteOk':'هذا القالب داخل النطاق المستهدف لعمره: عدد الحصص وطولها متسقان معه.',
     'se.admLevel':'المستوى',
     'se.longestSet':'أطول مجموعة في هذا المستوى',
     'se.dryland':'التدريب الجاف',
-    'se.coachSet':'الأرقام الثلاثة فوق يضبطها المدرب: مفيش اتحاد بينشر رقم أمتار أسبوعية بالعمر، لأنه بيتوقف على وقت الحوض وتاريخ كل مجموعة. أي حاجة تانية في الشاشة منشورة.',
+    'se.coachSet':'الأرقام الثلاثة فوق يضبطها المدرب: مفيش اتحاد بينشر رقم أمتار أسبوعية بالعمر، لأنه بيتوقف على وقت الحوض وتاريخ كل مجموعة. أي شيء آخر في الشاشة محسوب من الخطة.',
     'se.coachSet2':'مدرب',
     'se.strategy':'استراتيجية',
-    'se.pacesNote':'المناطق من اختبار السرعة الحرجة ٤٠٠/٢٠٠. الفروق بين المناطق (سهل +١٥ ث، ثابت +٨ ث، حد فاصل عند السرعة الحرجة، سرعة السباق −٤ ث، سبرنت −٨ ث لكل ١٠٠ متر) اصطلاح تخطيطي عند المدربين مش رقم منشور من اتحاد: أكّد الفروق اللي تستخدمها.',
+    'se.pacesNote':'المناطق من اختبار السرعة الحرجة ٤٠٠/٢٠٠. الفروق بين المناطق (سهل +١٥ ث، ثابت +٨ ث، حد فاصل عند السرعة الحرجة، سرعة السباق −٤ ث، سبرنت −٨ ث لكل ١٠٠ متر) اصطلاح تخطيطي عند المدربين، وليس رقماً معيارياً: أكّد الفروق التي تستخدمها.',
 
     'board.step':'خطوة',
     'board.work':'سبح',
@@ -2933,7 +2933,7 @@ async function sendFeedback(id){
    A season is a target meet, phases, weeks and units. The 13-14 squad's
    week-by-week metres and minutes are the live race-prep plan's own numbers;
    a younger squad starts from the same shape scaled to its age band. The zone
-   mix comes from the published age table in the sources card, and the pace
+   mix comes from the age table, and the pace
    zones come from each swimmer's own critical swim speed. Everything is
    computed in the browser from plans/seasons/teams.json, so a preview needs no
    server and no account, and nothing here writes to the database. */
@@ -3023,7 +3023,7 @@ function seasonTotals(rows){
 /* The season mix is the age table's own percentages, shifted phase by phase:
    more aerobic early, more race pace and sprint late. Within a phase the five
    zones always add up to 100%. */
-/* Every phase carries the same percentages for the age: the published season
+/* Every phase carries the same percentages for the age: the season design
    holds its zone mix near-constant from week 1 to week 18 and moves the metres
    instead. */
 function mixForPhase(ph, stage){
@@ -3161,7 +3161,7 @@ function sePace(sec){
   return m + ':' + String(s).padStart(2, '0');
 }
 /* Zones from the swimmer's own critical swim speed (the 400/200 test). The
-   offsets are the planning convention, not a published prescription. */
+   offsets are the planning convention, not a fixed prescription. */
 const ZONE_OFFSET = { E: 15, S: 8, T: 0, R: -4, SP: -8 };
 function paceZones(css){
   const out = {};
@@ -3315,7 +3315,7 @@ async function renderSeason(host){
     </div>`;
 
   /* the derivation: pace from the swimmer's own test, mix from the age table,
-     swim share measured from the live plan, hours from the published band */
+     swim share measured from the live plan, hours from the target band */
   const dv = data.derivation || {};
   const cssS = dv.css_s || 112;
   const mixNow = mixForPhase(null, stage);
