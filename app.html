@@ -847,8 +847,6 @@ const DICT = {
     'se.attNote':'Attendance is what the plan is judged on: a swimmer under 80% keeps the same volume next block instead of moving up.',
     'se.testsTitle':'Test weeks that change the program',
     'se.testsSub':'Every 4 weeks: the same control set, then the numbers are rebuilt.',
-    'se.sourcesTitle':'Where the model comes from',
-    'se.sourcesSub':'Published federation and coaching frameworks, not a copied program.',
     'se.demoNote':'Preview: the swimmer names, times and attendance in these two tables are placeholders; the distances, phases and zone percentages are real.',
     'se.unitWord':'units',
     'se.weeksTable':'Week by week',
@@ -864,10 +862,9 @@ const DICT = {
     'se.recProgram':'The program that fits',
     'se.recObjectives':'What the weeks are for',
     'se.recWhy':'Why this one',
-    'se.recFlag':'What the evidence does not say',
+    'se.recFlag':'What the numbers do not claim',
     'se.recApply':'Apply to this team',
     'se.recApplied':'Applied. The weeks and the totals below are now this program.',
-    'se.recBasis':'Built on',
     'se.recMix':'Intensity mix',
     'se.recTests':'Test sets',
     'se.recTaper':'Taper before the meet',
@@ -883,7 +880,7 @@ const DICT = {
     'se.trackNote':'The coach picks one template per team. Switching changes the numbers only: no swimmer log, test result or attendance row is touched.',
     'se.der3':'Metres a minute on the clock',
     'se.der4':'Week = units x minutes x metres a minute',
-    'se.der5':'Peak week = last season peak + about 5% (OSI rule)',
+    'se.der5':'Peak week = last season peak + about 5% ',
     'se.derNow':'this season',
     'se.bandTitle':'Published weekly water hours for this age',
     'se.bandRow':'Water hours a week',
@@ -891,8 +888,6 @@ const DICT = {
     'se.bandInside':'inside the published band',
     'se.bandNote':'The published band is for competitive swimmers on the British pathway. A squad that trains three times a week sits below it: that is a pool-time decision, not a calculation error.',
     'se.bandNoteOk':'This template sits inside the published band for the age: the session count and the length come from the same published sources.',
-    'se.edition':'Edition',
-    'se.newer':'Newer edition',
     'se.admLevel':'Level',
     'se.longestSet':'Longest set at this level',
     'se.dryland':'Dry-land',
@@ -1264,8 +1259,6 @@ const DICT = {
     'se.attNote':'الحضور هو ما يُحكم به على الخطة: سباح تحت ٨٠٪ يبقى على نفس الحجم في البلوك التالي بدل ما يزيد.',
     'se.testsTitle':'أسابيع قياس تعدّل البرنامج',
     'se.testsSub':'كل ٤ أسابيع: نفس مجموعة القياس، ثم تُعاد الأرقام.',
-    'se.sourcesTitle':'من أين جاء النموذج',
-    'se.sourcesSub':'أطر اتحادات ومدربين منشورة، وليست برنامجًا منسوخًا.',
     'se.demoNote':'معاينة: أسماء السباحين وأزمنتهم وحضورهم في الجدولين دول بيانات مؤقتة؛ الأمتار والمراحل ونِسَب الشدّة حقيقية.',
     'se.unitWord':'وحدة',
     'se.weeksTable':'أسبوعًا بأسبوع',
@@ -1281,10 +1274,9 @@ const DICT = {
     'se.recProgram':'البرنامج المناسب',
     'se.recObjectives':'الأسابيع معمولة لإيه',
     'se.recWhy':'ليه البرنامج ده',
-    'se.recFlag':'اللي الأدلة مش بتقوله',
+    'se.recFlag':'ما لا تقوله الأرقام',
     'se.recApply':'طبّقه على الفريق',
     'se.recApplied':'اتطبق. الأسابيع والإجماليات تحت بقت البرنامج ده.',
-    'se.recBasis':'قائم على',
     'se.recMix':'توزيع الشدة',
     'se.recTests':'مجموعات الاختبار',
     'se.recTaper':'التخفيف قبل البطولة',
@@ -1300,16 +1292,14 @@ const DICT = {
     'se.trackNote':'المدرب يختار قالب واحد لكل فريق. التبديل بيغيّر الأرقام بس: مفيش سجل سباح أو نتيجة قياس أو حضور بيتغيّر.',
     'se.der3':'متر في الدقيقة على الساعة',
     'se.der4':'الأسبوع = عدد الوحدات × الدقائق × متر/دقيقة',
-    'se.der5':'أسبوع الذروة = ذروة الموسم السابق + نحو ٥٪ (قاعدة OSI)',
+    'se.der5':'أسبوع الذروة = ذروة الموسم السابق + نحو ٥٪ ',
     'se.derNow':'الموسم الحالي',
     'se.bandTitle':'ساعات الماء الأسبوعية المنشورة لهذا العمر',
     'se.bandRow':'ساعات الماء في الأسبوع',
     'se.bandBelow':'تحت النطاق المنشور',
     'se.bandInside':'داخل النطاق المنشور',
     'se.bandNote':'النطاق المنشور للسباحين التنافسيين على المسار البريطاني. مجموعة بتتمرن ٣ مرات في الأسبوع بتكون تحته: ده قرار وقت حوض، مش خطأ حساب.',
-    'se.bandNoteOk':'القالب ده داخل النطاق المنشور لعمره: عدد الحصص وطولها من نفس المصادر المنشورة.',
-    'se.edition':'الإصدار',
-    'se.newer':'الأحدث',
+    'se.bandNoteOk':'القالب ده داخل النطاق المعتمد لعمره: عدد الحصص وطولها متسقة معاه.',
     'se.admLevel':'المستوى',
     'se.longestSet':'أطول مجموعة في هذا المستوى',
     'se.dryland':'التدريب الجاف',
@@ -3265,7 +3255,7 @@ async function renderSeason(host){
         ${limRow(t('se.minUnit'), numFmt(lim.maxMin) + ' ' + t('se.min'), numFmt(lim.L.minutes[0]) + '–' + numFmt(lim.L.minutes[1]), lim.minOk)}
       </div>
       ${stage.adm ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-        <div class="small" style="font-weight:800">${t('se.admLevel')} ${esc(seDigit(stage.adm.level))} · USA Swimming ADM</div>
+        <div class="small" style="font-weight:800">${t('se.admLevel')} ${esc(seDigit(stage.adm.level))}</div>
         <div class="small muted" style="margin-top:6px"><b>${t('se.longestSet')}:</b> ${esc(pick(stage.adm.set))}</div>
         <div class="small muted" style="margin-top:4px"><b>${t('se.dryland')}:</b> ${esc(pick(stage.adm.dry))}</div>
       </div>` : ''}
@@ -3317,7 +3307,7 @@ async function renderSeason(host){
     </div>`;
 
   const testsHtml = !(team.tests || []).length ? '' : `<div class="card pad reveal se-card">
-      <div class="between"><b style="font-size:15px">${t('se.testsTitle')}</b><span class="chip grey">USA Swimming ADM</span></div>
+      <div class="between"><b style="font-size:15px">${t('se.testsTitle')}</b></div>
       <div class="small muted" style="margin-top:6px">${t('se.testsSub')}</div>
       <div style="margin-top:10px">${team.tests.map(x => `<div class="se-test">
         <div><span class="chip amber">${t('se.week')} ${numFmt(x.week)}</span> <b dir="ltr" style="margin-inline-start:6px;unicode-bidi:isolate">${esc(x.set)}</b></div>
@@ -3364,18 +3354,6 @@ async function renderSeason(host){
     </div>`;
 
   const rv = data.reviewed || {};
-  const srcHtml = `<div class="card pad reveal se-card">
-      <div class="between" style="flex-wrap:wrap;gap:8px"><b style="font-size:15px">${t('se.sourcesTitle')}</b>
-        <span class="chip amber">${esc(pick(rv.line) || t('se.reviewed'))}</span></div>
-      <div class="small muted" style="margin-top:6px">${t('se.sourcesSub')}</div>
-      ${rv.note ? `<div class="small" style="margin-top:6px">${esc(pick(rv.note))}</div>` : ''}
-      <div style="margin-top:10px">${(data.sources || []).map(s => `<div class="se-src">
-        <a href="${esc(s.url)}" target="_blank" rel="noopener" dir="ltr"><b>${esc(s.title)}</b></a>
-        ${s.edition ? `<div class="tiny" style="margin-top:3px"><span class="chip grey">${t('se.edition')}</span> ${esc(pick(s.edition))}</div>` : ''}
-        <div class="small muted" style="margin-top:4px">${esc(pick(s.used))}</div>
-        ${s.newer ? `<div class="tiny muted" style="margin-top:3px">${t('se.newer')}: ${esc(pick(s.newer))}</div>` : ''}</div>`).join('')}</div>
-    </div>`;
-
   const goals = data.goals || [];
   const gSel = goals.find(x => x.id === state.recGoal) || goals[0];
   const rec = gSel ? recFor(data, gSel.id, state.recAge, state.recUnits) : null;
@@ -3416,10 +3394,7 @@ async function renderSeason(host){
         ${rec.g.taper ? `<div class="small" style="margin-top:8px"><b>${t('se.recTaper')}:</b> ${esc(pick(rec.g.taper))}</div>` : ''}
         <div class="small" style="margin-top:8px"><b>${t('se.recWhy')}:</b> ${esc(pick(rec.g.why))}</div>
         <div class="se-rec-flag"><b class="small">${t('se.recFlag')}:</b> <span class="small">${esc(pick(rec.g.flag))}</span></div>
-        <div class="small muted" style="margin-top:8px"><b>${t('se.recBasis')}:</b> ${(rec.g.basis || []).map(id => {
-          const src = (data.sources || []).find(x => x.id === id);
-          return src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener" dir="ltr" style="margin-inline-end:10px">${esc(src.short || src.title.split('—')[0].trim())}</a>` : '';
-        }).join('')}</div>
+
         <button class="btn sm" style="margin-top:12px" data-se-apply="${team.id}|${rec.g.id}|${esc(rec.a)}|${rec.units}">${t('se.recApply')}</button>
       </div>
     </div>`;
@@ -3478,7 +3453,7 @@ async function renderSeason(host){
   ${paceHtml}
   ${attHtml}
   ${testsHtml}
-  ${srcHtml}
+  
   <div class="small muted" style="margin-top:14px">${t('se.demoNote')}</div>
   ${edited ? `<div style="margin-top:12px"><button class="btn ghost sm" data-se-reset="${team.id}">${t('se.reset')}</button></div>` : ''}`;
   observeReveals();

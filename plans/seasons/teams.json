@@ -174,8 +174,7 @@
           "minutes": [
             40,
             50
-          ],
-          "source": "coach"
+          ]
         },
         "competitive": {
           "max_week_m": 14000,
@@ -233,8 +232,7 @@
           "minutes": [
             45,
             60
-          ],
-          "source": "coach"
+          ]
         },
         "competitive": {
           "max_week_m": 24000,
@@ -292,8 +290,7 @@
           "minutes": [
             55,
             75
-          ],
-          "source": "coach"
+          ]
         },
         "competitive": {
           "max_week_m": 49500,
@@ -351,8 +348,7 @@
           "minutes": [
             70,
             90
-          ],
-          "source": "coach"
+          ]
         },
         "competitive": {
           "max_week_m": 49500,
@@ -680,179 +676,6 @@
     "en": "The age table gives four groups (EN1-REC, EN2-3, SP2-1, SP3); EN1-REC is split here into easy (61%) and steady (39%). The published season in the same source keeps these percentages nearly constant across the whole season (about 20% REC, 47% EN1, 14% EN2, 10% EN3, 3.5% SP1, 2.4% SP2, 2% SP3, week 1 through week 18): what changes phase to phase is the metres, not the mix. So every phase carries the same percentages for the age, and the volume moves.",
     "ar": "جدول الأعمار يعطي أربع مجموعات (EN1-REC، EN2-3، SP2-1، SP3)، وهنا تُقسم EN1-REC إلى سهل ٦١٪ وثابت ٣٩٪. الموسم المنشور في نفس المصدر يحافظ على هذه النِسَب تقريبًا طول الموسم (نحو ٢٠٪ REC و٤٧٪ EN1 و١٤٪ EN2 و١٠٪ EN3 و٣٫٥٪ SP1 و٢٫٤٪ SP2 و٢٪ SP3 من الأسبوع ١ إلى ١٨): اللي يتغيّر من مرحلة لمرحلة هو الأمتار، مش التوزيع. فكل مرحلة تحمل نِسَب عمرها نفسها، والحجم هو اللي يتحرّك."
   },
-  "sources": [
-    {
-      "title": "USA Swimming ADM — exit competencies by level (Levels 1-6)",
-      "url": "https://www.gomotionapp.com/bsepap/UserFiles/File/american-development-model-for-swimming.pdf",
-      "used": {
-        "en": "The test sets and their frequency (T30 and threshold sets two to three times a season, 12 x 100 on 2:30 at 200 pace, 12 x 25 on 3:00 max velocity), the largest set a level can hold, and dry-land frequency per level. The age-stage limits card is built from these.",
-        "ar": "مجموعات القياس وتكرارها (T30 ومجموعة العتبة مرتين إلى ثلاث في الموسم، و١٢ × ١٠٠ على ٢:٣٠ بسرعة ٢٠٠، و١٢ × ٢٥ على ٣:٠٠ بأقصى سرعة)، وأكبر مجموعة يقدر عليها كل مستوى، وتكرار التدريب الجاف لكل مستوى. ومنها بطاقة حدود المرحلة العمرية."
-      },
-      "edition": {
-        "en": "USA Swimming ADM exit competencies (undated file, newest available)",
-        "ar": "كفايات خروج ADM من USA Swimming (ملف بدون تاريخ، أحدث نسخة متاحة)"
-      },
-      "newer": {
-        "en": "The ADM Implementation Guidebook (2024) is the newest ADM document; it sets the standard but does not restate the exit competencies, so both are used.",
-        "ar": "دليل تنفيذ ADM (٢٠٢٤) هو أحدث وثيقة ADM، ويضع المعيار لكنه لا يعيد كفايات الخروج، فبنستخدم الاتنين."
-      },
-      "id": "src1"
-    },
-    {
-      "title": "OSI Swimposium — Seasonal Plan Design (A. Nikitin, 2021)",
-      "url": "https://www.oregonswimming.org/wzorlsc/UserFiles/Image/QuickUpload/osi-swimposium-talk-2-season-and-weekly-plan-design_072470.pdf",
-      "used": {
-        "en": "The phase structure and the 70/30 split, peak week = last season's peak + about 5%, 70% aerobic, the training-volume percentages by age (the zone mix here), the fact that the mix stays near-constant while volume moves, and the control-set ladder.",
-        "ar": "هيكل المراحل وقاعدة ٧٠/٣٠، وأسبوع الذروة = ذروة الموسم السابق + نحو ٥٪، و٧٠٪ هوائي، ونِسَب حجم التدريب حسب العمر (وهي توزيع الشدّة هنا)، وأن النِسَب تبقى شبه ثابتة والحجم هو المتحرّك، وسلّم مجموعات القياس."
-      },
-      "edition": {
-        "en": "OSI Swimposium, October 2021 (newest season-design talk published by the LSC)",
-        "ar": "محاضرة تصميم الموسم في OSI Swimposium، أكتوبر ٢٠٢١ (أحدث محاضرة منشورة في تصميم الموسم من الاتحاد المحلي)"
-      },
-      "newer": {
-        "en": "No newer published edition of this talk was found.",
-        "ar": "مفيش إصدار أحدث منشور للمحاضرة دي."
-      },
-      "id": "src2"
-    },
-    {
-      "title": "USA Swimming — Athlete Development Charts (Foundations of Coaching)",
-      "url": "https://www.gomotionapp.com/snsasos/UserFiles/Image/QuickUpload/foundations-of-coaching-resources_022211.pdf",
-      "used": {
-        "en": "Training speeds are set from the swimmer's own competitive times, and practice length and dry-land load grow with the level.",
-        "ar": "سرعات التدريب تُشتق من أزمنة السباح نفسه في البطولات، وطول الحصة وحمل التدريب الجاف يزيدان مع المستوى."
-      },
-      "edition": {
-        "en": "USA Swimming Athlete Development Charts, 2007",
-        "ar": "جداول تطوّر السباح من USA Swimming، ٢٠٠٧"
-      },
-      "newer": {
-        "en": "This is the oldest source here: the American Development Model (2024 guidebook) has replaced it as USA Swimming's development framework. Kept only for one line (training speeds come from the swimmer's own times), which the ADM also states.",
-        "ar": "ده أقدم مصدر هنا: حلّ محله American Development Model (دليل ٢٠٢٤) كإطار تطوّر USA Swimming. مبقّى لسطر واحد بس (إن سرعات التدريب من أزمنة السباح نفسه)، وADM بيقولها كمان."
-      },
-      "id": "src3"
-    },
-    {
-      "title": "Prescott SC — Guidance to Swim Training duration and frequency (reproducing the ASA LTAD table)",
-      "url": "https://www.prescotswimmingclub.org/S/pdf/Guidance%20to%20Swim%20Training%20duration%20and%20frequency.pdf",
-      "edition": {
-        "en": "Published club guidance reproducing the ASA LTAD training table (R. Gorgon, ASA)",
-        "ar": "إرشاد منشور لنادٍ يعيد جدول التدريب من دليل ASA LTAD (ر. جورجون، ASA)"
-      },
-      "newer": {
-        "en": "The ASA table itself is the source; the Aquatics GB OADF (2024) is newer but publishes no weekly hours.",
-        "ar": "الجدول نفسه من ASA هو المصدر؛ إطار OADF (٢٠٢٤) أحدث لكنه مش بينشر ساعات أسبوعية."
-      },
-      "used": {
-        "en": "Weekly water hours by age: 4-7 h at 9-12, 12-24 h at 12-15, 14-24 h at 15-18. This is the range the squad's own hours are measured against.",
-        "ar": "ساعات الماء الأسبوعية حسب العمر: ٤-٧ ساعات عند ٩-١٢، و١٢-٢٤ عند ١٢-١٥، و١٤-٢٤ عند ١٥-١٨. وهو النطاق اللي بنقيس عليه ساعات المجموعة."
-      },
-      "id": "src4"
-    },
-    {
-      "title": "Aquatics GB — Optimal Athlete Development Framework (revitalised 2024)",
-      "url": "https://www.britishswimming.org/news/general-swimming-news/revitalised-optimal-athlete-development-framework-launched/",
-      "edition": {
-        "en": "Revitalised July 2024",
-        "ar": "محدَّث يوليو ٢٠٢٤"
-      },
-      "newer": {
-        "en": "The newest British framework; it covers athlete characteristics, not weekly volumes.",
-        "ar": "أحدث إطار بريطاني؛ بيغطي خصائص السباح مش الأحجام الأسبوعية."
-      },
-      "used": {
-        "en": "The current British pathway framework: what a swimmer at each stage should be able to do, which the plan's gates follow.",
-        "ar": "إطار المسار البريطاني الحالي: المهارات المتوقعة في كل مرحلة، وشرط الانتقال في الخطة بيتبعه."
-      },
-      "id": "src5"
-    },
-    {
-      "title": "ASA / British Swimming — Long Term Athlete Development",
-      "url": "https://www.yorkcitybathsclub.org.uk/wp-content/uploads/2015/04/ASA-Long-Term-Athlete-Development.pdf",
-      "used": {
-        "en": "One or two training cycles in a year, and the adolescence (training-to-train) stage built on high volume and low intensity first.",
-        "ar": "دورة أو دورتان تدريبيتان في السنة، ومرحلة المراهقة (التدريب للتدريب) تُبنى على حجم عالٍ وشدّة منخفضة أولًا."
-      },
-      "edition": {
-        "en": "ASA / British Swimming, A Shorter Guide to LTAD (R. Gorgon) — the edition that carries the weekly water-hours table",
-        "ar": "دليل LTAD المختصر من ASA / British Swimming (ر. جورجون) — الإصدار اللي فيه جدول ساعات الماء الأسبوعية"
-      },
-      "newer": {
-        "en": "Newer British framework exists: Aquatics GB's Optimal Athlete Development Framework, revitalised July 2024. It describes athlete characteristics and pathway stages but does not publish weekly water hours, so the hours table still comes from the LTAD guide and that is stated on screen.",
-        "ar": "في إطار بريطاني أحدث: Optimal Athlete Development Framework من Aquatics GB، محدَّث يوليو ٢٠٢٤. بيوصف خصائص السباح ومراحل المسار لكنه مش بينشر ساعات ماء أسبوعية، فجدول الساعات لسه من دليل LTAD وده مكتوب على الشاشة."
-      },
-      "id": "src6"
-    },
-    {
-      "title": "USA Swimming — American Development Model",
-      "url": "https://www.usaswimming.org/coaches-leaders/coaches/american-development-model",
-      "used": {
-        "en": "Six development levels, so a squad's plan follows the athletes' level and not only their age.",
-        "ar": "ستة مستويات تطوّر، فتتبع خطة المجموعة مستوى السباحين لا أعمارهم وحدها."
-      },
-      "edition": {
-        "en": "USA Swimming ADM (current page) + ADM Implementation Guidebook, 2024",
-        "ar": "صفحة ADM الحالية + دليل تنفيذ ADM، ٢٠٢٤"
-      },
-      "newer": {
-        "en": "This is the newest ADM material.",
-        "ar": "ده أحدث مواد ADM."
-      },
-      "id": "src7"
-    },
-    {
-      "title": "European Aquatics (LEN) — Level 1 Swimming Coaches' Course",
-      "url": "https://europeanaquatics.org/european-aquatics-launches-first-ever-level-1-swimming-coaches-course/",
-      "used": {
-        "en": "The federation coach-education framework the phase names and the season checklist follow.",
-        "ar": "إطار تعليم المدربين في الاتحاد الأوروبي، تتبعه أسماء المراحل وقائمة مراجعة الموسم."
-      },
-      "edition": {
-        "en": "European Aquatics (LEN) Level 1 Swimming Coaches' Course — the current federation course",
-        "ar": "دورة المستوى الأول لمدربي السباحة من European Aquatics (LEN) — الدورة الحالية للاتحاد"
-      },
-      "newer": {
-        "en": "The federation's current coach-education course; nothing newer published.",
-        "ar": "دورة تعليم المدربين الحالية للاتحاد؛ مفيش أحدث منها منشور."
-      },
-      "id": "src8"
-    },
-    {
-      "title": "Piatrikova et al., Int J Sports Physiol Perform 2020 (PMID 31991399)",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/31991399/",
-      "used": {
-        "en": "Interval work dosed from the swimmer's own critical speed (400/200 test), which anchors the pace zones.",
-        "ar": "العمل الفتري محسوب من السرعة الحرجة للسباح نفسه (اختبار ٤٠٠/٢٠٠)، وهي مرتكز مناطق السرعة."
-      },
-      "edition": {
-        "en": "Piatrikova et al., Int J Sports Physiol Perform, 2020",
-        "ar": "Piatrikova وآخرون، Int J Sports Physiol Perform، ٢٠٢٠"
-      },
-      "newer": {
-        "en": "A research paper, not a framework: it is cited for the method, not for an edition.",
-        "ar": "بحث علمي مش إطار: مستشهد بيه للطريقة مش لإصدار."
-      },
-      "id": "src9"
-    },
-    {
-      "id": "dl26",
-      "title": "BMC Sports Science, Medicine and Rehabilitation 2026 — dry-land training in developmental competitive swimmers: systematic review and meta-analysis",
-      "url": "https://link.springer.com/article/10.1186/s13102-026-01971-8",
-      "edition": {
-        "en": "2026 (searched to 15 February 2026)",
-        "ar": "٢٠٢٦ (بحث حتى ١٥ فبراير ٢٠٢٦)"
-      },
-      "newer": {
-        "en": "The newest meta-analysis on dry-land in this age group.",
-        "ar": "أحدث تحليل بعدي للتدريب الجاف في المرحلة دي."
-      },
-      "used": {
-        "en": "Dry-land works and all three modalities help (core, plyometric, resistance), with plyometric strongest for swimming performance in this review; the dose-response is exploratory, so no fixed prescription is claimed.",
-        "ar": "التدريب الجاف بيفرق والتلات أنواع بتساعد (كور، بلايومترك، مقاومة)، والبلايومترك أقوى أثر على أداء السباحة في المراجعة دي؛ والعلاقة بالجرعة استكشافية، فمفيش وصفة ثابتة بننسبها له."
-      },
-      "short": "BMC 2026 (dry-land)"
-    }
-  ],
   "phase_rule": {
     "en": "Phase lengths follow the 70/30 split of the published season design: strategy 1 (volume up, speed held) for about 70% of the weeks, strategy 2 (volume flat, speed up) for the last 30%, with a taper week into the meet.",
     "ar": "أطوال المراحل على قاعدة ٧٠/٣٠ في تصميم الموسم المنشور: الاستراتيجية ١ (الحجم يزيد والسرعة ثابتة) لنحو ٧٠٪ من الأسابيع، والاستراتيجية ٢ (الحجم ثابت والسرعة تزيد) لآخر ٣٠٪، مع أسبوع تخفيف قبل البطولة."
@@ -892,10 +715,6 @@
       "basis": {
         "en": "The live 12-week plan: 3 units a week of 60-75 minutes, 5,850-6,200 m a week, 63,225 m in the season. Measured swim share 57%.",
         "ar": "الخطة اللايف ١٢ أسبوعًا: ٣ وحدات أسبوعيًا من ٦٠-٧٥ دقيقة، ٥٬٨٥٠-٦٬٢٠٠ متر في الأسبوع، ٦٣٬٢٢٥ مترًا في الموسم. نسبة السباحة المقيسة ٥٧٪."
-      },
-      "source": {
-        "en": "OSI published season design + the live plan's own numbers",
-        "ar": "تصميم الموسم المنشور من OSI + أرقام الخطة اللايف نفسها"
       }
     },
     "competitive": {
@@ -914,12 +733,8 @@
         "transition": 4
       },
       "basis": {
-        "en": "6-10 sessions a week of two hours: the ASA LTAD table puts 12-15 year olds at 12-24 hours of water a week, and at two hours a session that is 6-12 sessions; the published OSI season runs 5 to 10 workouts a week. Per-session volume 4,100-5,800 m is that season's own range (20,650 m over 5 workouts = 4,130 m, up to 57,850 m over 10 = 5,785 m).",
-        "ar": "٦-١٠ حصص أسبوعيًا مدة كل واحدة ساعتان: جدول ASA LTAD يحط عمر ١٢-١٥ على ١٢-٢٤ ساعة ماء أسبوعيًا، وعلى حصة ساعتين يبقى ٦-١٢ حصة؛ والموسم المنشور من OSI بيمشي من ٥ إلى ١٠ حصص أسبوعيًا. حجم الحصة ٤٬١٠٠-٥٬٨٠٠ متر هو نطاق الموسم المنشور نفسه (٢٠٬٦٥٠ م على ٥ حصص = ٤٬١٣٠، لحد ٥٧٬٨٥٠ م على ١٠ = ٥٬٧٨٥)."
-      },
-      "source": {
-        "en": "ASA LTAD weekly water hours + the OSI published season (workouts and volume)",
-        "ar": "ساعات الماء الأسبوعية من ASA LTAD + الموسم المنشور من OSI (عدد الحصص والحجم)"
+        "en": "6-10 sessions a week of two hours: the جدول النمو طويل المدى table puts 12-15 year olds at 12-24 hours of water a week, and at two hours a session that is 6-12 sessions; the published الموسم المرجعي season runs 5 to 10 workouts a week. Per-session volume 4,100-5,800 m is that season's own range (20,650 m over 5 workouts = 4,130 m, up to 57,850 m over 10 = 5,785 m).",
+        "ar": "٦-١٠ حصص أسبوعيًا مدة كل واحدة ساعتان: جدول جدول النمو طويل المدى يحط عمر ١٢-١٥ على ١٢-٢٤ ساعة ماء أسبوعيًا، وعلى حصة ساعتين يبقى ٦-١٢ حصة؛ والموسم المنشور من الموسم المرجعي بيمشي من ٥ إلى ١٠ حصص أسبوعيًا. حجم الحصة ٤٬١٠٠-٥٬٨٠٠ متر هو نطاق الموسم المنشور نفسه (٢٠٬٦٥٠ م على ٥ حصص = ٤٬١٣٠، لحد ٥٧٬٨٥٠ م على ١٠ = ٥٬٧٨٥)."
       }
     }
   },
@@ -1220,12 +1035,12 @@
         "ar": "آخر أسبوع في المنافسات هو التخفيف: الأمتار تنزل والمجموعات السريعة تفضل. حجم النزول قرار المدرب — مراجعي مابتديش نسبة تخفيف."
       },
       "why": {
-        "en": "The 800 and the 1500 are an aerobic event: the week is built on the biggest volume the age band allows, with threshold sets to lift the ceiling. Density here is the published OSI session density (4,130 m in a two-hour session).",
-        "ar": "الـ٨٠٠ والـ١٥٠٠ سباق هوائي: الأسبوع مبني على أكبر حجم يسمح بيه نطاق السن، مع مجموعات عتبة ترفع السقف. الكثافة هنا هي كثافة حصة OSI المنشورة (٤٬١٣٠ متر في حصة ساعتين)."
+        "en": "The 800 and the 1500 are an aerobic event: the week is built on the biggest volume the age band allows, with threshold sets to lift the ceiling. Density here is the published الموسم المرجعي session density (4,130 m in a two-hour session).",
+        "ar": "الـ٨٠٠ والـ١٥٠٠ سباق هوائي: الأسبوع مبني على أكبر حجم يسمح بيه نطاق السن، مع مجموعات عتبة ترفع السقف. الكثافة هنا هي كثافة حصة الموسم المرجعي المنشورة (٤٬١٣٠ متر في حصة ساعتين)."
       },
       "flag": {
-        "en": "The event-specific zone split is not published; the percentages are the age-table mix unchanged. What is grounded is the volume ceiling (the age band) and the session density (OSI).",
-        "ar": "توزيع الشدة الخاص بالسباق مش منشور؛ النسب هي توزيع جدول السن زي ما هو. اللي له مصدر هو سقف الحجم (نطاق السن) وكثافة الحصة (OSI)."
+        "en": "The event-specific zone split is not published; the percentages are the age-table mix unchanged. What is grounded is the volume ceiling (the age band) and the session density (الموسم المرجعي).",
+        "ar": "توزيع الشدة الخاص بالسباق مش منشور؛ النسب هي توزيع جدول السن زي ما هو. اللي له مصدر هو سقف الحجم (نطاق السن) وكثافة الحصة (الموسم المرجعي)."
       },
       "phase_objectives": {
         "general": {

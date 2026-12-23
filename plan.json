@@ -1,73 +1,73 @@
 {
- "version": 2,
- "updated": "2026-12-22",
- "default": "freestyle-foundation-12w",
- "tracks": [
-  {
-   "slug": "freestyle-foundation-12w",
-   "title": {
-    "en": "Freestyle Foundation: From Zero",
-    "ar": "أساسيات الزحف الأمامي: من الصفر"
-   },
-   "subtitle": {
-    "en": "12 weeks, 3 sessions a week, from your first calm breath in the water to 100 m of continuous front crawl. Built on published teaching standards, with a measured re-test every 4 weeks.",
-    "ar": "١٢ أسبوعًا، ٣ جلسات أسبوعيًا، من أول نفس هادئ في الماء إلى ١٠٠ متر زحف أمامي متواصل. مبني على معايير تعليم منشورة، مع إعادة قياس كل ٤ أسابيع."
-   },
-   "level": {
-    "en": "Complete beginner: no swimming needed",
-    "ar": "مبتدئ تمامًا: لا يشترط أن تعرف السباحة"
-   },
-   "weeks": 12,
-   "sessions_per_week": 3,
-   "session_minutes": {
-    "en": "40-50 minutes",
-    "ar": "٤٠-٥٠ دقيقة"
-   },
-   "url": "plans/freestyle-foundation-12w.json"
-  },
-  {
-   "slug": "freestyle-technique-12w",
-   "title": {
-    "en": "Freestyle Technique: Cleaner, Longer, Faster",
-    "ar": "تقنية الزحف: أنظف وأطول وأسرع"
-   },
-   "subtitle": {
-    "en": "12 weeks, 3 sessions a week, for swimmers who can already swim 100-200 m. Every set is dosed against your own 400 m and 200 m times, with a re-test every 4 weeks.",
-    "ar": "١٢ أسبوعًا، ٣ جلسات أسبوعيًا، لمن يستطيع السباحة ١٠٠-٢٠٠ متر بالفعل. كل مجموعة محسوبة على زمنك في ٤٠٠ متر و٢٠٠ متر، مع إعادة قياس كل ٤ أسابيع."
-   },
-   "level": {
-    "en": "Can swim 100-200 m continuously; wants a cleaner, faster stroke",
-    "ar": "يسبح ١٠٠-٢٠٠ متر متواصلة؛ ويريد ضربة أنظف وأسرع"
-   },
-   "weeks": 12,
-   "sessions_per_week": 3,
-   "session_minutes": {
-    "en": "50-60 minutes",
-    "ar": "٥٠-٦٠ دقيقة"
-   },
-   "url": "plans/freestyle-technique-12w.json"
-  },
-  {
-   "slug": "race-prep-12w",
-   "title": {
-    "en": "Race Prep: 50-200 m Freestyle",
-    "ar": "تحضير البطولات: ٥٠-٢٠٠ متر حرة"
-   },
-   "subtitle": {
-    "en": "12 weeks, 3 pool sessions a week, for swimmers who race. Race pace, starts, turns and a taper, all dosed from your own 400 m and 200 m tests, with a re-test every 4 weeks.",
-    "ar": "١٢ أسبوعًا، ٣ جلسات في الحوض أسبوعيًا، للسباحين الذين يشاركون في بطولات. سرعة السباق والبدايات واللفات والتخفيف، كلها محسوبة على اختباراتك في ٤٠٠ و٢٠٠ متر، مع إعادة قياس كل ٤ أسابيع."
-   },
-   "level": {
-    "en": "Trains regularly and races 50-200 m freestyle",
-    "ar": "يتدرب بانتظام ويشارك في ٥٠-٢٠٠ متر حرة"
-   },
-   "weeks": 12,
-   "sessions_per_week": 3,
-   "session_minutes": {
-    "en": "60-75 minutes",
-    "ar": "٦٠-٧٥ دقيقة"
-   },
-   "url": "plans/race-prep-12w.json"
-  }
- ]
+  "version": 2,
+  "updated": "2026-12-22",
+  "default": "freestyle-foundation-12w",
+  "tracks": [
+    {
+      "slug": "freestyle-foundation-12w",
+      "title": {
+        "en": "Freestyle Foundation: From Zero",
+        "ar": "أساسيات الزحف الأمامي: من الصفر"
+      },
+      "subtitle": {
+        "en": "12 weeks, 3 sessions a week, from your first calm breath in the water to 100 m of continuous front crawl. Built on published teaching standards, with a measured re-test every 4 weeks.",
+        "ar": "١٢ أسبوعًا، ٣ جلسات أسبوعيًا، من أول نفس هادئ في الماء إلى ١٠٠ متر زحف أمامي متواصل. مع إعادة قياس كل ٤ أسابيع."
+      },
+      "level": {
+        "en": "Complete beginner: no swimming needed",
+        "ar": "مبتدئ تمامًا: لا يشترط أن تعرف السباحة"
+      },
+      "weeks": 12,
+      "sessions_per_week": 3,
+      "session_minutes": {
+        "en": "40-50 minutes",
+        "ar": "٤٠-٥٠ دقيقة"
+      },
+      "url": "plans/freestyle-foundation-12w.json"
+    },
+    {
+      "slug": "freestyle-technique-12w",
+      "title": {
+        "en": "Freestyle Technique: Cleaner, Longer, Faster",
+        "ar": "تقنية الزحف: أنظف وأطول وأسرع"
+      },
+      "subtitle": {
+        "en": "12 weeks, 3 sessions a week, for swimmers who can already swim 100-200 m. Every set is dosed against your own 400 m and 200 m times, with a re-test every 4 weeks.",
+        "ar": "١٢ أسبوعًا، ٣ جلسات أسبوعيًا، لمن يستطيع السباحة ١٠٠-٢٠٠ متر بالفعل. كل مجموعة محسوبة على زمنك في ٤٠٠ متر و٢٠٠ متر، مع إعادة قياس كل ٤ أسابيع."
+      },
+      "level": {
+        "en": "Can swim 100-200 m continuously; wants a cleaner, faster stroke",
+        "ar": "يسبح ١٠٠-٢٠٠ متر متواصلة؛ ويريد ضربة أنظف وأسرع"
+      },
+      "weeks": 12,
+      "sessions_per_week": 3,
+      "session_minutes": {
+        "en": "50-60 minutes",
+        "ar": "٥٠-٦٠ دقيقة"
+      },
+      "url": "plans/freestyle-technique-12w.json"
+    },
+    {
+      "slug": "race-prep-12w",
+      "title": {
+        "en": "Race Prep: 50-200 m Freestyle",
+        "ar": "تحضير البطولات: ٥٠-٢٠٠ متر حرة"
+      },
+      "subtitle": {
+        "en": "12 weeks, 3 pool sessions a week, for swimmers who race. Race pace, starts, turns and a taper, all dosed from your own 400 m and 200 m tests, with a re-test every 4 weeks.",
+        "ar": "١٢ أسبوعًا، ٣ جلسات في الحوض أسبوعيًا، للسباحين الذين يشاركون في بطولات. سرعة السباق والبدايات واللفات والتخفيف، كلها محسوبة على اختباراتك في ٤٠٠ و٢٠٠ متر، مع إعادة قياس كل ٤ أسابيع."
+      },
+      "level": {
+        "en": "Trains regularly and races 50-200 m freestyle",
+        "ar": "يتدرب بانتظام ويشارك في ٥٠-٢٠٠ متر حرة"
+      },
+      "weeks": 12,
+      "sessions_per_week": 3,
+      "session_minutes": {
+        "en": "60-75 minutes",
+        "ar": "٦٠-٧٥ دقيقة"
+      },
+      "url": "plans/race-prep-12w.json"
+    }
+  ]
 }
