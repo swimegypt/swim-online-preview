@@ -276,7 +276,15 @@
     "years": "yrs",
     "editSub": "Edit subscription",
     "filterOn": "Filter on",
-    "validUntil": "Valid until"
+    "validUntil": "Valid until",
+    "outOf": "of {total}",
+    "allAttendance": "All attendance",
+    "showLess": "Show less",
+    "coachBranch": "Coach and branch",
+    "nextSession": "Next session",
+    "noNext": "No upcoming session",
+    "activeSubs": "Active subscriptions",
+    "overlapWarn": "More than one active subscription at once"
   },
   "packages": {
     "title": "Packages",

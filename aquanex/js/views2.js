@@ -112,6 +112,7 @@ const Views2 = (() => {
     const present = myAtt.filter((a) => a.status === 'present').length;
     const rate = myAtt.length ? Math.round((present / myAtt.length) * 100) : 0;
     const myPay = payments.filter((p) => p.swimmer_id === swimmer.id);
+    const showAllAtt = !!API.state.showAllAtt;
     const total = myPay.reduce((s, p) => s + Number(p.amount), 0);
     const canManage = API.canManage();
     const parents = members.filter((m) => m.role === 'parent');
@@ -124,7 +125,9 @@ const Views2 = (() => {
         <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
         <td class="small muted">${esc(p.reference || p.note || '—')}</td>
         <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
-        <td style="text-align:end">${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}</td>
+        <td style="text-align:end"><div class="row" style="gap:6px;justify-content:flex-end">
+          <button class="btn btn-sm btn-ghost" data-action="print-receipt" data-id="${p.id}">${esc(t('payments.receipt'))}</button>
+          ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}</div></td>
       </tr>`).join('')}</tbody></table>`;
     const payCards = () => `<div class="inv-cards">${myPay.map((p) => `<div class="inv-card">
       <div class="between">
@@ -155,11 +158,44 @@ const Views2 = (() => {
       </div>
 
       <div class="grid grid-4">
-        ${Views1.kpi(t('swimmers.remaining'), left === null ? '—' : UI.num(left), swimmer.subscription?.packages?.name || t('swimmers.noSub'))}
+        ${Views1.kpi(t('swimmers.remaining'), left === null ? '—' : UI.num(left), swimmer.subscription ? t('swimmers.outOf', { total: UI.num(swimmer.subscription.sessions_total) }) : t('swimmers.noSub'))}
         ${Views1.kpi(t('attendance.rate'), rate + '%', UI.count(myAtt.length, 'sessions'), rate)}
         ${Views1.kpi(t('portal.paid'), UI.money(total) + ' ' + t('common.egp'), UI.count(myPay.length, 'payments'))}
         ${Views1.kpi(t('swimmers.age'), UI.num(UI.age(swimmer.birth_date)), swimmer.level || '')}
       </div>
+
+      ${(() => {
+        const fullGroups = (swimmer.groups || []).map((g) => (groups || []).find((x) => x.id === g.id) || g);
+        const coaches = [...new Set(fullGroups.map((g) => (members || []).find((m) => m.id === g.coach_member_id)?.full_name).filter(Boolean))];
+        const branches = [...new Set(fullGroups.map((g) => g.branches?.name).filter(Boolean))];
+        const now = new Date();
+        let next = null;
+        fullGroups.forEach((g) => (g.slots || []).forEach((slot) => {
+          const [h, mi] = String(slot.starts_at).split(':').map(Number);
+          const d = new Date(now);
+          d.setDate(d.getDate() + ((slot.day_of_week - d.getDay() + 7) % 7));
+          d.setHours(h, mi, 0, 0);
+          if (d <= now) d.setDate(d.getDate() + 7);
+          if (!next || d < next.at) next = { at: d, group: g.name, at2: slot.starts_at };
+        }));
+        const actives = (swimmer.subscriptions || []).filter((x) => x.status === 'active');
+        return `<div class="card">
+          <div class="card-head"><h2>${esc(t('swimmers.coachBranch'))}</h2><div class="spacer"></div>
+            ${actives.length > 1 ? `<span class="badge badge-excused">${esc(t('swimmers.overlapWarn'))}</span>` : ''}</div>
+          <div class="card-body stack">
+            <div class="between"><span class="muted">${esc(t('groups.coach'))}</span><span>${coaches.length ? coaches.map(esc).join(' · ') : '—'}</span></div>
+            <div class="between"><span class="muted">${esc(t('groups.branch'))}</span><span>${branches.length ? branches.map(esc).join(' · ') : '—'}</span></div>
+            <div class="between"><span class="muted">${esc(t('swimmers.nextSession'))}</span><span>${next ? `${esc(t('groups.daysShort')[next.at.getDay()])} ${esc(UI.time(next.at2))} · ${esc(next.group)}` : esc(t('swimmers.noNext'))}</span></div>
+            <div class="stack" style="gap:6px">
+              <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${esc(UI.num(actives.length))}</span>
+              ${actives.length ? actives.map((x) => `<div class="between small">
+                <span>${esc(x.packages?.name || t('swimmers.subscription'))} · ${esc(UI.dmy(x.starts_on))}</span>
+                <span class="num">${esc(UI.num(x.sessions_used))} / ${esc(UI.num(x.sessions_total))}</span>
+              </div>`).join('') : `<span class="small muted">${esc(t('swimmers.noSub'))}</span>`}
+            </div>
+          </div>
+        </div>`;
+      })()}
 
       <div class="grid grid-2">
         <div class="card">
@@ -179,9 +215,10 @@ const Views2 = (() => {
         </div>
 
         <div class="card">
-          <div class="card-head"><h2>${esc(t('swimmers.history'))}</h2></div>
+          <div class="card-head"><h2>${esc(t('swimmers.history'))}</h2><div class="spacer"></div>
+            ${myAtt.length > 12 ? `<button class="btn btn-sm btn-ghost" data-action="toggle-attendance">${esc(showAllAtt ? t('swimmers.showLess') : t('swimmers.allAttendance'))}</button>` : ''}</div>
           <div class="card-body" style="padding:0;max-height:340px;overflow:auto">
-            ${myAtt.length ? `<table class="table"><tbody>${myAtt.slice(0, 12).map((a) => `<tr>
+            ${myAtt.length ? `<table class="table"><tbody>${myAtt.slice(0, showAllAtt ? myAtt.length : 12).map((a) => `<tr>
               <td class="num">${esc(UI.date(a.session_date))}</td>
               <td>${UI.badgeFor(a.status)}</td>
             </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('common.empty'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p></div>`}

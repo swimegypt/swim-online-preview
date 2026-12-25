@@ -446,7 +446,10 @@ const App = (() => {
       else if (name === 'attendance') view.innerHTML = Views1.attendance(data);
       else if (name === 'schedule') view.innerHTML = Views1.weekSchedule(data);
       else if (name === 'swimmers') view.innerHTML = Views2.swimmers(data);
-      else if (name === 'swimmer') view.innerHTML = Views2.swimmerProfile(data);
+      else if (name === 'swimmer') {
+        currentPayRows = (data.payments || []).filter((p) => p.swimmer_id === data.swimmer.id);
+        view.innerHTML = Views2.swimmerProfile(data);
+      }
       else if (name === 'packages') view.innerHTML = Views2.packages(data);
       else if (name === 'payments') {
         const f = data.payFilter || {};
@@ -883,6 +886,7 @@ const App = (() => {
         else if (action === 'edit-swimmer') { openEditSwimmer(data); }
         else if (action === 'delete-swimmer') { openDeleteSwimmer(data); }
         else if (action === 'assign-package') { openAssignPackage(el.dataset.id, Number(el.dataset.sessions), data); }
+        else if (action === 'toggle-attendance') { API.state.showAllAtt = !API.state.showAllAtt; route(); }
         else if (action === 'manage-groups') { openManageGroups(data); }
         else if (action === 'group-add-swimmer') { openAddToGroup(el.dataset.id, data); }
         else if (action === 'group-remove-swimmer') { removeFromGroup(el.dataset.group, el.dataset.swimmer, data); }

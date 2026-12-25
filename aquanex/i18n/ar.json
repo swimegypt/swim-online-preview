@@ -276,7 +276,15 @@
     "years": "سنة",
     "editSub": "تعديل الاشتراك",
     "filterOn": "فلتر مطبّق",
-    "validUntil": "صالح حتى"
+    "validUntil": "صالح حتى",
+    "outOf": "من {total}",
+    "allAttendance": "كل الحضور",
+    "showLess": "أقل",
+    "coachBranch": "المدرب والفرع",
+    "nextSession": "الموعد الجاي",
+    "noNext": "مفيش موعد قادم",
+    "activeSubs": "الاشتراكات النشطة",
+    "overlapWarn": "أكتر من اشتراك نشط في نفس الوقت"
   },
   "packages": {
     "title": "الباقات",
