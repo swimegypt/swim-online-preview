@@ -568,7 +568,14 @@
     "resetRange": "Back to quick range",
     "badRange": "The start date is after the end date",
     "bySwimmer": "Attendance by swimmer",
-    "bySwimmerHint": "Over the selected range"
+    "bySwimmerHint": "Over the selected range",
+    "balanceTitle": "Balance vs recorded attendance",
+    "balanceOk": "Matches",
+    "balanceOff": "A difference exists",
+    "period": "Period starts",
+    "presentInWindow": "Present in window",
+    "difference": "Difference",
+    "balanceHint": "The counter is the reference; difference = used − recorded present inside the period. A difference means a manual adjustment or an older attendance row, and the adjustments log explains it."
   },
   "me": {
     "title": "My card",
@@ -711,7 +718,10 @@
       "active": "Active",
       "expired": "Ended",
       "cancelled": "Cancelled"
-    }
+    },
+    "reason": "Reason for the change",
+    "reasonHint": "For example: gifted sessions, rolled over from the previous pack, correcting a mistake",
+    "reasonRequired": "Say why the used-session count changes"
   },
   "schedule": {
     "title": "Weekly schedule",

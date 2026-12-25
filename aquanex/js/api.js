@@ -500,6 +500,20 @@ const API = (() => {
 
 
   // ---- parent portal: the family's own receipts, messages ----
+  async function adjustSubscription(payload) {
+    const { error } = await sb.rpc('adjust_subscription', {
+      p_id: payload.id, p_total: payload.sessions_total, p_used: payload.sessions_used,
+      p_status: payload.status, p_ends_on: payload.ends_on || null, p_reason: payload.reason || '',
+    });
+    if (error) throw error;
+  }
+
+  async function balanceDiff() {
+    const { data, error } = await sb.rpc('subscription_balance_diff');
+    if (error) throw error;
+    return data || [];
+  }
+
   async function myPayments() {
     const { data, error } = await sb.from('payments')
       .select('id,swimmer_id,amount,method,paid_on,reference,note,invoice_no,swimmers(full_name),subscriptions(sessions_total,starts_on,packages(name))')
@@ -546,6 +560,6 @@ const API = (() => {
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, updateSubscription, recordPayment,
     setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
-    paymentsInRange, mySwimmer, myPayments, myMessages, sendMessage, inbox, replyMessage,
+    paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();

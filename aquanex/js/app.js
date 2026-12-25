@@ -257,7 +257,8 @@ const App = (() => {
             level: s.level || '',
           };
         }
-        const data = { range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups,
+        const balance = await API.balanceDiff().catch(() => []);
+        const data = { balance, range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups,
           swimmerNames: Object.fromEntries(swimmers.map((s) => [s.id, s.full_name])), swimmerMeta,
           prev: { attendance: prevAtt, payments: prevPay } };
         currentReports = data;
@@ -1583,7 +1584,9 @@ const App = (() => {
           <div class="field"><label>${esc(t('common.status'))}</label><select class="select" name="status">
             ${['active', 'expired', 'cancelled'].map((s) => `<option value="${s}" ${sub.status === s ? 'selected' : ''}>${esc(t('sub.status.' + s))}</option>`).join('')}
           </select></div>
-          <div class="field"><label>${esc(t('swimmers.validUntil'))}</label>
+          <div class="field" style="grid-column:1/-1"><label>${esc(t('sub.reason'))}</label>
+          <input class="input" name="reason" maxlength="200" placeholder="${esc(t('sub.reasonHint'))}"></div>
+        <div class="field"><label>${esc(t('swimmers.validUntil'))}</label>
             <input class="input" name="ends_on" dir="ltr" inputmode="numeric" placeholder="${esc(t('common.dateHint'))}" value="${sub.ends_on ? UI.localISO(new Date(sub.ends_on)) === sub.ends_on ? dmy(sub.ends_on) : sub.ends_on : ''}">
             <p class="field-help" data-role="ends-help">${sub.ends_on ? esc(UI.date(sub.ends_on)) : ''}</p></div>
         </div>`,
@@ -1592,12 +1595,20 @@ const App = (() => {
         const endsCheck = readDate(modal, 'ends_on', { required: false, fallback: null });
         if (!endsCheck.ok) return;
         const ends = endsCheck.iso;
+        const nextUsed = Number(val('sessions_used'));
+        const reason = val('reason').trim();
+        if (nextUsed !== Number(sub.sessions_used) && !reason) {
+          UI.toast(t('sub.reasonRequired'), 'error');
+          return;
+        }
         try {
-          await API.updateSubscription(subId, {
+          await API.adjustSubscription({
+            id: subId,
             sessions_total: Number(val('sessions_total')),
-            sessions_used: Number(val('sessions_used')),
+            sessions_used: nextUsed,
             status: val('status'),
             ends_on: ends,
+            reason,
           });
           UI.closeModal();
           UI.toast(t('common.saved'));

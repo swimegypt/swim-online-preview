@@ -116,6 +116,29 @@ const Views2 = (() => {
     const canManage = API.canManage();
     const parents = members.filter((m) => m.role === 'parent');
 
+    const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
+    const payTable = () => `<table class="table inv-table-only">
+      <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.reference'))}</th><th>${esc(t('payments.amount'))}</th><th></th></tr></thead>
+      <tbody>${myPay.map((p) => `<tr>
+        <td class="num">${esc(UI.date(p.paid_on))}</td>
+        <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
+        <td class="small muted">${esc(p.reference || p.note || '—')}</td>
+        <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
+        <td style="text-align:end">${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}</td>
+      </tr>`).join('')}</tbody></table>`;
+    const payCards = () => `<div class="inv-cards">${myPay.map((p) => `<div class="inv-card">
+      <div class="between">
+        <span class="num small muted">${esc(UI.dmy(p.paid_on))}</span>
+        <span class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</span>
+      </div>
+      <div class="between small muted">
+        <span>${esc(t('payments.method'))}: ${esc(t('payments.' + p.method))}</span>
+        <span>${esc(p.reference || p.note || '')}</span>
+      </div>
+      ${canManage ? `<button class="btn inv-open" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}
+    </div>`).join('')}</div>`;
+    const paymentsBlock = myPay.length ? (narrow ? payCards() : payTable())
+      : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`;
     return `
       <div class="between wrap">
         <div class="row">
@@ -169,26 +192,7 @@ const Views2 = (() => {
       <div class="card">
         <div class="card-head"><h2>${esc(t('swimmers.payments'))}</h2></div>
         <div class="card-body" style="padding:0">
-          ${myPay.length ? `<table class="table inv-table-only">
-            <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.reference'))}</th><th>${esc(t('payments.amount'))}</th><th></th></tr></thead>
-            <tbody>${myPay.map((p) => `<tr>
-              <td class="num">${esc(UI.date(p.paid_on))}</td>
-              <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
-              <td class="small muted">${esc(p.reference || p.note || '—')}</td>
-              <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
-              <td style="text-align:end">${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}</td>
-            </tr>`).join('')}</tbody></table>
-          <div class="inv-cards">${myPay.map((p) => `<div class="inv-card">
-            <div class="between">
-              <span class="num small muted">${esc(UI.dmy(p.paid_on))}</span>
-              <span class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</span>
-            </div>
-            <div class="between small muted">
-              <span>${esc(t('payments.method'))}: ${esc(t('payments.' + p.method))}</span>
-              <span>${esc(p.reference || p.note || '')}</span>
-            </div>
-            ${canManage ? `<button class="btn inv-open" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}
-          </div>`).join('')}</div>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`}
+          ${paymentsBlock}
         </div>
       </div>`;
   }
@@ -642,7 +646,8 @@ const Views2 = (() => {
             </div>
           </div>`).join('') : `<div class="empty"><h3>${esc(t('inbox.empty'))}</h3><p class="muted">${esc(t('inbox.emptyHint'))}</p></div>`}
         </div>
-      </div>`;
+      </div>
+`;
   }
 
   function auditValue(v, key) {
@@ -957,6 +962,29 @@ const Views2 = (() => {
               <div class="small muted">${esc(t('reports.present'))} ${esc(UI.num(s.present))} · ${esc(t('reports.absent'))} ${esc(UI.num(s.absent))} · ${esc(t('reports.excused'))} ${esc(UI.num(s.excused))}</div>
             </div>`).join('')}</div>` : `<div class="empty"><h3>${esc(t('reports.empty'))}</h3></div>`}
         </div>
+      </div>      <div class="card">
+        <div class="card-head"><h2>${esc(t('reports.balanceTitle'))}</h2><div class="spacer"></div>
+          <span class="badge ${(d.balance || []).some((r) => Number(r.difference) !== 0) ? 'badge-excused' : 'badge-present'}">${(d.balance || []).some((r) => Number(r.difference) !== 0) ? esc(t('reports.balanceOff')) : esc(t('reports.balanceOk'))}</span></div>
+        <div class="card-body" style="padding:0">
+          ${(d.balance || []).length ? `<table class="table inv-table-only">
+            <thead><tr><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('reports.period'))}</th><th>${esc(t('swimmers.total'))}</th><th>${esc(t('swimmers.used'))}</th><th>${esc(t('reports.presentInWindow'))}</th><th>${esc(t('reports.difference'))}</th></tr></thead>
+            <tbody>${(d.balance || []).map((r) => `<tr>
+              <td>${esc(r.swimmer_name)}</td>
+              <td class="num small">${esc(UI.dmy(r.starts_on))}</td>
+              <td class="num">${esc(UI.num(r.sessions_total))}</td>
+              <td class="num">${esc(UI.num(r.sessions_used))}</td>
+              <td class="num">${esc(UI.num(r.present_in_window))}</td>
+              <td class="num">${Number(r.difference) === 0 ? '0' : `<b>${esc(UI.num(r.difference))}</b>`}</td>
+            </tr>`).join('')}</tbody></table>
+          <div class="inv-cards">${(d.balance || []).map((r) => `<div class="inv-card">
+            <div class="between"><b>${esc(r.swimmer_name)}</b><span class="num small muted">${esc(UI.dmy(r.starts_on))}</span></div>
+            <div class="between small"><span>${esc(t('swimmers.total'))} ${esc(UI.num(r.sessions_total))} · ${esc(t('swimmers.used'))} ${esc(UI.num(r.sessions_used))}</span>
+              <span>${esc(t('reports.presentInWindow'))} ${esc(UI.num(r.present_in_window))}</span></div>
+            <div class="between small"><span class="muted">${esc(t('reports.difference'))}</span><b class="num">${esc(UI.num(r.difference))}</b></div>
+          </div>`).join('')}</div>`
+            : `<div class="empty"><h3>${esc(t('common.empty'))}</h3></div>`}
+        </div>
+        <p class="muted small" style="padding:0 18px 14px">${esc(t('reports.balanceHint'))}</p>
       </div>`;
   }
 
