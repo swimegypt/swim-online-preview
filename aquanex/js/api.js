@@ -73,14 +73,15 @@ const API = (() => {
     return roles().includes('owner');
   }
 
-  async function selectOrg(orgId) {
-    const { data, error } = await sb.from('organizations').select('*').eq('id', orgId).single();
+  async function selectOrg(orgId, fallbackName) {
+    const { data, error } = await sb.from('organizations').select('*').eq('id', orgId).maybeSingle();
     if (error) throw error;
-    state.org = data;
+    // a swimmer is not an org member, so the row may be unreadable: keep a stub instead of failing
+    state.org = data || { id: orgId, name: fallbackName || '', locale: 'ar' };
     const mine = state.memberships.filter((m) => m.org_id === orgId);
     state.role = mine[0]?.role || null;
     state.memberId = mine[0]?.id || null;
-    return data;
+    return state.org;
   }
 
   async function createOrganization(name, slug, locale) {
@@ -163,6 +164,32 @@ const API = (() => {
       .eq('org_id', orgId()).order('paid_on', { ascending: false }).limit(limit);
     if (error) throw error;
     return data || [];
+  }
+
+  async function paymentsInRange(from, to) {
+    const { data, error } = await sb.from('payments')
+      .select('id,swimmer_id,amount,method,paid_on,swimmers(full_name)')
+      .eq('org_id', orgId()).gte('paid_on', from).lte('paid_on', to)
+      .order('paid_on', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  // the signed-in person's own swimmer card (security-definer function: works without org membership)
+  async function mySwimmer() {
+    const { data, error } = await sb.rpc('my_swimmer_card');
+    if (error) return null;
+    if (!data || !data.swimmer) return null;
+    const card = data;
+    return {
+      ...card.swimmer,
+      org_id: card.swimmer.org_id,
+      org_name: card.org_name || '',
+      groups: (card.groups || []).map((g) => ({ ...g, group_sessions: g.slots || [] })),
+      subscription: card.subscription || null,
+      attendance: card.attendance || [],
+      payments: card.payments || [],
+    };
   }
 
   async function members() {
@@ -278,5 +305,6 @@ const API = (() => {
     branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, addPackage, addBranch, startSubscription, recordPayment,
     inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, audit,
+    paymentsInRange, mySwimmer,
   };
 })();

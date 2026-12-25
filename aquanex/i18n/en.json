@@ -45,7 +45,9 @@
     "team": "Team",
     "children": "My children",
     "branches": "Branches",
-    "audit": "Audit"
+    "audit": "Audit",
+    "reports": "Reports",
+    "me": "My card"
   },
   "common": {
     "save": "Save",
@@ -256,5 +258,39 @@
     "owner": "Sign in as club owner",
     "parent": "Sign in as a parent",
     "working": "Signing in…"
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Attendance and payments for one month",
+    "month": "Month",
+    "sessions": "Sessions recorded",
+    "rate": "Attendance rate",
+    "revenue": "Payments total",
+    "paymentsCount": "Payments",
+    "byGroup": "Attendance by group",
+    "group": "Group",
+    "count": "Count",
+    "present": "Present",
+    "absent": "Absent",
+    "excused": "Excused",
+    "byMethod": "Payments by method",
+    "method": "Method",
+    "total": "Total",
+    "export": "Export CSV",
+    "empty": "No data in this month",
+    "note": "Figures come from the actual attendance and payment records, not estimates.",
+    "rateShort": "Rate"
+  },
+  "me": {
+    "title": "My card",
+    "subtitle": "My schedule, attendance and session balance",
+    "schedule": "My weekly schedule",
+    "attendance": "Recent attendance",
+    "payments": "My payments",
+    "remaining": "Sessions left",
+    "noSub": "No active subscription",
+    "noGroup": "Not in a group yet",
+    "noRecords": "No records yet",
+    "group": "Group"
   }
 }

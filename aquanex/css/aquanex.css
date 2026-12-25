@@ -353,3 +353,29 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .demo-note{margin:0;font-size:12.5px;line-height:1.65;color:var(--muted)}
 .demo-btns{display:flex;gap:10px;flex-wrap:wrap}
 .demo-btns .btn{flex:1 1 150px;height:40px;font-size:13.5px}
+
+/* tables never push past their card: scroll the wrapper, wrap the header */
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-wrap .table{min-width:100%}
+.table th{white-space:normal;vertical-align:bottom;line-height:1.3}
+.table td.num,.table th.num{white-space:nowrap}
+.card{min-width:0}
+@media (max-width:980px){
+  .grid-2{grid-template-columns:1fr !important}
+  .grid-3{grid-template-columns:1fr !important}
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+}
+@media (max-width:620px){
+  .grid-4{grid-template-columns:1fr !important}
+  .table th,.table td{padding:8px 10px;font-size:12.5px}
+  .card-head h2{font-size:15px}
+}
+
+/* reports on small screens: tables become stacked rows instead of scrolling sideways */
+.mobile-list{display:none;flex-direction:column;gap:2px;padding:6px 0}
+.ml-row{padding:10px 16px;border-bottom:1px solid var(--line)}
+.ml-row:last-child{border-bottom:0}
+@media (max-width:620px){
+  .table-wrap{display:none}
+  .mobile-list{display:flex}
+}

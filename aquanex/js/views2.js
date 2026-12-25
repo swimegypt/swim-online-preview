@@ -246,5 +246,146 @@ const Views2 = (() => {
       </div>`;
   }
 
-  return { swimmers, swimmerProfile, packages, payments, team, portal, audit };
+
+  // ---------- reports (owner / manager) ----------
+  function reports(d) {
+    const month = d.month;
+    const months = d.months;
+    const att = d.attendance || [];
+    const pays = d.payments || [];
+    const groups = d.groups || [];
+
+    const total = att.length;
+    const present = att.filter((a) => a.status === 'present').length;
+    const absent = att.filter((a) => a.status === 'absent').length;
+    const excused = att.filter((a) => a.status === 'excused').length;
+    const rate = total ? Math.round((present / total) * 100) : 0;
+    const revenue = pays.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const byGroup = groups.map((g) => {
+      const rows = att.filter((a) => a.group_id === g.id);
+      const p = rows.filter((a) => a.status === 'present').length;
+      const ab = rows.filter((a) => a.status === 'absent').length;
+      const ex = rows.filter((a) => a.status === 'excused').length;
+      return { id: g.id, name: g.name, total: rows.length, present: p, absent: ab, excused: ex,
+        rate: rows.length ? Math.round((p / rows.length) * 100) : null };
+    }).filter((g) => g.total > 0);
+
+    const methods = ['cash', 'transfer'].map((m) => {
+      const rows = pays.filter((p) => p.method === m);
+      return { method: m, count: rows.length, amount: rows.reduce((sum, p) => sum + Number(p.amount || 0), 0) };
+    });
+
+    return `
+      <div class="section-title"><h1>${esc(t('reports.title'))}</h1><span class="muted">${esc(t('reports.subtitle'))}</span></div>
+
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-body row" style="gap:14px;flex-wrap:wrap">
+          <div class="field" style="margin:0;min-width:190px">
+            <label>${esc(t('reports.month'))}</label>
+            <select class="select" id="report-month">
+              ${months.map((m) => `<option value="${m}" ${m === month ? 'selected' : ''}>${esc(UI.monthYear(m))}</option>`).join('')}
+            </select>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn" id="export-groups">${esc(t('reports.export'))} · ${esc(t('reports.byGroup'))}</button>
+          <button class="btn" id="export-methods">${esc(t('reports.export'))} · ${esc(t('reports.byMethod'))}</button>
+        </div>
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom:18px">
+        <div class="card kpi"><div class="label">${esc(t('reports.sessions'))}</div><div class="value num">${esc(UI.num(total))}</div></div>
+        <div class="card kpi"><div class="label">${esc(t('reports.rate'))}</div><div class="value num">${esc(UI.num(rate))}%</div></div>
+        <div class="card kpi"><div class="label">${esc(t('reports.revenue'))}</div><div class="value num">${esc(UI.money(revenue))}</div><div class="small muted">${esc(t('common.egp'))}</div></div>
+        <div class="card kpi"><div class="label">${esc(t('reports.paymentsCount'))}</div><div class="value num">${esc(UI.num(pays.length))}</div></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-head"><h2>${esc(t('reports.byGroup'))}</h2></div>
+          <div class="card-body" style="padding:0">
+            ${byGroup.length ? `<div class="table-wrap"><table class="table">
+              <thead><tr><th>${esc(t('reports.group'))}</th><th>${esc(t('reports.count'))}</th><th>${esc(t('reports.present'))}</th><th>${esc(t('reports.absent'))}</th><th>${esc(t('reports.excused'))}</th><th class="num">${esc(t('reports.rateShort'))}</th></tr></thead>
+              <tbody>${byGroup.map((g) => `<tr>
+                <td>${esc(g.name)}</td>
+                <td class="num">${esc(UI.num(g.total))}</td>
+                <td class="num">${esc(UI.num(g.present))}</td>
+                <td class="num">${esc(UI.num(g.absent))}</td>
+                <td class="num">${esc(UI.num(g.excused))}</td>
+                <td class="num">${g.rate === null ? '—' : esc(UI.num(g.rate)) + '%'}</td>
+              </tr>`).join('')}</tbody></table></div>
+              <div class="mobile-list">${byGroup.map((g) => `<div class="ml-row">
+                <div class="between"><b>${esc(g.name)}</b><span class="num">${g.rate === null ? '—' : esc(UI.num(g.rate)) + '%'}</span></div>
+                <div class="small muted">${esc(t('reports.present'))} ${esc(UI.num(g.present))} · ${esc(t('reports.absent'))} ${esc(UI.num(g.absent))} · ${esc(t('reports.excused'))} ${esc(UI.num(g.excused))}</div>
+              </div>`).join('')}</div>` : `<div class="empty"><h3>${esc(t('reports.empty'))}</h3></div>`}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>${esc(t('reports.byMethod'))}</h2></div>
+          <div class="card-body" style="padding:0">
+            <div class="table-wrap"><table class="table">
+              <thead><tr><th>${esc(t('reports.method'))}</th><th>${esc(t('reports.count'))}</th><th>${esc(t('reports.total'))}</th></tr></thead>
+              <tbody>
+                ${methods.map((m) => `<tr><td>${esc(t('payments.' + m.method))}</td><td class="num">${esc(UI.num(m.count))}</td><td class="num">${esc(UI.money(m.amount))} ${esc(t('common.egp'))}</td></tr>`).join('')}
+                <tr><td><b>${esc(t('reports.total'))}</b></td><td class="num"><b>${esc(UI.num(pays.length))}</b></td><td class="num"><b>${esc(UI.money(revenue))} ${esc(t('common.egp'))}</b></td></tr>
+              </tbody>
+            </table></div>
+            <div class="mobile-list">${methods.map((m) => `<div class="ml-row">
+              <div class="between"><b>${esc(t('payments.' + m.method))}</b><span class="num">${esc(UI.money(m.amount))} ${esc(t('common.egp'))}</span></div>
+              <div class="small muted">${esc(t('reports.count'))} ${esc(UI.num(m.count))}</div>
+            </div>`).join('')}<div class="ml-row"><div class="between"><b>${esc(t('reports.total'))}</b><span class="num"><b>${esc(UI.money(revenue))} ${esc(t('common.egp'))}</b></span></div></div></div>
+            <p class="auth-note" style="padding:12px 16px">${esc(t('reports.note'))}</p>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ---------- the swimmer's own card ----------
+  function me(d) {
+    const s = d.me;
+    if (!s) {
+      return `<div class="section-title"><h1>${esc(t('me.title'))}</h1></div>
+        <div class="card"><div class="empty"><h3>${esc(t('me.noRecords'))}</h3></div></div>`;
+    }
+    const left = s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : null;
+    const att = d.attendance || [];
+    const pays = d.payments || [];
+    return `
+      <div class="section-title"><h1>${esc(t('me.title'))}</h1><span class="muted">${esc(t('me.subtitle'))}</span></div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head">
+          <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
+            <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || esc(t('me.noGroup'))}</div></div></div>
+          <div class="spacer"></div>
+          <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('me.noSub')) : esc(UI.num(left)) + ' ' + esc(t('me.remaining'))}</span>
+        </div>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-head"><h2>${esc(t('me.schedule'))}</h2></div>
+          <div class="card-body stack">
+            ${s.groups.length ? s.groups.map((g) => {
+              const slots = (g.group_sessions || []).slice().sort((a, b) => a.day_of_week - b.day_of_week || a.starts_at.localeCompare(b.starts_at));
+              return `<div class="stack" style="gap:4px"><b>${esc(g.name)}</b>
+                <span class="small muted mono">${slots.map((x) => `${esc(t('groups.daysShort')[x.day_of_week])} ${esc(UI.time(x.starts_at))}`).join(' · ') || esc(t('groups.noSchedule'))}</span></div>`;
+            }).join('') : `<span class="muted small">${esc(t('me.noGroup'))}</span>`}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>${esc(t('me.attendance'))}</h2></div>
+          <div class="card-body stack">
+            ${att.length ? att.slice(0, 10).map((a) => `<div class="between small"><span class="num">${esc(UI.date(a.session_date))}</span>${UI.badgeFor(a.status)}</div>`).join('') : `<span class="muted small">${esc(t('me.noRecords'))}</span>`}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>${esc(t('me.payments'))}</h2></div>
+          <div class="card-body stack">
+            ${pays.length ? pays.map((p) => `<div class="between small"><span class="num">${esc(UI.date(p.paid_on))}</span><span><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))} · ${esc(t('payments.' + p.method))}</span></div>`).join('') : `<span class="muted small">${esc(t('me.noRecords'))}</span>`}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  return { swimmers, swimmerProfile, packages, payments, team, portal, audit, reports, me };
 })();

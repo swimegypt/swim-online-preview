@@ -51,6 +51,14 @@ const UI = (() => {
     return `\u2066${day}/${month}/${d.getFullYear()}\u2069`;
   }
 
+  // 'YYYY-MM' -> 'ديسمبر 2026' (ar) / 'December 2026' (en)
+  function monthYear(ym) {
+    const [y, m] = String(ym).split('-').map(Number);
+    if (!y || !m) return String(ym);
+    if (I18n.locale() === 'ar') return `\u2066${AR_MONTHS[m - 1]} ${y}\u2069`;
+    return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  }
+
   function time(value) {
     if (!value) return '';
     const [h, m] = String(value).split(':');
@@ -131,5 +139,5 @@ const UI = (() => {
     return `<span class="badge badge-${map[status] || 'neutral'}">${esc(I18n.t(`attendance.${status}`))}</span>`;
   }
 
-  return { toast, esc, money, num, ratio, date, time, initials, age, openModal, closeModal, errorText, badgeFor };
+  return { toast, esc, money, num, ratio, date, monthYear, time, initials, age, openModal, closeModal, errorText, badgeFor };
 })();

@@ -14,8 +14,10 @@ const App = (() => {
     { id: 'swimmers', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', staff: true },
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true },
+    { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, manage: true },
     { id: 'audit', icon: 'M4 5h16M4 11h16M4 17h9M17 15l2 2 3-3', staff: true, manage: true },
     { id: 'team', icon: 'M8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-2.8 2.7-5 6-5s6 2.2 6 5M17 11a3 3 0 100-6 3 3 0 000 6zM22 20c0-2.2-1.6-4-3.8-4.7', staff: true },
+    { id: 'me', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', self: true },
     { id: 'children', icon: 'M12 3l8 4v6c0 4.4-3.4 7.4-8 8-4.6-.6-8-3.6-8-8V7l8-4z', parent: true },
   ];
 
@@ -26,7 +28,12 @@ const App = (() => {
   function navItems() {
     const staff = API.isStaff();
     const isParent = API.roles().includes('parent');
-    return NAV.filter((n) => (n.manage ? API.canManage() : (n.staff && staff) || (n.parent && isParent)));
+    const isSelf = !!S.hasSwimmer;
+    return NAV.filter((n) => {
+      if (n.self) return isSelf;
+      if (n.manage) return API.canManage();
+      return (n.staff && staff) || (n.parent && isParent);
+    });
   }
 
   function renderShell() {
@@ -34,6 +41,13 @@ const App = (() => {
     const orgName = S.org?.name || 'AQUANEX';
     document.getElementById('rail-nav').innerHTML = items.map((n) => `
       <button class="nav-item" data-route="${n.id}">${svg(n.icon)}<span>${esc(t('nav.' + n.id))}</span></button>`).join('');
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = `#/${btn.dataset.route}`;
+        if (location.hash === target) route();
+        else location.hash = target;
+      });
+    });
     document.getElementById('org-name').textContent = orgName;
     document.getElementById('org-locale').textContent = (S.org?.locale || 'ar').toUpperCase();
     document.getElementById('user-name').textContent = S.session?.user?.email || '';
@@ -90,6 +104,27 @@ const App = (() => {
         for (const m of members) people[m.user_id] = m.full_name || m.role;
         return { audit, people };
       }
+      case 'reports': {
+        const month = /^\d{4}-\d{2}$/.test(param || '') ? param : new Date().toISOString().slice(0, 7);
+        const [y, m] = month.split('-').map(Number);
+        const from = `${month}-01`;
+        const to = new Date(y, m, 0).toISOString().slice(0, 10);
+        const months = [];
+        const now = new Date();
+        for (let i = 0; i < 12; i += 1) {
+          const dd = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          months.push(`${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}`);
+        }
+        const [attendance, payments, groups] = await Promise.all([
+          API.attendance({ from, to }), API.paymentsInRange(from, to), API.groups(),
+        ]);
+        return { month, months, attendance, payments, groups };
+      }
+      case 'me': {
+        const me = await API.mySwimmer();
+        if (!me) return { me: null, attendance: [], payments: [] };
+        return { me, attendance: me.attendance || [], payments: me.payments || [] };
+      }
       case 'children': {
         const [swimmers, attendance, payments] = await Promise.all([
           API.swimmers(), API.attendance(), API.payments(),
@@ -124,6 +159,8 @@ const App = (() => {
       else if (name === 'payments') view.innerHTML = Views2.payments(data);
       else if (name === 'team') view.innerHTML = Views2.team(data);
       else if (name === 'audit') view.innerHTML = Views2.audit(data);
+      else if (name === 'reports') view.innerHTML = Views2.reports(data);
+      else if (name === 'me') view.innerHTML = Views2.me(data);
       else if (name === 'children') view.innerHTML = Views2.portal(data);
       else view.innerHTML = Views1.dashboard(await loadFor('overview'));
       bindView(name, data);
@@ -146,6 +183,47 @@ const App = (() => {
           });
         });
       }
+    }
+
+    if (name === 'reports') {
+      const monthSel = view.querySelector('#report-month');
+      if (monthSel) monthSel.addEventListener('change', () => { location.hash = `#/reports/${monthSel.value}`; });
+      const csv = (rows) => {
+        const body = rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const blob = new Blob(['\ufeff' + body], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `aquanex-${data.month}-${csvName}.csv`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      };
+      let csvName = 'report';
+      const eg = view.querySelector('#export-groups');
+      if (eg) eg.addEventListener('click', () => {
+        csvName = 'attendance';
+        const groups = data.groups || [];
+        const rows = [[t('reports.group'), t('reports.count'), t('reports.present'), t('reports.absent'), t('reports.excused'), t('reports.rate')]];
+        groups.forEach((g) => {
+          const att = (data.attendance || []).filter((a) => a.group_id === g.id);
+          if (!att.length) return;
+          const p = att.filter((a) => a.status === 'present').length;
+          const ab = att.filter((a) => a.status === 'absent').length;
+          const ex = att.filter((a) => a.status === 'excused').length;
+          rows.push([g.name, att.length, p, ab, ex, Math.round((p / att.length) * 100) + '%']);
+        });
+        csv(rows);
+      });
+      const em = view.querySelector('#export-methods');
+      if (em) em.addEventListener('click', () => {
+        csvName = 'payments';
+        const rows = [[t('reports.method'), t('reports.count'), t('reports.total')]];
+        ['cash', 'transfer'].forEach((m) => {
+          const p = (data.payments || []).filter((x) => x.method === m);
+          rows.push([t('payments.' + m), p.length, p.reduce((s2, x) => s2 + Number(x.amount || 0), 0)]);
+        });
+        rows.push([t('reports.total'), (data.payments || []).length, (data.payments || []).reduce((s2, x) => s2 + Number(x.amount || 0), 0)]);
+        csv(rows);
+      });
     }
 
     if (name === 'attendance') {
@@ -555,8 +633,10 @@ const App = (() => {
 
     await API.claimInvitations();
     const memberships = await API.loadMemberships();
+    const selfSwimmer = await API.mySwimmer().catch(() => null);
+    S.hasSwimmer = !!selfSwimmer;
 
-    if (!memberships.length) {
+    if (!memberships.length && !selfSwimmer) {
       document.getElementById('onboard').classList.remove('hidden');
       document.getElementById('shell').classList.add('hidden');
       bindOnboard();
@@ -564,8 +644,10 @@ const App = (() => {
     }
 
     const savedOrg = localStorage.getItem('aquanex.org');
-    const orgId = memberships.find((m) => m.org_id === savedOrg)?.org_id || memberships[0].org_id;
-    await API.selectOrg(orgId);
+    const orgId = memberships.find((m) => m.org_id === savedOrg)?.org_id
+      || memberships[0]?.org_id
+      || selfSwimmer.org_id;
+    await API.selectOrg(orgId, selfSwimmer?.org_name || '');
     localStorage.setItem('aquanex.org', orgId);
     document.getElementById('shell').classList.remove('hidden');
     document.getElementById('onboard').classList.add('hidden');
