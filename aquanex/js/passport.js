@@ -74,9 +74,17 @@ const Views3 = (() => {
     const tick = Math.ceil(points.length / (narrow ? 3 : 4));
     const tickIdx = points.map((p, i) => i).filter((i) => i % tick === 0);
     if (tickIdx[tickIdx.length - 1] !== points.length - 1 && points.length - 1 - tickIdx[tickIdx.length - 1] > 1) tickIdx.push(points.length - 1);
+    // Phones squeeze the ticks together, so a long English month name would run into its
+    // neighbour ("SeptemberDecember"). Arabic month names are already short; English gets
+    // its three-letter form on narrow screens.
+    const monthLabel = (k) => {
+      const full = UI.monthYear(k + '-01').split(' ')[0];
+      if (!narrow || I18n.locale() === 'ar') return full;
+      return full.slice(0, 3);
+    };
     const labels = tickIdx.map((i) => {
       const anchor = i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle';
-      return `<text x="${(pad + stepX * i).toFixed(1)}" y="${h - 2}" text-anchor="${anchor}" style="font-size:${narrow ? 24 : 11}px">${esc(UI.monthYear(points[i].k + '-01').split(' ')[0])}</text>`;
+      return `<text x="${(pad + stepX * i).toFixed(1)}" y="${h - 2}" text-anchor="${anchor}" style="font-size:${narrow ? 24 : 11}px">${esc(monthLabel(points[i].k))}</text>`;
     }).join('');
     // the axis is inverted on purpose: a faster time (fewer seconds) sits higher.
     const topY = pad;
