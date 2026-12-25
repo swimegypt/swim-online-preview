@@ -511,3 +511,6 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .passport-chart .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
 .chart-legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--ink-2);margin-top:4px}
 .chart-legend b{color:var(--muted);font-weight:600;margin-inline-end:4px}
+.passport-chart{overflow:visible}
+.passport-chart .axis text{direction:ltr;unicode-bidi:plaintext}
+.chart-legend{margin-top:12px;padding-top:4px}
