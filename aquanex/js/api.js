@@ -339,12 +339,37 @@ const API = (() => {
     return data;
   }
 
-  async function audit(limit = 100) {
-    const { data, error } = await sb.from('audit_events')
-      .select('id,actor,action,entity,entity_id,at').eq('org_id', orgId())
-      .order('at', { ascending: false }).limit(limit);
+  async function setActive(kind, id, active) {
+    const table = { group: 'groups', branch: 'branches', package: 'packages' }[kind];
+    if (!table) throw new Error('unknown_kind');
+    const { error } = await sb.from(table).update({ is_active: active }).eq('id', id).eq('org_id', orgId());
     if (error) throw error;
-    return data || [];
+  }
+
+  async function audit(opts = {}) {
+    const { entity, action, from, to, q, page = 0, size = 25 } = opts;
+    let query = sb.from('audit_events')
+      .select('id,actor,action,entity,entity_id,detail,at', { count: 'exact' })
+      .eq('org_id', orgId());
+    if (entity) query = query.eq('entity', entity);
+    if (action) query = query.eq('action', action);
+    if (from) query = query.gte('at', `${from}T00:00:00`);
+    if (to) query = query.lte('at', `${to}T23:59:59`);
+    if (q) query = query.or(`entity.ilike.%${q}%,action.ilike.%${q}%`);
+    const { data, error, count } = await query
+      .order('at', { ascending: false })
+      .range(page * size, page * size + size - 1);
+    if (error) throw error;
+    return { rows: data || [], total: count || 0, page, size };
+  }
+
+  async function auditFacets() {
+    const { data, error } = await sb.from('audit_events')
+      .select('entity,action').eq('org_id', orgId()).limit(2000);
+    if (error) throw error;
+    const entities = [...new Set((data || []).map((r) => r.entity))].sort();
+    const actions = [...new Set((data || []).map((r) => r.action))].sort();
+    return { entities, actions };
   }
 
   async function inviteMember(email, role) {
@@ -374,7 +399,7 @@ const API = (() => {
     signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, recordPayment,
-    inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, audit,
+    inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer,
   };
 })();

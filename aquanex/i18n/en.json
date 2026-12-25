@@ -81,7 +81,11 @@
     "saved": "Saved",
     "select": "Select",
     "openSchedule": "Open the schedule",
-    "emptyHint": "Nothing here yet"
+    "emptyHint": "Nothing here yet",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "Archived",
+    "confirm": "Confirm"
   },
   "roles": {
     "owner": "Owner",
@@ -294,7 +298,25 @@
     "when": "When",
     "action": "Action",
     "entity": "Entity",
-    "empty": "No events yet"
+    "empty": "No events yet",
+    "allEntities": "All types",
+    "allActions": "All actions",
+    "apply": "Apply",
+    "clear": "Clear",
+    "search": "Search",
+    "what": "What changed",
+    "who": "By",
+    "system": "System",
+    "noDetail": "No detail recorded",
+    "range": "{from}–{to} of {total}",
+    "prev": "Previous",
+    "next": "Next",
+    "emptyHint": "Widen the date range or clear the filters",
+    "act": {
+      "insert": "Insert",
+      "update": "Update",
+      "delete": "Delete"
+    }
   },
   "demo": {
     "badge": "Demo data",
@@ -452,5 +474,9 @@
     "planValue": "Phase 1",
     "chooseLogo": "Choose an image",
     "noLogo": "No image uploaded"
+  },
+  "archive": {
+    "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",
+    "restoreConfirm": "It will show in the active lists again."
   }
 }

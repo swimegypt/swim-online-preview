@@ -37,8 +37,9 @@ const Views1 = (() => {
     const rate = monthAtt.length ? Math.round((present / monthAtt.length) * 100) : 0;
     const monthPay = payments.filter((p) => String(p.paid_on).startsWith(month));
     const revenue = monthPay.reduce((s, p) => s + Number(p.amount), 0);
-    const seats = groups.reduce((s, g) => s + g.capacity, 0);
-    const taken = groups.reduce((s, g) => s + g.enrolled, 0);
+    const activeGroups = groups.filter((g) => g.is_active !== false);
+    const seats = activeGroups.reduce((s, g) => s + g.capacity, 0);
+    const taken = activeGroups.reduce((s, g) => s + g.enrolled, 0);
     const fill = seats ? Math.round((taken / seats) * 100) : 0;
 
     const now = new Date();
@@ -61,7 +62,7 @@ const Views1 = (() => {
       .filter((s) => s.subscription && (s.subscription.sessions_total - s.subscription.sessions_used) <= 2)
       .slice(0, 6);
 
-    const coachCount = new Set(groups.map((g) => g.coach_member_id).filter(Boolean)).size;
+    const coachCount = new Set(activeGroups.map((g) => g.coach_member_id).filter(Boolean)).size;
 
     const steps = [
       { key: 'branch', done: (d.branches || []).length > 0 || groups.some((g) => g.branches), route: 'groups' },
@@ -97,7 +98,7 @@ const Views1 = (() => {
       </div>
       <div class="grid grid-4">
         ${kpi(t('dash.swimmers'), UI.num(swimmers.length), UI.count(new Set(swimmers.map((s) => s.branch_id).filter(Boolean)).size, 'branches'), undefined, t('dash.hintSwimmers'))}
-        ${kpi(t('dash.groups'), UI.num(groups.length), UI.count(coachCount, 'coaches'), undefined, t('dash.hintGroups'))}
+        ${kpi(t('dash.groups'), UI.num(activeGroups.length), UI.count(coachCount, 'coaches'), undefined, t('dash.hintGroups'))}
         ${kpi(t('dash.attendanceRate'), rate + '%', UI.count(monthAtt.length, 'sessions'), rate, t('dash.hintRate'), trendOf(rate, prevRate))}
         ${kpi(t('dash.revenue'), UI.money(revenue) + ' ' + t('common.egp'), UI.count(monthPay.length, 'payments'), seats ? fill : 0, t('dash.hintRevenue'), trendOf(revenue, prevRevenue))}
       </div>
@@ -204,7 +205,7 @@ const Views1 = (() => {
                 <h2>${esc(g.name)}</h2>
                 <div class="small muted">${esc(g.level || '')} · ${esc(g.branches?.name || '')}</div>
               </div>
-              <span class="badge ${pct >= 100 ? 'badge-violet' : 'badge-neutral'}">${UI.ratio(g.enrolled, g.capacity)}</span>
+              <span class="badge ${g.is_active === false ? 'badge-absent' : pct >= 100 ? 'badge-violet' : 'badge-neutral'}">${g.is_active === false ? esc(t('common.archived')) : UI.ratio(g.enrolled, g.capacity)}</span>
             </div>
             <div class="capacity"><div class="bar"><i class="${pct >= 100 ? 'full' : ''}" style="width:${Math.min(100, pct)}%"></i></div>
               <span class="small muted">${pct >= 100 ? esc(t('groups.full')) : esc(UI.count(g.capacity - g.enrolled, 'seats'))}</span>
@@ -215,10 +216,11 @@ const Views1 = (() => {
                 <span class="mono">${g.slots.length ? g.slots.map((s) => `${esc(t('groups.daysShort')[s.day_of_week])} ${esc(UI.time(s.starts_at))}`).join(' · ') : esc(t('groups.noSchedule'))}</span>
               </div>
             </div>
-            <div class="row">
+            <div class="row wrap">
               <button class="btn btn-sm" data-action="group-attendance" data-id="${g.id}">${esc(t('nav.attendance'))}</button>
               <button class="btn btn-sm btn-ghost" data-action="group-swimmers" data-id="${g.id}">${esc(t('swimmers.title'))}</button>
-              ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="edit-group" data-id="${g.id}">${esc(t('common.edit'))}</button>` : ''}
+              ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="edit-group" data-id="${g.id}">${esc(t('common.edit'))}</button>
+              <button class="btn btn-sm btn-ghost" data-action="archive" data-kind="group" data-id="${g.id}" data-active="${g.is_active === false ? 'false' : 'true'}">${esc(g.is_active === false ? t('common.restore') : t('common.archive'))}</button>` : ''}
             </div>
           </div>`;
         }).join('')}

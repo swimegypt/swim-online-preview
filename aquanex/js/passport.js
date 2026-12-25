@@ -74,9 +74,6 @@ const Views3 = (() => {
     const tick = Math.ceil(points.length / (narrow ? 3 : 4));
     const tickIdx = points.map((p, i) => i).filter((i) => i % tick === 0);
     if (tickIdx[tickIdx.length - 1] !== points.length - 1 && points.length - 1 - tickIdx[tickIdx.length - 1] > 1) tickIdx.push(points.length - 1);
-    // Phones squeeze the ticks together, so a long English month name would run into its
-    // neighbour ("SeptemberDecember"). Arabic month names are already short; English gets
-    // its three-letter form on narrow screens.
     const monthLabel = (k) => {
       const full = UI.monthYear(k + '-01').split(' ')[0];
       if (!narrow || I18n.locale() === 'ar') return full;

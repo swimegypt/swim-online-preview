@@ -135,10 +135,11 @@ const Views2 = (() => {
       </div>
       <div class="grid grid-3">
         ${packages.map((p) => `<div class="card card-pad stack">
-          <div class="between"><h2>${esc(p.name)}</h2><span class="badge badge-neutral">${esc(UI.count(p.sessions_count, 'sessions'))}</span></div>
+          <div class="between"><h2>${esc(p.name)}</h2><span class="badge ${p.is_active === false ? 'badge-absent' : 'badge-neutral'}">${p.is_active === false ? esc(t('common.archived')) : esc(UI.count(p.sessions_count, 'sessions'))}</span></div>
           <div class="value" style="font-size:28px;font-weight:800">${esc(UI.money(p.price))} <span class="small muted">${esc(t('common.egp'))}</span></div>
           <div class="small muted">${p.validity_days ? esc(t('packages.validity')) + ': ' + UI.num(p.validity_days) : ''}</div>
-          ${canManage ? `<button class="btn btn-sm" data-action="assign-package" data-id="${p.id}" data-sessions="${p.sessions_count}">${esc(t('packages.assign'))}</button>` : ''}
+          ${canManage ? `<div class="row"><button class="btn btn-sm" data-action="assign-package" data-id="${p.id}" data-sessions="${p.sessions_count}">${esc(t('packages.assign'))}</button>
+            <button class="btn btn-sm btn-ghost" data-action="archive" data-kind="package" data-id="${p.id}" data-active="${p.is_active === false ? 'false' : 'true'}">${esc(p.is_active === false ? t('common.restore') : t('common.archive'))}</button></div>` : ''}
         </div>`).join('')}
       </div>`;
   }
@@ -304,21 +305,72 @@ const Views2 = (() => {
       }).join('')}`;
   }
 
+  function auditValue(v) {
+    if (v === null || v === undefined) return '—';
+    if (typeof v === 'object') return JSON.stringify(v);
+    const s = String(v);
+    return s.length > 40 ? s.slice(0, 40) + '…' : s;
+  }
+
+  function auditChange(detail) {
+    if (!detail || (!detail.before && !detail.after)) return `<span class="muted small">${esc(t('audit.noDetail'))}</span>`;
+    const before = detail.before || {};
+    const after = detail.after || {};
+    const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].slice(0, 6);
+    if (!keys.length) return `<span class="muted small">${esc(t('audit.noDetail'))}</span>`;
+    return `<ul class="audit-diff">${keys.map((k) => `<li>
+        <span class="audit-key">${esc(k)}</span>
+        ${'before' in detail ? `<span class="audit-old">${esc(auditValue(before[k]))}</span><span class="audit-arrow">→</span>` : ''}
+        <span class="audit-new">${esc(auditValue(after[k]))}</span>
+      </li>`).join('')}</ul>`;
+  }
+
   function audit(d) {
-    const rows = d.audit || [];
+    const rows = d.audit?.rows || d.audit || [];
+    const total = d.audit?.total ?? rows.length;
+    const page = d.audit?.page || 0;
+    const size = d.audit?.size || 25;
+    const f = d.auditFilter || {};
+    const from = page * size + 1;
+    const to = Math.min(total, (page + 1) * size);
     return `
       <div class="section-title"><h1>${esc(t('audit.title'))}</h1><span class="muted">${esc(t('audit.subtitle'))}</span></div>
       <div class="card">
+        <div class="card-body">
+          <div class="row wrap audit-filters">
+            <select class="select" data-role="audit-entity" style="max-width:190px">
+              <option value="">${esc(t('audit.allEntities'))}</option>
+              ${(d.facets?.entities || []).map((e) => `<option value="${esc(e)}" ${f.entity === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}
+            </select>
+            <select class="select" data-role="audit-action" style="max-width:160px">
+              <option value="">${esc(t('audit.allActions'))}</option>
+              ${(d.facets?.actions || []).map((a) => `<option value="${esc(a)}" ${f.action === a ? 'selected' : ''}>${esc(t('audit.act.' + a) || a)}</option>`).join('')}
+            </select>
+            <input class="input" type="date" data-role="audit-from" value="${esc(f.from || '')}" style="max-width:160px">
+            <input class="input" type="date" data-role="audit-to" value="${esc(f.to || '')}" style="max-width:160px">
+            <input class="input" data-role="audit-q" placeholder="${esc(t('audit.search'))}" value="${esc(f.q || '')}" style="max-width:200px">
+            <button class="btn btn-primary" data-action="audit-apply">${esc(t('audit.apply'))}</button>
+            ${(f.entity || f.action || f.from || f.to || f.q) ? `<button class="btn btn-ghost" data-action="audit-clear">${esc(t('audit.clear'))}</button>` : ''}
+          </div>
+        </div>
         <div class="card-body" style="padding:0">
           ${rows.length ? `<table class="table">
-            <thead><tr><th>${esc(t('audit.when'))}</th><th>${esc(t('audit.action'))}</th><th>${esc(t('audit.entity'))}</th><th>${esc(t('common.name'))}</th></tr></thead>
+            <thead><tr><th>${esc(t('audit.when'))}</th><th>${esc(t('audit.action'))}</th><th>${esc(t('audit.entity'))}</th><th>${esc(t('audit.what'))}</th><th>${esc(t('audit.who'))}</th></tr></thead>
             <tbody>${rows.map((r) => `<tr>
-              <td class="num"><span>${esc(UI.date(r.at))}</span> <span class="small muted">${esc(UI.time(UI.localClock(r.at)))}</span></td>
-              <td><span class="badge badge-neutral">${esc(r.action)}</span></td>
+              <td class="num" style="white-space:nowrap"><span>${esc(UI.date(r.at))}</span> <span class="small muted">${esc(UI.time(UI.localClock(r.at)))}</span></td>
+              <td><span class="badge badge-neutral">${esc(t('audit.act.' + r.action) || r.action)}</span></td>
               <td class="small">${esc(r.entity)}</td>
-              <td class="small">${esc((d.people || {})[r.actor] || '—')}</td>
-            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('audit.empty'))}</h3></div>`}
+              <td class="small">${auditChange(r.detail)}</td>
+              <td class="small">${esc((d.people || {})[r.actor] || t('audit.system'))}</td>
+            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('audit.empty'))}</h3><p class="muted">${esc(t('audit.emptyHint'))}</p></div>`}
         </div>
+        ${total > size ? `<div class="card-body row" style="justify-content:space-between;align-items:center">
+          <span class="small muted">${esc(t('audit.range').replace('{from}', UI.num(from)).replace('{to}', UI.num(to)).replace('{total}', UI.num(total)))}</span>
+          <span class="row" style="gap:8px">
+            <button class="btn btn-sm" data-action="audit-page" data-page="${page - 1}" ${page === 0 ? 'disabled' : ''}>${esc(t('audit.prev'))}</button>
+            <button class="btn btn-sm" data-action="audit-page" data-page="${page + 1}" ${to >= total ? 'disabled' : ''}>${esc(t('audit.next'))}</button>
+          </span>
+        </div>` : ''}
       </div>`;
   }
 

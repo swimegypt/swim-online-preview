@@ -122,10 +122,11 @@ const App = (() => {
       case 'team':
         return { members: await API.members() };
       case 'audit': {
-        const [audit, members] = await Promise.all([API.audit(), API.members()]);
+        const filter = auditState();
+        const [audit, members, facets] = await Promise.all([API.audit(filter), API.members(), API.auditFacets()]);
         const people = {};
         for (const m of members) people[m.user_id] = m.full_name || m.role;
-        return { audit, people };
+        return { audit, people, facets, auditFilter: filter };
       }
       case 'reports': {
         const month = /^\d{4}-\d{2}$/.test(param || '') ? param : UI.localMonth();
@@ -161,6 +162,11 @@ const App = (() => {
       default:
         return {};
     }
+  }
+
+  function auditState() {
+    if (!S._audit) S._audit = { entity: '', action: '', from: '', to: '', q: '', page: 0, size: 25 };
+    return S._audit;
   }
 
   function attendanceState() {
@@ -300,6 +306,35 @@ const App = (() => {
         } else if (action === 'pick-logo') {
           const input = document.querySelector('[data-role="org-logo"]');
           if (input) input.click();
+        } else if (action === 'archive') {
+          const active = el.dataset.active !== 'false';
+          const next = !active;
+          UI.openModal({
+            title: t(next ? 'common.archive' : 'common.restore'),
+            confirmLabel: t('common.confirm'),
+            danger: next,
+            body: `<p>${esc(t(next ? 'archive.confirm' : 'archive.restoreConfirm'))}</p>`,
+            onConfirm: async () => {
+              try {
+                await API.setActive(el.dataset.kind, el.dataset.id, next);
+                UI.closeModal();
+                UI.toast(t('common.saved'));
+                route();
+              } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+            },
+          });
+        } else if (action === 'audit-apply') {
+          const val = (r) => (view.querySelector(`[data-role="${r}"]`) || {}).value || '';
+          S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: val('audit-from'),
+            to: val('audit-to'), q: val('audit-q').trim(), page: 0, size: 25 };
+          route();
+        } else if (action === 'audit-clear') {
+          S._audit = { entity: '', action: '', from: '', to: '', q: '', page: 0, size: 25 };
+          route();
+        } else if (action === 'audit-page') {
+          const st = auditState();
+          st.page = Math.max(0, Number(el.dataset.page) || 0);
+          route();
         } else if (action === 'save-settings') {
           await saveSettings(el);
         } else if (action === 'go-passport') {
