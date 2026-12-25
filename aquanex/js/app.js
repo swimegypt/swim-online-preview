@@ -517,7 +517,9 @@ const App = (() => {
           pendingAttendance.set(swimmerId, status);
           const cell = el.closest('td');
           cell.querySelectorAll('.att-btn').forEach((b) => {
-            b.className = `att-btn ${b.dataset.status === status ? 'on-' + status : ''}`;
+            const on = b.dataset.status === status;
+            b.className = `att-btn ${on ? 'on-' + status : ''}`;
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
           });
         } else if (action === 'pick-logo') {
           const input = document.querySelector('[data-role="org-logo"]');
