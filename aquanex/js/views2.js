@@ -169,15 +169,26 @@ const Views2 = (() => {
       <div class="card">
         <div class="card-head"><h2>${esc(t('swimmers.payments'))}</h2></div>
         <div class="card-body" style="padding:0">
-          ${myPay.length ? `<table class="table">
-            <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.reference'))}</th><th>${esc(t('payments.amount'))}</th></tr></thead>
+          ${myPay.length ? `<table class="table inv-table-only">
+            <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.reference'))}</th><th>${esc(t('payments.amount'))}</th><th></th></tr></thead>
             <tbody>${myPay.map((p) => `<tr>
               <td class="num">${esc(UI.date(p.paid_on))}</td>
               <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
               <td class="small muted">${esc(p.reference || p.note || '—')}</td>
               <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
               <td style="text-align:end">${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}</td>
-            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`}
+            </tr>`).join('')}</tbody></table>
+          <div class="inv-cards">${myPay.map((p) => `<div class="inv-card">
+            <div class="between">
+              <span class="num small muted">${esc(UI.dmy(p.paid_on))}</span>
+              <span class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</span>
+            </div>
+            <div class="between small muted">
+              <span>${esc(t('payments.method'))}: ${esc(t('payments.' + p.method))}</span>
+              <span>${esc(p.reference || p.note || '')}</span>
+            </div>
+            ${canManage ? `<button class="btn inv-open" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}
+          </div>`).join('')}</div>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`}
         </div>
       </div>`;
   }
@@ -453,7 +464,7 @@ const Views2 = (() => {
       <p class="small muted" style="margin:-6px 0 12px">${esc(t(tab === 'staff' ? 'team.staffHint' : 'team.parentsHint'))}</p>
       <div class="card">
         <div class="card-body" style="padding:0">
-          <table class="table">
+          <table class="table inv-table-only">
             <thead><tr><th>${esc(t('common.name'))}</th><th>${esc(t('team.role'))}</th><th>${esc(t('common.status'))}</th><th></th></tr></thead>
             <tbody>${rows.length ? rows.map((m) => `<tr>
               <td><div class="row"><div class="avatar">${esc(UI.initials(m.full_name || '?'))}</div>
@@ -463,12 +474,24 @@ const Views2 = (() => {
               <td style="text-align:end">${m.user_id === me ? '' : `<button class="btn btn-sm btn-ghost" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}</td>
             </tr>`).join('') : `<tr><td colspan="4"><div class="empty"><h3>${esc(t('common.empty'))}</h3></div></td></tr>`}</tbody>
           </table>
+          <div class="inv-cards">${rows.length ? rows.map((m) => `<div class="inv-card">
+            <div class="between">
+              <span class="row" style="gap:8px"><span class="avatar">${esc(UI.initials(m.full_name || '?'))}</span>
+                <b>${esc(m.full_name || '—')}</b>${m.user_id === me ? `<span class="small muted">(${esc(t('team.you'))})</span>` : ''}</span>
+              <span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span>
+            </div>
+            <div class="between">
+              <span>${m.is_active ? `<span class="badge badge-present">${esc(t('team.active'))}</span>` : `<span class="badge badge-neutral">${esc(t('team.inactive'))}</span>`}</span>
+              ${m.user_id === me ? '' : `<button class="btn inv-open" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}
+            </div>
+          </div>`).join('') : `<div class="empty"><h3>${esc(t('common.empty'))}</h3></div>`}</div>
         </div>
       </div>`;
   }
 
   function portal(d) {
     const { swimmers, attendance, payments, invoices, messages } = d;
+    const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
     if (!swimmers.length) {
       return `<div class="section-title"><h1>${esc(t('portal.title'))}</h1></div>
         <div class="card"><div class="empty"><h3>${esc(t('portal.noChildren'))}</h3><p class="muted">${esc(t('portal.noChildrenHint'))}</p></div></div>`;
@@ -494,6 +517,34 @@ const Views2 = (() => {
         .slice(0, 6);
     const invoiceRows = (invoices || []).filter((p) => swimmers.some((s) => s.id === p.swimmer_id));
     const myMsgs = messages || [];
+    const invoiceTable = `<table class="table invoice-table inv-table-only">
+      <thead><tr><th>${esc(t('portal.invoiceNo'))}</th><th>${esc(t('common.date'))}</th><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.amount'))}</th><th>${esc(t('payments.method'))}</th><th></th></tr></thead>
+      <tbody>${invoiceRows.map((p) => `<tr>
+        <td class="mono">${esc(p.invoice_no || '—')}</td>
+        <td class="num">${esc(UI.dmy(p.paid_on))}</td>
+        <td>${esc(p.swimmers?.full_name || nameOf(p.swimmer_id))}</td>
+        <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
+        <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
+        <td style="text-align:end"><button class="btn btn-sm" data-action="open-invoice" data-id="${p.id}">${esc(t('portal.openInvoice'))}</button></td>
+      </tr>`).join('')}</tbody></table>`;
+    const invoiceCards = `<div class="inv-cards">${invoiceRows.map((p) => `<div class="inv-card">
+        <div class="between">
+          <span class="mono inv-no">${esc(p.invoice_no || '—')}</span>
+          <span class="num small muted">${esc(UI.dmy(p.paid_on))}</span>
+        </div>
+        <div class="between">
+          <span>${esc(p.swimmers?.full_name || nameOf(p.swimmer_id))}</span>
+          <span class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</span>
+        </div>
+        <div class="between small muted">
+          <span>${esc(t('payments.method'))}: ${esc(t('payments.' + p.method))}</span>
+          <span>${p.subscriptions ? esc(t('portal.periodFrom')) + ' ' + esc(UI.dmy(p.subscriptions.starts_on)) : ''}</span>
+        </div>
+        <button class="btn inv-open" data-action="open-invoice" data-id="${p.id}">${esc(t('portal.openInvoice'))}</button>
+      </div>`).join('')}</div>`;
+    const invoicesBlock = invoiceRows.length
+      ? (narrow ? invoiceCards : invoiceTable)
+      : `<div class="empty"><h3>${esc(t('portal.noInvoices'))}</h3></div>`;
     return `
       <div class="section-title"><h1>${esc(t('portal.title'))}</h1><span class="muted">${esc(t('portal.subtitle'))}</span></div>
 
@@ -543,32 +594,7 @@ const Views2 = (() => {
         <div class="card-head"><h2>${esc(t('portal.invoices'))}</h2><div class="spacer"></div>
           <span class="badge badge-neutral">${esc(UI.count(invoiceRows.length, 'payments'))}</span></div>
         <div class="card-body" style="padding:0">
-          ${invoiceRows.length ? `<table class="table invoice-table inv-table-only">
-            <thead><tr><th>${esc(t('portal.invoiceNo'))}</th><th>${esc(t('common.date'))}</th><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.amount'))}</th><th>${esc(t('payments.method'))}</th><th></th></tr></thead>
-            <tbody>${invoiceRows.map((p) => `<tr>
-              <td class="mono">${esc(p.invoice_no || '—')}</td>
-              <td class="num">${esc(UI.dmy(p.paid_on))}</td>
-              <td>${esc(p.swimmers?.full_name || nameOf(p.swimmer_id))}</td>
-              <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
-              <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
-              <td style="text-align:end"><button class="btn btn-sm" data-action="open-invoice" data-id="${p.id}">${esc(t('portal.openInvoice'))}</button></td>
-            </tr>`).join('')}</tbody></table>
-          <div class="inv-cards">${invoiceRows.map((p) => `<div class="inv-card">
-            <div class="between">
-              <span class="mono inv-no">${esc(p.invoice_no || '—')}</span>
-              <span class="num small muted">${esc(UI.dmy(p.paid_on))}</span>
-            </div>
-            <div class="between">
-              <span>${esc(p.swimmers?.full_name || nameOf(p.swimmer_id))}</span>
-              <span class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</span>
-            </div>
-            <div class="between small muted">
-              <span>${esc(t('payments.method'))}: ${esc(t('payments.' + p.method))}</span>
-              <span>${p.subscriptions ? esc(t('portal.periodFrom')) + ' ' + esc(UI.dmy(p.subscriptions.starts_on)) : ''}</span>
-            </div>
-            <button class="btn inv-open" data-action="open-invoice" data-id="${p.id}">${esc(t('portal.openInvoice'))}</button>
-          </div>`).join('')}</div>`
-            : `<div class="empty"><h3>${esc(t('portal.noInvoices'))}</h3></div>`}
+          ${invoicesBlock}
         </div>
       </div>
 

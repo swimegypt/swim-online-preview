@@ -676,7 +676,9 @@
     "waterTime": "دقائق في الماء",
     "waterTimeMeta": "محسوبة من الحضور × مدة التمرين",
     "fastest": "أسرع",
-    "slowest": "أبطأ"
+    "slowest": "أبطأ",
+    "tlFirst": "أول تمرين مسجل",
+    "tlMilestone": "{n} تمارين مكتملة"
   },
   "settings": {
     "title": "الإعدادات",

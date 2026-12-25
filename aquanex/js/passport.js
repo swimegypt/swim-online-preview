@@ -103,7 +103,7 @@ const Views3 = (() => {
   function timeline(d) {
     const { marks, present, sessions } = d;
     const events = [];
-    if (sessions > 0) events.push({ at: d.firstSession, key: 'firstSession', text: UI.count(sessions, 'sessions') });
+    if (sessions > 0) events.push({ at: d.firstSession, key: 'firstSession', text: t('passport.tlFirst') });
     const firstComp = marks.filter((m) => m.kind === 'competition').slice(-1)[0];
     if (firstComp) events.push({ at: firstComp.recorded_on, key: 'firstComp', text: firstComp.meet_name || t('passport.competition') });
     STROKES.forEach((s) => {
@@ -111,7 +111,7 @@ const Views3 = (() => {
       if (b) events.push({ at: b.recorded_on, key: 'pb', text: `${t('passport.stroke.' + s)} ${b.distance_m}${t('passport.m')} · ${clock(b.seconds)}` });
     });
     [10, 25, 50, 100].forEach((n) => {
-      if (present >= n) events.push({ at: d.nthDate[n] || null, key: 'milestone', text: UI.count(n, 'sessions') });
+      if (present >= n) events.push({ at: d.nthDate[n] || null, key: 'milestone', text: t('passport.tlMilestone', { n: UI.num(n) }) });
     });
     const list = events.filter((e) => e.at).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8);
     if (!list.length) return `<div class="empty"><h3>${esc(t('passport.noTimeline'))}</h3><p class="muted">${esc(t('passport.noTimelineHint'))}</p></div>`;

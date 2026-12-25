@@ -676,7 +676,9 @@
     "waterTime": "Minutes in the water",
     "waterTimeMeta": "Attendance × session length",
     "fastest": "fastest",
-    "slowest": "slowest"
+    "slowest": "slowest",
+    "tlFirst": "First recorded session",
+    "tlMilestone": "{n} sessions completed"
   },
   "settings": {
     "title": "Settings",
