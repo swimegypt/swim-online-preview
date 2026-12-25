@@ -454,7 +454,8 @@ const API = (() => {
 
   // a swimmer can move between groups: leaving closes the old membership, joining re-opens it
   async function addToGroup({ groupId, swimmerId }) {
-    const today = new Date().toISOString().slice(0, 10);
+    // the academy's own day, not UTC: a move made after midnight in Cairo must not land on yesterday
+    const today = UI.localISO();
     const { data: existing, error: readErr } = await sb.from('group_members')
       .select('id,left_on').eq('group_id', groupId).eq('swimmer_id', swimmerId).maybeSingle();
     if (readErr) throw readErr;
@@ -481,7 +482,8 @@ const API = (() => {
   }
 
   async function removeFromGroup({ groupId, swimmerId }) {
-    const today = new Date().toISOString().slice(0, 10);
+    // the academy's own day, not UTC: a move made after midnight in Cairo must not land on yesterday
+    const today = UI.localISO();
     const { error } = await sb.from('group_members')
       .update({ left_on: today })
       .eq('group_id', groupId).eq('swimmer_id', swimmerId).is('left_on', null);
