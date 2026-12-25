@@ -117,7 +117,7 @@ const API = (() => {
 
   async function swimmers() {
     const { data, error } = await sb.from('swimmers').select(`
-      id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,
+      id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,created_at,
       group_members(id,left_on,groups(id,name,group_sessions(day_of_week,starts_at,ends_at))),
       guardians(relation,is_primary,org_members(id,full_name,user_id)),
       subscriptions(id,sessions_total,sessions_used,status,starts_on,packages(name))
@@ -226,6 +226,48 @@ const API = (() => {
     return addSlots(groupId, slots);
   }
 
+  async function marks(swimmerId) {
+    const { data, error } = await sb.from('swim_marks')
+      .select('id,stroke,distance_m,seconds,recorded_on,kind,meet_name,note')
+      .eq('org_id', orgId()).eq('swimmer_id', swimmerId)
+      .order('recorded_on', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function addMark(payload) {
+    const { data, error } = await sb.from('swim_marks').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function skills(swimmerId) {
+    const { data, error } = await sb.from('skill_ratings')
+      .select('id,skill,stars,assessed_on,note')
+      .eq('org_id', orgId()).eq('swimmer_id', swimmerId)
+      .order('assessed_on', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function addSkillRating(payload) {
+    const { data, error } = await sb.from('skill_ratings').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function coachName(swimmerId) {
+    const { data, error } = await sb.rpc('coach_name_of_swimmer', { p_swimmer: swimmerId });
+    if (error) return null;
+    return data || null;
+  }
+
+  async function myPassport() {
+    const { data, error } = await sb.rpc('my_passport');
+    if (error) throw error;
+    return data;
+  }
+
   async function addPackage(payload) {
     const { data, error } = await sb.from('packages').insert({ ...payload, org_id: orgId() }).select().single();
     if (error) throw error;
@@ -309,7 +351,7 @@ const API = (() => {
     sb, state, roles, isStaff, canManage, isOwner,
     signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
-    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, addBranch, startSubscription, recordPayment,
+    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, recordPayment,
     inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, audit,
     paymentsInRange, mySwimmer,
   };

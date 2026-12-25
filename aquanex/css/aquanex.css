@@ -475,3 +475,39 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .grid-2 > *{min-width:0}
 .portal-cols > .stack{min-width:0}
 .portal-cols .between{max-width:340px}
+
+/* swimmer passport */
+.passport-head{display:flex;gap:18px;align-items:center;padding:20px}
+.avatar-lg{width:64px;height:64px;border-radius:18px;font-size:22px}
+.passport-facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px;font-size:13px;color:var(--ink-2)}
+.passport-facts b{color:var(--muted);font-weight:600;margin-inline-end:4px}
+.skill-row{margin-bottom:14px}
+.skill-row:last-child{margin-bottom:0}
+.bar{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ocean),var(--aqua))}
+.stars{letter-spacing:2px;font-size:14px;line-height:1}
+.stars .star{color:var(--line-strong)}
+.stars .star.on{color:#F5B301}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.timeline li:last-child{border-bottom:0}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--ocean)}
+.tl-date{color:var(--muted);font-size:12px;min-width:96px}
+.passport-chart{width:100%;height:auto;color:var(--ocean)}
+.passport-chart .dots circle{fill:var(--ocean)}
+.passport-chart .axis text{font-size:10px;fill:var(--muted)}
+.passport-print{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;
+  border:1px dashed var(--line-strong);border-radius:var(--r);background:var(--surface)}
+
+@media print{
+  .rail,.topbar,.no-print,.toast-wrap{display:none !important}
+  .shell{grid-template-columns:1fr !important}
+  .content{padding:0 !important;gap:12px !important}
+  body{background:#fff}
+  .card{box-shadow:none !important;border:1px solid #dde5ee !important;break-inside:avoid}
+  .grid-4,.grid-2{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .passport-chart{max-height:150px}
+}
+.passport-chart .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+.chart-legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--ink-2);margin-top:4px}
+.chart-legend b{color:var(--muted);font-weight:600;margin-inline-end:4px}

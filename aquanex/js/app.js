@@ -92,6 +92,20 @@ const App = (() => {
         currentSwimmer = swimmer;
         return { swimmer, attendance, payments, groups, members };
       }
+      case 'passport': {
+        const [swimmers, attendance, groups, members, marks, skills] = await Promise.all([
+          API.swimmers(), API.attendance(), API.groups(), API.members(), API.marks(param), API.skills(param),
+        ]);
+        const swimmer = swimmers.find((s) => s.id === param);
+        if (!swimmer) throw new Error('swimmer_not_found');
+        currentSwimmer = swimmer;
+        const myAtt = attendance.filter((a) => a.swimmer_id === swimmer.id && a.status === 'present')
+          .slice().sort((a, b) => String(a.session_date).localeCompare(String(b.session_date)));
+        const nthDate = {};
+        [10, 25, 50, 100].forEach((n) => { if (myAtt[n - 1]) nthDate[n] = myAtt[n - 1].session_date; });
+        const coachName = await API.coachName(swimmer.id);
+        return { swimmer, attendance, groups, members, marks, skills, nthDate, coachName, orgName: S.org?.name || 'AQUANEX' };
+      }
       case 'packages':
         return { packages: await API.packages(), swimmers: await API.swimmers() };
       case 'payments':
@@ -157,6 +171,7 @@ const App = (() => {
       else if (name === 'swimmer') view.innerHTML = Views2.swimmerProfile(data);
       else if (name === 'packages') view.innerHTML = Views2.packages(data);
       else if (name === 'payments') view.innerHTML = Views2.payments(data);
+      else if (name === 'passport') view.innerHTML = Views3.passport(data);
       else if (name === 'team') view.innerHTML = Views2.team(data);
       else if (name === 'audit') view.innerHTML = Views2.audit(data);
       else if (name === 'reports') view.innerHTML = Views2.reports(data);
@@ -262,6 +277,14 @@ const App = (() => {
           cell.querySelectorAll('.att-btn').forEach((b) => {
             b.className = `att-btn ${b.dataset.status === status ? 'on-' + status : ''}`;
           });
+        } else if (action === 'go-passport') {
+          location.hash = `#/passport/${el.dataset.id}`;
+        } else if (action === 'print-passport') {
+          window.print();
+        } else if (action === 'record-mark') {
+          openRecordMark(el.dataset.id || (currentSwimmer && currentSwimmer.id));
+        } else if (action === 'rate-skill') {
+          openRateSkill(el.dataset.id || (currentSwimmer && currentSwimmer.id));
         } else if (action === 'mark-all') {
           view.querySelectorAll('tbody tr').forEach((tr) => {
             const btn = tr.querySelector('[data-status="present"]');
@@ -535,6 +558,95 @@ const App = (() => {
       slotList.push({ day, start, end });
       slotList.sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
       paint();
+    });
+  }
+
+
+  function openRecordMark(swimmerId) {
+    if (!swimmerId) return;
+    const strokes = ['free', 'back', 'breast', 'fly'];
+    UI.openModal({
+      title: t('passport.recordMark'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="form-row">
+          <div class="field"><label>${esc(t('passport.strokeLabel'))}</label>
+            <select class="select" name="stroke">${strokes.map((x) => `<option value="${x}">${esc(t('passport.stroke.' + x))}</option>`).join('')}</select></div>
+          <div class="field"><label>${esc(t('passport.distance'))}</label>
+            <select class="select" name="distance_m">${[25, 50, 100, 200, 400].map((d) => `<option value="${d}" ${d === 100 ? 'selected' : ''}>${d} ${esc(t('passport.m'))}</option>`).join('')}</select></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('passport.time'))}</label>
+            <div class="row" style="gap:6px">
+              <input class="input" type="number" min="0" max="59" name="mm" placeholder="${esc(t('passport.min'))}" value="0">
+              <input class="input" type="number" min="0" max="59" name="ss" placeholder="${esc(t('passport.sec'))}" value="0">
+              <input class="input" type="number" min="0" max="99" name="hh" placeholder="${esc(t('passport.hundredths'))}" value="0">
+            </div>
+            <p class="field-help">${esc(t('passport.timeHelp'))}</p></div>
+          <div class="field"><label>${esc(t('common.date'))}</label>
+            <input class="input" type="date" name="recorded_on" value="${UI.localISO()}"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('passport.kind'))}</label>
+            <select class="select" name="kind">
+              <option value="trial">${esc(t('passport.trial'))}</option>
+              <option value="competition">${esc(t('passport.competition'))}</option>
+            </select></div>
+          <div class="field"><label>${esc(t('passport.meet'))} (${esc(t('common.optional'))})</label>
+            <input class="input" name="meet_name"></div>
+        </div>`,
+      onConfirm: async (modal) => {
+        const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
+        const mm = Number(val('mm')) || 0;
+        const ss = Number(val('ss')) || 0;
+        const hh = Number(val('hh')) || 0;
+        const seconds = mm * 60 + ss + hh / 100;
+        if (seconds <= 0) { UI.toast(t('passport.timeInvalid'), 'error'); return; }
+        await API.addMark({
+          swimmer_id: swimmerId,
+          stroke: val('stroke'),
+          distance_m: Number(val('distance_m')),
+          seconds: Math.round(seconds * 100) / 100,
+          recorded_on: val('recorded_on'),
+          kind: val('kind'),
+          meet_name: val('kind') === 'competition' ? (val('meet_name').trim() || null) : null,
+        });
+        UI.closeModal();
+        UI.toast(t('common.saved'));
+        route();
+      },
+    });
+  }
+
+  function openRateSkill(swimmerId) {
+    if (!swimmerId) return;
+    const strokes = ['free', 'back', 'breast', 'fly'];
+    UI.openModal({
+      title: t('passport.rateSkill'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="form-row">
+          <div class="field"><label>${esc(t('passport.skillLabel'))}</label>
+            <select class="select" name="skill">${strokes.map((x) => `<option value="${x}">${esc(t('passport.stroke.' + x))}</option>`).join('')}</select></div>
+          <div class="field"><label>${esc(t('passport.stars'))}</label>
+            <select class="select" name="stars">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${n === 3 ? 'selected' : ''}>${UI.num(n)} / 5</option>`).join('')}</select></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('common.date'))}</label>
+            <input class="input" type="date" name="assessed_on" value="${UI.localISO()}"></div>
+          <div class="field"><label>${esc(t('common.notes'))} (${esc(t('common.optional'))})</label>
+            <input class="input" name="note"></div>
+        </div>`,
+      onConfirm: async (modal) => {
+        const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
+        await API.addSkillRating({
+          swimmer_id: swimmerId, skill: val('skill'), stars: Number(val('stars')),
+          assessed_on: val('assessed_on'), note: val('note').trim() || null,
+        });
+        UI.closeModal();
+        UI.toast(t('common.saved'));
+        route();
+      },
     });
   }
 

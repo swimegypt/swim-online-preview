@@ -37,7 +37,10 @@ const Views2 = (() => {
                   <td>${left === null ? `<span class="badge badge-neutral">${esc(t('swimmers.noSub'))}</span>`
                     : `<span class="badge ${left === 0 ? 'badge-absent' : left <= 2 ? 'badge-excused' : 'badge-present'}">${UI.ratio(left, s.subscription.sessions_total)}</span>`}</td>
                   <td>${s.guardianList.length ? esc(s.guardianList.map((g) => g.full_name || '—').join(', ')) : `<span class="muted small">${esc(t('swimmers.noGuardian'))}</span>`}</td>
-                  <td style="text-align:end"><button class="btn btn-sm" data-action="open-swimmer" data-id="${s.id}">${esc(t('common.edit'))}</button></td>
+                  <td style="text-align:end"><div class="row" style="justify-content:flex-end;gap:6px">
+                    <button class="btn btn-sm" data-action="go-passport" data-id="${s.id}">${esc(t('passport.title'))}</button>
+                    <button class="btn btn-sm" data-action="open-swimmer" data-id="${s.id}">${esc(t('common.edit'))}</button>
+                  </div></td>
                 </tr>`;
               }).join('')}
             </tbody>
@@ -64,11 +67,12 @@ const Views2 = (() => {
           <button class="btn btn-icon btn-ghost" data-action="back-swimmers">←</button>
           <div class="section-title"><h1>${esc(swimmer.full_name)}</h1><span class="muted">${esc(t('swimmers.profile'))}</span></div>
         </div>
-        ${canManage ? `<div class="row">
-          <button class="btn" data-action="link-guardian" data-id="${swimmer.id}">${esc(t('swimmers.linkGuardian'))}</button>
+        <div class="row">
+          <button class="btn btn-primary" data-action="go-passport" data-id="${swimmer.id}">${esc(t('passport.title'))}</button>
+          ${canManage ? `<button class="btn" data-action="link-guardian" data-id="${swimmer.id}">${esc(t('swimmers.linkGuardian'))}</button>
           <button class="btn" data-action="edit-swimmer" data-id="${swimmer.id}">${esc(t('common.edit'))}</button>
-          <button class="btn btn-danger" data-action="delete-swimmer" data-id="${swimmer.id}">${esc(t('swimmers.delete'))}</button>
-        </div>` : ''}
+          <button class="btn btn-danger" data-action="delete-swimmer" data-id="${swimmer.id}">${esc(t('swimmers.delete'))}</button>` : ''}
+        </div>
       </div>
 
       <div class="grid grid-4">
@@ -216,6 +220,7 @@ const Views2 = (() => {
             <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
               <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || '—'}</div></div></div>
             <div class="spacer"></div>
+            <button class="btn btn-sm" data-action="go-passport" data-id="${s.id}">${esc(t('passport.title'))}</button>
             <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(UI.count(left, 'sessions'))}</span>
           </div>
           <div class="grid grid-3 portal-cols" style="padding:20px">
