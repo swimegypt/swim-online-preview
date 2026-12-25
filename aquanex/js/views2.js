@@ -46,7 +46,7 @@ const Views2 = (() => {
           ${canManage ? `<button class="btn btn-primary" data-action="new-swimmer">+ ${esc(t('swimmers.newSwimmer'))}</button>` : ''}
         </div>
       </div>
-      ${filterGroup ? `<div class="row wrap"><span class="badge badge-neutral">${esc(filterGroup.name)} · ${UI.num(swimmers.length)}</span>
+      ${filterGroup ? `<div class="row wrap"><span class="badge badge-violet">${esc(t('swimmers.filterOn'))}: ${esc(filterGroup.name)} · ${esc(UI.num(swimmers.length))}</span>
         <button class="btn btn-sm btn-ghost" data-action="go" data-route="swimmers">${esc(t('swimmers.allGroups'))}</button></div>` : ''}
       <div class="card">
         <div class="card-body" style="padding:0">

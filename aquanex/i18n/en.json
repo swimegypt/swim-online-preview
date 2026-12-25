@@ -253,7 +253,8 @@
     "sortLeft": "Fewest sessions left",
     "sortAge": "Oldest first",
     "years": "yrs",
-    "editSub": "Edit subscription"
+    "editSub": "Edit subscription",
+    "filterOn": "Filter on"
   },
   "packages": {
     "title": "Packages",

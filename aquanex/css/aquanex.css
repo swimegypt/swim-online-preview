@@ -712,5 +712,12 @@ button.week-slot:focus-visible{outline:3px solid var(--ocean);outline-offset:2px
 .trend-legend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
 .trend-col{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
 @media (max-width:620px){ .trend-legend{grid-template-columns:repeat(3,minmax(0,1fr))} }
+
+/* schedule side cards size to their content, not to the week grid */
+.week-side{align-self:start}
+.week-side .card{height:auto}
+/* narrow schedule columns: keep coach and branch on one line each */
+.week-slot .small{line-height:1.5}
+.week-slot{overflow-wrap:anywhere}
 .pay-sort-mobile{display:none}
 @media (max-width:620px){ .pay-sort-mobile{display:block} }

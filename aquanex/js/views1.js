@@ -347,7 +347,7 @@ const Views1 = (() => {
     const rows = roster.map((s) => {
       const rec = byKey.get(`${selectedGroup}|${s.id}|${selectedDate}`);
       const status = rec?.status || '';
-      const btn = (val) => `<button class="att-btn ${status === val ? 'on-' + val : ''}" data-action="mark" data-swimmer="${s.id}" data-status="${val}">${esc(t('attendance.' + val))}</button>`;
+      const btn = (val) => `<button class="att-btn ${status === val ? 'on-' + val : ''}" aria-pressed="${status === val ? 'true' : 'false'}" data-action="mark" data-swimmer="${s.id}" data-status="${val}">${esc(t('attendance.' + val))}</button>`;
       return `<tr>
         <td><div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
           <div><div style="font-weight:650">${esc(s.full_name)}</div><div class="small muted">${esc(s.level || '')}</div></div></div></td>
