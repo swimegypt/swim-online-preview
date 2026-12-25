@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<script>
+/* (٢٥ ديسمبر ٢٠٢٦) حماية من الشل القديم: لو الـservice worker القديم قدّم صفحة التطبيق
+   القديمة على مسار /aquanex/، نلغي التسجيل وننضّف الكاش ونعيد التحميل مرة واحدة. */
+(function () {
+  try {
+    if (location.pathname.indexOf('/aquanex/') < 0) return;
+    if (sessionStorage.getItem('aqx-shell-fix') === '1') return;
+    sessionStorage.setItem('aqx-shell-fix', '1');
+    (async function () {
+      try { var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function (r) { return r.unregister(); })); } catch (e) {}
+      try { var ks = await caches.keys(); await Promise.all(ks.map(function (k) { return caches.delete(k); })); } catch (e) {}
+      location.replace(location.pathname + location.search);
+    })();
+  } catch (e) {}
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LANESYNC — Member Area</title>

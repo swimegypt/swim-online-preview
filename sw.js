@@ -1,9 +1,15 @@
 /* SWIM EGYPT ONLINE — offline shell. App shell cached, plan cached after first read. */
-const VERSION = 'swe-v21';
+const VERSION = 'swe-v22';
 const SHELL = [
   'app.html', 'manifest.webmanifest', 'hero-film.jpg', 'hero-bg-sm.webp', 'hero-mobile-sm.webp', 'icon-192.png', 'icon-512.png',
   'plan.json', 'courses.html', 'plans/courses/level1.json', 'plans/courses/lessons.json', 'plans/courses/steps-short.json', 'review-poster.webp', 'plans/freestyle-foundation-12w.json', 'plans/freestyle-technique-12w.json', 'plans/race-prep-12w.json', 'plans/seasons/teams.json'
 ];
+
+// (٢٥ ديسمبر ٢٠٢٦) مسار AQUANEX جوه نفس النطاق: الـSW مايتدخلش فيه خالص.
+// السبب: الشرط القديم كان بيعتبر أي مسار بينتهي بـ«/» هو شل التطبيق، فكان بيقدّم
+// app.html القديم لـ/aquanex/ بدل الصفحة الحقيقية.
+const SCOPE_PATH = new URL(self.registration.scope).pathname;
+const AQUANEX_PATH = SCOPE_PATH + 'aquanex/';
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
@@ -14,9 +20,16 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // مرة واحدة مع كل نسخة: الصفحات اللي كانت مفتوحة على الشل القديم تاخد الملف الصح فورًا.
+    try {
+      const cs = await self.clients.matchAll({ type: 'window' });
+      for (const c of cs) { try { await c.navigate(c.url); } catch (err) {} }
+    } catch (err) {}
+  })());
 });
 
 self.addEventListener('fetch', (e) => {
@@ -27,7 +40,8 @@ self.addEventListener('fetch', (e) => {
 
   // The app shell opens offline. Other pages (marketing, ar.html) always go to the network
   // first so a stale shell can never replace a different page in the same scope.
-  const isAppShell = url.pathname.endsWith('app.html') || url.pathname.endsWith('/');
+  if (url.pathname.indexOf(AQUANEX_PATH) === 0) return; // AQUANEX: مفيش أي تدخل
+  const isAppShell = url.pathname === SCOPE_PATH || url.pathname === SCOPE_PATH + 'index.html' || url.pathname.endsWith('app.html');
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       if (isAppShell) {
