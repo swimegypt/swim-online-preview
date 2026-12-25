@@ -58,7 +58,8 @@
     "me": "My card",
     "settings": "Settings",
     "schedule": "Schedule",
-    "inbox": "Messages"
+    "inbox": "Messages",
+    "more": "More"
   },
   "common": {
     "noSessionsLeft": "No sessions left",
@@ -221,7 +222,10 @@
     "signature": "Signature",
     "unsavedLeave": "You have unsaved attendance marks. Leave anyway?",
     "unsavedTitle": "Unsaved changes",
-    "leave": "Leave without saving"
+    "leave": "Leave without saving",
+    "laneSummary": "Recorded {done} of {total}, {present} present",
+    "laneTitle": "Group status",
+    "tapPresent": "Tap to mark present"
   },
   "swimmers": {
     "title": "Swimmers",

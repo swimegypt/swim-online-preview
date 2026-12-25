@@ -344,14 +344,20 @@ const Views1 = (() => {
     const byKey = new Map(attendance.map((a) => [`${a.group_id}|${a.swimmer_id}|${a.session_date}`, a]));
     const canRecord = API.isStaff();
 
+    const statusOf = (s) => (byKey.get(`${selectedGroup}|${s.id}|${selectedDate}`) || {}).status || '';
+    const done = roster.filter((s) => statusOf(s)).length;
+    const presentCount = roster.filter((s) => statusOf(s) === 'present').length;
+
     const rows = roster.map((s) => {
       const rec = byKey.get(`${selectedGroup}|${s.id}|${selectedDate}`);
       const status = rec?.status || '';
       const btn = (val) => `<button class="att-btn ${status === val ? 'on-' + val : ''}" aria-pressed="${status === val ? 'true' : 'false'}" data-action="mark" data-swimmer="${s.id}" data-status="${val}">${esc(t('attendance.' + val))}</button>`;
-      return `<tr>
+      const tap = canRecord && !status;
+      return `<tr data-row="${s.id}"${tap ? ` class="row-tap" data-action="row-present" data-swimmer="${s.id}"` : ''}>
         <td><div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
           <div><div style="font-weight:650">${esc(s.full_name)}</div><div class="small muted">${esc(s.level || '')}</div></div></div></td>
-        <td><div class="row" style="gap:6px">${btn('present')}${btn('absent')}${btn('excused')}</div></td>
+        <td><div class="row" style="gap:6px">${btn('present')}${btn('absent')}${btn('excused')}</div>
+          ${tap ? `<div class="tap-hint">${esc(t('attendance.tapPresent'))}</div>` : ''}</td>
         <td class="small muted">${rec ? esc(UI.time(UI.localClock(rec.recorded_at))) : '—'}</td>
       </tr>`;
     }).join('');
@@ -383,6 +389,12 @@ const Views1 = (() => {
           </div>
         </div>
         <div class="card-body" style="padding:0">
+          ${group && roster.length ? `<div class="lane">
+            <div class="lane-summary">${esc(t('attendance.laneSummary', { done: UI.num(done), total: UI.num(roster.length), present: UI.num(presentCount) }))}</div>
+            <div class="lane-rope" aria-hidden="true">
+              ${roster.map((s) => `<span class="lane-seg lane-${statusOf(s) || 'none'}" data-action="lane-jump" data-swimmer="${s.id}" title=""></span>`).join('')}
+            </div>
+          </div>` : ''}
           ${group ? (roster.length ? `<table class="table">
             <thead><tr><th>${esc(t('swimmers.fullName'))}</th><th>${esc(t('common.status'))}</th><th>${esc(t('attendance.savedAt'))}</th></tr></thead>
             <tbody>${rows}</tbody></table>` : `<div class="empty"><h3>${esc(t('attendance.noSwimmers'))}</h3></div>`)

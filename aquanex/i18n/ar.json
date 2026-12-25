@@ -58,7 +58,8 @@
     "me": "بطاقتي",
     "settings": "الإعدادات",
     "schedule": "الجدول",
-    "inbox": "الرسائل"
+    "inbox": "الرسائل",
+    "more": "المزيد"
   },
   "common": {
     "noSessionsLeft": "خلصت التمارين",
@@ -221,7 +222,10 @@
     "signature": "التوقيع",
     "unsavedLeave": "فيه تغييرات حضور لسه متسجلتش. تسيبها وتمشي؟",
     "unsavedTitle": "تغييرات مش محفوظة",
-    "leave": "امشي من غير حفظ"
+    "leave": "امشي من غير حفظ",
+    "laneSummary": "سُجِّل {done} من {total}، الحاضرون {present}",
+    "laneTitle": "حالة المجموعة",
+    "tapPresent": "المس للحضور"
   },
   "swimmers": {
     "title": "السبّاحون",

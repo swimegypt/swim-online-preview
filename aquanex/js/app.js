@@ -71,6 +71,41 @@ const App = (() => {
     document.querySelectorAll('.lang-toggle button').forEach((b) => {
       b.classList.toggle('on', b.dataset.lang === I18n.locale());
     });
+    renderBottomNav();
+  }
+
+  // phones get five destinations at the bottom: the four daily ones and the rest of the rail
+  const BOTTOM_IDS = ['overview', 'attendance', 'swimmers', 'payments', 'children', 'me', 'groups', 'schedule', 'packages', 'reports'];
+  function renderBottomNav() {
+    const host = document.getElementById('bottom-nav');
+    if (!host) return;
+    const allowed = navItems().map((n) => n.id);
+    const picks = BOTTOM_IDS.filter((id) => allowed.includes(id)).slice(0, 4);   // four plus «المزيد»
+    const items = picks.map((id) => {
+      const n = NAV.find((x) => x.id === id);
+      return `<button class="bn-item" data-route="${id}">${svg(n.icon)}<span>${esc(t('nav.' + id))}</span></button>`;
+    });
+    items.push(`<button class="bn-item" id="bn-more">${svg('M4 7h16M4 12h16M4 17h16')}<span>${esc(t('nav.more'))}</span></button>`);
+    // a family account has one destination plus «المزيد»; a single lonely bar reads as broken
+    host.style.display = picks.length < 1 ? 'none' : '';
+    host.style.gridTemplateColumns = `repeat(${items.length}, 1fr)`;
+    host.innerHTML = items.join('');
+    host.querySelectorAll('[data-route]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = `#/${btn.dataset.route}`;
+        if (location.hash === target) route();
+        else location.hash = target;
+      });
+    });
+    const more = host.querySelector('#bn-more');
+    if (more) more.addEventListener('click', () => document.getElementById('rail').classList.add('open'));
+    setActiveBottom((location.hash.replace(/^#\/?/, '') || 'overview').split('/')[0]);
+  }
+
+  function setActiveBottom(routeName) {
+    document.querySelectorAll('#bottom-nav .bn-item').forEach((el) => {
+      el.classList.toggle('active', el.dataset.route === routeName);
+    });
   }
 
   function skeleton() {
@@ -87,6 +122,7 @@ const App = (() => {
     document.querySelectorAll('.nav-item').forEach((el) => {
       el.classList.toggle('active', el.dataset.route === route);
     });
+    setActiveBottom(route);
   }
 
   async function loadFor(route, param) {
@@ -544,13 +580,35 @@ const App = (() => {
             el.textContent = body.classList.contains('hidden') ? t('onb.expand') : t('onb.collapse');
           }
         }
+        else if (action === 'lane-jump') {
+          const row = view.querySelector(`tr[data-row="${el.dataset.swimmer}"]`);
+          if (row) {
+            row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            row.classList.add('row-flash');
+            setTimeout(() => row.classList.remove('row-flash'), 1400);
+          }
+        }
         else if (action === 'open-swimmer') { location.hash = `#/swimmer/${el.dataset.id}`; }
         else if (action === 'back-swimmers') { location.hash = '#/swimmers'; }
         else if (action === 'group-attendance') {
           attendanceState().group = el.dataset.id;
           location.hash = '#/attendance';
                 } else if (action === 'group-swimmers') { location.hash = `#/swimmers/${el.dataset.id}`; }
-        else if (action === 'mark') {
+        else if (action === 'row-present') {
+          // one tap on an unrecorded row marks present; the save button still commits
+          const swimmerId = el.dataset.swimmer;
+          pendingAttendance.set(swimmerId, 'present');
+          const row = el.closest('tr');
+          if (row) {
+            row.classList.remove('row-tap');
+            row.removeAttribute('data-action');
+            const hint = row.querySelector('.tap-hint');
+            if (hint) hint.remove();
+            row.querySelectorAll('.att-btn').forEach((b) => {
+              b.className = `att-btn ${b.dataset.status === 'present' ? 'on-present' : ''}`;
+            });
+          }
+        } else if (action === 'mark') {
           const swimmerId = el.dataset.swimmer;
           const status = el.dataset.status;
           pendingAttendance.set(swimmerId, status);
