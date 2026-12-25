@@ -273,7 +273,10 @@ const App = (() => {
 
   // two directions: «أداء» for staff work, «مائي» for the family side
   function setDirection(routeName) {
-    const aqua = routeName === 'children' || routeName === 'me';
+    // the family side stays «مائي»: every page a non-staff user can reach,
+    // plus the swimmer card they open from it. Staff work stays «أداء».
+    const family = routeName === 'children' || routeName === 'me' || routeName === 'passport';
+    const aqua = family || !API.isStaff();
     document.body.classList.toggle('theme-aqua', aqua);
     document.body.classList.toggle('theme-performance', !aqua);
   }
@@ -295,7 +298,7 @@ const App = (() => {
       return API.isStaff();
     }
     if (name === 'swimmer') return API.isStaff();
-    if (name === 'passport') return !!S.hasSwimmer || API.isStaff();
+    if (name === 'passport') return !!S.hasSwimmer || API.isStaff() || API.roles().includes('parent');
     return false;
   }
 
