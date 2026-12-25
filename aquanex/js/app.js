@@ -356,6 +356,39 @@ const App = (() => {
       }
     }
 
+    if (name === 'settings') {
+      const logoInput = view.querySelector('[data-role="org-logo"]');
+      const box = view.querySelector('.logo-box');
+      if (logoInput && box) {
+        logoInput.addEventListener('change', () => {
+          const file = logoInput.files && logoInput.files[0];
+          if (!file) return;
+          const nameEl = view.querySelector('[data-role="logo-name"]');
+          if (nameEl) nameEl.textContent = file.name;
+          const url = URL.createObjectURL(file);
+          box.innerHTML = `<img src="${url}" alt="">`;
+        });
+      }
+      const slugInput = view.querySelector('[name="slug"]');
+      const help = slugInput && slugInput.parentElement.querySelector('.field-help');
+      if (slugInput && help) {
+        const base = help.textContent;
+        let timer = null;
+        slugInput.addEventListener('input', () => {
+          const val = slugInput.value.trim().toLowerCase();
+          clearTimeout(timer);
+          if (!val || val === (S.org?.slug || '')) { help.textContent = base; help.className = 'field-help'; return; }
+          timer = setTimeout(async () => {
+            try {
+              const free = await API.slugAvailable(val);
+              help.textContent = free ? t('settings.slugFree') : t('settings.slugTaken');
+              help.className = `field-help ${free ? 'ok' : 'bad'}`;
+            } catch { help.textContent = base; help.className = 'field-help'; }
+          }, 400);
+        });
+      }
+    }
+
     if (name === 'payments') {
       const psort = view.querySelector('[data-role="pay-sort"]');
       if (psort) psort.addEventListener('change', () => { S._paySort = psort.value; route(); });
@@ -570,6 +603,15 @@ const App = (() => {
           S[sortKey] = key;
           S[dirKey] = nextDir;
           route();
+        } else if (action === 'resend-invite') {
+          try {
+            await API.cancelInvite(el.dataset.id);          // one clean row, fresh timestamp
+            await API.inviteMember(el.dataset.email, el.dataset.role);
+            UI.toast(t('team.inviteResent'));
+            route();
+          } catch (err) {
+            UI.toast(UI.errorText(err), 'error');
+          }
         } else if (action === 'audit-export') {
           exportAuditCsv();
         } else if (action === 'audit-filters') {

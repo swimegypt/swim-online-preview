@@ -412,7 +412,10 @@ const Views2 = (() => {
           <td class="small" dir="ltr">${esc(r.email)}</td>
           <td class="small">${esc(t('roles.' + r.role) || r.role)}</td>
           <td class="small muted">${esc(UI.date(r.created_at))}</td>
-          <td style="text-align:end"><button class="btn btn-sm btn-ghost" data-action="cancel-invite" data-id="${r.id}">${esc(t('common.cancel'))}</button></td>
+          <td style="text-align:end"><div class="row" style="justify-content:flex-end;gap:6px">
+            <button class="btn btn-sm" data-action="resend-invite" data-id="${r.id}" data-email="${esc(r.email)}" data-role="${esc(r.role)}">${esc(t('team.resend'))}</button>
+            <button class="btn btn-sm btn-ghost" data-action="cancel-invite" data-id="${r.id}">${esc(t('common.cancel'))}</button>
+          </div></td>
         </tr>`).join('')}</tbody></table></div></div>`;
   }
 

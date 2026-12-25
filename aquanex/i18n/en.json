@@ -328,7 +328,9 @@
     "deactivate": "Deactivate",
     "reactivate": "Reactivate",
     "deactivateConfirm": "The member cannot sign in until you reactivate them; their data stays as it is.",
-    "reactivateConfirm": "The member can sign in again."
+    "reactivateConfirm": "The member can sign in again.",
+    "resend": "Resend",
+    "inviteResent": "Invite sent again"
   },
   "portal": {
     "title": "My children",
@@ -632,7 +634,9 @@
     "chooseLogo": "Choose an image",
     "noLogo": "No image uploaded",
     "branches": "Branches",
-    "status": "Status"
+    "status": "Status",
+    "slugFree": "This link is available",
+    "slugTaken": "This link is taken, try another"
   },
   "archive": {
     "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",

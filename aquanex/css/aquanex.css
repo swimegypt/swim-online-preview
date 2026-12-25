@@ -703,5 +703,9 @@ button.week-slot:focus-visible{outline:3px solid var(--ocean);outline-offset:2px
 .pw-meter[data-score="1"] i:nth-child(1){background:var(--danger)}
 .pw-meter[data-score="2"] i:nth-child(1),.pw-meter[data-score="2"] i:nth-child(2){background:var(--warn)}
 .pw-meter[data-score="3"] i{background:var(--ok)}
+
+.field-help.ok{color:var(--ok)}
+.field-help.bad{color:var(--danger)}
+.logo-box img{width:100%;height:100%;object-fit:contain}
 .pay-sort-mobile{display:none}
 @media (max-width:620px){ .pay-sort-mobile{display:block} }

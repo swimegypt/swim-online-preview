@@ -218,6 +218,12 @@ const API = (() => {
     return data;
   }
 
+  async function slugAvailable(slug) {
+    const { data, error } = await sb.rpc('slug_available', { p_slug: String(slug || '').toLowerCase() });
+    if (error) throw error;
+    return !!data;
+  }
+
   async function updateOrg(patch) {
     const { data, error } = await sb.from('organizations').update(patch).eq('id', orgId()).select().single();
     if (error) throw error;
@@ -452,7 +458,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, recordPayment,
-    setMemberActive, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer,
   };
 })();
