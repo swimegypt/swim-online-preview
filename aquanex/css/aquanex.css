@@ -707,5 +707,10 @@ button.week-slot:focus-visible{outline:3px solid var(--ocean);outline-offset:2px
 .field-help.ok{color:var(--ok)}
 .field-help.bad{color:var(--danger)}
 .logo-box img{width:100%;height:100%;object-fit:contain}
+
+/* dashboard trend: a value for every month, not just a bar */
+.trend-legend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.trend-col{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
+@media (max-width:620px){ .trend-legend{grid-template-columns:repeat(3,minmax(0,1fr))} }
 .pay-sort-mobile{display:none}
 @media (max-width:620px){ .pay-sort-mobile{display:block} }

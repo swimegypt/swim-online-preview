@@ -1133,6 +1133,24 @@ const App = (() => {
   }
 
 
+  // dates read day/month/year in this product; the database keeps ISO
+  function dmy(iso) {
+    const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+  }
+  function parseDmy(text) {
+    const s = String(text || '').trim();
+    if (!s) return null;
+    const m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+    if (m) {
+      const [, d, mo, y] = m;
+      const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dt = new Date(`${iso}T12:00:00`);
+      return Number.isNaN(dt.getTime()) ? null : iso;
+    }
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+  }
+
   function openEditSubscription(subId, swimmerId) {
     const swimmer = currentSwimmer;
     const sub = swimmer && swimmer.subscription && swimmer.subscription.id === subId ? swimmer.subscription : null;
@@ -1149,16 +1167,20 @@ const App = (() => {
           <div class="field"><label>${esc(t('common.status'))}</label><select class="select" name="status">
             ${['active', 'expired', 'cancelled'].map((s) => `<option value="${s}" ${sub.status === s ? 'selected' : ''}>${esc(t('sub.status.' + s))}</option>`).join('')}
           </select></div>
-          <div class="field"><label>${esc(t('packages.validity'))}</label><input class="input" type="date" name="ends_on" value="${esc(sub.ends_on || '')}"></div>
+          <div class="field"><label>${esc(t('packages.validity'))}</label>
+            <input class="input" name="ends_on" dir="ltr" inputmode="numeric" placeholder="${esc(t('common.dateHint'))}" value="${sub.ends_on ? UI.localISO(new Date(sub.ends_on)) === sub.ends_on ? dmy(sub.ends_on) : sub.ends_on : ''}">
+            <p class="field-help" data-role="ends-help">${sub.ends_on ? esc(UI.date(sub.ends_on)) : ''}</p></div>
         </div>`,
       onConfirm: async (modal) => {
         const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
+        const ends = parseDmy(val('ends_on'));
+        if (val('ends_on').trim() && !ends) { UI.toast(t('common.badDate'), 'error'); return; }
         try {
           await API.updateSubscription(subId, {
             sessions_total: Number(val('sessions_total')),
             sessions_used: Number(val('sessions_used')),
             status: val('status'),
-            ends_on: val('ends_on') || null,
+            ends_on: ends,
           });
           UI.closeModal();
           UI.toast(t('common.saved'));

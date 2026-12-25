@@ -99,7 +99,9 @@
     "email": "Email",
     "exportCsv": "Export CSV",
     "print": "Print",
-    "printPreview": "Print preview"
+    "printPreview": "Print preview",
+    "dateHint": "dd/mm/yyyy",
+    "badDate": "Invalid date — use dd/mm/yyyy"
   },
   "roles": {
     "owner": "Owner",
@@ -142,7 +144,10 @@
     "alertLowShort": "with two sessions or fewer left",
     "nextSessionsHint": "The next scheduled sessions",
     "sixMonths": "Last 6 months",
-    "sixMonthsHint": "Monthly attendance rate (bars) and payments total below"
+    "sixMonthsHint": "Monthly attendance rate (bars) and payments total below",
+    "noTrend": "Not enough history yet",
+    "noTrendHint": "Once you have attendance and payments across months, the trend shows here",
+    "trendNote": "Bars are the attendance rate per month; the figures below are that month's payments."
   },
   "groups": {
     "title": "Groups",

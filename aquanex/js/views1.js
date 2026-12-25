@@ -169,12 +169,19 @@ const Views1 = (() => {
         <div class="card-head"><h2>${esc(t('dash.sixMonths'))}</h2><div class="spacer"></div>
           <span class="muted small">${esc(t('dash.sixMonthsHint'))}</span></div>
         <div class="card-body">
-          ${barsChart(sixMonths(attendance, payments).map((p) => ({ ...p, value: p.rate })))}
-          <div class="row" style="gap:18px;margin-top:6px">
-            <span class="small muted">${esc(t('dash.attendanceRate'))} · ${esc(t('dash.revenue'))}</span>
-            <div class="spacer"></div>
-            <span class="small muted" dir="ltr">${esc(sixMonths(attendance, payments).map((p) => UI.money(p.rev)).join(' · '))}</span>
+          ${(() => {
+            const series = sixMonths(attendance, payments);
+            const hasAny = series.some((p) => p.rate || p.rev);
+            if (!hasAny) return `<div class="empty"><h3>${esc(t('dash.noTrend'))}</h3><p class="muted">${esc(t('dash.noTrendHint'))}</p></div>`;
+            return barsChart(series.map((p) => ({ ...p, value: p.rate, label2: p.rate ? p.rate + '%' : '0' })));
+          })()}
+          <div class="trend-legend">
+            ${sixMonths(attendance, payments).map((p) => `<div class="trend-col">
+              <span class="mono">${esc(UI.money(p.rev))}</span>
+              <span class="small muted">${esc(p.label)}</span>
+            </div>`).join('')}
           </div>
+          <p class="small muted" style="margin:6px 0 0">${esc(t('dash.trendNote'))}</p>
         </div>
       </div>
 
