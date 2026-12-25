@@ -205,8 +205,16 @@ const App = (() => {
           API.groups(),
           API.swimmers(),
         ]);
+        const swimmerMeta = {};
+        for (const s of swimmers) {
+          swimmerMeta[s.id] = {
+            group: (s.groups || []).map((g) => g.name).join(' · '),
+            age: UI.age(s.birth_date) || '',
+            level: s.level || '',
+          };
+        }
         const data = { range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups,
-          swimmerNames: Object.fromEntries(swimmers.map((s) => [s.id, s.full_name])),
+          swimmerNames: Object.fromEntries(swimmers.map((s) => [s.id, s.full_name])), swimmerMeta,
           prev: { attendance: prevAtt, payments: prevPay } };
         currentReports = data;
         return data;
@@ -1038,7 +1046,8 @@ const App = (() => {
         const d = r.detail || {};
         const parts = Object.entries(d.after || d.before || {}).slice(0, 6).map(([k, v]) => {
           const map = (currentAuditNames || {})[k];
-          const shown = map && v && map[v] ? map[v] : (I18n.get('audit.val.' + v) || v);
+          const empty = v === null || v === undefined || v === '';
+          const shown = empty ? '—' : (map && map[v] ? map[v] : (I18n.get('audit.val.' + v) || v));
           return `${I18n.get('audit.field.' + k) || k}: ${shown}`;
         });
         return [String(r.at).slice(0, 19).replace('T', ' '), (currentPeople || {})[r.actor] || t('audit.system'),
@@ -1059,28 +1068,35 @@ const App = (() => {
     const pays = d.payments || [];
     const groups = d.groups || [];
     const names = d.swimmerNames || {};
-    const head = [t('reports.group'), t('reports.count'), t('reports.present'), t('reports.absent'), t('reports.excused'), t('reports.rateShort')];
+    const head = [t('reports.group'), t('reports.count'), t('reports.present'), t('reports.absent'), t('reports.excused'), `${t('reports.rateShort')} %`];
     const rows = groups.map((g) => {
       const mine = att.filter((x) => x.group_id === g.id);
       const p = mine.filter((x) => x.status === 'present').length;
       const ab = mine.filter((x) => x.status === 'absent').length;
       const ex = mine.filter((x) => x.status === 'excused').length;
-      return [g.name, mine.length, p, ab, ex, mine.length ? `${Math.round((p / mine.length) * 100)}%` : ''];
+      return [g.name, mine.length, p, ab, ex, mine.length ? Math.round((p / mine.length) * 100) : ''];
     }).filter((r) => r[1] > 0);
     const swimmerRows = [];
     const byId = new Map();
     for (const a of att) {
-      const row = byId.get(a.swimmer_id) || { total: 0, present: 0 };
+      const row = byId.get(a.swimmer_id) || { total: 0, present: 0, absent: 0, excused: 0 };
       row.total += 1;
       if (a.status === 'present') row.present += 1;
+      else if (a.status === 'absent') row.absent += 1;
+      else if (a.status === 'excused') row.excused += 1;
       byId.set(a.swimmer_id, row);
     }
-    for (const [id, r] of byId) swimmerRows.push([names[id] || '—', r.total, r.present, r.total - r.present, Math.round((r.present / r.total) * 100) + '%']);
+    const meta2 = d.swimmerMeta || {};
+    for (const [id, r] of byId) {
+      const m = meta2[id] || {};
+      swimmerRows.push([names[id] || '—', m.group || '', m.age || '', r.total, r.present, r.absent, r.excused,
+        r.total ? Math.round((r.present / r.total) * 100) : '']);
+    }
     const revenue = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
     const meta = [
       [t('reports.title'), `${UI.date(d.from)} — ${UI.date(d.to)}`],
       [t('reports.sessions'), att.length],
-      [t('reports.revenue'), `${UI.money(revenue)} ${t('common.egp')}`],
+      [`${t('reports.revenue')} (${t('common.egp')})`, Number(revenue)],
       [],
     ];
     UI.downloadCSV(`aquanex-reports-${d.from}-${d.to}.csv`, [
@@ -1088,7 +1104,7 @@ const App = (() => {
       head,
       ...rows,
       [],
-      [t('payments.swimmer'), t('reports.count'), t('reports.present'), t('reports.absent'), t('reports.rateShort')],
+      [t('payments.swimmer'), t('reports.group'), t('swimmers.age'), t('reports.count'), t('reports.present'), t('reports.absent'), t('reports.excused'), `${t('reports.rateShort')} %`],
       ...swimmerRows,
     ]);
     UI.toast(t('common.saved'));
