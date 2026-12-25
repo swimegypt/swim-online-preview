@@ -436,3 +436,11 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
   .onb .card-head .badge{align-self:flex-start}
   .onb .card-head .btn{width:100%}
 }
+
+/* dashboard: «أحدث المدفوعات» بقت 4 أعمدة (زوّدنا التاريخ) — لازم الجدول يدخل جوه الكارت على 1024 */
+@media (max-width:1279px){
+  .card-body>.table th,.card-body>.table td{padding:8px 9px;font-size:12.4px}
+  .card-body>.table th{font-size:10.2px}
+  .card-body>.table .badge{font-size:11px;padding:2px 8px}
+}
+.card-body:has(> .table){overflow-x:auto}
