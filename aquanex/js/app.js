@@ -7,6 +7,8 @@ const App = (() => {
   let pendingAttendance = new Map();
   let currentSwimmer = null;
   let currentPayRows = [];
+  let currentReports = null;
+  let currentPackages = [];
 
   const NAV = [
     { id: 'overview', icon: 'M3 12h4l2.5 6 3-12 2.5 6H21', staff: true },
@@ -136,8 +138,11 @@ const App = (() => {
         ].filter(Boolean).sort()[0] || null;
         return { swimmer, attendance, groups, members, marks, skills, nthDate, coachName, joinedOn, orgName: S.org?.name || 'AQUANEX' };
       }
-      case 'packages':
-        return { packages: await API.packages(), swimmers: await API.swimmers() };
+      case 'packages': {
+        const [packages, swimmers] = await Promise.all([API.packages(), API.swimmers()]);
+        currentPackages = packages;
+        return { packages, swimmers };
+      }
       case 'payments':
         return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState(), paySort: S._paySort || 'date', payDir: S._payDir || 'desc' };
       case 'team': {
@@ -160,20 +165,30 @@ const App = (() => {
         return { audit, people, facets, auditFilter: filter, swimmerNames: names.swimmer_id, names };
       }
       case 'reports': {
-        const month = /^\d{4}-\d{2}$/.test(param || '') ? param : UI.localMonth();
-        const [y, m] = month.split('-').map(Number);
-        const from = `${month}-01`;
-        const to = UI.localISO(new Date(y, m, 0, 12));
-        const months = [];
+        const range = [1, 3, 12].includes(Number(S._repRange)) ? Number(S._repRange) : 1;
         const now = new Date();
+        const iso = (d) => UI.localISO(d);
+        const firstOf = (monthsBack) => new Date(now.getFullYear(), now.getMonth() - monthsBack, 1, 12);
+        const fromD = firstOf(range - 1);
+        const toD = new Date(now.getFullYear(), now.getMonth() + 1, 0, 12);
+        const prevFromD = firstOf(range * 2 - 1);
+        const prevToD = new Date(fromD.getFullYear(), fromD.getMonth(), 0, 12);
+        const months = [];
         for (let i = 0; i < 12; i += 1) {
           const dd = new Date(now.getFullYear(), now.getMonth() - i, 1);
           months.push(`${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}`);
         }
-        const [attendance, payments, groups] = await Promise.all([
-          API.attendance({ from, to }), API.paymentsInRange(from, to), API.groups(),
+        const [attendance, payments, prevAtt, prevPay, groups] = await Promise.all([
+          API.attendance({ from: iso(fromD), to: iso(toD) }),
+          API.paymentsInRange(iso(fromD), iso(toD)),
+          API.attendance({ from: iso(prevFromD), to: iso(prevToD) }),
+          API.paymentsInRange(iso(prevFromD), iso(prevToD)),
+          API.groups(),
         ]);
-        return { month, months, attendance, payments, groups };
+        const data = { range, from: iso(fromD), to: iso(toD), months, attendance, payments, groups,
+          prev: { attendance: prevAtt, payments: prevPay } };
+        currentReports = data;
+        return data;
       }
       case 'me': {
         const me = await API.mySwimmer();
@@ -513,6 +528,11 @@ const App = (() => {
           S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: val('audit-from'),
             to: val('audit-to'), q: val('audit-q').trim(), page: 0, size: 25 };
           route();
+        } else if (action === 'rep-range') {
+          S._repRange = Number(el.dataset.range) || 1;
+          route();
+        } else if (action === 'rep-pdf') {
+          exportReportPdf();
         } else if (action === 'sort') {
           const table = el.dataset.table;
           const key = el.dataset.key;
@@ -554,7 +574,11 @@ const App = (() => {
         else if (action === 'new-group') { openNewGroup(data); }
         else if (action === 'new-branch') { openNewBranch(); }
         else if (action === 'edit-group') { openEditGroup(data, el.dataset.id); }
-        else if (action === 'new-package') { openNewPackage(); }
+        else if (action === 'new-package') { openPackageForm(null); }
+        else if (action === 'edit-package') {
+          const pkg = (currentPackages || []).find((x) => x.id === el.dataset.id);
+          if (pkg) openPackageForm(pkg);
+        }
         else if (action === 'new-payment') { openNewPayment(data); }
         else if (action === 'invite-member') { openInvite(); }
         else if (action === 'link-guardian') { openLinkGuardian(data); }
@@ -847,6 +871,54 @@ const App = (() => {
     }
   }
 
+
+  function exportReportPdf() {
+    const d = currentReports;
+    if (!d) return;
+    const org = S.org?.name || 'AQUANEX';
+    const att = d.attendance || [];
+    const pays = d.payments || [];
+    const groups = d.groups || [];
+    const present = att.filter((x) => x.status === 'present').length;
+    const rate = att.length ? Math.round((present / att.length) * 100) : 0;
+    const revenue = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+    const rows = groups.map((g) => {
+      const mine = att.filter((x) => x.group_id === g.id);
+      const p = mine.filter((x) => x.status === 'present').length;
+      return { name: g.name, total: mine.length, present: p, rate: mine.length ? Math.round((p / mine.length) * 100) : null };
+    }).filter((g) => g.total > 0);
+    const methods = ['cash', 'transfer'].map((m) => {
+      const mine = pays.filter((p) => p.method === m);
+      return { m, count: mine.length, amount: mine.reduce((s, p) => s + Number(p.amount || 0), 0) };
+    });
+    UI.printHtml(`
+      <div class="receipt report-sheet">
+        <div class="receipt-head">
+          <h1>${esc(org)}</h1>
+          <div class="muted">${esc(t('reports.title'))} · ${esc(UI.date(d.from))} — ${esc(UI.date(d.to))}</div>
+        </div>
+        <table class="table">
+          <tbody>
+            <tr><th>${esc(t('reports.sessions'))}</th><td>${esc(UI.num(att.length))}</td></tr>
+            <tr><th>${esc(t('reports.rate'))}</th><td>${esc(UI.num(rate))}%</td></tr>
+            <tr><th>${esc(t('reports.revenue'))}</th><td>${esc(UI.money(revenue))} ${esc(t('common.egp'))}</td></tr>
+            <tr><th>${esc(t('reports.paymentsCount'))}</th><td>${esc(UI.num(pays.length))}</td></tr>
+          </tbody>
+        </table>
+        <h2 style="font-size:15px;margin:16px 0 6px">${esc(t('reports.byGroup'))}</h2>
+        <table class="table">
+          <thead><tr><th>${esc(t('reports.group'))}</th><th>${esc(t('reports.count'))}</th><th>${esc(t('reports.present'))}</th><th>${esc(t('reports.rateShort'))}</th></tr></thead>
+          <tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(UI.num(r.total))}</td><td>${esc(UI.num(r.present))}</td><td>${r.rate === null ? '—' : esc(UI.num(r.rate)) + '%'}</td></tr>`).join('')}</tbody>
+        </table>
+        <h2 style="font-size:15px;margin:16px 0 6px">${esc(t('reports.byMethod'))}</h2>
+        <table class="table">
+          <thead><tr><th>${esc(t('reports.method'))}</th><th>${esc(t('reports.count'))}</th><th>${esc(t('reports.total'))}</th></tr></thead>
+          <tbody>${methods.map((m) => `<tr><td>${esc(t('payments.' + m.m))}</td><td>${esc(UI.num(m.count))}</td><td>${esc(UI.money(m.amount))} ${esc(t('common.egp'))}</td></tr>`).join('')}</tbody>
+        </table>
+        <p class="muted small">${esc(t('payments.receiptIssued'))} ${esc(UI.date(UI.localISO()))}</p>
+      </div>`, t('reports.exportPdf'));
+  }
+
   function printReceipt(paymentId) {
     const p = (currentPayRows || []).find((x) => x.id === paymentId);
     if (!p) return;
@@ -959,26 +1031,42 @@ const App = (() => {
     });
   }
 
-  function openNewPackage() {
+  function openPackageForm(pkg) {
+    const editing = !!pkg;
     UI.openModal({
-      title: t('packages.newPackage'),
+      title: t(editing ? 'packages.editPackage' : 'packages.newPackage'),
       confirmLabel: t('common.save'),
       body: `
-        <div class="field"><label>${esc(t('common.name'))}</label><input class="input" name="name"></div>
+        <div class="field"><label>${esc(t('common.name'))}</label><input class="input" name="name" value="${esc(pkg?.name || '')}"></div>
         <div class="form-row">
-          <div class="field"><label>${esc(t('packages.sessionsCount'))}</label><input class="input" type="number" min="1" name="sessions_count" value="8"></div>
-          <div class="field"><label>${esc(t('packages.price'))} (${esc(t('common.egp'))})</label><input class="input" type="number" min="0" step="0.01" name="price" value="1200"></div>
+          <div class="field"><label>${esc(t('packages.sessionsCount'))}</label><input class="input" type="number" min="1" name="sessions_count" value="${esc(pkg?.sessions_count ?? 8)}"></div>
+          <div class="field"><label>${esc(t('packages.price'))} (${esc(t('common.egp'))})</label><input class="input" type="number" min="0" step="0.01" name="price" value="${esc(pkg?.price ?? 1200)}"></div>
         </div>
-        <div class="field"><label>${esc(t('packages.validity'))}</label><input class="input" type="number" min="1" name="validity_days" value="60"></div>`,
+        <div class="field"><label>${esc(t('packages.validity'))}</label><input class="input" type="number" min="1" name="validity_days" value="${esc(pkg?.validity_days ?? 60)}"></div>
+        <div class="field"><label>${esc(t('packages.description'))}</label><textarea class="input" name="description" rows="2" placeholder="${esc(t('packages.descriptionHint'))}">${esc(pkg?.description || '')}</textarea></div>
+        <div class="field"><label>${esc(t('packages.features'))}</label><textarea class="input" name="features" rows="4" placeholder="${esc(t('packages.featuresHint'))}">${esc((pkg?.features || []).join('\n'))}</textarea></div>
+        <label class="check-row"><input type="checkbox" name="is_featured" ${pkg?.is_featured ? 'checked' : ''}> ${esc(t('packages.featured'))}</label>`,
       onConfirm: async (modal) => {
-        const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
-        await API.addPackage({
-          name: val('name'), sessions_count: Number(val('sessions_count')),
-          price: Number(val('price')), validity_days: Number(val('validity_days')) || null,
-        });
-        UI.closeModal();
-        UI.toast(t('common.saved'));
-        route();
+        const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
+        const payload = {
+          name: val('name').trim(),
+          sessions_count: Number(val('sessions_count')),
+          price: Number(val('price')),
+          validity_days: Number(val('validity_days')) || null,
+          description: val('description').trim() || null,
+          features: val('features').split('\n').map((x) => x.trim()).filter(Boolean),
+          is_featured: !!modal.querySelector('[name="is_featured"]').checked,
+        };
+        try {
+          if (payload.is_featured) await API.clearFeaturedPackage().catch(() => {});
+          if (editing) await API.updatePackage(pkg.id, payload);
+          else await API.addPackage(payload);
+          UI.closeModal();
+          UI.toast(t('common.saved'));
+          route();
+        } catch (err) {
+          UI.toast(UI.errorText(err), 'error');
+        }
       },
     });
   }

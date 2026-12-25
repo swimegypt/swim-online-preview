@@ -173,24 +173,37 @@ const Views2 = (() => {
   }
 
   function packages(d) {
-    const { packages, swimmers } = d;
+    const { packages } = d;
     const canManage = API.canManage();
+    const live = packages.filter((p) => p.is_active !== false);
+    const archived = packages.filter((p) => p.is_active === false);
+    const card = (p) => `<div class="card card-pad stack pkg${p.is_featured ? ' pkg-featured' : ''}${p.is_active === false ? ' pkg-archived' : ''}">
+      <div class="between">
+        <h2>${esc(p.name)}</h2>
+        ${p.is_featured ? `<span class="badge badge-violet">${esc(t('packages.featured'))}</span>` : ''}
+      </div>
+      <div class="value num" style="font-size:28px;font-weight:800">${esc(UI.money(p.price))} <span class="small muted">${esc(t('common.egp'))}</span></div>
+      <div class="row wrap small muted" style="gap:8px">
+        <span class="badge ${p.is_active === false ? 'badge-absent' : 'badge-neutral'}">${esc(UI.count(p.sessions_count, 'sessions'))}</span>
+        ${p.validity_days ? `<span>${esc(t('packages.validFor').replace('{n}', UI.num(p.validity_days)))}</span>` : ''}
+      </div>
+      ${p.description ? `<p class="pkg-desc">${esc(p.description)}</p>` : ''}
+      ${(p.features || []).length ? `<ul class="pkg-features">${p.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+      <div class="row wrap" style="margin-top:auto;gap:8px">
+        ${p.is_active === false ? '' : `<button class="btn btn-sm" data-action="assign-package" data-id="${p.id}" data-sessions="${p.sessions_count}">${esc(t('packages.assign'))}</button>`}
+        ${canManage ? `<button class="btn btn-sm" data-action="edit-package" data-id="${p.id}">${esc(t('common.edit'))}</button>
+        <button class="btn btn-sm ${p.is_active === false ? '' : 'btn-ghost'}" data-action="archive" data-kind="package" data-id="${p.id}" data-active="${p.is_active === false ? 'false' : 'true'}">${esc(p.is_active === false ? t('common.restore') : t('common.archive'))}</button>` : ''}
+      </div>
+    </div>`;
     return `
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('packages.title'))}</h1><span class="muted">${esc(t('packages.subtitle'))}</span></div>
         ${canManage ? `<button class="btn btn-primary" data-action="new-package">+ ${esc(t('packages.newPackage'))}</button>` : ''}
       </div>
-      <div class="grid grid-3">
-        ${packages.map((p) => `<div class="card card-pad stack">
-          <div class="between"><h2>${esc(p.name)}</h2><span class="badge ${p.is_active === false ? 'badge-absent' : 'badge-neutral'}">${p.is_active === false ? esc(t('common.archived')) : esc(UI.count(p.sessions_count, 'sessions'))}</span></div>
-          <div class="value" style="font-size:28px;font-weight:800">${esc(UI.money(p.price))} <span class="small muted">${esc(t('common.egp'))}</span></div>
-          <div class="small muted">${p.validity_days ? esc(t('packages.validity')) + ': ' + UI.num(p.validity_days) : ''}</div>
-          ${canManage ? `<div class="row"><button class="btn btn-sm" data-action="assign-package" data-id="${p.id}" data-sessions="${p.sessions_count}">${esc(t('packages.assign'))}</button>
-            <button class="btn btn-sm" data-action="archive" data-kind="package" data-id="${p.id}" data-active="${p.is_active === false ? 'false' : 'true'}">${esc(p.is_active === false ? t('common.restore') : t('common.archive'))}</button></div>` : ''}
-        </div>`).join('')}
-      </div>`;
+      ${live.length ? `<div class="grid grid-3">${live.map(card).join('')}</div>` : `<div class="card card-pad"><div class="empty"><h3>${esc(t('packages.empty'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p></div></div>`}
+      ${archived.length ? `<div class="section-title" style="margin-top:26px"><h1 style="font-size:18px">${esc(t('common.archived'))}</h1></div>
+        <div class="grid grid-3">${archived.map(card).join('')}</div>` : ''}`;
   }
-
   function payments(d) {
     const { swimmers } = d;
     const canManage = API.canManage();
@@ -610,19 +623,49 @@ const Views2 = (() => {
 
 
   // ---------- reports (owner / manager) ----------
+  function delta(cur, prev, { money = false } = {}) {
+    if (!prev) return '';
+    const change = Math.round(((cur - prev) / prev) * 100);
+    if (!Number.isFinite(change) || change === 0) return `<span class="trend flat">${esc(t('reports.noChange'))}</span>`;
+    const cls = change > 0 ? 'up' : 'down';
+    const arrow = change > 0 ? '↑' : '↓';
+    const shown = money ? UI.money(Math.abs(cur - prev)) : UI.num(Math.abs(change)) + '%';
+    return `<span class="trend ${cls}">${arrow} ${esc(shown)}</span>`;
+  }
+
   function reports(d) {
-    const month = d.month;
-    const months = d.months;
     const att = d.attendance || [];
     const pays = d.payments || [];
     const groups = d.groups || [];
+    const prev = d.prev || {};
+    const range = d.range || 1;
+    const rangeLabel = range === 12 ? t('reports.range12') : range === 3 ? t('reports.range3') : t('reports.range1');
 
-    const total = att.length;
     const present = att.filter((a) => a.status === 'present').length;
     const absent = att.filter((a) => a.status === 'absent').length;
     const excused = att.filter((a) => a.status === 'excused').length;
+    const total = att.length;
     const rate = total ? Math.round((present / total) * 100) : 0;
     const revenue = pays.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const pAtt = prev.attendance || [];
+    const pPays = prev.payments || [];
+    const pPresent = pAtt.filter((a) => a.status === 'present').length;
+    const pRate = pAtt.length ? Math.round((pPresent / pAtt.length) * 100) : 0;
+    const pRevenue = pPays.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    // one bar per month: the range itself, or the last six months for context on "1 month"
+    const months = [];
+    const end = new Date(`${d.to}T12:00:00`);
+    const span = range === 1 ? 6 : range;
+    for (let i = span - 1; i >= 0; i -= 1) {
+      const dd = new Date(end.getFullYear(), end.getMonth() - i, 1);
+      months.push(UI.localMonth(dd));
+    }
+    const points = months.map((m) => {
+      const n = att.filter((a) => String(a.session_date).startsWith(m)).length;
+      return { label: UI.monthYear(m).split(' ')[0], label2: n ? UI.num(n) : '', value: n };
+    });
 
     const byGroup = groups.map((g) => {
       const rows = att.filter((a) => a.group_id === g.id);
@@ -631,35 +674,39 @@ const Views2 = (() => {
       const ex = rows.filter((a) => a.status === 'excused').length;
       return { id: g.id, name: g.name, total: rows.length, present: p, absent: ab, excused: ex,
         rate: rows.length ? Math.round((p / rows.length) * 100) : null };
-    }).filter((g) => g.total > 0);
+    }).filter((g) => g.total > 0).sort((a, b) => b.total - a.total);
 
     const methods = ['cash', 'transfer'].map((m) => {
       const rows = pays.filter((p) => p.method === m);
       return { method: m, count: rows.length, amount: rows.reduce((sum, p) => sum + Number(p.amount || 0), 0) };
     });
 
-    return `
-      <div class="section-title"><h1>${esc(t('reports.title'))}</h1><span class="muted">${esc(t('reports.subtitle'))}</span></div>
+    const periodText = `${UI.date(d.from)} — ${UI.date(d.to)}`;
 
-      <div class="card" style="margin-bottom:18px">
-        <div class="card-body row" style="gap:14px;flex-wrap:wrap">
-          <div class="field" style="margin:0;min-width:190px">
-            <label>${esc(t('reports.month'))}</label>
-            <select class="select" id="report-month">
-              ${months.map((m) => `<option value="${m}" ${m === month ? 'selected' : ''}>${esc(UI.monthYear(m))}</option>`).join('')}
-            </select>
+    return `
+      <div class="between wrap">
+        <div class="section-title"><h1>${esc(t('reports.title'))}</h1><span class="muted">${esc(periodText)}</span></div>
+        <div class="row wrap">
+          <div class="seg" role="group" aria-label="${esc(t('reports.range'))}">
+            ${[1, 3, 12].map((r) => `<button class="seg-btn ${range === r ? 'on' : ''}" data-action="rep-range" data-range="${r}">${esc(r === 12 ? t('reports.range12') : r === 3 ? t('reports.range3') : t('reports.range1'))}</button>`).join('')}
           </div>
-          <div class="spacer"></div>
-          <button class="btn" id="export-groups">${esc(t('reports.export'))} · ${esc(t('reports.byGroup'))}</button>
-          <button class="btn" id="export-methods">${esc(t('reports.export'))} · ${esc(t('reports.byMethod'))}</button>
+          <button class="btn" data-action="rep-pdf">${esc(t('reports.exportPdf'))}</button>
         </div>
       </div>
 
       <div class="grid grid-4" style="margin-bottom:18px">
-        <div class="card kpi"><div class="label">${esc(t('reports.sessions'))}</div><div class="value num">${esc(UI.num(total))}</div></div>
-        <div class="card kpi"><div class="label">${esc(t('reports.rate'))}</div><div class="value num">${esc(UI.num(rate))}%</div></div>
-        <div class="card kpi"><div class="label">${esc(t('reports.revenue'))}</div><div class="value num">${esc(UI.money(revenue))}</div><div class="small muted">${esc(t('common.egp'))}</div></div>
-        <div class="card kpi"><div class="label">${esc(t('reports.paymentsCount'))}</div><div class="value num">${esc(UI.num(pays.length))}</div></div>
+        <div class="card kpi"><div class="label">${esc(t('reports.sessions'))}</div><div class="value num">${esc(UI.num(total))}</div>${delta(total, pAtt.length)}</div>
+        <div class="card kpi"><div class="label">${esc(t('reports.rate'))}</div><div class="value num">${esc(UI.num(rate))}%</div>${delta(rate, pRate)}</div>
+        <div class="card kpi"><div class="label">${esc(t('reports.revenue'))}</div><div class="value num">${esc(UI.money(revenue))}</div><div class="small muted">${esc(t('common.egp'))}</div>${delta(revenue, pRevenue, { money: true })}</div>
+        <div class="card kpi"><div class="label">${esc(t('reports.paymentsCount'))}</div><div class="value num">${esc(UI.num(pays.length))}</div>${delta(pays.length, pPays.length)}</div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head"><h2>${esc(t('reports.chart'))}</h2><span class="small muted">${esc(range === 1 ? t('reports.last6') : rangeLabel)}</span></div>
+        <div class="card-body">
+          ${total ? Views1.barsChart(points, { height: 170 }) : `<div class="empty"><h3>${esc(t('reports.empty'))}</h3></div>`}
+          <p class="small muted" style="margin-top:8px">${esc(t('reports.compareHint'))}</p>
+        </div>
       </div>
 
       <div class="grid grid-2 reports-grid">
@@ -703,7 +750,6 @@ const Views2 = (() => {
       </div>`;
   }
 
-  // ---------- the swimmer's own card ----------
   function me(d) {
     const s = d.me;
     if (!s) {

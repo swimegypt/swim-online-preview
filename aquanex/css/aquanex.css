@@ -92,7 +92,7 @@ button { font: inherit; color: inherit; }
 [data-theme="dark"] .brand-mark { background: linear-gradient(160deg, #0B2B49, #061422); }
 .brand-mark svg { width: 22px; height: 22px; }
 .brand-name { font-weight: 800; letter-spacing: 0.16em; font-size: 15px; }
-.brand-sub { font-size: 11px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+.brand-sub { font-size:12px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
 
 /* -------------------------------------------------------------- shell ---- */
 .shell { display: grid; grid-template-columns: var(--rail) 1fr; min-height: 100vh; }
@@ -238,7 +238,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .seg button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
 
 .att-btn {
-  min-width: 66px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-strong);
+  min-width: 72px; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong);
   background: var(--surface); font-size: 12px; font-weight: 700; cursor: pointer; color: var(--muted);
   white-space: nowrap;
 }
@@ -284,7 +284,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .section-title { display: flex; align-items: baseline; gap: 10px; }
 .section-title .muted { font-size: 13px; }
 
-.pill-role { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.pill-role { font-size:12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* --------------------------------------------------------------- auth ---- */
 .auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 0.95fr; }
@@ -349,7 +349,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 /* demo sign-in card (preview build) */
 .demo-card{border:1px dashed color-mix(in srgb, var(--ocean) 45%, transparent);background:color-mix(in srgb, var(--ocean) 6%, var(--surface));border-radius:16px;padding:14px 16px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px}
 .demo-head{display:flex;align-items:center;gap:8px}
-.demo-badge{font-size:11.5px;font-weight:700;letter-spacing:.02em;padding:3px 10px;border-radius:999px;background:var(--violet);color:#fff;text-transform:uppercase}
+.demo-badge{font-size:12px;font-weight:700;letter-spacing:.02em;padding:3px 10px;border-radius:999px;background:var(--violet);color:#fff;text-transform:uppercase}
 .demo-note{margin:0;font-size:12.5px;line-height:1.65;color:var(--muted)}
 .demo-btns{display:flex;gap:10px;flex-wrap:wrap}
 .demo-btns .btn{flex:1 1 150px;height:40px;font-size:13.5px}
@@ -383,7 +383,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 /* reports: the two tables must never scroll sideways on a normal desktop */
 .reports-grid .table th,
 .reports-grid .table td{padding:9px 11px;font-size:12.8px}
-.reports-grid .table th{font-size:10.5px;letter-spacing:.04em}
+.reports-grid .table th{font-size:12px;letter-spacing:.04em}
 .reports-grid .card-head h2{font-size:15.5px}
 @media (min-width:1280px){ .reports-grid{grid-template-columns:1.32fr 1fr !important} }
 @media (max-width:1279px){ .reports-grid{grid-template-columns:1fr !important} }
@@ -396,7 +396,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 }
 
 /* dashboard: metric definitions, trends, and the action list */
-.kpi .hint{font-size:11.5px;line-height:1.5;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.kpi .hint{font-size:12px;line-height:1.5;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .kpi .trend{font-size:12px;font-weight:650;margin-top:6px}
 .kpi .trend.up{color:#0f9d58}
 .kpi .trend.down{color:#d93025}
@@ -422,8 +422,8 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .onb-step.is-done .onb-num{background:#0f9d58;color:#fff}
 .onb-text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .onb-text b{font-size:13px}
-.onb-text span{font-size:11.5px;color:var(--muted);line-height:1.45}
-.onb-go{font-size:11.5px;font-weight:650;color:var(--ocean);white-space:nowrap}
+.onb-text span{font-size:12px;color:var(--muted);line-height:1.45}
+.onb-go{font-size:12px;font-weight:650;color:var(--ocean);white-space:nowrap}
 .onb-step.is-done .onb-go{color:#0f9d58}
 @media (max-width:1100px){ .onb-body{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:700px){ .onb-body{grid-template-columns:1fr} }
@@ -442,7 +442,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .seg-btn{border:0;background:transparent;padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 .seg-btn.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(7,29,53,.12)}
 .seg-btn:hover{color:var(--ink)}
-.field-help{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.field-help{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
 
 /* modal schedule row: keep the two time inputs inside the card */
 .modal .row{gap:8px}
@@ -495,7 +495,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .tl-date{color:var(--muted);font-size:12px;min-width:96px}
 .passport-chart{width:100%;height:auto;color:var(--ocean)}
 .passport-chart .dots circle{fill:var(--ocean)}
-.passport-chart .axis text{font-size:10px;fill:var(--muted)}
+.passport-chart .axis text{font-size:12px;fill:var(--muted)}
 .passport-print{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;
   border:1px dashed var(--line-strong);border-radius:var(--r);background:var(--surface)}
 
@@ -558,7 +558,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 :focus-visible{outline:3px solid var(--ocean);outline-offset:2px;border-radius:6px}
 @media (max-width:620px){
   .btn{min-height:42px}
-  .att-btn{min-width:52px;min-height:40px}
+  .att-btn{min-width:56px;min-height:44px}
   .nav-item{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -599,8 +599,8 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .bars-chart{width:100%;height:auto}
 .bars-chart .bar-rect{fill:var(--ocean)}
 .bars-chart .bar-axis{stroke:var(--line-strong);stroke-width:1}
-.bars-chart .bar-val{font-size:10px;fill:var(--ink-2);font-weight:600}
-.bars-chart .bar-lbl{font-size:10px;fill:var(--muted)}
+.bars-chart .bar-val{font-size:12px;fill:var(--ink-2);font-weight:600}
+.bars-chart .bar-lbl{font-size:12px;fill:var(--muted)}
 
 /* payments on phones: a card per payment so the amount is never clipped */
 .pay-cards{display:none}
@@ -653,7 +653,7 @@ body.printing .modal-back{display:none !important}
 .sortable{padding:0 !important}
 .sort-btn{display:flex;align-items:center;gap:5px;width:100%;min-height:44px;padding:0 12px;background:none;border:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:start}
 .sort-btn:hover{color:var(--brand)}
-.sort-arrow{font-size:11px;line-height:1;color:var(--brand)}
+.sort-arrow{font-size:12px;line-height:1;color:var(--brand)}
 th.on{background:color-mix(in srgb, var(--brand) 6%, transparent)}
 
 /* weekly schedule: a column per day */
@@ -667,3 +667,15 @@ th.on{background:color-mix(in srgb, var(--brand) 6%, transparent)}
 .week-empty{padding:6px 2px}
 @media (max-width:900px){ .week-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:620px){ .week-grid{grid-template-columns:1fr} .week-col.quiet{display:none} }
+
+/* packages: description, what is included, and one featured offer */
+.pkg{position:relative;border-radius:16px}
+.pkg-featured{border-color:color-mix(in srgb, var(--violet) 45%, var(--line));box-shadow:0 10px 30px -18px color-mix(in srgb, var(--violet) 60%, transparent)}
+.pkg-archived{opacity:.72}
+.pkg-desc{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-2)}
+.pkg-features{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pkg-features li{position:relative;padding-inline-start:22px;font-size:13px;color:var(--ink-2)}
+.pkg-features li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--ok);font-weight:800}
+.check-row{display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px}
+.check-row input{width:20px;height:20px}
+textarea.input{min-height:76px;padding:10px 12px;line-height:1.6;resize:vertical}

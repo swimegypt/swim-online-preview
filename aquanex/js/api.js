@@ -303,6 +303,17 @@ const API = (() => {
     return data;
   }
 
+  async function clearFeaturedPackage() {
+    const { error } = await sb.from('packages').update({ is_featured: false }).eq('org_id', orgId()).eq('is_featured', true);
+    if (error) throw error;
+  }
+
+  async function updatePackage(id, payload) {
+    const { data, error } = await sb.from('packages').update(payload).eq('id', id).eq('org_id', orgId()).select().single();
+    if (error) throw error;
+    return data;
+  }
+
   async function addBranch(payload) {
     const { data, error } = await sb.from('branches').insert({ ...payload, org_id: orgId() }).select().single();
     if (error) throw error;
@@ -427,7 +438,7 @@ const API = (() => {
     sb, state, roles, isStaff, canManage, isOwner,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
-    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, recordPayment,
+    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, recordPayment,
     setMemberActive, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer,
   };

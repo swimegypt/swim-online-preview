@@ -255,7 +255,16 @@
     "assign": "Start subscription",
     "assignTo": "Swimmer",
     "started": "Subscription started",
-    "addFirst": "Create the first package"
+    "addFirst": "Create the first package",
+    "description": "Description",
+    "descriptionHint": "One or two lines on who it suits",
+    "features": "What is included",
+    "featuresHint": "One item per line",
+    "featured": "Featured",
+    "editPackage": "Edit package",
+    "days": "days",
+    "empty": "No packages yet",
+    "validFor": "Valid {n} days"
   },
   "payments": {
     "title": "Payments",
@@ -480,7 +489,16 @@
     "export": "Export CSV",
     "empty": "No data in this month",
     "note": "Figures come from the actual attendance and payment records, not estimates.",
-    "rateShort": "Rate"
+    "rateShort": "Rate",
+    "range": "Range",
+    "range1": "1 month",
+    "range3": "3 months",
+    "range12": "1 year",
+    "chart": "Sessions over time",
+    "compareHint": "The figures above compare with the previous period of the same length.",
+    "exportPdf": "Export PDF",
+    "noChange": "Same as before",
+    "last6": "Last 6 months"
   },
   "me": {
     "title": "My card",
