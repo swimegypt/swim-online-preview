@@ -89,7 +89,7 @@ const App = (() => {
         return { swimmers, groups, attendance, payments, packages, members };
       }
       case 'groups':
-        return { groups: await API.groups(), branches: await API.branches(), members: await API.members() };
+        return { groups: await API.groups(), branches: await API.branches(), members: await API.members(), grpSort: S._grpSort || 'name', grpDir: S._grpDir || 'asc' };
       case 'attendance': {
         const [groups, swimmers, attendance, members] = await Promise.all([
           API.groups(), API.swimmers(), API.attendance(), API.members(),
@@ -100,7 +100,7 @@ const App = (() => {
       }
       case 'swimmers': {
         const [swimmers, groups, members] = await Promise.all([API.swimmers(), API.groups(), API.members()]);
-        return { swimmers, groups, members, filterGroup: param || null, swSort: S._swSort || 'name' };
+        return { swimmers, groups, members, filterGroup: param || null, swSort: S._swSort || 'name', swDir: S._swDir || 'asc' };
       }
       case 'swimmer': {
         const [swimmers, attendance, payments, groups, members] = await Promise.all([
@@ -134,7 +134,7 @@ const App = (() => {
       case 'packages':
         return { packages: await API.packages(), swimmers: await API.swimmers() };
       case 'payments':
-        return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState() };
+        return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState(), paySort: S._paySort || 'date', payDir: S._payDir || 'desc' };
       case 'team': {
         const [members, invites] = await Promise.all([API.members(), API.invites()]);
         return { members, invites };
@@ -303,7 +303,7 @@ const App = (() => {
 
     if (name === 'swimmers') {
       const sort = view.querySelector('[data-role="sw-sort"]');
-      if (sort) sort.addEventListener('change', () => { S._swSort = sort.value; route(); });
+      if (sort) sort.addEventListener('change', () => { S._swSort = sort.value; S._swDir = 'asc'; route(); });
       const search = view.querySelector('[data-role="swimmer-search"]');
       if (search) {
         search.addEventListener('input', () => {
@@ -313,6 +313,11 @@ const App = (() => {
           });
         });
       }
+    }
+
+    if (name === 'groups') {
+      const gsort = view.querySelector('[data-role="grp-sort"]');
+      if (gsort) gsort.addEventListener('change', () => { S._grpSort = gsort.value; S._grpDir = 'asc'; route(); });
     }
 
     if (name === 'reports') {
@@ -496,6 +501,16 @@ const App = (() => {
           const val = (r) => (view.querySelector(`[data-role="${r}"]`) || {}).value || '';
           S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: val('audit-from'),
             to: val('audit-to'), q: val('audit-q').trim(), page: 0, size: 25 };
+          route();
+        } else if (action === 'sort') {
+          const table = el.dataset.table;
+          const key = el.dataset.key;
+          const cur = table === 'sw' ? (S._swSort || 'name') : table === 'pay' ? (S._paySort || 'date') : (S._grpSort || 'name');
+          const dirKey = table === 'sw' ? '_swDir' : table === 'pay' ? '_payDir' : '_grpDir';
+          const sortKey = table === 'sw' ? '_swSort' : table === 'pay' ? '_paySort' : '_grpSort';
+          const nextDir = cur === key ? ((S[dirKey] || (table === 'pay' ? 'desc' : 'asc')) === 'asc' ? 'desc' : 'asc') : (table === 'pay' ? 'desc' : 'asc');
+          S[sortKey] = key;
+          S[dirKey] = nextDir;
           route();
         } else if (action === 'audit-filters') {
           const box = view.querySelector('.audit-filters');

@@ -175,7 +175,12 @@
     "newBranch": "فرع جديد",
     "branchAddress": "العنوان",
     "addFirst": "أنشئ أول مجموعة",
-    "noBranches": "لسه مفيش فروع"
+    "noBranches": "لسه مفيش فروع",
+    "sort": "ترتيب",
+    "sortName": "بالاسم",
+    "sortFill": "الأكثر امتلاءً",
+    "sortCapacity": "السعة",
+    "sortLevel": "المستوى"
   },
   "attendance": {
     "title": "الحضور",

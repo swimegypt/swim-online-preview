@@ -4,17 +4,29 @@ const Views2 = (() => {
   const t = I18n.t;
   const esc = UI.esc;
 
+  // click a column title to sort; click again to flip the arrow
+  function sortTh(label, key, table, current, dir, extra = '') {
+    const on = current === key;
+    const arrow = on ? (dir === 'asc' ? '↑' : '↓') : '';
+    return `<th class="sortable ${on ? 'on' : ''} ${extra}"><button type="button" class="sort-btn" data-action="sort" data-table="${table}" data-key="${key}" aria-sort="${on ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}">${esc(label)}<span class="sort-arrow">${arrow}</span></button></th>`;
+  }
+
   function swimmers(d) {
     const { groups, members } = d;
     const canManage = API.canManage();
     const filterGroup = d.filterGroup ? (groups || []).find((g) => g.id === d.filterGroup) : null;
     const base = filterGroup ? d.swimmers.filter((s) => (s.groups || []).some((g) => g.id === filterGroup.id)) : d.swimmers;
     const sortKey = d.swSort || 'name';
+    const sortDir = d.swDir || 'asc';
     const left = (s) => (s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : -1);
+    const sign = sortDir === 'desc' ? -1 : 1;
     const swimmers = base.slice().sort((a, b) => {
-      if (sortKey === 'left') return left(a) - left(b);
-      if (sortKey === 'age') return (UI.age(b.birth_date) || 0) - (UI.age(a.birth_date) || 0);
-      return String(a.full_name).localeCompare(String(b.full_name));
+      let cmp;
+      if (sortKey === 'left') cmp = left(a) - left(b);
+      else if (sortKey === 'age') cmp = (UI.age(a.birth_date) || 0) - (UI.age(b.birth_date) || 0);
+      else if (sortKey === 'group') cmp = String((a.groups || []).map((g) => g.name).join(' ')).localeCompare(String((b.groups || []).map((g) => g.name).join(' ')));
+      else cmp = String(a.full_name).localeCompare(String(b.full_name));
+      return cmp * sign;
     });
     return `
       <div class="between wrap">
@@ -57,10 +69,10 @@ const Views2 = (() => {
           </div>
           <table class="table sw-table" id="swimmer-table">
             <thead><tr>
-              <th>${esc(t('swimmers.fullName'))}</th>
-              <th>${esc(t('swimmers.group'))}</th>
-              <th>${esc(t('swimmers.age'))}</th>
-              <th>${esc(t('swimmers.remaining'))}</th>
+              ${sortTh(t('swimmers.fullName'), 'name', 'sw', sortKey, sortDir)}
+              ${sortTh(t('swimmers.group'), 'group', 'sw', sortKey, sortDir)}
+              ${sortTh(t('swimmers.age'), 'age', 'sw', sortKey, sortDir)}
+              ${sortTh(t('swimmers.remaining'), 'left', 'sw', sortKey, sortDir)}
               <th>${esc(t('swimmers.guardian'))}</th>
               <th></th>
             </tr></thead>
@@ -193,6 +205,18 @@ const Views2 = (() => {
       const name = (p.swimmers?.full_name || '').toLowerCase();
       return name.includes(q) || String(p.reference || '').toLowerCase().includes(q) || String(p.note || '').toLowerCase().includes(q);
     });
+    const pSort = d.paySort || 'date';
+    const pDir = d.payDir || 'desc';
+    const pSign = pDir === 'asc' ? 1 : -1;
+    rows.sort((a, b) => {
+      let cmp;
+      if (pSort === 'amount') cmp = Number(a.amount) - Number(b.amount);
+      else if (pSort === 'swimmer') cmp = String(a.swimmers?.full_name || '').localeCompare(String(b.swimmers?.full_name || ''));
+      else if (pSort === 'method') cmp = String(a.method || '').localeCompare(String(b.method || ''));
+      else if (pSort === 'reference') cmp = String(a.reference || '').localeCompare(String(b.reference || ''));
+      else cmp = String(a.paid_on).localeCompare(String(b.paid_on));
+      return cmp * pSign;
+    });
     const monthTotal = all.filter((p) => String(p.paid_on).startsWith(month)).reduce((s, p) => s + Number(p.amount), 0);
     const months = [...new Set(all.map((p) => String(p.paid_on).slice(0, 7)))].sort().reverse();
     const shownTotal = rows.reduce((s, p) => s + Number(p.amount), 0);
@@ -250,7 +274,13 @@ const Views2 = (() => {
             </div>`).join('')}
           </div>
           <table class="table pay-table">
-            <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.reference'))}</th><th>${esc(t('payments.amount'))}</th><th></th></tr></thead>
+            <thead><tr>
+              ${sortTh(t('common.date'), 'date', 'pay', pSort, pDir)}
+              ${sortTh(t('payments.swimmer'), 'swimmer', 'pay', pSort, pDir)}
+              ${sortTh(t('payments.method'), 'method', 'pay', pSort, pDir)}
+              ${sortTh(t('payments.reference'), 'reference', 'pay', pSort, pDir)}
+              ${sortTh(t('payments.amount'), 'amount', 'pay', pSort, pDir)}
+              <th></th></tr></thead>
             <tbody>${rows.map((p) => `<tr>
               <td class="num">${esc(UI.date(p.paid_on))}</td>
               <td>${esc(p.swimmers?.full_name || '—')}</td>

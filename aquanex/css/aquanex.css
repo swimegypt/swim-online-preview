@@ -646,3 +646,10 @@ body.printing .modal-back{display:none !important}
   .audit-filters{display:none}
   .audit-filters.open{display:flex}
 }
+
+/* sortable column titles: click to sort, arrow shows the direction */
+.sortable{padding:0 !important}
+.sort-btn{display:flex;align-items:center;gap:5px;width:100%;min-height:44px;padding:0 12px;background:none;border:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:start}
+.sort-btn:hover{color:var(--brand)}
+.sort-arrow{font-size:11px;line-height:1;color:var(--brand)}
+th.on{background:color-mix(in srgb, var(--brand) 6%, transparent)}

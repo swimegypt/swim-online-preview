@@ -266,16 +266,34 @@ const Views1 = (() => {
   }
 
   function groups(d) {
-    const { groups, branches, members } = d;
+    const { branches, members } = d;
     const coachName = (id) => members.find((m) => m.id === id)?.full_name || '—';
     const canManage = API.canManage();
+    const sortKey = d.grpSort || 'name';
+    const sortDir = d.grpDir || 'asc';
+    const sign = sortDir === 'desc' ? -1 : 1;
+    const fill = (g) => (g.capacity ? g.enrolled / g.capacity : 0);
+    const groups = (d.groups || []).slice().sort((a, b) => {
+      let cmp;
+      if (sortKey === 'fill') cmp = fill(a) - fill(b);
+      else if (sortKey === 'capacity') cmp = (a.capacity || 0) - (b.capacity || 0);
+      else if (sortKey === 'level') cmp = String(a.level || '').localeCompare(String(b.level || ''));
+      else cmp = String(a.name).localeCompare(String(b.name));
+      return cmp * sign;
+    });
     return `
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('groups.title'))}</h1><span class="muted">${esc(t('groups.subtitle'))}</span></div>
-        ${canManage ? `<div class="row">
-          <button class="btn" data-action="new-branch">+ ${esc(t('groups.newBranch'))}</button>
-          <button class="btn btn-primary" data-action="new-group">+ ${esc(t('groups.newGroup'))}</button>
-        </div>` : ''}
+        <div class="row wrap">
+          <select class="select" data-role="grp-sort" style="width:180px" aria-label="${esc(t('groups.sort'))}">
+            <option value="name" ${sortKey === 'name' ? 'selected' : ''}>${esc(t('groups.sortName'))}</option>
+            <option value="fill" ${sortKey === 'fill' ? 'selected' : ''}>${esc(t('groups.sortFill'))}</option>
+            <option value="capacity" ${sortKey === 'capacity' ? 'selected' : ''}>${esc(t('groups.sortCapacity'))}</option>
+            <option value="level" ${sortKey === 'level' ? 'selected' : ''}>${esc(t('groups.sortLevel'))}</option>
+          </select>
+          ${canManage ? `<button class="btn" data-action="new-branch">+ ${esc(t('groups.newBranch'))}</button>
+          <button class="btn btn-primary" data-action="new-group">+ ${esc(t('groups.newGroup'))}</button>` : ''}
+        </div>
       </div>
       ${branches.length ? '' : `<div class="card card-pad"><div class="muted small">${esc(t('common.empty'))}</div></div>`}
       <div class="grid grid-3">

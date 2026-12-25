@@ -175,7 +175,12 @@
     "newBranch": "New branch",
     "branchAddress": "Address",
     "addFirst": "Create the first group",
-    "noBranches": "No branches yet"
+    "noBranches": "No branches yet",
+    "sort": "Sort",
+    "sortName": "By name",
+    "sortFill": "Most full",
+    "sortCapacity": "Capacity",
+    "sortLevel": "Level"
   },
   "attendance": {
     "title": "Attendance",
