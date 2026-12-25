@@ -579,6 +579,10 @@ const Views2 = (() => {
               <option value="">${esc(t('audit.allEntities'))}</option>
               ${(d.facets?.entities || []).map((e) => `<option value="${esc(e)}" ${f.entity === e ? 'selected' : ''}>${esc((I18n.get('audit.ent.' + e) || e))}</option>`).join('')}
             </select>
+            <select class="select" data-role="audit-actor" aria-label="${esc(t('audit.who'))}" style="max-width:190px">
+              <option value="">${esc(t('audit.allPeople'))}</option>
+              ${Object.entries(d.people || {}).map(([uid, name]) => `<option value="${esc(uid)}" ${f.actor === uid ? 'selected' : ''}>${esc(name)}</option>`).join('')}
+            </select>
             <select class="select" data-role="audit-action" aria-label="${esc(t('audit.action'))}" style="max-width:160px">
               <option value="">${esc(t('audit.allActions'))}</option>
               ${(d.facets?.actions || []).map((a) => `<option value="${esc(a)}" ${f.action === a ? 'selected' : ''}>${esc(t('audit.act.' + a) || a)}</option>`).join('')}
@@ -587,6 +591,7 @@ const Views2 = (() => {
             <input class="input" type="date" data-role="audit-to" aria-label="${esc(t('audit.to'))}" value="${esc(f.to || '')}" style="max-width:160px">
             <input class="input" data-role="audit-q" aria-label="${esc(t('audit.search'))}" placeholder="${esc(t('audit.search'))}" value="${esc(f.q || '')}" style="max-width:200px">
             <button class="btn btn-primary" data-action="audit-apply">${esc(t('audit.apply'))}</button>
+            <button class="btn" data-action="audit-export">${esc(t('common.exportCsv'))}</button>
             ${(f.entity || f.action || f.from || f.to || f.q) ? `<button class="btn btn-ghost" data-action="audit-clear">${esc(t('audit.clear'))}</button>` : ''}
           </div>
         </div>

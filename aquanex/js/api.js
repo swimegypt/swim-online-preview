@@ -4,8 +4,20 @@
 const API = (() => {
   const URL_BASE = 'https://sxznuhmkcndifpktwlho.supabase.co';
   const KEY = 'sb_publishable_uHLU-2QHm2AgPldu0IuhAw_2Mzls6vQ';
+  // "remember me" off keeps the session in sessionStorage: it dies with the tab.
+  const remember = () => localStorage.getItem('aquanex.remember') !== '0';
+  const authStorage = {
+    getItem: (k) => sessionStorage.getItem(k) ?? localStorage.getItem(k),
+    setItem: (k, v) => {
+      // write to exactly one store: a stale token in the other one would keep the
+      // session alive after "remember me" was turned off
+      if (remember()) { localStorage.setItem(k, v); sessionStorage.removeItem(k); }
+      else { sessionStorage.setItem(k, v); localStorage.removeItem(k); }
+    },
+    removeItem: (k) => { sessionStorage.removeItem(k); localStorage.removeItem(k); },
+  };
   const sb = window.supabase.createClient(URL_BASE, KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage },
   });
 
   const state = {
@@ -365,7 +377,7 @@ const API = (() => {
   }
 
   async function audit(opts = {}) {
-    const { entity, action, from, to, q, page = 0, size = 25 } = opts;
+    const { entity, action, from, to, q, actor, page = 0, size = 25 } = opts;
     let query = sb.from('audit_events')
       .select('id,actor,action,entity,entity_id,detail,at', { count: 'exact' })
       .eq('org_id', orgId());
@@ -373,6 +385,7 @@ const API = (() => {
     if (action) query = query.eq('action', action);
     if (from) query = query.gte('at', `${from}T00:00:00`);
     if (to) query = query.lte('at', `${to}T23:59:59`);
+    if (actor) query = query.eq('actor', actor);
     if (q) query = query.or(`entity.ilike.%${q}%,action.ilike.%${q}%`);
     const { data, error, count } = await query
       .order('at', { ascending: false })

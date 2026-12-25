@@ -37,7 +37,11 @@
     "signupNext": "After signing up you will create your organization (club name, link and language).",
     "forgot": "Forgot your password?",
     "emailFirst": "Enter your email first so we can send the reset link.",
-    "resetSent": "We sent a password reset link to your email."
+    "resetSent": "We sent a password reset link to your email.",
+    "remember": "Remember me on this device",
+    "pwWeak": "Weak password",
+    "pwFair": "Fair password",
+    "pwStrong": "Strong password"
   },
   "nav": {
     "overview": "Overview",
@@ -458,7 +462,8 @@
     },
     "deleteOld": "Deleted before details were recorded",
     "deleted": "Deleted",
-    "filters": "Filters"
+    "filters": "Filters",
+    "allPeople": "Everyone"
   },
   "demo": {
     "badge": "Demo data",

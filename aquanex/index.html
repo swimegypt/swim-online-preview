@@ -72,6 +72,8 @@
             <label data-i18n="auth.password"></label>
             <div class="pw-wrap">
               <input class="input" type="password" name="password" autocomplete="current-password" minlength="8" required>
+              <div class="pw-meter" data-role="pw-meter" hidden><i></i><i></i><i></i><span data-role="pw-label"></span></div>
+              <label class="check-row" data-role="remember-row"><input type="checkbox" name="remember" checked> <span data-i18n="auth.remember"></span></label>
               <button class="pw-toggle" type="button" id="pw-toggle" aria-label="show password" aria-pressed="false">👁</button>
             </div>
           </div>
@@ -120,6 +122,8 @@
         document.querySelectorAll('.auth-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === next));
         submit.textContent = I18n.t(next === 'in' ? 'auth.signIn' : 'auth.signUp');
         form.querySelector('[name="password"]').setAttribute('autocomplete', next === 'in' ? 'current-password' : 'new-password');
+        const rem = form.querySelector('[data-role="remember-row"]');
+        if (rem) rem.hidden = next !== 'in';
         msg.textContent = '';
         msg.style.color = 'var(--danger)';
       }
@@ -167,6 +171,8 @@
         if (!btn) return;
         btn.addEventListener('click', async () => {
           const [email, password] = DEMO[role];
+          const rb = form.querySelector('[name="remember"]');
+          localStorage.setItem('aquanex.remember', rb && !rb.checked ? '0' : '1');
           const label = btn.textContent;
           btn.disabled = true;
           btn.textContent = I18n.t('demo.working');
@@ -182,6 +188,27 @@
         });
       });
 
+      // password strength: length plus a mix of letters, digits and symbols
+      const pwInput = form.querySelector('[name="password"]');
+      const meter = form.querySelector('[data-role="pw-meter"]');
+      const pwLabel = form.querySelector('[data-role="pw-label"]');
+      const scoreOf = (v) => {
+        let s = 0;
+        if (v.length >= 8) s += 1;
+        if (v.length >= 12) s += 1;
+        if (/[A-Za-z]/.test(v) && /\d/.test(v)) s += 1;
+        if (/[^A-Za-z0-9]/.test(v)) s += 1;
+        return Math.min(3, Math.max(1, s - 1));
+      };
+      pwInput.addEventListener('input', () => {
+        const v = pwInput.value;
+        const showMeter = mode === 'up' || v.length > 0;
+        meter.hidden = !showMeter || !v;
+        const score = scoreOf(v);
+        meter.dataset.score = String(score);
+        pwLabel.textContent = I18n.t(score <= 1 ? 'auth.pwWeak' : score === 2 ? 'auth.pwFair' : 'auth.pwStrong');
+      });
+
       const existing = await API.session();
       if (existing) { location.replace('app.html'); return; }
 
@@ -189,6 +216,8 @@
         e.preventDefault();
         const email = form.querySelector('[name="email"]').value.trim();
         const password = form.querySelector('[name="password"]').value;
+        const rememberBox = form.querySelector('[name="remember"]');
+        localStorage.setItem('aquanex.remember', rememberBox && !rememberBox.checked ? '0' : '1');
         submit.disabled = true;
         submit.textContent = I18n.t(mode === 'in' ? 'auth.signingIn' : 'auth.creating');
         try {

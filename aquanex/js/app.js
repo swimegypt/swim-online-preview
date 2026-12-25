@@ -10,6 +10,7 @@ const App = (() => {
   let currentReports = null;
   let currentPackages = [];
   let lastRoute = '';
+  let currentPeople = {};
 
   const NAV = [
     { id: 'overview', icon: 'M3 12h4l2.5 6 3-12 2.5 6H21', staff: true },
@@ -165,6 +166,7 @@ const App = (() => {
         for (const g of groups) names.group_id[g.id] = g.name;
         for (const p of packages) names.package_id[p.id] = p.name;
         for (const m of members) names.coach_member_id[m.id] = m.full_name;
+        currentPeople = people;
         return { audit, people, facets, auditFilter: filter, swimmerNames: names.swimmer_id, names };
       }
       case 'reports': {
@@ -219,7 +221,7 @@ const App = (() => {
   }
 
   function auditState() {
-    if (!S._audit) S._audit = { entity: '', action: '', from: '', to: '', q: '', page: 0, size: 25 };
+    if (!S._audit) S._audit = { entity: '', action: '', from: '', to: '', q: '', actor: '', page: 0, size: 25 };
     return S._audit;
   }
 
@@ -544,7 +546,7 @@ const App = (() => {
         } else if (action === 'audit-apply') {
           const val = (r) => (view.querySelector(`[data-role="${r}"]`) || {}).value || '';
           S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: val('audit-from'),
-            to: val('audit-to'), q: val('audit-q').trim(), page: 0, size: 25 };
+            to: val('audit-to'), q: val('audit-q').trim(), actor: val('audit-actor'), page: 0, size: 25 };
           route();
         } else if (action === 'slot-attendance') {
           if (pendingAttendance.size && !confirm(t('attendance.unsavedLeave'))) return;
@@ -568,11 +570,13 @@ const App = (() => {
           S[sortKey] = key;
           S[dirKey] = nextDir;
           route();
+        } else if (action === 'audit-export') {
+          exportAuditCsv();
         } else if (action === 'audit-filters') {
           const box = view.querySelector('.audit-filters');
           if (box) box.classList.toggle('open');
         } else if (action === 'audit-clear') {
-          S._audit = { entity: '', action: '', from: '', to: '', q: '', page: 0, size: 25 };
+          S._audit = { entity: '', action: '', from: '', to: '', q: '', actor: '', page: 0, size: 25 };
           route();
         } else if (action === 'audit-page') {
           const st = auditState();
@@ -896,6 +900,32 @@ const App = (() => {
     }
   }
 
+
+
+  async function exportAuditCsv() {
+    const f = auditState();
+    try {
+      const rows = [];
+      for (let page = 0; page < 40; page += 1) {
+        const res = await API.audit({ ...f, page, size: 200 });
+        const batch = res.rows || res || [];
+        rows.push(...batch);
+        if (batch.length < 200 || rows.length >= (res.total || 0)) break;
+      }
+      const head = [t('audit.when'), t('audit.who'), t('audit.action'), t('audit.entity'), t('audit.what')];
+      const body = rows.map((r) => {
+        const d = r.detail || {};
+        const parts = Object.entries(d.after || d.before || {}).slice(0, 6)
+          .map(([k, v]) => `${I18n.get('audit.field.' + k) || k}: ${I18n.get('audit.val.' + v) || v}`);
+        return [UI.date(r.at), (currentPeople || {})[r.actor] || t('audit.system'),
+          t('audit.act.' + r.action) || r.action, I18n.get('audit.ent.' + r.entity) || r.entity, parts.join(' | ')];
+      });
+      UI.downloadCSV(`aquanex-audit-${UI.localISO()}.csv`, [head, ...body]);
+      UI.toast(t('common.saved'));
+    } catch (err) {
+      UI.toast(UI.errorText(err), 'error');
+    }
+  }
 
   function exportReportPdf() {
     const d = currentReports;
