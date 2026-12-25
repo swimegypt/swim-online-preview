@@ -72,7 +72,13 @@
           </div>
           <div class="field">
             <label data-i18n="auth.password"></label>
-            <input class="input" type="password" name="password" autocomplete="current-password" minlength="8" required>
+            <div class="pw-wrap">
+              <input class="input" type="password" name="password" autocomplete="current-password" minlength="8" required>
+              <button class="pw-toggle" type="button" id="pw-toggle" aria-label="show password" aria-pressed="false">👁</button>
+            </div>
+          </div>
+          <div class="between" style="margin:-4px 0 10px">
+            <button class="link-btn" type="button" id="forgot" data-i18n="auth.forgot"></button>
           </div>
           <button class="btn btn-primary" type="submit" style="height:44px" data-i18n="auth.signIn"></button>
         </form>
@@ -119,6 +125,33 @@
         msg.textContent = '';
         msg.style.color = 'var(--danger)';
       }
+      const pwToggle = document.getElementById('pw-toggle');
+      if (pwToggle) {
+        pwToggle.addEventListener('click', () => {
+          const inp = form.querySelector('[name="password"]');
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          pwToggle.setAttribute('aria-pressed', String(show));
+          pwToggle.textContent = show ? '🙈' : '👁';
+        });
+      }
+      const forgot = document.getElementById('forgot');
+      if (forgot) {
+        forgot.addEventListener('click', async () => {
+          const email = form.querySelector('[name="email"]').value.trim();
+          if (!email) { msg.textContent = I18n.t('auth.emailFirst'); msg.style.color = 'var(--danger)'; return; }
+          forgot.disabled = true;
+          try {
+            await API.resetPassword(email);
+            msg.textContent = I18n.t('auth.resetSent');
+            msg.style.color = 'var(--ok)';
+          } catch (e) {
+            msg.textContent = UI.errorText(e);
+            msg.style.color = 'var(--danger)';
+          } finally { forgot.disabled = false; }
+        });
+      }
+
       document.querySelectorAll('.auth-tabs button').forEach((b) => {
         b.addEventListener('click', () => setMode(b.dataset.tab));
       });

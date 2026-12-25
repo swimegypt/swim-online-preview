@@ -8,12 +8,25 @@ const Views2 = (() => {
     const { groups, members } = d;
     const canManage = API.canManage();
     const filterGroup = d.filterGroup ? (groups || []).find((g) => g.id === d.filterGroup) : null;
-    const swimmers = filterGroup ? d.swimmers.filter((s) => (s.groups || []).some((g) => g.id === filterGroup.id)) : d.swimmers;
+    const base = filterGroup ? d.swimmers.filter((s) => (s.groups || []).some((g) => g.id === filterGroup.id)) : d.swimmers;
+    const sortKey = d.swSort || 'name';
+    const left = (s) => (s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : -1);
+    const swimmers = base.slice().sort((a, b) => {
+      if (sortKey === 'left') return left(a) - left(b);
+      if (sortKey === 'age') return (UI.age(b.birth_date) || 0) - (UI.age(a.birth_date) || 0);
+      return String(a.full_name).localeCompare(String(b.full_name));
+    });
     return `
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('swimmers.title'))}</h1><span class="muted">${esc(t('swimmers.subtitle'))}</span></div>
         <div class="row">
-          <input class="input" data-role="swimmer-search" placeholder="${esc(t('swimmers.searchPlaceholder'))}" style="width:220px">
+          <input class="input" data-role="swimmer-search" placeholder="${esc(t('swimmers.searchPlaceholder'))}" style="width:200px" aria-label="${esc(t('swimmers.searchPlaceholder'))}">
+          <select class="select" data-role="sw-sort" style="width:170px" aria-label="${esc(t('swimmers.sort'))}">
+            <option value="name" ${sortKey === 'name' ? 'selected' : ''}>${esc(t('swimmers.sortName'))}</option>
+            <option value="left" ${sortKey === 'left' ? 'selected' : ''}>${esc(t('swimmers.sortLeft'))}</option>
+            <option value="age" ${sortKey === 'age' ? 'selected' : ''}>${esc(t('swimmers.sortAge'))}</option>
+          </select>
+          <button class="btn" data-action="export-swimmers">${esc(t('common.exportCsv'))}</button>
           ${canManage ? `<button class="btn btn-primary" data-action="new-swimmer">+ ${esc(t('swimmers.newSwimmer'))}</button>` : ''}
         </div>
       </div>
@@ -324,13 +337,14 @@ const Views2 = (() => {
       <div class="card">
         <div class="card-body" style="padding:0">
           <table class="table">
-            <thead><tr><th>${esc(t('common.name'))}</th><th>${esc(t('team.role'))}</th><th>${esc(t('common.status'))}</th></tr></thead>
+            <thead><tr><th>${esc(t('common.name'))}</th><th>${esc(t('team.role'))}</th><th>${esc(t('common.status'))}</th><th></th></tr></thead>
             <tbody>${rows.length ? rows.map((m) => `<tr>
               <td><div class="row"><div class="avatar">${esc(UI.initials(m.full_name || '?'))}</div>
                 <div>${esc(m.full_name || '—')} ${m.user_id === me ? `<span class="small muted">(${esc(t('team.you'))})</span>` : ''}</div></div></td>
               <td><span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span></td>
               <td>${m.is_active ? `<span class="badge badge-present">${esc(t('team.active'))}</span>` : `<span class="badge badge-neutral">${esc(t('team.inactive'))}</span>`}</td>
-            </tr>`).join('') : `<tr><td colspan="3"><div class="empty"><h3>${esc(t('common.empty'))}</h3></div></td></tr>`}</tbody>
+              <td style="text-align:end">${m.user_id === me ? '' : `<button class="btn btn-sm btn-ghost" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}</td>
+            </tr>`).join('') : `<tr><td colspan="4"><div class="empty"><h3>${esc(t('common.empty'))}</h3></div></td></tr>`}</tbody>
           </table>
         </div>
       </div>`;

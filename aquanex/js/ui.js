@@ -185,6 +185,14 @@ const UI = (() => {
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
+  const GROUP_COLORS = ['#0879D9', '#8B5CF6', '#0E9F6E', '#C98A00', '#D92D20', '#0EA5B7'];
+  function groupColor(key) {
+    const str = String(key || '');
+    let h = 0;
+    for (let i = 0; i < str.length; i += 1) h = (h * 31 + str.charCodeAt(i)) % 9973;
+    return GROUP_COLORS[h % GROUP_COLORS.length];
+  }
+
   function downloadCSV(filename, rows) {
     const cell = (v) => `"${String(v === null || v === undefined ? '' : v).replace(/"/g, '""')}"`;
     const body = rows.map((r) => r.map(cell).join(',')).join('\r\n');
@@ -215,5 +223,5 @@ const UI = (() => {
     setTimeout(done, 4000);
   }
 
-  return { downloadCSV, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, openModal, closeModal, errorText, badgeFor, localISO, localMonth, localClock };
+  return { groupColor, downloadCSV, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, openModal, closeModal, errorText, badgeFor, localISO, localMonth, localClock };
 })();

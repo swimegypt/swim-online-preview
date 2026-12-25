@@ -18,6 +18,11 @@ const API = (() => {
     theme: 'light',
   };
 
+  async function resetPassword(email) {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.replace(/index\.html.*$/, 'index.html') });
+    if (error) throw error;
+  }
+
   async function signIn(email, password) {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) throw error;
@@ -374,6 +379,11 @@ const API = (() => {
     return { entities, actions };
   }
 
+  async function setMemberActive(id, active) {
+    const { error } = await sb.from('org_members').update({ is_active: active }).eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
   async function invites() {
     const { data, error } = await sb.from('member_invites')
       .select('id,email,role,created_at').eq('org_id', orgId()).order('created_at', { ascending: false });
@@ -415,10 +425,10 @@ const API = (() => {
 
   return {
     sb, state, roles, isStaff, canManage, isOwner,
-    signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
+    resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, recordPayment,
-    invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    setMemberActive, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer,
   };
 })();

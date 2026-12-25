@@ -225,7 +225,7 @@ const Views1 = (() => {
             <div class="between">
               <div>
                 <h2>${esc(g.name)}</h2>
-                <div class="small muted">${esc(g.level || '')} · ${esc(g.branches?.name || '')}</div>
+                <div class="small muted"><span class="group-dot" style="background:${UI.groupColor(g.id)}"></span>${esc(g.level || '')} · ${esc(g.branches?.name || '')}</div>
               </div>
               <span class="badge ${g.is_active === false ? 'badge-absent' : pct >= 100 ? 'badge-violet' : 'badge-neutral'}">${g.is_active === false ? esc(t('common.archived')) : UI.ratio(g.enrolled, g.capacity)}</span>
             </div>
@@ -287,7 +287,7 @@ const Views1 = (() => {
 
       <div class="card">
         <div class="card-head">
-          <h2>${group ? esc(group.name) : esc(t('attendance.pickGroup'))}</h2>
+          <h2>${group ? `<span class="group-dot" style="background:${UI.groupColor(group.id)}"></span>${esc(group.name)}` : esc(t('attendance.pickGroup'))}</h2>
           <div class="spacer"></div>
           ${roster.length ? `<button class="btn btn-sm btn-ghost" data-action="export-attendance">${esc(t('attendance.exportSheet'))}</button>
           <button class="btn btn-sm btn-ghost" data-action="print-attendance">${esc(t('attendance.printSheet'))}</button>` : ''}

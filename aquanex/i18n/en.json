@@ -34,7 +34,10 @@
     "signingIn": "Signing in…",
     "creating": "Creating…",
     "demoNote": "Phase 1 preview. Payments are recorded manually — there is no online payment.",
-    "signupNext": "After signing up you will create your organization (club name, link and language)."
+    "signupNext": "After signing up you will create your organization (club name, link and language).",
+    "forgot": "Forgot your password?",
+    "emailFirst": "Enter your email first so we can send the reset link.",
+    "resetSent": "We sent a password reset link to your email."
   },
   "nav": {
     "overview": "Overview",
@@ -224,7 +227,11 @@
     "relationFather": "Father",
     "relationMother": "Mother",
     "relationGuardian": "Guardian",
-    "allGroups": "All swimmers"
+    "allGroups": "All swimmers",
+    "sort": "Sort",
+    "sortName": "By name",
+    "sortLeft": "Fewest sessions left",
+    "sortAge": "Oldest first"
   },
   "packages": {
     "title": "Packages",
@@ -292,7 +299,11 @@
     "noInvitesHint": "Any invite you send appears here until the person signs in.",
     "inviteHint": "It activates the first time that person signs in with this email",
     "cancelInvite": "Cancel invitation",
-    "cancelInviteConfirm": "The invitation will be removed and will not activate when they sign in."
+    "cancelInviteConfirm": "The invitation will be removed and will not activate when they sign in.",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateConfirm": "The member cannot sign in until you reactivate them; their data stays as it is.",
+    "reactivateConfirm": "The member can sign in again."
   },
   "portal": {
     "title": "My children",

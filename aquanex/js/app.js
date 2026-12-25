@@ -100,7 +100,7 @@ const App = (() => {
       }
       case 'swimmers': {
         const [swimmers, groups, members] = await Promise.all([API.swimmers(), API.groups(), API.members()]);
-        return { swimmers, groups, members, filterGroup: param || null };
+        return { swimmers, groups, members, filterGroup: param || null, swSort: S._swSort || 'name' };
       }
       case 'swimmer': {
         const [swimmers, attendance, payments, groups, members] = await Promise.all([
@@ -258,6 +258,8 @@ const App = (() => {
     const view = document.getElementById('view');
 
     if (name === 'swimmers') {
+      const sort = view.querySelector('[data-role="sw-sort"]');
+      if (sort) sort.addEventListener('change', () => { S._swSort = sort.value; route(); });
       const search = view.querySelector('[data-role="swimmer-search"]');
       if (search) {
         search.addEventListener('input', () => {
@@ -370,6 +372,27 @@ const App = (() => {
             <table class="table"><thead><tr><th>${esc(t('swimmers.fullName'))}</th><th>${esc(t('common.status'))}</th><th class="sig">${esc(t('attendance.signature'))}</th></tr></thead>
             <tbody>${body.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="sig"></td></tr>`).join('')}</tbody></table>
           </div>`);
+        } else if (action === 'export-swimmers') {
+          const rows = [['name', 'level', 'group', 'age', 'remaining', 'guardian']];
+          (data.swimmers || []).forEach((sw) => rows.push([
+            sw.full_name, sw.level || '', (sw.groups || []).map((g) => g.name).join(' / '),
+            UI.age(sw.birth_date), sw.subscription ? sw.subscription.sessions_total - sw.subscription.sessions_used : '',
+            (sw.guardianList || []).map((g) => g.full_name).join(' / '),
+          ]));
+          UI.downloadCSV(`aquanex-swimmers-${UI.localISO()}.csv`, rows);
+          UI.toast(t('common.saved'));
+        } else if (action === 'toggle-member') {
+          const isActive = el.dataset.active !== 'false';
+          UI.openModal({
+            title: t(isActive ? 'team.deactivate' : 'team.reactivate'),
+            confirmLabel: t('common.confirm'),
+            danger: isActive,
+            body: `<p>${esc(t(isActive ? 'team.deactivateConfirm' : 'team.reactivateConfirm'))}</p>`,
+            onConfirm: async () => {
+              try { await API.setMemberActive(el.dataset.id, !isActive); UI.closeModal(); UI.toast(t('common.saved')); route(); }
+              catch (err) { UI.toast(UI.errorText(err), 'error'); }
+            },
+          });
         } else if (action === 'pay-apply') {
           const val = (r) => (view.querySelector(`[data-role="${r}"]`) || {}).value || '';
           S._pay = { q: val('pay-q'), method: val('pay-method'), month: val('pay-month') };
