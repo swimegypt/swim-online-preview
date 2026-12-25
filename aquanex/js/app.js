@@ -150,8 +150,8 @@ const App = (() => {
         return { me, attendance: me.attendance || [], payments: me.payments || [] };
       }
       case 'settings': {
-        const org = await API.currentOrg();
-        return { org };
+        const [org, branches] = await Promise.all([API.currentOrg(), API.branches()]);
+        return { org, branches };
       }
       case 'children': {
         const [swimmers, attendance, payments] = await Promise.all([
@@ -174,7 +174,10 @@ const App = (() => {
     return S._att;
   }
 
+  let routeSeq = 0;
+
   async function route() {
+    const seq = ++routeSeq;                     // only the newest navigation may paint
     const hash = location.hash.replace(/^#\/?/, '') || 'overview';
     const [name, param] = hash.split('/');
     const view = document.getElementById('view');
@@ -183,6 +186,7 @@ const App = (() => {
     view.innerHTML = `<div class="empty"><h3>${esc(t('common.loading'))}</h3></div>`;
     try {
       const data = await loadFor(name, param);
+      if (seq !== routeSeq) return;
       if (name === 'overview') view.innerHTML = Views1.dashboard(data);
       else if (name === 'groups') view.innerHTML = Views1.groups(data);
       else if (name === 'attendance') view.innerHTML = Views1.attendance(data);
@@ -206,6 +210,7 @@ const App = (() => {
       }
       bindView(name, data);
     } catch (err) {
+      if (seq !== routeSeq) return;
       view.innerHTML = `<div class="card"><div class="empty"><h3>${esc(t('common.error'))}</h3><p class="muted">${esc(UI.errorText(err))}</p>
         <button class="btn" onclick="App.route()">${esc(t('common.retry'))}</button></div></div>`;
     }

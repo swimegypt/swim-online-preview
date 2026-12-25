@@ -162,7 +162,8 @@
     ],
     "newBranch": "New branch",
     "branchAddress": "Address",
-    "addFirst": "Create the first group"
+    "addFirst": "Create the first group",
+    "noBranches": "No branches yet"
   },
   "attendance": {
     "title": "Attendance",
@@ -473,7 +474,9 @@
     "plan": "Plan",
     "planValue": "Phase 1",
     "chooseLogo": "Choose an image",
-    "noLogo": "No image uploaded"
+    "noLogo": "No image uploaded",
+    "branches": "Branches",
+    "status": "Status"
   },
   "archive": {
     "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",

@@ -221,6 +221,21 @@ const Views2 = (() => {
         </div>
       </div>
       <div class="card">
+        <div class="card-head"><h2>${esc(t('settings.branches'))}</h2><div class="spacer"></div>
+          <button class="btn btn-sm" data-action="new-branch">+ ${esc(t('groups.newBranch'))}</button></div>
+        <div class="card-body" style="padding:0">
+          ${(d.branches || []).length ? `<table class="table">
+            <thead><tr><th>${esc(t('common.name'))}</th><th>${esc(t('groups.branchAddress'))}</th><th>${esc(t('settings.status'))}</th><th></th></tr></thead>
+            <tbody>${d.branches.map((b) => `<tr>
+              <td>${esc(b.name)}</td>
+              <td class="small muted">${esc(b.address || '—')}</td>
+              <td>${b.is_active === false ? `<span class="badge badge-absent">${esc(t('common.archived'))}</span>` : `<span class="badge badge-present">${esc(t('team.active'))}</span>`}</td>
+              <td style="text-align:end"><button class="btn btn-sm btn-ghost" data-action="archive" data-kind="branch" data-id="${b.id}" data-active="${b.is_active === false ? 'false' : 'true'}">${esc(b.is_active === false ? t('common.restore') : t('common.archive'))}</button></td>
+            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('common.empty'))}</h3><p class="muted">${esc(t('groups.noBranches'))}</p>
+            <button class="btn btn-sm" data-action="new-branch">${esc(t('groups.newBranch'))}</button></div>`}
+        </div>
+      </div>
+      <div class="card">
         <div class="card-head"><h2>${esc(t('settings.account'))}</h2></div>
         <div class="card-body stack">
           <div class="between"><span class="muted">${esc(t('settings.yourRole'))}</span><span>${esc(API.roles().map((r) => t('roles.' + r)).join(' · '))}</span></div>
