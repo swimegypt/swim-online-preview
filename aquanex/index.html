@@ -54,6 +54,8 @@
           <div class="demo-btns">
             <button class="btn btn-primary" type="button" id="demo-owner" data-i18n="demo.owner"></button>
             <button class="btn btn-ghost" type="button" id="demo-parent" data-i18n="demo.parent"></button>
+            <button class="btn btn-ghost" type="button" id="demo-coach" data-i18n="demo.coach"></button>
+            <button class="btn btn-ghost" type="button" id="demo-manager" data-i18n="demo.manager"></button>
           </div>
         </div>
 
@@ -75,7 +77,7 @@
         </form>
 
         <p class="auth-note" data-i18n="auth.demoNote"></p>
-        <p class="auth-note" id="auth-msg" style="color:var(--ocean)"></p>
+        <p class="auth-note" id="auth-msg" style="color:var(--danger);font-weight:600"></p>
       </div>
     </section>
   </div>
@@ -113,6 +115,7 @@
         submit.textContent = I18n.t(next === 'in' ? 'auth.signIn' : 'auth.signUp');
         form.querySelector('[name="password"]').setAttribute('autocomplete', next === 'in' ? 'current-password' : 'new-password');
         msg.textContent = '';
+        msg.style.color = 'var(--danger)';
       }
       document.querySelectorAll('.auth-tabs button').forEach((b) => {
         b.addEventListener('click', () => setMode(b.dataset.tab));
@@ -122,8 +125,10 @@
       const DEMO = {
         owner: ['demo-owner@aquanex.test', 'AquanexDemo!2026'],
         parent: ['demo-parent@aquanex.test', 'AquanexDemo!2026'],
+        coach: ['demo-coach@aquanex.test', 'AquanexDemo!2026'],
+        manager: ['demo-manager@aquanex.test', 'AquanexDemo!2026'],
       };
-      ['owner', 'parent'].forEach((role) => {
+      ['owner', 'parent', 'coach', 'manager'].forEach((role) => {
         const btn = document.getElementById('demo-' + role);
         if (!btn) return;
         btn.addEventListener('click', async () => {
@@ -159,7 +164,7 @@
           } else {
             const data = await API.signUp(email, password);
             if (data.session) location.replace('app.html');
-            else { msg.textContent = I18n.t('auth.checkEmail'); setMode('in'); }
+            else { setMode('in'); msg.textContent = I18n.t('auth.checkEmail'); msg.style.color = 'var(--ok)'; }
           }
         } catch (err) {
           msg.textContent = UI.errorText(err);

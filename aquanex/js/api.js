@@ -192,6 +192,28 @@ const API = (() => {
     };
   }
 
+  async function currentOrg() {
+    const { data, error } = await sb.from('organizations')
+      .select('id,name,slug,locale,timezone,logo_url').eq('id', orgId()).single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function updateOrg(patch) {
+    const { data, error } = await sb.from('organizations').update(patch).eq('id', orgId()).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function uploadLogo(file) {
+    const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+    const path = `${orgId()}/logo-${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from('org-logos').upload(path, file, { upsert: true, contentType: file.type });
+    if (error) throw error;
+    const { data } = sb.storage.from('org-logos').getPublicUrl(path);
+    return data.publicUrl;
+  }
+
   async function members() {
     const { data, error } = await sb.from('org_members')
       .select('id,user_id,role,full_name,is_active,created_at')
@@ -350,7 +372,7 @@ const API = (() => {
   return {
     sb, state, roles, isStaff, canManage, isOwner,
     signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
-    branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
+    currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, recordPayment,
     inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, audit,
     paymentsInRange, mySwimmer,

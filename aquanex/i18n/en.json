@@ -47,7 +47,8 @@
     "branches": "Branches",
     "audit": "Audit",
     "reports": "Reports",
-    "me": "My card"
+    "me": "My card",
+    "settings": "Settings"
   },
   "common": {
     "noSessionsLeft": "No sessions left",
@@ -203,7 +204,12 @@
     "searchPlaceholder": "Search by name",
     "delete": "Delete swimmer",
     "deleteConfirm": "The swimmer and their records will be removed. This cannot be undone.",
-    "addFirst": "Add the first swimmer"
+    "addFirst": "Add the first swimmer",
+    "openProfile": "Open profile",
+    "relationFather": "Father",
+    "relationMother": "Mother",
+    "relationGuardian": "Guardian",
+    "allGroups": "All swimmers"
   },
   "packages": {
     "title": "Packages",
@@ -235,7 +241,8 @@
     "subscription": "Subscription",
     "note": "Note",
     "addFirst": "Record the first payment",
-    "date": "Date"
+    "date": "Date",
+    "allTime": "All time"
   },
   "team": {
     "title": "Team",
@@ -250,7 +257,9 @@
     "filterStaff": "Team",
     "filterParents": "Parents",
     "staffHint": "Owner, managers and coaches — the people who run the club",
-    "parentsHint": "Parents only see the family portal; they are not staff"
+    "parentsHint": "Parents only see the family portal; they are not staff",
+    "active": "Active",
+    "inactive": "Inactive"
   },
   "portal": {
     "title": "My children",
@@ -260,7 +269,8 @@
     "schedule": "Weekly schedule",
     "remaining": "sessions left",
     "paid": "Paid",
-    "attendance": "Attendance"
+    "attendance": "Attendance",
+    "noPayments": "No payments yet"
   },
   "errors": {
     "auth_invalid": "Email or password is not correct.",
@@ -273,7 +283,10 @@
     "email_invalid": "That email is not valid.",
     "password_short": "Password must be at least 8 characters.",
     "network": "Cannot reach the server. Check the connection and try again.",
-    "slot_order": "The end time must be after the start time"
+    "slot_order": "The end time must be after the start time",
+    "group_name_required": "Enter a group name first",
+    "route_unknown": "Page not found",
+    "route_unknown_hint": "That link does not exist. Go back to the overview."
   },
   "audit": {
     "title": "Audit trail",
@@ -288,7 +301,9 @@
     "note": "This is a preview running on demo data for a fictional club (AQUANEX Club — Cairo). Payments are recorded manually: there is no payment gateway and no real money moves.",
     "owner": "Sign in as club owner",
     "parent": "Sign in as a parent",
-    "working": "Signing in…"
+    "working": "Signing in…",
+    "coach": "Sign in as coach",
+    "manager": "Sign in as manager"
   },
   "reports": {
     "title": "Reports",
@@ -419,5 +434,23 @@
     "waterTimeMeta": "Attendance × session length",
     "fastest": "fastest",
     "slowest": "slowest"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Organization name, logo, language and link",
+    "org": "Organization",
+    "logo": "Logo",
+    "logoHint": "A square image works best (PNG, SVG or JPG)",
+    "name": "Organization name",
+    "slug": "Organization link",
+    "slugHint": "lowercase letters, numbers and dashes",
+    "locale": "Default language",
+    "timezone": "Time zone",
+    "account": "Your account",
+    "yourRole": "Your role",
+    "plan": "Plan",
+    "planValue": "Phase 1",
+    "chooseLogo": "Choose an image",
+    "noLogo": "No image uploaded"
   }
 }

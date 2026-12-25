@@ -168,7 +168,7 @@ const Views3 = (() => {
             <span><b>${esc(t('passport.age'))}</b> ${UI.num(UI.age(swimmer.birth_date))}</span>
             <span><b>${esc(t('swimmers.group'))}</b> ${group ? esc(group.name) : '—'}</span>
             <span><b>${esc(t('passport.coach'))}</b> ${coach ? esc(coach.full_name || coach.role) : '—'}</span>
-            <span><b>${esc(t('passport.joined'))}</b> ${swimmer.created_at ? esc(UI.date(swimmer.created_at)) : '—'}</span>
+            <span><b>${esc(t('passport.joined'))}</b> ${d.joinedOn ? esc(UI.date(d.joinedOn)) : '—'}</span>
           </div>
         </div>
       </div>

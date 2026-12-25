@@ -514,3 +514,14 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .passport-chart{overflow:visible}
 .passport-chart .axis text{direction:ltr;unicode-bidi:plaintext}
 .chart-legend{margin-top:12px;padding-top:4px}
+
+/* RTL mobile drawer must win over the closed-state transform */
+@media (max-width:980px){
+  html[dir="rtl"] .rail.open{transform:translateX(0)}
+  #burger{display:inline-flex}
+  .card-body > .table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+}
+@media (min-width:981px){ #burger{display:none} }
+.settings-row{display:flex;gap:16px;align-items:flex-start}
+.logo-box{width:72px;height:72px;border-radius:18px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;font-weight:700;color:var(--muted)}
+.logo-box img{width:100%;height:100%;object-fit:cover}

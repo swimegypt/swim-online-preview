@@ -5,8 +5,10 @@ const Views2 = (() => {
   const esc = UI.esc;
 
   function swimmers(d) {
-    const { swimmers, groups, members } = d;
+    const { groups, members } = d;
     const canManage = API.canManage();
+    const filterGroup = d.filterGroup ? (groups || []).find((g) => g.id === d.filterGroup) : null;
+    const swimmers = filterGroup ? d.swimmers.filter((s) => (s.groups || []).some((g) => g.id === filterGroup.id)) : d.swimmers;
     return `
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('swimmers.title'))}</h1><span class="muted">${esc(t('swimmers.subtitle'))}</span></div>
@@ -15,6 +17,8 @@ const Views2 = (() => {
           ${canManage ? `<button class="btn btn-primary" data-action="new-swimmer">+ ${esc(t('swimmers.newSwimmer'))}</button>` : ''}
         </div>
       </div>
+      ${filterGroup ? `<div class="row wrap"><span class="badge badge-neutral">${esc(filterGroup.name)} · ${UI.num(swimmers.length)}</span>
+        <button class="btn btn-sm btn-ghost" data-action="go" data-route="swimmers">${esc(t('swimmers.allGroups'))}</button></div>` : ''}
       <div class="card">
         <div class="card-body" style="padding:0">
           <table class="table" id="swimmer-table">
@@ -39,7 +43,7 @@ const Views2 = (() => {
                   <td>${s.guardianList.length ? esc(s.guardianList.map((g) => g.full_name || '—').join(', ')) : `<span class="muted small">${esc(t('swimmers.noGuardian'))}</span>`}</td>
                   <td style="text-align:end"><div class="row" style="justify-content:flex-end;gap:6px">
                     <button class="btn btn-sm" data-action="go-passport" data-id="${s.id}">${esc(t('passport.title'))}</button>
-                    <button class="btn btn-sm" data-action="open-swimmer" data-id="${s.id}">${esc(t('common.edit'))}</button>
+                    <button class="btn btn-sm" data-action="open-swimmer" data-id="${s.id}">${esc(t('swimmers.openProfile'))}</button>
                   </div></td>
                 </tr>`;
               }).join('')}
@@ -151,8 +155,8 @@ const Views2 = (() => {
       </div>
       <div class="grid grid-3">
         ${Views1.kpi(t('payments.thisMonth'), UI.money(monthTotal) + ' ' + t('common.egp'), UI.count(payments.filter((p) => String(p.paid_on).startsWith(month)).length, 'payments'))}
-        ${Views1.kpi(t('payments.cash'), UI.money(payments.filter((p) => p.method === 'cash').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), '')}
-        ${Views1.kpi(t('payments.transfer'), UI.money(payments.filter((p) => p.method === 'transfer').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), '')}
+        ${Views1.kpi(t('payments.cash'), UI.money(payments.filter((p) => p.method === 'cash').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), t('payments.allTime'))}
+        ${Views1.kpi(t('payments.transfer'), UI.money(payments.filter((p) => p.method === 'transfer').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), t('payments.allTime'))}
       </div>
       <div class="card">
         <div class="card-body" style="padding:0">
@@ -165,6 +169,61 @@ const Views2 = (() => {
               <td class="small muted">${esc(p.reference || p.note || '—')}</td>
               <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
             </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`}
+        </div>
+      </div>`;
+  }
+
+
+  function settings(d) {
+    const org = d.org || {};
+    const zones = ['Africa/Cairo', 'Africa/Riyadh', 'Asia/Dubai', 'Europe/London', 'UTC'];
+    return `
+      <div class="section-title"><h1>${esc(t('settings.title'))}</h1><span class="muted">${esc(t('settings.subtitle'))}</span></div>
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('settings.org'))}</h2></div>
+        <div class="card-body stack">
+          <div class="settings-row">
+            <div class="logo-box">
+              ${org.logo_url ? `<img src="${esc(org.logo_url)}" alt="">` : `<span>${esc(UI.initials(org.name || 'AQ'))}</span>`}
+            </div>
+            <div class="stack" style="flex:1;min-width:0">
+              <label class="small muted">${esc(t('settings.logo'))}</label>
+              <div class="row">
+                <button class="btn" type="button" data-action="pick-logo">${esc(t('settings.chooseLogo'))}</button>
+                <span class="small muted" data-role="logo-name">${esc(t('settings.noLogo'))}</span>
+              </div>
+              <input type="file" hidden accept="image/png,image/jpeg,image/svg+xml,image/webp" data-role="org-logo">
+              <p class="field-help">${esc(t('settings.logoHint'))}</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>${esc(t('settings.name'))}</label>
+              <input class="input" name="name" value="${esc(org.name || '')}"></div>
+            <div class="field"><label>${esc(t('settings.slug'))}</label>
+              <input class="input" name="slug" value="${esc(org.slug || '')}" dir="ltr">
+              <p class="field-help">${esc(t('settings.slugHint'))}</p></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>${esc(t('settings.locale'))}</label>
+              <select class="select" name="locale">
+                <option value="ar" ${org.locale === 'ar' ? 'selected' : ''}>العربية</option>
+                <option value="en" ${org.locale === 'en' ? 'selected' : ''}>English</option>
+              </select></div>
+            <div class="field"><label>${esc(t('settings.timezone'))}</label>
+              <select class="select" name="timezone">
+                ${zones.map((z) => `<option value="${z}" ${org.timezone === z ? 'selected' : ''}>${z}</option>`).join('')}
+              </select></div>
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            <button class="btn btn-primary" data-action="save-settings">${esc(t('common.save'))}</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('settings.account'))}</h2></div>
+        <div class="card-body stack">
+          <div class="between"><span class="muted">${esc(t('settings.yourRole'))}</span><span>${esc(API.roles().map((r) => t('roles.' + r)).join(' · '))}</span></div>
+          <div class="between"><span class="muted">${esc(t('settings.plan'))}</span><span>${esc(t('settings.planValue'))}</span></div>
         </div>
       </div>`;
   }
@@ -196,7 +255,7 @@ const Views2 = (() => {
               <td><div class="row"><div class="avatar">${esc(UI.initials(m.full_name || '?'))}</div>
                 <div>${esc(m.full_name || '—')} ${m.user_id === me ? `<span class="small muted">(${esc(t('team.you'))})</span>` : ''}</div></div></td>
               <td><span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span></td>
-              <td>${m.is_active ? `<span class="badge badge-present">${esc(t('common.yes'))}</span>` : `<span class="badge badge-neutral">${esc(t('common.no'))}</span>`}</td>
+              <td>${m.is_active ? `<span class="badge badge-present">${esc(t('team.active'))}</span>` : `<span class="badge badge-neutral">${esc(t('team.inactive'))}</span>`}</td>
             </tr>`).join('') : `<tr><td colspan="3"><div class="empty"><h3>${esc(t('common.empty'))}</h3></div></td></tr>`}</tbody>
           </table>
         </div>
@@ -238,7 +297,7 @@ const Views2 = (() => {
             </div>
             <div class="stack portal-col">
               <h3>${esc(t('portal.paid'))}</h3>
-              ${myPay.length ? myPay.map((p) => `<div class="between small"><span class="num">${esc(UI.date(p.paid_on))}</span><span><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))} · ${esc(t('payments.' + p.method))}</span></div>`).join('') : `<span class="muted small">—</span>`}
+              ${myPay.length ? myPay.map((p) => `<div class="between small"><span class="num">${esc(UI.date(p.paid_on))}</span><span><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))} · ${esc(t('payments.' + p.method))}</span></div>`).join('') : `<span class="muted small">${esc(t('portal.noPayments'))}</span>`}
             </div>
           </div>
         </div>`;
@@ -404,5 +463,5 @@ const Views2 = (() => {
       </div>`;
   }
 
-  return { swimmers, swimmerProfile, packages, payments, team, portal, audit, reports, me };
+  return { settings, swimmers, swimmerProfile, packages, payments, team, portal, audit, reports, me };
 })();

@@ -16,6 +16,7 @@ const App = (() => {
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true },
     { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, manage: true },
     { id: 'audit', icon: 'M4 5h16M4 11h16M4 17h9M17 15l2 2 3-3', staff: true, manage: true },
+    { id: 'settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4', staff: true, manage: true },
     { id: 'team', icon: 'M8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-2.8 2.7-5 6-5s6 2.2 6 5M17 11a3 3 0 100-6 3 3 0 000 6zM22 20c0-2.2-1.6-4-3.8-4.7', staff: true },
     { id: 'me', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', self: true },
     { id: 'children', icon: 'M12 3l8 4v6c0 4.4-3.4 7.4-8 8-4.6-.6-8-3.6-8-8V7l8-4z', parent: true },
@@ -81,8 +82,10 @@ const App = (() => {
         if (!state.group && groups.length) state.group = groups[0].id;
         return { groups, swimmers, attendance, members, selectedGroup: state.group, selectedDate: state.date };
       }
-      case 'swimmers':
-        return { swimmers: await API.swimmers(), groups: await API.groups(), members: await API.members() };
+      case 'swimmers': {
+        const [swimmers, groups, members] = await Promise.all([API.swimmers(), API.groups(), API.members()]);
+        return { swimmers, groups, members, filterGroup: param || null };
+      }
       case 'swimmer': {
         const [swimmers, attendance, payments, groups, members] = await Promise.all([
           API.swimmers(), API.attendance(), API.payments(), API.groups(), API.members(),
@@ -104,7 +107,13 @@ const App = (() => {
         const nthDate = {};
         [10, 25, 50, 100].forEach((n) => { if (myAtt[n - 1]) nthDate[n] = myAtt[n - 1].session_date; });
         const coachName = await API.coachName(swimmer.id);
-        return { swimmer, attendance, groups, members, marks, skills, nthDate, coachName, orgName: S.org?.name || 'AQUANEX' };
+        // joined date = the earliest real evidence of the swimmer being here:
+        // first subscription start or first recorded session. No guesswork, no "today".
+        const joinedOn = [
+          swimmer.subscription && swimmer.subscription.starts_on,
+          myAtt.length ? myAtt[0].session_date : null,
+        ].filter(Boolean).sort()[0] || null;
+        return { swimmer, attendance, groups, members, marks, skills, nthDate, coachName, joinedOn, orgName: S.org?.name || 'AQUANEX' };
       }
       case 'packages':
         return { packages: await API.packages(), swimmers: await API.swimmers() };
@@ -138,6 +147,10 @@ const App = (() => {
         const me = await API.mySwimmer();
         if (!me) return { me: null, attendance: [], payments: [] };
         return { me, attendance: me.attendance || [], payments: me.payments || [] };
+      }
+      case 'settings': {
+        const org = await API.currentOrg();
+        return { org };
       }
       case 'children': {
         const [swimmers, attendance, payments] = await Promise.all([
@@ -177,7 +190,14 @@ const App = (() => {
       else if (name === 'reports') view.innerHTML = Views2.reports(data);
       else if (name === 'me') view.innerHTML = Views2.me(data);
       else if (name === 'children') view.innerHTML = Views2.portal(data);
-      else view.innerHTML = Views1.dashboard(await loadFor('overview'));
+      else if (name === 'settings') view.innerHTML = Views2.settings(data);
+      else {
+        // unknown route: say so instead of silently pretending it is the overview
+        view.innerHTML = `<div class="card"><div class="empty"><h3>${esc(t('errors.route_unknown'))}</h3>
+          <p class="muted">${esc(t('errors.route_unknown_hint'))}</p>
+          <button class="btn btn-primary" data-action="go" data-route="overview">${esc(t('nav.overview'))}</button></div></div>`;
+        return;
+      }
       bindView(name, data);
     } catch (err) {
       view.innerHTML = `<div class="card"><div class="empty"><h3>${esc(t('common.error'))}</h3><p class="muted">${esc(UI.errorText(err))}</p>
@@ -268,7 +288,7 @@ const App = (() => {
         else if (action === 'group-attendance') {
           attendanceState().group = el.dataset.id;
           location.hash = '#/attendance';
-        } else if (action === 'group-swimmers') { location.hash = '#/swimmers'; }
+                } else if (action === 'group-swimmers') { location.hash = `#/swimmers/${el.dataset.id}`; }
         else if (action === 'mark') {
           const swimmerId = el.dataset.swimmer;
           const status = el.dataset.status;
@@ -277,6 +297,11 @@ const App = (() => {
           cell.querySelectorAll('.att-btn').forEach((b) => {
             b.className = `att-btn ${b.dataset.status === status ? 'on-' + status : ''}`;
           });
+        } else if (action === 'pick-logo') {
+          const input = document.querySelector('[data-role="org-logo"]');
+          if (input) input.click();
+        } else if (action === 'save-settings') {
+          await saveSettings(el);
         } else if (action === 'go-passport') {
           location.hash = `#/passport/${el.dataset.id}`;
         } else if (action === 'print-passport') {
@@ -457,7 +482,9 @@ const App = (() => {
       onConfirm: async (modal) => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         const name = val('name');
-        if (name.length < 1) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
+        if (name.length < 1) { UI.toast(t('errors.group_name_required'), 'error'); return; }
+        const cap = Number(val('capacity'));
+        if (!cap || cap < 1) { UI.toast(t('help.capacity'), 'error'); return; }
         const day = val('slot_day');
         const st = readTime(modal, 'start');
         const en = readTime(modal, 'end');
@@ -466,7 +493,7 @@ const App = (() => {
         if (day !== '' && start >= end) { UI.toast(t('errors.slot_order'), 'error'); return; }
         const group = await API.addGroup({
           branch_id: val('branch_id'), name, level: val('level') || null,
-          capacity: Number(val('capacity')) || 12,
+          capacity: cap,
           coach_member_id: val('coach_member_id') || null,
         });
         if (day !== '') {
@@ -561,6 +588,31 @@ const App = (() => {
     });
   }
 
+
+  async function saveSettings() {
+    const view = document.getElementById('view');
+    const val = (n) => (view.querySelector(`[name="${n}"]`) || {}).value || '';
+    const name = val('name').trim();
+    if (name.length < 2) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
+    try {
+      const patch = { name, slug: val('slug').trim() || undefined, locale: val('locale'), timezone: val('timezone') };
+      const fileInput = view.querySelector('[data-role="org-logo"]');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (file) patch.logo_url = await API.uploadLogo(file);
+      const org = await API.updateOrg(patch);
+      S.org = { ...(S.org || {}), ...org };
+      if (org.locale && org.locale !== I18n.locale()) {
+        localStorage.setItem('aquanex.locale', org.locale);
+        await I18n.load(org.locale);
+        I18n.apply();
+      }
+      renderShell();
+      UI.toast(t('common.saved'));
+      route();
+    } catch (err) {
+      UI.toast(UI.errorText(err), 'error');
+    }
+  }
 
   function openRecordMark(swimmerId) {
     if (!swimmerId) return;
@@ -799,9 +851,9 @@ const App = (() => {
           <select class="select" name="member_id">${parents.map((p) => `<option value="${p.id}">${esc(p.full_name || '—')}</option>`).join('')}</select></div>
         <div class="field"><label>${esc(t('team.role'))}</label>
           <select class="select" name="relation">
-            <option value="father">${esc(t('swimmers.male'))}</option>
-            <option value="mother">${esc(t('swimmers.female'))}</option>
-            <option value="guardian">${esc(t('roles.parent'))}</option>
+            <option value="father">${esc(t('swimmers.relationFather'))}</option>
+            <option value="mother">${esc(t('swimmers.relationMother'))}</option>
+            <option value="guardian">${esc(t('swimmers.relationGuardian'))}</option>
           </select></div>`,
       onConfirm: async (modal) => {
         await API.linkGuardian({
