@@ -120,6 +120,7 @@ const Views2 = (() => {
               <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
               <td class="small muted">${esc(p.reference || p.note || '—')}</td>
               <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
+              <td style="text-align:end">${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}</td>
             </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`}
         </div>
       </div>`;
@@ -169,6 +170,7 @@ const Views2 = (() => {
               <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
               <td class="small muted">${esc(p.reference || p.note || '—')}</td>
               <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
+              <td style="text-align:end">${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}</td>
             </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`}
         </div>
       </div>`;
@@ -242,6 +244,25 @@ const Views2 = (() => {
           <div class="between"><span class="muted">${esc(t('settings.plan'))}</span><span>${esc(t('settings.planValue'))}</span></div>
         </div>
       </div>`;
+  }
+
+  function invitesBlock(d) {
+    const rows = d.invites || [];
+    if (!rows.length) {
+      return `<div class="card"><div class="card-head"><h2>${esc(t('team.pendingInvites'))}</h2></div>
+        <div class="card-body"><div class="empty" style="padding:8px"><h3>${esc(t('team.noInvites'))}</h3>
+        <p class="muted">${esc(t('team.noInvitesHint'))}</p></div></div></div>`;
+    }
+    return `<div class="card"><div class="card-head"><h2>${esc(t('team.pendingInvites'))}</h2>
+      <div class="spacer"></div><span class="muted small">${esc(t('team.inviteHint'))}</span></div>
+      <div class="card-body" style="padding:0"><table class="table">
+        <thead><tr><th>${esc(t('common.email'))}</th><th>${esc(t('team.role'))}</th><th>${esc(t('audit.when'))}</th><th></th></tr></thead>
+        <tbody>${rows.map((r) => `<tr>
+          <td class="small" dir="ltr">${esc(r.email)}</td>
+          <td class="small">${esc(t('roles.' + r.role) || r.role)}</td>
+          <td class="small muted">${esc(UI.date(r.created_at))}</td>
+          <td style="text-align:end"><button class="btn btn-sm btn-ghost" data-action="cancel-invite" data-id="${r.id}">${esc(t('common.cancel'))}</button></td>
+        </tr>`).join('')}</tbody></table></div></div>`;
   }
 
   function team(d) {
@@ -549,5 +570,5 @@ const Views2 = (() => {
       </div>`;
   }
 
-  return { settings, swimmers, swimmerProfile, packages, payments, team, portal, audit, reports, me };
+  return { invitesBlock, settings, swimmers, swimmerProfile, packages, payments, team, portal, audit, reports, me };
 })();

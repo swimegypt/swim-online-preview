@@ -54,7 +54,10 @@ const App = (() => {
     document.getElementById('org-name').textContent = orgName;
     document.getElementById('org-locale').textContent = (S.org?.locale || 'ar').toUpperCase();
     document.getElementById('user-name').textContent = S.session?.user?.email || '';
-    document.getElementById('user-role').textContent = S.role ? t('roles.' + S.role) : '';
+    const myRoles = API.roles();
+    const primaryRole = ['owner', 'manager', 'coach', 'parent'].find((r) => myRoles.includes(r))
+      || (S.hasSwimmer ? 'swimmer' : (myRoles[0] || ''));
+    document.getElementById('user-role').textContent = primaryRole ? t('roles.' + primaryRole) : '';
     document.querySelectorAll('.lang-toggle button').forEach((b) => {
       b.classList.toggle('on', b.dataset.lang === I18n.locale());
     });
@@ -121,8 +124,10 @@ const App = (() => {
         return { packages: await API.packages(), swimmers: await API.swimmers() };
       case 'payments':
         return { payments: await API.payments(), swimmers: await API.swimmers() };
-      case 'team':
-        return { members: await API.members() };
+      case 'team': {
+        const [members, invites] = await Promise.all([API.members(), API.invites()]);
+        return { members, invites };
+      }
       case 'audit': {
         const filter = auditState();
         const [audit, members, facets, swimmers] = await Promise.all([
@@ -201,7 +206,7 @@ const App = (() => {
       else if (name === 'packages') view.innerHTML = Views2.packages(data);
       else if (name === 'payments') view.innerHTML = Views2.payments(data);
       else if (name === 'passport') view.innerHTML = Views3.passport(data);
-      else if (name === 'team') view.innerHTML = Views2.team(data);
+      else if (name === 'team') view.innerHTML = Views2.team(data) + Views2.invitesBlock(data);
       else if (name === 'audit') view.innerHTML = Views2.audit(data);
       else if (name === 'reports') view.innerHTML = Views2.reports(data);
       else if (name === 'me') view.innerHTML = Views2.me(data);
@@ -317,6 +322,28 @@ const App = (() => {
         } else if (action === 'pick-logo') {
           const input = document.querySelector('[data-role="org-logo"]');
           if (input) input.click();
+        } else if (action === 'cancel-invite') {
+          UI.openModal({
+            title: t('team.cancelInvite'),
+            confirmLabel: t('common.confirm'),
+            danger: true,
+            body: `<p>${esc(t('team.cancelInviteConfirm'))}</p>`,
+            onConfirm: async () => {
+              try { await API.cancelInvite(el.dataset.id); UI.closeModal(); UI.toast(t('common.saved')); route(); }
+              catch (err) { UI.toast(UI.errorText(err), 'error'); }
+            },
+          });
+        } else if (action === 'delete-payment') {
+          UI.openModal({
+            title: t('payments.delete'),
+            confirmLabel: t('common.delete'),
+            danger: true,
+            body: `<p>${esc(t('payments.deleteConfirm'))}</p>`,
+            onConfirm: async () => {
+              try { await API.deletePayment(el.dataset.id); UI.closeModal(); UI.toast(t('common.saved')); route(); }
+              catch (err) { UI.toast(UI.errorText(err), 'error'); }
+            },
+          });
         } else if (action === 'archive') {
           const isActive = el.dataset.active !== 'false';
           const next = !isActive;                       // state after confirming

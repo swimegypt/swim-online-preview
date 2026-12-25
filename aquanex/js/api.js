@@ -374,6 +374,23 @@ const API = (() => {
     return { entities, actions };
   }
 
+  async function invites() {
+    const { data, error } = await sb.from('member_invites')
+      .select('id,email,role,created_at').eq('org_id', orgId()).order('created_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function cancelInvite(id) {
+    const { error } = await sb.from('member_invites').delete().eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
+  async function deletePayment(id) {
+    const { error } = await sb.from('payments').delete().eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
   async function inviteMember(email, role) {
     const { data, error } = await sb.rpc('invite_member', { p_org: orgId(), p_email: email, p_role: role });
     if (error) throw error;
@@ -401,7 +418,7 @@ const API = (() => {
     signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, recordPayment,
-    inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer,
   };
 })();

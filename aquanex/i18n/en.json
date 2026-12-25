@@ -86,7 +86,9 @@
     "archive": "Archive",
     "restore": "Restore",
     "archived": "Archived",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "email": "Email"
   },
   "roles": {
     "owner": "Owner",
@@ -248,7 +250,9 @@
     "note": "Note",
     "addFirst": "Record the first payment",
     "date": "Date",
-    "allTime": "All time"
+    "allTime": "All time",
+    "delete": "Delete payment",
+    "deleteConfirm": "The payment is removed from lists and reports; the deletion is recorded in the audit trail."
   },
   "team": {
     "title": "Team",
@@ -265,7 +269,13 @@
     "staffHint": "Owner, managers and coaches — the people who run the club",
     "parentsHint": "Parents only see the family portal; they are not staff",
     "active": "Active",
-    "inactive": "Inactive"
+    "inactive": "Inactive",
+    "pendingInvites": "Pending invitations",
+    "noInvites": "No pending invitations",
+    "noInvitesHint": "Any invite you send appears here until the person signs in.",
+    "inviteHint": "It activates the first time that person signs in with this email",
+    "cancelInvite": "Cancel invitation",
+    "cancelInviteConfirm": "The invitation will be removed and will not activate when they sign in."
   },
   "portal": {
     "title": "My children",
