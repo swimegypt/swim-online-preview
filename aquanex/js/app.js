@@ -444,7 +444,12 @@ const App = (() => {
       const g = view.querySelector('[data-role="att-group"]');
       const d = view.querySelector('[data-role="att-date"]');
       if (g) g.addEventListener('change', () => { attendanceState().group = g.value; route(); });
-      if (d) d.addEventListener('change', () => { attendanceState().date = d.value; route(); });
+      if (d) d.addEventListener('change', () => {
+        const iso = UI.parseDmy(d.value);
+        if (!iso) { d.value = UI.dmy(attendanceState().date); UI.toast(t('common.badDate'), 'error'); return; }
+        attendanceState().date = iso;
+        route();
+      });
     }
 
     if (view._clickHandler) view.removeEventListener('click', view._clickHandler);
@@ -578,8 +583,13 @@ const App = (() => {
           });
         } else if (action === 'audit-apply') {
           const val = (r) => (view.querySelector(`[data-role="${r}"]`) || {}).value || '';
-          S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: val('audit-from'),
-            to: val('audit-to'), q: val('audit-q').trim(), actor: val('audit-actor'), page: 0, size: 25 };
+          const fromRaw = val('audit-from');
+          const toRaw = val('audit-to');
+          const fromIso = fromRaw ? UI.parseDmy(fromRaw) : '';
+          const toIso = toRaw ? UI.parseDmy(toRaw) : '';
+          if ((fromRaw && !fromIso) || (toRaw && !toIso)) { UI.toast(t('common.badDate'), 'error'); return; }
+          S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: fromIso || '',
+            to: toIso || '', q: val('audit-q').trim(), actor: val('audit-actor'), page: 0, size: 25 };
           route();
         } else if (action === 'slot-attendance') {
           if (pendingAttendance.size && !confirm(t('attendance.unsavedLeave'))) return;
@@ -693,7 +703,7 @@ const App = (() => {
       body: `
         <div class="form-row">
           <div class="field"><label>${esc(t('swimmers.fullName'))}</label><input class="input" name="full_name" required></div>
-          <div class="field"><label>${esc(t('swimmers.birthDate'))}</label><input class="input" type="date" name="birth_date"><p class="field-help">${esc(t('help.birthDate'))}</p></div>
+          <div class="field"><label>${esc(t('swimmers.birthDate'))}</label>${UI.dateInput({ name: 'birth_date' })}<p class="field-help">${esc(t('help.birthDate'))}</p></div>
         </div>
         <div class="form-row">
           <div class="field"><label>${esc(t('swimmers.gender'))}</label>
@@ -711,7 +721,7 @@ const App = (() => {
         const name = get('full_name');
         if (name.length < 2) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
         const swimmer = await API.addSwimmer({
-          full_name: name, birth_date: get('birth_date') || null,
+          full_name: name, birth_date: UI.parseDmy(get('birth_date')) || null,
           gender: get('gender') || null, level: get('level') || null,
         });
         const groupId = get('group_id');
@@ -1066,7 +1076,7 @@ const App = (() => {
             </div>
             <p class="field-help">${esc(t('passport.timeHelp'))}</p></div>
           <div class="field"><label>${esc(t('common.date'))}</label>
-            <input class="input" type="date" name="recorded_on" value="${UI.localISO()}"></div>
+            ${UI.dateInput({ name: 'recorded_on', value: UI.localISO() })}</div>
         </div>
         <div class="form-row">
           <div class="field"><label>${esc(t('passport.kind'))}</label>
@@ -1089,7 +1099,7 @@ const App = (() => {
           stroke: val('stroke'),
           distance_m: Number(val('distance_m')),
           seconds: Math.round(seconds * 100) / 100,
-          recorded_on: val('recorded_on'),
+          recorded_on: UI.parseDmy(val('recorded_on')) || UI.localISO(),
           kind: val('kind'),
           meet_name: val('kind') === 'competition' ? (val('meet_name').trim() || null) : null,
         });
@@ -1115,7 +1125,7 @@ const App = (() => {
         </div>
         <div class="form-row">
           <div class="field"><label>${esc(t('common.date'))}</label>
-            <input class="input" type="date" name="assessed_on" value="${UI.localISO()}"></div>
+            ${UI.dateInput({ name: 'assessed_on', value: UI.localISO() })}</div>
           <div class="field"><label>${esc(t('common.notes'))} (${esc(t('common.optional'))})</label>
             <input class="input" name="note"></div>
         </div>`,
@@ -1123,7 +1133,7 @@ const App = (() => {
         const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
         await API.addSkillRating({
           swimmer_id: swimmerId, skill: val('skill'), stars: Number(val('stars')),
-          assessed_on: val('assessed_on'), note: val('note').trim() || null,
+          assessed_on: UI.parseDmy(val('assessed_on')) || UI.localISO(), note: val('note').trim() || null,
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
@@ -1249,7 +1259,7 @@ const App = (() => {
             </select></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>${esc(t('payments.paidOn'))}</label><input class="input" type="date" name="paid_on" value="${UI.localISO()}"></div>
+          <div class="field"><label>${esc(t('payments.paidOn'))}</label>${UI.dateInput({ name: 'paid_on', value: UI.localISO() })}</div>
           <div class="field"><label>${esc(t('payments.reference'))} (${esc(t('common.optional'))})</label><input class="input" name="reference"></div>
         </div>
         <p class="auth-note">${esc(t('payments.subtitle'))}</p>`,
@@ -1259,7 +1269,7 @@ const App = (() => {
         if (!amount || amount <= 0) { UI.toast(t('common.error'), 'error'); return; }
         await API.recordPayment({
           swimmerId: val('swimmer_id'), amount, method: val('method'),
-          paidOn: val('paid_on'), reference: val('reference'),
+          paidOn: UI.parseDmy(val('paid_on')) || UI.localISO(), reference: val('reference'),
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
@@ -1300,7 +1310,7 @@ const App = (() => {
       body: `
         <div class="form-row">
           <div class="field"><label>${esc(t('swimmers.fullName'))}</label><input class="input" name="full_name" value="${esc(s.full_name)}"></div>
-          <div class="field"><label>${esc(t('swimmers.birthDate'))}</label><input class="input" type="date" name="birth_date" value="${esc(s.birth_date || '')}"></div>
+          <div class="field"><label>${esc(t('swimmers.birthDate'))}</label>${UI.dateInput({ name: 'birth_date', value: s.birth_date || '' })}</div>
         </div>
         <div class="form-row">
           <div class="field"><label>${esc(t('swimmers.level'))}</label><input class="input" name="level" value="${esc(s.level || '')}"></div>
@@ -1316,7 +1326,7 @@ const App = (() => {
       onConfirm: async (modal) => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         await API.updateSwimmer(s.id, {
-          full_name: val('full_name'), birth_date: val('birth_date') || null,
+          full_name: val('full_name'), birth_date: UI.parseDmy(val('birth_date')) || null,
           level: val('level') || null, gender: val('gender') || null,
           medical_notes: val('medical_notes') || null,
         });

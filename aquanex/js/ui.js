@@ -239,6 +239,42 @@ const UI = (() => {
   }
 
   // never block the session: show the paper first, print only when asked
+
+  // dates read day/month/year everywhere in the product; the database keeps ISO
+  function dmy(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+  }
+
+  function parseDmy(text) {
+    const s = String(text || '').trim();
+    if (!s) return null;
+    const m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+    if (m) {
+      const [, d, mo, y] = m;
+      const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dt = new Date(`${iso}T12:00:00`);
+      return Number.isNaN(dt.getTime()) ? null : iso;
+    }
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+  }
+
+  // a text field that takes dd/mm/yyyy on every browser, in every locale
+  function dateInput({ name = '', role = '', value = '', style = '' } = {}) {
+    const attrs = [
+      'class="input"',
+      name ? `name="${name}"` : '',
+      role ? `data-role="${role}"` : '',
+      'dir="ltr"',
+      'inputmode="numeric"',
+      'autocomplete="off"',
+      `placeholder="${esc(I18n.t('common.dateHint'))}"`,
+      `value="${esc(value ? dmy(value) : '')}"`,
+      style ? `style="${style}"` : '',
+    ].filter(Boolean).join(' ');
+    return `<input ${attrs}>`;
+  }
+
   function printHtml(html, title) {
     openModal({
       title: title || I18n.t('common.printPreview'),
@@ -248,5 +284,5 @@ const UI = (() => {
     });
   }
 
-  return { groupColor, downloadCSV, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
+  return { groupColor, downloadCSV, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, dmy, parseDmy, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
 })();

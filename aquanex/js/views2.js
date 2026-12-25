@@ -594,8 +594,8 @@ const Views2 = (() => {
               <option value="">${esc(t('audit.allActions'))}</option>
               ${(d.facets?.actions || []).map((a) => `<option value="${esc(a)}" ${f.action === a ? 'selected' : ''}>${esc(t('audit.act.' + a) || a)}</option>`).join('')}
             </select>
-            <input class="input" type="date" data-role="audit-from" aria-label="${esc(t('audit.from'))}" value="${esc(f.from || '')}" style="max-width:160px">
-            <input class="input" type="date" data-role="audit-to" aria-label="${esc(t('audit.to'))}" value="${esc(f.to || '')}" style="max-width:160px">
+            ${UI.dateInput({ role: 'audit-from', value: f.from || '', style: 'max-width:160px' })}
+            ${UI.dateInput({ role: 'audit-to', value: f.to || '', style: 'max-width:160px' })}
             <input class="input" data-role="audit-q" aria-label="${esc(t('audit.search'))}" placeholder="${esc(t('audit.search'))}" value="${esc(f.q || '')}" style="max-width:200px">
             <button class="btn btn-primary" data-action="audit-apply">${esc(t('audit.apply'))}</button>
             <button class="btn" data-action="audit-export">${esc(t('common.exportCsv'))}</button>

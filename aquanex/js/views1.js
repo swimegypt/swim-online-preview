@@ -366,7 +366,7 @@ const Views1 = (() => {
             <option value="">${esc(t('attendance.pickGroup'))}</option>
             ${groups.map((g) => `<option value="${g.id}" ${g.id === selectedGroup ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
           </select>
-          <input class="input" type="date" data-role="att-date" aria-label="${esc(t('attendance.date'))}" value="${esc(selectedDate)}" style="width:170px" aria-label="${esc(t('attendance.date'))}">
+          ${UI.dateInput({ role: 'att-date', value: selectedDate, style: 'width:170px' })}
           <span class="small muted mono">${esc(UI.date(selectedDate))}</span>
         </div>
       </div>
