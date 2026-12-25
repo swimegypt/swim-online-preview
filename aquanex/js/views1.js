@@ -6,7 +6,7 @@ const Views1 = (() => {
 
   function kpi(label, value, meta, pct, hint, trend) {
     const trendHtml = trend && trend.dir
-      ? `<div class="trend ${trend.dir}">${trend.dir === 'up' ? '▲' : trend.dir === 'down' ? '▼' : '•'} ${esc(trend.text)} <span class="muted">· ${esc(I18n.t('dash.vsLast'))}</span></div>`
+      ? `<div class="trend ${trend.dir}">${trend.dir === 'up' ? '▲' : trend.dir === 'down' ? '▼' : '•'} ${esc(trend.text)}${I18n.locale() === 'ar' ? '' : ' <span class="muted">· ' + esc(I18n.t('dash.vsLast')) + '</span>'}</div>`
       : '';
     return `<div class="card kpi">
       <div class="label">${esc(label)}</div>
@@ -21,7 +21,12 @@ const Views1 = (() => {
   function trendOf(now, before) {
     if (!before) return null; // no history yet: show nothing rather than a fake flat line
     const change = Math.round(((now - before) / before) * 100);
-    return { dir: change > 0 ? 'up' : change < 0 ? 'down' : 'flat', text: (change > 0 ? '+' : '') + change + '%' };
+    const dir = change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
+    // Arabic reads "أقل 2%" — a trailing minus sign is wrong in RTL, so the word carries the direction
+    const text = I18n.locale() === 'ar'
+      ? I18n.t(dir === 'up' ? 'dash.trendUp' : dir === 'down' ? 'dash.trendDown' : 'dash.trendFlat').replace('{n}', UI.num(Math.abs(change)))
+      : I18n.t(dir === 'up' ? 'dash.trendUp' : dir === 'down' ? 'dash.trendDown' : 'dash.trendFlat').replace('{n}', String(Math.abs(change)));
+    return { dir, text };
   }
 
   function dashboard(d) {
@@ -58,8 +63,38 @@ const Views1 = (() => {
 
     const coachCount = new Set(groups.map((g) => g.coach_member_id).filter(Boolean)).size;
 
+    const steps = [
+      { key: 'branch', done: (d.branches || []).length > 0 || groups.some((g) => g.branches), route: 'groups' },
+      { key: 'coach', done: members.some((m) => m.role === 'coach'), route: 'team' },
+      { key: 'group', done: groups.length > 0, route: 'groups' },
+      { key: 'swimmer', done: swimmers.length > 0, route: 'swimmers' },
+      { key: 'package', done: (packages || []).length > 0, route: 'packages' },
+      { key: 'attendance', done: attendance.length > 0, route: 'attendance' },
+    ];
+    const doneCount = steps.filter((x) => x.done).length;
+    const allDone = doneCount === steps.length;
+
     return `
       <div class="section-title"><h1>${esc(t('dash.title'))}</h1><span class="muted">${esc(t('dash.subtitle'))}</span></div>
+
+      <div class="card onb ${allDone ? 'onb-done' : ''}">
+        <div class="card-head">
+          <div>
+            <h2>${esc(t('onb.title'))}</h2>
+            <div class="small muted">${esc(t('onb.subtitle'))}</div>
+          </div>
+          <div class="spacer"></div>
+          <span class="badge ${allDone ? 'badge-present' : 'badge-neutral'}">${esc(t('onb.progress').replace('{done}', UI.num(doneCount)).replace('{total}', UI.num(steps.length)))}</span>
+          <button class="btn btn-sm" data-action="toggle-onb">${esc(t(allDone ? 'onb.expand' : 'onb.collapse'))}</button>
+        </div>
+        <div class="onb-body ${allDone ? 'hidden' : ''}">
+          ${steps.map((step, i) => `<button class="onb-step ${step.done ? 'is-done' : ''}" data-action="go" data-route="${step.route}">
+            <span class="onb-num">${step.done ? '✓' : UI.num(i + 1)}</span>
+            <span class="onb-text"><b>${esc(t('onb.' + step.key))}</b><span>${esc(t('onb.' + step.key + 'Hint'))}</span></span>
+            <span class="onb-go">${esc(step.done ? t('onb.done') : t('onb.go'))}</span>
+          </button>`).join('')}
+        </div>
+      </div>
       <div class="grid grid-4">
         ${kpi(t('dash.swimmers'), UI.num(swimmers.length), t('dash.branches') + ': ' + UI.num(new Set(swimmers.map((s) => s.branch_id).filter(Boolean)).size), undefined, t('dash.hintSwimmers'))}
         ${kpi(t('dash.groups'), UI.num(groups.length), t('dash.coaches') + ': ' + UI.num(coachCount), undefined, t('dash.hintGroups'))}
@@ -97,7 +132,7 @@ const Views1 = (() => {
                 <td>${esc(s.group.branches?.name || '—')}</td>
                 <td class="num">${esc(UI.time(s.starts_at))} – ${esc(UI.time(s.ends_at))}</td>
               </tr>`).join('')}</tbody>
-            </table>` : `<div class="empty"><h3>${esc(t('dash.noSessionsToday'))}</h3></div>`}
+            </table>` : `<div class="empty"><h3>${esc(t('dash.noSessionsToday'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p><button class="btn btn-sm" data-action="go" data-route="attendance">${esc(t('common.openSchedule'))}</button></div>`}
           </div>
         </div>
 
@@ -105,13 +140,14 @@ const Views1 = (() => {
           <div class="card-head"><h2>${esc(t('dash.recentPayments'))}</h2></div>
           <div class="card-body" style="padding:0">
             ${payments.length ? `<table class="table">
-              <thead><tr><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.amount'))}</th></tr></thead>
+              <thead><tr><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.date'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.amount'))}</th></tr></thead>
               <tbody>${payments.slice(0, 6).map((p) => `<tr>
                 <td>${esc(p.swimmers?.full_name || '—')}</td>
+                <td class="num small">${esc(UI.date(p.paid_on))}</td>
                 <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
                 <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
               </tr>`).join('')}</tbody>
-            </table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3></div>`}
+            </table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`}
           </div>
         </div>
       </div>

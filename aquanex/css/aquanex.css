@@ -410,3 +410,29 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .alert-dot.warn{background:#f59e0b}
 .alert-dot.info{background:var(--ocean)}
 .btn-sm{height:32px;padding:0 12px;font-size:12.5px;border-radius:10px}
+
+/* club setup steps */
+.onb{margin-bottom:18px}
+.onb .card-head{align-items:flex-start}
+.onb-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 18px 18px}
+.onb-step{display:flex;align-items:center;gap:10px;text-align:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;transition:border-color .15s,transform .15s}
+.onb-step:hover{border-color:var(--ocean);transform:translateY(-1px)}
+.onb-step:focus-visible{outline:2px solid var(--ocean);outline-offset:2px}
+.onb-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--ocean) 12%,transparent);color:var(--ocean);flex:0 0 auto}
+.onb-step.is-done .onb-num{background:#0f9d58;color:#fff}
+.onb-text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.onb-text b{font-size:13px}
+.onb-text span{font-size:11.5px;color:var(--muted);line-height:1.45}
+.onb-go{font-size:11.5px;font-weight:650;color:var(--ocean);white-space:nowrap}
+.onb-step.is-done .onb-go{color:#0f9d58}
+@media (max-width:1100px){ .onb-body{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:700px){ .onb-body{grid-template-columns:1fr} }
+
+/* setup card on a phone: stack the header instead of squeezing it */
+@media (max-width:700px){
+  .onb .card-head{flex-direction:column;align-items:stretch;gap:10px}
+  .onb .card-head .spacer{display:none}
+  .onb .card-head h2{font-size:16px;line-height:1.35}
+  .onb .card-head .badge{align-self:flex-start}
+  .onb .card-head .btn{width:100%}
+}

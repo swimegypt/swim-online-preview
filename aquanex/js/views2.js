@@ -42,7 +42,7 @@ const Views2 = (() => {
               }).join('')}
             </tbody>
           </table>
-          ${swimmers.length ? '' : `<div class="empty"><h3>${esc(t('common.empty'))}</h3></div>`}
+          ${swimmers.length ? '' : `<div class="empty"><h3>${esc(t('common.empty'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p><button class="btn btn-sm" data-action="new-swimmer">${esc(t('swimmers.addFirst'))}</button></div>`}
         </div>
       </div>`;
   }
@@ -97,7 +97,7 @@ const Views2 = (() => {
             ${myAtt.length ? `<table class="table"><tbody>${myAtt.slice(0, 12).map((a) => `<tr>
               <td class="num">${esc(UI.date(a.session_date))}</td>
               <td>${UI.badgeFor(a.status)}</td>
-            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('common.empty'))}</h3></div>`}
+            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('common.empty'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p></div>`}
           </div>
         </div>
       </div>
@@ -112,7 +112,7 @@ const Views2 = (() => {
               <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
               <td class="small muted">${esc(p.reference || p.note || '—')}</td>
               <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
-            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3></div>`}
+            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`}
         </div>
       </div>`;
   }
@@ -160,7 +160,7 @@ const Views2 = (() => {
               <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
               <td class="small muted">${esc(p.reference || p.note || '—')}</td>
               <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
-            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3></div>`}
+            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`}
         </div>
       </div>`;
   }

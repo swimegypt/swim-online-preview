@@ -77,7 +77,9 @@
     "optional": "optional",
     "notAllowed": "You do not have permission for this action.",
     "saved": "Saved",
-    "select": "Select"
+    "select": "Select",
+    "openSchedule": "Open the schedule",
+    "emptyHint": "Nothing here yet"
   },
   "roles": {
     "owner": "Owner",
@@ -113,7 +115,10 @@
     "alertNoCoach": "groups without a coach",
     "goSwimmers": "Open swimmers",
     "goGroups": "Open groups",
-    "goPayments": "Record a payment"
+    "goPayments": "Record a payment",
+    "trendUp": "+{n}%",
+    "trendDown": "-{n}%",
+    "trendFlat": "0%"
   },
   "groups": {
     "title": "Groups",
@@ -148,7 +153,8 @@
       "Sat"
     ],
     "newBranch": "New branch",
-    "branchAddress": "Address"
+    "branchAddress": "Address",
+    "addFirst": "Create the first group"
   },
   "attendance": {
     "title": "Attendance",
@@ -193,7 +199,8 @@
     "linkGuardian": "Link a guardian",
     "searchPlaceholder": "Search by name",
     "delete": "Delete swimmer",
-    "deleteConfirm": "The swimmer and their records will be removed. This cannot be undone."
+    "deleteConfirm": "The swimmer and their records will be removed. This cannot be undone.",
+    "addFirst": "Add the first swimmer"
   },
   "packages": {
     "title": "Packages",
@@ -205,7 +212,8 @@
     "active": "Active",
     "assign": "Start subscription",
     "assignTo": "Swimmer",
-    "started": "Subscription started"
+    "started": "Subscription started",
+    "addFirst": "Create the first package"
   },
   "payments": {
     "title": "Payments",
@@ -222,7 +230,9 @@
     "thisMonth": "This month",
     "noPayments": "No payments recorded yet",
     "subscription": "Subscription",
-    "note": "Note"
+    "note": "Note",
+    "addFirst": "Record the first payment",
+    "date": "Date"
   },
   "team": {
     "title": "Team",
@@ -305,5 +315,26 @@
     "noGroup": "Not in a group yet",
     "noRecords": "No records yet",
     "group": "Group"
+  },
+  "onb": {
+    "title": "Club setup",
+    "subtitle": "Work through these in order — when they are all done the club is fully running",
+    "progress": "{done} of {total} done",
+    "branch": "Add a branch",
+    "branchHint": "Where the swimmers train",
+    "coach": "Add a coach",
+    "coachHint": "Who records attendance and runs the groups",
+    "group": "Create a group",
+    "groupHint": "Level + weekly slots + capacity",
+    "swimmer": "Register swimmers",
+    "swimmerHint": "The swimmer and their guardian",
+    "package": "Create a package",
+    "packageHint": "Number of sessions and its price",
+    "attendance": "Record first attendance",
+    "attendanceHint": "Present / absent / excused — the balance updates itself",
+    "go": "Start",
+    "done": "Done",
+    "collapse": "Collapse",
+    "expand": "Show the steps"
   }
 }

@@ -239,6 +239,13 @@ const App = (() => {
       const action = el.dataset.action;
       try {
         if (action === 'go') { location.hash = `#/${el.dataset.route}`; }
+        else if (action === 'toggle-onb') {
+          const body = view.querySelector('.onb-body');
+          if (body) {
+            body.classList.toggle('hidden');
+            el.textContent = body.classList.contains('hidden') ? t('onb.expand') : t('onb.collapse');
+          }
+        }
         else if (action === 'open-swimmer') { location.hash = `#/swimmer/${el.dataset.id}`; }
         else if (action === 'back-swimmers') { location.hash = '#/swimmers'; }
         else if (action === 'group-attendance') {
