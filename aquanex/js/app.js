@@ -1094,12 +1094,14 @@ const App = (() => {
         const hh = Number(val('hh')) || 0;
         const seconds = mm * 60 + ss + hh / 100;
         if (seconds <= 0) { UI.toast(t('passport.timeInvalid'), 'error'); return; }
+        const recordedOn = needDate(val('recorded_on'));
+        if (!recordedOn) return;
         await API.addMark({
           swimmer_id: swimmerId,
           stroke: val('stroke'),
           distance_m: Number(val('distance_m')),
           seconds: Math.round(seconds * 100) / 100,
-          recorded_on: UI.parseDmy(val('recorded_on')) || UI.localISO(),
+          recorded_on: recordedOn,
           kind: val('kind'),
           meet_name: val('kind') === 'competition' ? (val('meet_name').trim() || null) : null,
         });
@@ -1131,9 +1133,11 @@ const App = (() => {
         </div>`,
       onConfirm: async (modal) => {
         const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
+        const assessedOn = needDate(val('assessed_on'));
+        if (!assessedOn) return;
         await API.addSkillRating({
           swimmer_id: swimmerId, skill: val('skill'), stars: Number(val('stars')),
-          assessed_on: UI.parseDmy(val('assessed_on')) || UI.localISO(), note: val('note').trim() || null,
+          assessed_on: assessedOn, note: val('note').trim() || null,
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
@@ -1148,6 +1152,12 @@ const App = (() => {
     const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
   }
+  function needDate(value) {
+    const iso = UI.parseDmy(value);
+    if (!iso) UI.toast(t('common.badDate'), 'error');
+    return iso;
+  }
+
   function parseDmy(text) {
     const s = String(text || '').trim();
     if (!s) return null;
@@ -1267,9 +1277,11 @@ const App = (() => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         const amount = Number(val('amount'));
         if (!amount || amount <= 0) { UI.toast(t('common.error'), 'error'); return; }
+        const paidOn = needDate(val('paid_on'));
+        if (!paidOn) return;
         await API.recordPayment({
           swimmerId: val('swimmer_id'), amount, method: val('method'),
-          paidOn: UI.parseDmy(val('paid_on')) || UI.localISO(), reference: val('reference'),
+          paidOn, reference: val('reference'),
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
