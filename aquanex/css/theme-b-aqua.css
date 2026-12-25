@@ -1,5 +1,6 @@
 /* Direction B — «مائي»: light and clean, water gradients, soft corners, wide white space. */
-:root {
+
+body.theme-aqua {
   --bg: #F7FBFF;
   --surface: #FFFFFF;
   --surface-2: #EFF7FE;
@@ -17,49 +18,15 @@
   --shadow: 0 26px 60px -34px rgba(18, 110, 150, 0.35);
   --shadow-lg: 0 50px 120px -50px rgba(18, 110, 150, 0.45);
   --rail: 250px;
-}
-body {
+}body.theme-aqua {
   background:
     radial-gradient(1200px 600px at 85% -10%, rgba(94, 220, 242, 0.35), transparent 60%),
     radial-gradient(900px 500px at 0% 100%, rgba(111, 182, 255, 0.28), transparent 65%),
     var(--bg);
   color: var(--ink);
-}
-.rail { background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(10px); border-inline-end: 1px solid var(--line); }
-.rail .nav-item { border-radius: 14px; color: var(--ink-2); }
-.rail .nav-item.active { background: linear-gradient(120deg, rgba(94, 220, 242, 0.35), rgba(111, 182, 255, 0.25)); color: #08324A; }
-.topbar { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.card { background: #fff; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 24px; box-shadow: 0 20px 50px -30px rgba(18, 110, 150, 0.35); }
-.card-head { border-bottom: 1px solid var(--line); }
-.section-title h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
-.kpi { background: linear-gradient(160deg, #FFFFFF 0%, #F2FAFF 100%); }
-.kpi .value { font-size: 36px; font-weight: 700; color: #0A3F5C; }
-.kpi .label { color: var(--muted); }
-.badge { border-radius: 999px; font-weight: 600; }
-.badge-neutral { background: #EAF6FC; color: #0E6B8C; border-color: transparent; }
-.badge-present { background: #E4F8F1; color: #0E8A63; border-color: transparent; }
-.badge-excused { background: #FFF4E2; color: #A56A00; border-color: transparent; }
-.badge-absent { background: #FFECEF; color: #C02B45; border-color: transparent; }
-.btn { border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; font-weight: 600; }
-.btn:hover { border-color: var(--aqua); background: #F4FCFF; }
-.btn-primary { background: linear-gradient(120deg, #12A6C8, #3FA9F5); border-color: transparent; color: #fff; box-shadow: 0 14px 30px -16px rgba(18, 166, 200, 0.7); }
-.input, .select { border-radius: 14px; background: #FBFDFF; border: 1px solid var(--line-strong); }
-.table th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
-.table td { border-bottom: 1px solid var(--line); }
-.avatar { background: linear-gradient(140deg, #DFF6FD, #E8F1FF); color: #0E6B8C; border-radius: 999px; }
-.bar-rect { fill: url(#aq); fill: #5EDCF2; }
-.bar-axis { stroke: var(--line-strong); }
-.week-col { background: #fff; border: 1px solid var(--line); border-radius: 22px; }
-.week-slot { background: linear-gradient(160deg, #F7FDFF, #EFF8FF); border: 1px solid rgba(94, 220, 242, 0.35); border-radius: 16px; }
-.pkg { border-radius: 26px; }
-.pkg-featured { border-color: rgba(94, 220, 242, 0.7); box-shadow: 0 26px 60px -30px rgba(18, 166, 200, 0.55); }
-.bar { background: #EAF4FA; border-radius: 999px; }
-.bar i { background: linear-gradient(90deg, #5EDCF2, #3FA9F5); border-radius: 999px; }
-.modal { border-radius: 26px; }
-
-/* a stronger water signature: a soft gradient band behind the page head and
+}body.theme-aqua .rail { background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(10px); border-inline-end: 1px solid var(--line); }body.theme-aqua .rail .nav-item { border-radius: 14px; color: var(--ink-2); }body.theme-aqua .rail .nav-item.active { background: linear-gradient(120deg, rgba(94, 220, 242, 0.35), rgba(111, 182, 255, 0.25)); color: #08324A; }body.theme-aqua .topbar { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }body.theme-aqua .card { background: #fff; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 24px; box-shadow: 0 20px 50px -30px rgba(18, 110, 150, 0.35); }body.theme-aqua .card-head { border-bottom: 1px solid var(--line); }body.theme-aqua .section-title h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }body.theme-aqua .kpi { background: linear-gradient(160deg, #FFFFFF 0%, #F2FAFF 100%); }body.theme-aqua .kpi .value { font-size: 36px; font-weight: 700; color: #0A3F5C; }body.theme-aqua .kpi .label { color: var(--muted); }body.theme-aqua .badge { border-radius: 999px; font-weight: 600; }body.theme-aqua .badge-neutral { background: #EAF6FC; color: #0E6B8C; border-color: transparent; }body.theme-aqua .badge-present { background: #E4F8F1; color: #0E8A63; border-color: transparent; }body.theme-aqua .badge-excused { background: #FFF4E2; color: #A56A00; border-color: transparent; }body.theme-aqua .badge-absent { background: #FFECEF; color: #C02B45; border-color: transparent; }body.theme-aqua .btn { border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; font-weight: 600; }body.theme-aqua .btn:hover { border-color: var(--aqua); background: #F4FCFF; }body.theme-aqua .btn-primary { background: linear-gradient(120deg, #12A6C8, #3FA9F5); border-color: transparent; color: #fff; box-shadow: 0 14px 30px -16px rgba(18, 166, 200, 0.7); }body.theme-aqua .input, body.theme-aqua .select { border-radius: 14px; background: #FBFDFF; border: 1px solid var(--line-strong); }body.theme-aqua .table th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }body.theme-aqua .table td { border-bottom: 1px solid var(--line); }body.theme-aqua .avatar { background: linear-gradient(140deg, #DFF6FD, #E8F1FF); color: #0E6B8C; border-radius: 999px; }body.theme-aqua .bar-rect { fill: url(#aq); fill: #5EDCF2; }body.theme-aqua .bar-axis { stroke: var(--line-strong); }body.theme-aqua .week-col { background: #fff; border: 1px solid var(--line); border-radius: 22px; }body.theme-aqua .week-slot { background: linear-gradient(160deg, #F7FDFF, #EFF8FF); border: 1px solid rgba(94, 220, 242, 0.35); border-radius: 16px; }body.theme-aqua .pkg { border-radius: 26px; }body.theme-aqua .pkg-featured { border-color: rgba(94, 220, 242, 0.7); box-shadow: 0 26px 60px -30px rgba(18, 166, 200, 0.55); }body.theme-aqua .bar { background: #EAF4FA; border-radius: 999px; }body.theme-aqua .bar i { background: linear-gradient(90deg, #5EDCF2, #3FA9F5); border-radius: 999px; }body.theme-aqua .modal { border-radius: 26px; }/* a stronger water signature: a soft gradient band behind the page head and
    a thin aqua edge on cards so the surface reads as water, not paper */
-#view::before {
+body.theme-aqua #view::before {
   content: "";
   position: fixed;
   inset-inline: 0;
@@ -70,9 +37,5 @@ body {
     radial-gradient(600px 240px at 20% -30%, rgba(111, 182, 255, 0.40), transparent 70%);
   pointer-events: none;
   z-index: 0;
-}
-#view > * { position: relative; z-index: 1; }
-.card { border-top: 2px solid rgba(94, 220, 242, 0.55); }
-.card.kpi { border-top-width: 3px; }
-.week-slot { box-shadow: 0 10px 24px -20px rgba(18, 110, 150, 0.8); }
-.section-title h1 { font-size: 30px; }
+}body.theme-aqua #view > * { position: relative; z-index: 1; }body.theme-aqua .card { border-top: 2px solid rgba(94, 220, 242, 0.55); }body.theme-aqua .card.kpi { border-top-width: 3px; }body.theme-aqua .week-slot { box-shadow: 0 10px 24px -20px rgba(18, 110, 150, 0.8); }body.theme-aqua .section-title h1 { font-size: 30px; }
+

@@ -497,7 +497,7 @@ const Views2 = (() => {
             </div>
             <div class="stack portal-col">
               <h3>${esc(t('portal.attendance'))}</h3>
-              ${myAtt.length ? myAtt.slice(0, 6).map((a) => `<div class="between small"><span class="num">${esc(UI.date(a.session_date))}</span>${UI.badgeFor(a.status)}</div>`).join('') : `<span class="muted small">—</span>`}
+              ${myAtt.length ? myAtt.slice(0, 6).map((a) => `<div class="between small portal-line"><span class="num">${esc(UI.date(a.session_date))}</span>${UI.badgeFor(a.status)}</div>`).join('') : `<span class="muted small">—</span>`}
             </div>
             <div class="stack portal-col">
               <h3>${esc(t('portal.paid'))}</h3>

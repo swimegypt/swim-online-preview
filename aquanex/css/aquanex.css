@@ -723,5 +723,16 @@ button.week-slot:focus-visible{outline:3px solid var(--ocean);outline-offset:2px
 /* a field that was rejected stays visibly wrong until it is fixed */
 .input.bad{border-color:var(--danger) !important;background:color-mix(in srgb, var(--danger) 6%, transparent)}
 .input.bad:focus{outline-color:var(--danger)}
+
+/* phones: a KPI is one compact block, not a screen of air */
+@media (max-width:620px){
+  .grid-4{gap:8px}
+  .kpi{padding:12px 14px;gap:2px}
+  .kpi .value{font-size:26px}
+  .kpi .hint{margin-top:4px;padding-top:4px;border-top:0;font-size:11.5px}
+  .kpi .spark{margin-top:2px}
+  .kpi .trend{margin-top:2px}
+  .portal-line{justify-content:flex-start;gap:10px}
+}
 .pay-sort-mobile{display:none}
 @media (max-width:620px){ .pay-sort-mobile{display:block} }

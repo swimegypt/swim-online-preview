@@ -271,6 +271,13 @@ const App = (() => {
     return S._att;
   }
 
+  // two directions: «أداء» for staff work, «مائي» for the family side
+  function setDirection(routeName) {
+    const aqua = routeName === 'children' || routeName === 'me';
+    document.body.classList.toggle('theme-aqua', aqua);
+    document.body.classList.toggle('theme-performance', !aqua);
+  }
+
   function homeRoute() {
     if (API.isStaff()) return 'overview';
     if (API.roles().includes('parent')) return 'children';
@@ -317,6 +324,7 @@ const App = (() => {
     const [hashPath, hashQuery] = rawHash.split('?');
     const hashParams = new URLSearchParams(hashQuery || '');
     const [name, param] = hashPath.split('/');
+    setDirection(name);
     if (name === 'attendance' && hashParams.toString()) {
       const st = attendanceState();
       const g = hashParams.get('group');
@@ -501,6 +509,7 @@ const App = (() => {
       if (g) g.addEventListener('change', () => { attendanceState().group = g.value; route(); });
       if (d) d.addEventListener('change', () => {
         const iso = UI.parseDmy(d.value);
+        if (!d.value.trim()) { d.classList.add('bad'); UI.toast(t('common.dateRequired'), 'error'); return; }
         if (!iso) { d.classList.add('bad'); UI.toast(t('common.badDate'), 'error'); return; }
         d.classList.remove('bad');
         attendanceState().date = iso;
@@ -776,7 +785,7 @@ const App = (() => {
       body: `
         <div class="form-row">
           <div class="field"><label>${esc(t('swimmers.fullName'))}</label><input class="input" name="full_name" required></div>
-          <div class="field"><label>${esc(t('swimmers.birthDate'))}</label>${UI.dateInput({ name: 'birth_date' })}<p class="field-help">${esc(t('help.birthDate'))}</p></div>
+          <div class="field"><label>${esc(t('swimmers.birthDate'))} (${esc(t('common.optional'))})</label>${UI.dateInput({ name: 'birth_date' })}<p class="field-help">${esc(t('help.birthDate'))}</p></div>
         </div>
         <div class="form-row">
           <div class="field"><label>${esc(t('swimmers.gender'))}</label>
@@ -1554,12 +1563,23 @@ const App = (() => {
     });
   }
 
+  function guardUnsavedOnExit() {
+    window.addEventListener('beforeunload', (e) => {
+      if (!pendingAttendance.size) return undefined;
+      e.preventDefault();
+      e.returnValue = t('attendance.unsavedLeave');   // browsers show their own wording
+      return e.returnValue;
+    });
+  }
+
   async function boot() {
     S.locale = localStorage.getItem('aquanex.locale') || 'ar';
     S.theme = localStorage.getItem('aquanex.theme') || 'light';
     await I18n.load(S.locale);
     document.documentElement.dataset.theme = S.theme;
     I18n.apply();
+
+    guardUnsavedOnExit();
 
     const session = await API.session();
     if (!session) { location.replace('index.html'); return; }
