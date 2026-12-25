@@ -604,9 +604,11 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 
 /* payments on phones: a card per payment so the amount is never clipped */
 .pay-cards{display:none}
+.pay-sort-mobile{display:none}
 .pay-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .pay-amount{font-weight:800;font-size:16px;white-space:nowrap}
 @media (max-width:620px){
+  .pay-sort-mobile{display:block}
   .pay-cards{display:flex;flex-direction:column;gap:8px;padding:12px}
   .pay-table{display:none}
 }

@@ -255,6 +255,19 @@ const Views2 = (() => {
             <span class="small muted">${esc(t('payments.showing').replace('{n}', UI.num(rows.length)).replace('{total}', UI.num(all.length)))} · <b>${esc(UI.money(shownTotal))}</b> ${esc(t('common.egp'))}</span>
           </div>
         </div>
+        <div class="card-body pay-sort-mobile">
+          <div class="row wrap" style="gap:8px;align-items:center">
+            <span class="small muted">${esc(t('swimmers.sort'))}</span>
+            <select class="select" data-role="pay-sort" aria-label="${esc(t('swimmers.sort'))}" style="max-width:190px">
+              <option value="date" ${pSort === 'date' ? 'selected' : ''}>${esc(t('common.date'))}</option>
+              <option value="swimmer" ${pSort === 'swimmer' ? 'selected' : ''}>${esc(t('payments.swimmer'))}</option>
+              <option value="method" ${pSort === 'method' ? 'selected' : ''}>${esc(t('payments.method'))}</option>
+              <option value="reference" ${pSort === 'reference' ? 'selected' : ''}>${esc(t('payments.reference'))}</option>
+              <option value="amount" ${pSort === 'amount' ? 'selected' : ''}>${esc(t('payments.amount'))}</option>
+            </select>
+            <button class="btn btn-sm" data-action="sort" data-table="pay" data-key="${esc(pSort)}" aria-label="${esc(t('swimmers.sort'))}">${pDir === 'asc' ? '↑' : '↓'}</button>
+          </div>
+        </div>
         <div class="card-body" style="padding:0">
           ${rows.length ? `<div class="mobile-list pay-cards">
             ${rows.map((p) => `<div class="pay-card">

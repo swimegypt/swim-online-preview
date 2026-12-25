@@ -315,6 +315,11 @@ const App = (() => {
       }
     }
 
+    if (name === 'payments') {
+      const psort = view.querySelector('[data-role="pay-sort"]');
+      if (psort) psort.addEventListener('change', () => { S._paySort = psort.value; route(); });
+    }
+
     if (name === 'groups') {
       const gsort = view.querySelector('[data-role="grp-sort"]');
       if (gsort) gsort.addEventListener('change', () => { S._grpSort = gsort.value; S._grpDir = 'asc'; route(); });
