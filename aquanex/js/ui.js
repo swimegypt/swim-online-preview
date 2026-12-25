@@ -77,6 +77,32 @@ const UI = (() => {
     return `<span dir="ltr">${num(a)} / ${num(b)}</span>`;
   }
 
+
+  // Counted nouns, done once. Arabic needs four shapes: 1 / 2 / 3-10 / 11+.
+  const NOUNS = {
+    sessions: { ar: ['حصة واحدة', 'حصتان', '{n} حصص', '{n} حصة'], en: ['1 session', '2 sessions', '{n} sessions', '{n} sessions'] },
+    payments: { ar: ['دفعة واحدة', 'دفعتان', '{n} دفعات', '{n} دفعة'], en: ['1 payment', '2 payments', '{n} payments', '{n} payments'] },
+    swimmers: { ar: ['سباح واحد', 'سباحان', '{n} سباحين', '{n} سباح'], en: ['1 swimmer', '2 swimmers', '{n} swimmers', '{n} swimmers'] },
+    coaches: { ar: ['مدرب واحد', 'مدربان', '{n} مدربين', '{n} مدرب'], en: ['1 coach', '2 coaches', '{n} coaches', '{n} coaches'] },
+    groups: { ar: ['مجموعة واحدة', 'مجموعتان', '{n} مجموعات', '{n} مجموعة'], en: ['1 group', '2 groups', '{n} groups', '{n} groups'] },
+    branches: { ar: ['فرع واحد', 'فرعان', '{n} فروع', '{n} فرع'], en: ['1 branch', '2 branches', '{n} branches', '{n} branches'] },
+    children: { ar: ['طفل واحد', 'طفلان', '{n} أطفال', '{n} طفل'], en: ['1 child', '2 children', '{n} children', '{n} children'] },
+    seats: { ar: ['مكان واحد', 'مكانان', '{n} أماكن', '{n} مكان'], en: ['1 seat', '2 seats', '{n} seats', '{n} seats'] },
+  };
+
+  function count(n, noun) {
+    const forms = NOUNS[noun];
+    const num = Number(n) || 0;
+    if (!forms) return `${num} ${noun}`;
+    const list = I18n.locale() === 'ar' ? forms.ar : forms.en;
+    let text;
+    if (num === 1) text = list[0];
+    else if (num === 2) text = list[1];
+    else if (num >= 3 && num <= 10) text = list[2];
+    else text = list[3];
+    return text.replace('{n}', num.toLocaleString('en-US'));
+  }
+
   function initials(name) {
     const parts = String(name || '?').trim().split(/\s+/).slice(0, 2);
     return parts.map((p) => p[0]).join('').toUpperCase();
@@ -144,5 +170,5 @@ const UI = (() => {
     return `<span class="badge badge-${map[status] || 'neutral'}">${esc(I18n.t(`attendance.${status}`))}</span>`;
   }
 
-  return { toast, esc, money, num, ratio, date, monthYear, time, initials, age, openModal, closeModal, errorText, badgeFor };
+  return { toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, openModal, closeModal, errorText, badgeFor };
 })();

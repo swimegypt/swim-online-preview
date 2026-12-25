@@ -96,10 +96,10 @@ const Views1 = (() => {
         </div>
       </div>
       <div class="grid grid-4">
-        ${kpi(t('dash.swimmers'), UI.num(swimmers.length), t('dash.branches') + ': ' + UI.num(new Set(swimmers.map((s) => s.branch_id).filter(Boolean)).size), undefined, t('dash.hintSwimmers'))}
-        ${kpi(t('dash.groups'), UI.num(groups.length), t('dash.coaches') + ': ' + UI.num(coachCount), undefined, t('dash.hintGroups'))}
-        ${kpi(t('dash.attendanceRate'), rate + '%', UI.num(monthAtt.length) + ' ' + t('common.sessions'), rate, t('dash.hintRate'), trendOf(rate, prevRate))}
-        ${kpi(t('dash.revenue'), UI.money(revenue) + ' ' + t('common.egp'), UI.num(monthPay.length) + ' ' + t('nav.payments'), seats ? fill : 0, t('dash.hintRevenue'), trendOf(revenue, prevRevenue))}
+        ${kpi(t('dash.swimmers'), UI.num(swimmers.length), UI.count(new Set(swimmers.map((s) => s.branch_id).filter(Boolean)).size, 'branches'), undefined, t('dash.hintSwimmers'))}
+        ${kpi(t('dash.groups'), UI.num(groups.length), UI.count(coachCount, 'coaches'), undefined, t('dash.hintGroups'))}
+        ${kpi(t('dash.attendanceRate'), rate + '%', UI.count(monthAtt.length, 'sessions'), rate, t('dash.hintRate'), trendOf(rate, prevRate))}
+        ${kpi(t('dash.revenue'), UI.money(revenue) + ' ' + t('common.egp'), UI.count(monthPay.length, 'payments'), seats ? fill : 0, t('dash.hintRevenue'), trendOf(revenue, prevRevenue))}
       </div>
 
       <div class="card alerts-card">
@@ -110,9 +110,9 @@ const Views1 = (() => {
         </div>
         <div class="card-body" style="padding:0">
           ${(low.length || noGroup.length || noCoach.length) ? `<div class="alert-list">
-            ${low.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${UI.num(low.length)}</b> ${esc(t('dash.alertLow'))}</div><button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
-            ${noGroup.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${UI.num(noGroup.length)}</b> ${esc(t('dash.alertNoGroup'))}</div><button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
-            ${noCoach.length ? `<div class="alert-row"><span class="alert-dot info"></span><div class="grow"><b>${UI.num(noCoach.length)}</b> ${esc(t('dash.alertNoCoach'))}</div><button class="btn btn-sm" data-action="go" data-route="groups">${esc(t('dash.goGroups'))}</button></div>` : ''}
+            ${low.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${esc(UI.count(low.length, 'swimmers'))}</b> ${esc(t('dash.alertLowShort'))}</div><button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
+            ${noGroup.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${esc(UI.count(noGroup.length, 'swimmers'))}</b> ${esc(t('dash.alertNoGroup'))}</div><button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
+            ${noCoach.length ? `<div class="alert-row"><span class="alert-dot info"></span><div class="grow"><b>${esc(UI.count(noCoach.length, 'groups'))}</b> ${esc(t('dash.alertNoCoach'))}</div><button class="btn btn-sm" data-action="go" data-route="groups">${esc(t('dash.goGroups'))}</button></div>` : ''}
           </div>` : `<div class="empty" style="padding:22px"><h3>${esc(t('dash.allGood'))}</h3></div>`}
         </div>
       </div>
@@ -160,7 +160,7 @@ const Views1 = (() => {
               const left = s.subscription.sessions_total - s.subscription.sessions_used;
               return `<tr>
                 <td><div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div><div>${esc(s.full_name)}</div></div></td>
-                <td class="num"><span class="badge ${left === 0 ? 'badge-absent' : 'badge-excused'}">${UI.num(left)} ${esc(t('common.sessions'))}</span></td>
+                <td class="num"><span class="badge ${left === 0 ? 'badge-absent' : 'badge-excused'}">${esc(UI.count(left, 'sessions'))}</span></td>
                 <td class="small muted">${esc(s.subscription.packages?.name || '')}</td>
               </tr>`;
             }).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('dash.allGood'))}</h3></div>`}
@@ -207,7 +207,7 @@ const Views1 = (() => {
               <span class="badge ${pct >= 100 ? 'badge-violet' : 'badge-neutral'}">${UI.ratio(g.enrolled, g.capacity)}</span>
             </div>
             <div class="capacity"><div class="bar"><i class="${pct >= 100 ? 'full' : ''}" style="width:${Math.min(100, pct)}%"></i></div>
-              <span class="small muted">${pct >= 100 ? esc(t('groups.full')) : UI.num(g.capacity - g.enrolled) + ' ' + esc(t('groups.seats'))}</span>
+              <span class="small muted">${pct >= 100 ? esc(t('groups.full')) : esc(UI.count(g.capacity - g.enrolled, 'seats'))}</span>
             </div>
             <div class="stack small">
               <div class="between"><span class="muted">${esc(t('groups.coach'))}</span><span>${esc(coachName(g.coach_member_id))}</span></div>

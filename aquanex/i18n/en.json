@@ -111,14 +111,15 @@
     "alerts": "Needs action",
     "alertsHint": "Things someone should look at today",
     "alertLow": "swimmers with two sessions or fewer left",
-    "alertNoGroup": "swimmers not in a group",
-    "alertNoCoach": "groups without a coach",
+    "alertNoGroup": "not in a group",
+    "alertNoCoach": "without a coach",
     "goSwimmers": "Open swimmers",
     "goGroups": "Open groups",
     "goPayments": "Record a payment",
     "trendUp": "+{n}%",
     "trendDown": "-{n}%",
-    "trendFlat": "0%"
+    "trendFlat": "0%",
+    "alertLowShort": "with two sessions or fewer left"
   },
   "groups": {
     "title": "Groups",
@@ -243,7 +244,11 @@
     "added": "Member added",
     "invited": "Invitation saved — it activates when they sign in with this email",
     "remove": "Remove",
-    "you": "You"
+    "you": "You",
+    "filterStaff": "Team",
+    "filterParents": "Parents",
+    "staffHint": "Owner, managers and coaches — the people who run the club",
+    "parentsHint": "Parents only see the family portal; they are not staff"
   },
   "portal": {
     "title": "My children",
@@ -265,7 +270,8 @@
     "not_allowed": "You do not have permission for this action.",
     "email_invalid": "That email is not valid.",
     "password_short": "Password must be at least 8 characters.",
-    "network": "Cannot reach the server. Check the connection and try again."
+    "network": "Cannot reach the server. Check the connection and try again.",
+    "slot_order": "The end time must be after the start time"
   },
   "audit": {
     "title": "Audit trail",
@@ -336,5 +342,20 @@
     "done": "Done",
     "collapse": "Collapse",
     "expand": "Show the steps"
+  },
+  "help": {
+    "birthDate": "Age is calculated from it, and shows whether the swimmer fits the group level",
+    "swimmerGroup": "Optional — you can add them to a group later from their page",
+    "capacity": "Maximum number of swimmers. The server refuses any signup above this number.",
+    "slotDay": "The weekly session day",
+    "slotTime": "Start and end time (24-hour)",
+    "amount": "Amount in Egyptian pounds, recorded as a manual payment (cash or transfer)",
+    "role": "A coach records attendance and sees their groups. A manager runs everything except deleting the club.",
+    "level": "e.g. Beginners / Level 2 / Performance",
+    "sessionsCount": "How many sessions the package holds — the balance drops with each attendance",
+    "price": "Package price in Egyptian pounds",
+    "required": "Required",
+    "startTime": "Start time",
+    "endTime": "End time"
   }
 }

@@ -437,7 +437,23 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
   .onb .card-head .btn{width:100%}
 }
 
-/* dashboard: «أحدث المدفوعات» بقت 4 أعمدة (زوّدنا التاريخ) — لازم الجدول يدخل جوه الكارت على 1024 */
+/* segmented filter */
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ocean) 7%,transparent);margin-bottom:10px}
+.seg-btn{border:0;background:transparent;padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg-btn.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(7,29,53,.12)}
+.seg-btn:hover{color:var(--ink)}
+.field-help{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+
+/* modal schedule row: keep the two time inputs inside the card */
+.modal .row{gap:8px}
+.modal input[type="time"]{min-width:0;flex:1 1 0;font-size:13px;padding:0 8px}
+.modal select[data-slot]{min-width:0}
+@media (max-width:560px){
+  .modal .row{flex-wrap:wrap}
+  .modal input[type="time"]{flex:1 1 45%}
+}
+
+/* dashboard: «أحدث المدفوعات» 4 أعمدة (فيه عمود التاريخ) — لازم الجدول يدخل جوه الكارت على 1024 */
 @media (max-width:1279px){
   .card-body>.table th,.card-body>.table td{padding:8px 9px;font-size:12.4px}
   .card-body>.table th{font-size:10.2px}

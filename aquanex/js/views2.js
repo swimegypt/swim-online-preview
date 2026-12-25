@@ -73,8 +73,8 @@ const Views2 = (() => {
 
       <div class="grid grid-4">
         ${Views1.kpi(t('swimmers.remaining'), left === null ? '—' : UI.num(left), swimmer.subscription?.packages?.name || t('swimmers.noSub'))}
-        ${Views1.kpi(t('attendance.rate'), rate + '%', UI.num(myAtt.length) + ' ' + t('common.sessions'), rate)}
-        ${Views1.kpi(t('portal.paid'), UI.money(total) + ' ' + t('common.egp'), UI.num(myPay.length) + ' ' + t('nav.payments'))}
+        ${Views1.kpi(t('attendance.rate'), rate + '%', UI.count(myAtt.length, 'sessions'), rate)}
+        ${Views1.kpi(t('portal.paid'), UI.money(total) + ' ' + t('common.egp'), UI.count(myPay.length, 'payments'))}
         ${Views1.kpi(t('swimmers.age'), UI.num(UI.age(swimmer.birth_date)), swimmer.level || '')}
       </div>
 
@@ -127,7 +127,7 @@ const Views2 = (() => {
       </div>
       <div class="grid grid-3">
         ${packages.map((p) => `<div class="card card-pad stack">
-          <div class="between"><h2>${esc(p.name)}</h2><span class="badge badge-neutral">${UI.num(p.sessions_count)} ${esc(t('common.sessions'))}</span></div>
+          <div class="between"><h2>${esc(p.name)}</h2><span class="badge badge-neutral">${esc(UI.count(p.sessions_count, 'sessions'))}</span></div>
           <div class="value" style="font-size:28px;font-weight:800">${esc(UI.money(p.price))} <span class="small muted">${esc(t('common.egp'))}</span></div>
           <div class="small muted">${p.validity_days ? esc(t('packages.validity')) + ': ' + UI.num(p.validity_days) : ''}</div>
           ${canManage ? `<button class="btn btn-sm" data-action="assign-package" data-id="${p.id}" data-sessions="${p.sessions_count}">${esc(t('packages.assign'))}</button>` : ''}
@@ -146,7 +146,7 @@ const Views2 = (() => {
         ${canManage ? `<button class="btn btn-primary" data-action="new-payment">+ ${esc(t('payments.record'))}</button>` : ''}
       </div>
       <div class="grid grid-3">
-        ${Views1.kpi(t('payments.thisMonth'), UI.money(monthTotal) + ' ' + t('common.egp'), UI.num(payments.filter((p) => String(p.paid_on).startsWith(month)).length) + ' ' + t('nav.payments'))}
+        ${Views1.kpi(t('payments.thisMonth'), UI.money(monthTotal) + ' ' + t('common.egp'), UI.count(payments.filter((p) => String(p.paid_on).startsWith(month)).length, 'payments'))}
         ${Views1.kpi(t('payments.cash'), UI.money(payments.filter((p) => p.method === 'cash').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), '')}
         ${Views1.kpi(t('payments.transfer'), UI.money(payments.filter((p) => p.method === 'transfer').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), '')}
       </div>
@@ -169,21 +169,31 @@ const Views2 = (() => {
     const { members } = d;
     const canManage = API.canManage();
     const me = API.state.session?.user?.id;
+    const staffRoles = ['owner', 'manager', 'coach'];
+    const staff = members.filter((m) => staffRoles.includes(m.role));
+    const parents = members.filter((m) => m.role === 'parent');
+    const tab = API.state.teamTab === 'parents' ? 'parents' : 'staff';
+    const rows = tab === 'parents' ? parents : staff;
     return `
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('team.title'))}</h1><span class="muted">${esc(t('team.subtitle'))}</span></div>
         ${canManage ? `<button class="btn btn-primary" data-action="invite-member">+ ${esc(t('team.invite'))}</button>` : ''}
       </div>
+      <div class="seg" role="tablist">
+        <button class="seg-btn ${tab === 'staff' ? 'on' : ''}" data-action="team-tab" data-tab="staff">${esc(t('team.filterStaff'))} · ${esc(UI.num(staff.length))}</button>
+        <button class="seg-btn ${tab === 'parents' ? 'on' : ''}" data-action="team-tab" data-tab="parents">${esc(t('team.filterParents'))} · ${esc(UI.num(parents.length))}</button>
+      </div>
+      <p class="small muted" style="margin:-6px 0 12px">${esc(t(tab === 'staff' ? 'team.staffHint' : 'team.parentsHint'))}</p>
       <div class="card">
         <div class="card-body" style="padding:0">
           <table class="table">
             <thead><tr><th>${esc(t('common.name'))}</th><th>${esc(t('team.role'))}</th><th>${esc(t('common.status'))}</th></tr></thead>
-            <tbody>${members.map((m) => `<tr>
+            <tbody>${rows.length ? rows.map((m) => `<tr>
               <td><div class="row"><div class="avatar">${esc(UI.initials(m.full_name || '?'))}</div>
                 <div>${esc(m.full_name || '—')} ${m.user_id === me ? `<span class="small muted">(${esc(t('team.you'))})</span>` : ''}</div></div></td>
               <td><span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span></td>
               <td>${m.is_active ? `<span class="badge badge-present">${esc(t('common.yes'))}</span>` : `<span class="badge badge-neutral">${esc(t('common.no'))}</span>`}</td>
-            </tr>`).join('')}</tbody>
+            </tr>`).join('') : `<tr><td colspan="3"><div class="empty"><h3>${esc(t('common.empty'))}</h3></div></td></tr>`}</tbody>
           </table>
         </div>
       </div>`;
@@ -206,7 +216,7 @@ const Views2 = (() => {
             <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
               <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || '—'}</div></div></div>
             <div class="spacer"></div>
-            <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : UI.num(left) + ' ' + esc(t('portal.remaining'))}</span>
+            <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : esc(UI.count(left, 'sessions'))}</span>
           </div>
           <div class="grid grid-2" style="padding:20px">
             <div class="stack">
@@ -358,7 +368,7 @@ const Views2 = (() => {
           <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
             <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || esc(t('me.noGroup'))}</div></div></div>
           <div class="spacer"></div>
-          <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('me.noSub')) : esc(UI.num(left)) + ' ' + esc(t('me.remaining'))}</span>
+          <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('me.noSub')) : esc(UI.count(left, 'sessions'))}</span>
         </div>
       </div>
       <div class="grid grid-3">

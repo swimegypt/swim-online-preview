@@ -233,12 +233,14 @@ const App = (() => {
       if (d) d.addEventListener('change', () => { attendanceState().date = d.value; route(); });
     }
 
-    view.addEventListener('click', async (e) => {
+    if (view._clickHandler) view.removeEventListener('click', view._clickHandler);
+    view._clickHandler = async (e) => {
       const el = e.target.closest('[data-action]');
       if (!el) return;
       const action = el.dataset.action;
       try {
         if (action === 'go') { location.hash = `#/${el.dataset.route}`; }
+        else if (action === 'team-tab') { API.state.teamTab = el.dataset.tab; route(); }
         else if (action === 'toggle-onb') {
           const body = view.querySelector('.onb-body');
           if (body) {
@@ -281,7 +283,8 @@ const App = (() => {
       } catch (err) {
         UI.toast(UI.errorText(err), 'error');
       }
-    });
+    };
+    view.addEventListener('click', view._clickHandler);
   }
 
   async function saveAttendance() {
@@ -310,18 +313,19 @@ const App = (() => {
       body: `
         <div class="form-row">
           <div class="field"><label>${esc(t('swimmers.fullName'))}</label><input class="input" name="full_name" required></div>
-          <div class="field"><label>${esc(t('swimmers.birthDate'))}</label><input class="input" type="date" name="birth_date"></div>
+          <div class="field"><label>${esc(t('swimmers.birthDate'))}</label><input class="input" type="date" name="birth_date"><p class="field-help">${esc(t('help.birthDate'))}</p></div>
         </div>
         <div class="form-row">
           <div class="field"><label>${esc(t('swimmers.gender'))}</label>
             <select class="select" name="gender"><option value="">—</option>
               <option value="male">${esc(t('swimmers.male'))}</option>
               <option value="female">${esc(t('swimmers.female'))}</option></select></div>
-          <div class="field"><label>${esc(t('swimmers.level'))}</label><input class="input" name="level"></div>
+          <div class="field"><label>${esc(t('swimmers.level'))}</label><input class="input" name="level" placeholder="Level 2"><p class="field-help">${esc(t('help.level'))}</p></div>
         </div>
         <div class="field"><label>${esc(t('swimmers.group'))}</label>
           <select class="select" name="group_id"><option value="">—</option>
-            ${groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>`,
+            ${groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>
+          <p class="field-help">${esc(t('help.swimmerGroup'))}</p></div>`,
       onConfirm: async (modal) => {
         const get = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         const name = get('full_name');
@@ -375,14 +379,22 @@ const App = (() => {
         <div class="form-row">
           <div class="field"><label>${esc(t('groups.branch'))}</label>
             <select class="select" name="branch_id">${branches.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div>
-          <div class="field"><label>${esc(t('groups.capacity'))}</label><input class="input" type="number" min="1" max="500" name="capacity" value="12"></div>
+          <div class="field"><label>${esc(t('groups.capacity'))}</label><input class="input" type="number" min="1" max="500" name="capacity" value="12"><p class="field-help">${esc(t('help.capacity'))}</p></div>
         </div>
         <div class="form-row">
           <div class="field"><label>${esc(t('groups.coach'))}</label>
             <select class="select" name="coach_member_id"><option value="">—</option>
               ${coaches.map((m) => `<option value="${m.id}">${esc(m.full_name || m.role)}</option>`).join('')}</select></div>
           <div class="field"><label>${esc(t('groups.schedule'))} (${esc(t('common.optional'))})</label>
-            <input class="input" name="slot" placeholder="Mon 16:00-17:00"></div>
+            <select class="select" name="slot_day">
+              <option value="">—</option>
+              ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<option value="${i}">${esc(t('groups.days')[i])}</option>`).join('')}
+            </select>
+            <p class="field-help">${esc(t('help.slotDay'))}</p></div>
+          <div class="form-row">
+            <div class="field"><label>${esc(t('help.startTime'))}</label><input class="input" type="time" name="slot_start" value="16:00"></div>
+            <div class="field"><label>${esc(t('help.endTime'))}</label><input class="input" type="time" name="slot_end" value="17:00"></div>
+          </div>
         </div>`,
       onConfirm: async (modal) => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
@@ -393,13 +405,12 @@ const App = (() => {
           capacity: Number(val('capacity')) || 12,
           coach_member_id: val('coach_member_id') || null,
         });
-        const slot = val('slot');
-        const m = slot.match(/^(\w{3})\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/i);
-        if (m) {
-          const idx = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 }[m[1].toLowerCase()];
-          if (idx !== undefined) {
-            await API.addSlots(group.id, [{ day_of_week: idx, starts_at: m[2], ends_at: m[3] }]);
-          }
+        const day = val('slot_day');
+        const start = val('slot_start');
+        const end = val('slot_end');
+        if (day !== '' && start && end) {
+          if (start >= end) { UI.toast(t('errors.slot_order'), 'error'); return; }
+          await API.addSlots(group.id, [{ day_of_week: Number(day), starts_at: start, ends_at: end }]);
         }
         UI.closeModal();
         UI.toast(t('common.saved'));
