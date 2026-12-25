@@ -1047,9 +1047,12 @@ const App = (() => {
         const parts = Object.entries(d.after || d.before || {}).slice(0, 6).map(([k, v]) => {
           const map = (currentAuditNames || {})[k];
           const empty = v === null || v === undefined || v === '';
-          const shown = empty ? '—' : (map && map[v] ? map[v] : (I18n.get('audit.val.' + v) || v));
+          const raw = String(v === null || v === undefined ? '' : v);
+          const isId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/i.test(raw);
+          const shown = empty ? '—' : (map && map[v] ? map[v] : (I18n.get('audit.val.' + v) || raw));
+          if (isId && !(map && map[v])) return null;   // an unmapped id tells the reader nothing
           return `${I18n.get('audit.field.' + k) || k}: ${shown}`;
-        });
+        }).filter(Boolean);
         return [String(r.at).slice(0, 19).replace('T', ' '), (currentPeople || {})[r.actor] || t('audit.system'),
           t('audit.act.' + r.action) || r.action, I18n.get('audit.ent.' + r.entity) || r.entity, parts.join(' | ')];
       });
