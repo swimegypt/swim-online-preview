@@ -170,5 +170,20 @@ const UI = (() => {
     return `<span class="badge badge-${map[status] || 'neutral'}">${esc(I18n.t(`attendance.${status}`))}</span>`;
   }
 
-  return { toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, openModal, closeModal, errorText, badgeFor };
+  function localISO(d = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function localMonth(d = new Date()) {
+    return localISO(d).slice(0, 7);
+  }
+
+  function localClock(value) {
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  return { toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, openModal, closeModal, errorText, badgeFor, localISO, localMonth, localClock };
 })();

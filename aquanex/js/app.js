@@ -105,10 +105,10 @@ const App = (() => {
         return { audit, people };
       }
       case 'reports': {
-        const month = /^\d{4}-\d{2}$/.test(param || '') ? param : new Date().toISOString().slice(0, 7);
+        const month = /^\d{4}-\d{2}$/.test(param || '') ? param : UI.localMonth();
         const [y, m] = month.split('-').map(Number);
         const from = `${month}-01`;
-        const to = new Date(y, m, 0).toISOString().slice(0, 10);
+        const to = UI.localISO(new Date(y, m, 0, 12));
         const months = [];
         const now = new Date();
         for (let i = 0; i < 12; i += 1) {
@@ -137,7 +137,7 @@ const App = (() => {
   }
 
   function attendanceState() {
-    if (!S._att) S._att = { group: null, date: new Date().toISOString().slice(0, 10) };
+    if (!S._att) S._att = { group: null, date: UI.localISO() };
     return S._att;
   }
 
@@ -361,6 +361,41 @@ const App = (() => {
     });
   }
 
+  const HOURS12 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const MINUTES = ['00', '15', '30', '45'];
+
+  function timeSelects(prefix, h, m, p) {
+    const hh = h || 4;
+    const mm = m || '00';
+    const pp = p || 'pm';
+    return `<div class="row" style="gap:6px">
+                <select class="select" name="${prefix}_h">${HOURS12.map((x) => `<option value="${x}" ${x === hh ? 'selected' : ''}>${esc(UI.num(x))}</option>`).join('')}</select>
+                <select class="select" name="${prefix}_m">${MINUTES.map((x) => `<option value="${x}" ${x === mm ? 'selected' : ''}>${x}</option>`).join('')}</select>
+                <select class="select" name="${prefix}_p"><option value="am" ${pp === 'am' ? 'selected' : ''}>${esc(t('help.am'))}</option><option value="pm" ${pp === 'pm' ? 'selected' : ''}>${esc(t('help.pm'))}</option></select>
+              </div>`;
+  }
+
+  function readTime(modal, prefix) {
+    const val = (n) => (modal.querySelector(`[name="${prefix}_${n}"]`) || {}).value || '';
+    return { h: Number(val('h')), m: val('m'), p: val('p') };
+  }
+
+  function to24(h12, m, p) {
+    let h = Number(h12) % 12;
+    if (p === 'pm') h += 12;
+    return `${String(h).padStart(2, '0')}:${m}`;
+  }
+
+  function from24(value) {
+    const parts = String(value || '16:00').split(':');
+    const H = Number(parts[0]) || 0;
+    const M = Number(parts[1]) || 0;
+    const p = H >= 12 ? 'pm' : 'am';
+    const h = H % 12 === 0 ? 12 : H % 12;
+    const m = MINUTES.reduce((best, cur) => (Math.abs(Number(cur) - M) < Math.abs(Number(best) - M) ? cur : best), '00');
+    return { h, m, p };
+  }
+
   function openNewGroup(data) {
     const branches = data.branches || [];
     const coaches = (data.members || []).filter((m) => ['coach', 'manager', 'owner'].includes(m.role));
@@ -391,25 +426,27 @@ const App = (() => {
               ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<option value="${i}">${esc(t('groups.days')[i])}</option>`).join('')}
             </select>
             <p class="field-help">${esc(t('help.slotDay'))}</p></div>
-          <div class="form-row">
-            <div class="field"><label>${esc(t('help.startTime'))}</label><input class="input" type="time" name="slot_start" value="16:00"></div>
-            <div class="field"><label>${esc(t('help.endTime'))}</label><input class="input" type="time" name="slot_end" value="17:00"></div>
-          </div>
+          <div class="field"><label>${esc(t('help.startTime'))}</label>
+              ${timeSelects('start', 4, '00', 'pm')}</div>
+          <div class="field"><label>${esc(t('help.endTime'))}</label>
+              ${timeSelects('end', 5, '00', 'pm')}</div>
         </div>`,
       onConfirm: async (modal) => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         const name = val('name');
         if (name.length < 1) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
+        const day = val('slot_day');
+        const st = readTime(modal, 'start');
+        const en = readTime(modal, 'end');
+        const start = to24(st.h, st.m, st.p);
+        const end = to24(en.h, en.m, en.p);
+        if (day !== '' && start >= end) { UI.toast(t('errors.slot_order'), 'error'); return; }
         const group = await API.addGroup({
           branch_id: val('branch_id'), name, level: val('level') || null,
           capacity: Number(val('capacity')) || 12,
           coach_member_id: val('coach_member_id') || null,
         });
-        const day = val('slot_day');
-        const start = val('slot_start');
-        const end = val('slot_end');
-        if (day !== '' && start && end) {
-          if (start >= end) { UI.toast(t('errors.slot_order'), 'error'); return; }
+        if (day !== '') {
           await API.addSlots(group.id, [{ day_of_week: Number(day), starts_at: start, ends_at: end }]);
         }
         UI.closeModal();
@@ -423,7 +460,14 @@ const App = (() => {
     const group = (data.groups || []).find((x) => x.id === groupId);
     if (!group) return;
     const coaches = (data.members || []).filter((m) => ['coach', 'manager', 'owner'].includes(m.role));
-    UI.openModal({
+    const days = t('groups.days');
+    let slotList = (group.slots || []).map((x) => ({
+      day: Number(x.day_of_week),
+      start: String(x.starts_at).slice(0, 5),
+      end: String(x.ends_at).slice(0, 5),
+    }));
+    const slotText = (x) => `${days[x.day] || ''} · ${UI.time(x.start)} – ${UI.time(x.end)}`;
+    const back = UI.openModal({
       title: group.name,
       confirmLabel: t('common.save'),
       body: `
@@ -432,11 +476,25 @@ const App = (() => {
           <div class="field"><label>${esc(t('groups.level'))}</label><input class="input" name="level" value="${esc(group.level || '')}"></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>${esc(t('groups.capacity'))}</label><input class="input" type="number" min="1" max="500" name="capacity" value="${group.capacity}"></div>
+          <div class="field"><label>${esc(t('groups.capacity'))}</label><input class="input" type="number" min="1" max="500" name="capacity" value="${group.capacity}"><p class="field-help">${esc(t('help.capacity'))}</p></div>
           <div class="field"><label>${esc(t('groups.coach'))}</label>
             <select class="select" name="coach_member_id"><option value="">—</option>
               ${coaches.map((m) => `<option value="${m.id}" ${m.id === group.coach_member_id ? 'selected' : ''}>${esc(m.full_name || m.role)}</option>`).join('')}
             </select></div>
+        </div>
+        <div class="field"><label>${esc(t('groups.schedule'))}</label>
+          <div class="slot-chips" data-chips></div>
+          <p class="field-help">${esc(t('help.scheduleChange'))}</p></div>
+        <div class="field">
+          <div class="row" style="gap:6px">
+            <select class="select" name="nslot_day" style="flex:1.3 1 110px">
+              <option value="">—</option>
+              ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<option value="${i}">${esc(days[i])}</option>`).join('')}
+            </select>
+            ${timeSelects('nstart', 4, '00', 'pm')}
+            ${timeSelects('nend', 5, '00', 'pm')}
+          </div>
+          <div class="slot-add"><button class="btn btn-sm" data-action="add-slot" type="button">+ ${esc(t('groups.addSession'))}</button></div>
         </div>`,
       onConfirm: async (modal) => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
@@ -445,10 +503,38 @@ const App = (() => {
           capacity: Number(val('capacity')) || group.capacity,
           coach_member_id: val('coach_member_id') || null,
         });
+        await API.replaceSlots(group.id, slotList.map((x) => ({ day_of_week: x.day, starts_at: x.start, ends_at: x.end })));
         UI.closeModal();
         UI.toast(t('common.saved'));
         route();
       },
+    });
+    const chips = back.querySelector('[data-chips]');
+    const paint = () => {
+      chips.innerHTML = slotList.length
+        ? slotList.map((x, i) => `<span class="slot-chip">${esc(slotText(x))}<button class="slot-x" type="button" data-remove="${i}" aria-label="${esc(t('common.remove'))}">✕</button></span>`).join('')
+        : `<span class="slot-empty">${esc(t('groups.noSchedule'))}</span>`;
+    };
+    paint();
+    chips.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove]');
+      if (!btn) return;
+      slotList.splice(Number(btn.getAttribute('data-remove')), 1);
+      paint();
+    });
+    back.querySelector('[data-action="add-slot"]').addEventListener('click', () => {
+      const val = (n) => (back.querySelector(`[name="${n}"]`) || {}).value || '';
+      if (val('nslot_day') === '') { UI.toast(t('help.slotDay'), 'error'); return; }
+      const st = readTime(back, 'nstart');
+      const en = readTime(back, 'nend');
+      const start = to24(st.h, st.m, st.p);
+      const end = to24(en.h, en.m, en.p);
+      if (start >= end) { UI.toast(t('errors.slot_order'), 'error'); return; }
+      const day = Number(val('nslot_day'));
+      if (slotList.some((x) => x.day === day && x.start === start && x.end === end)) { UI.toast(t('common.saved'), 'info'); return; }
+      slotList.push({ day, start, end });
+      slotList.sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
+      paint();
     });
   }
 
@@ -493,7 +579,7 @@ const App = (() => {
             </select></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>${esc(t('payments.paidOn'))}</label><input class="input" type="date" name="paid_on" value="${new Date().toISOString().slice(0, 10)}"></div>
+          <div class="field"><label>${esc(t('payments.paidOn'))}</label><input class="input" type="date" name="paid_on" value="${UI.localISO()}"></div>
           <div class="field"><label>${esc(t('payments.reference'))} (${esc(t('common.optional'))})</label><input class="input" name="reference"></div>
         </div>
         <p class="auth-note">${esc(t('payments.subtitle'))}</p>`,

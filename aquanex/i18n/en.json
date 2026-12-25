@@ -50,6 +50,7 @@
     "me": "My card"
   },
   "common": {
+    "noSessionsLeft": "No sessions left",
     "save": "Save",
     "cancel": "Cancel",
     "add": "Add",
@@ -134,6 +135,7 @@
     "full": "Full",
     "seats": "seats left",
     "newGroup": "New group",
+    "addSession": "Add session",
     "noSchedule": "No slots yet",
     "days": [
       "Sunday",
@@ -356,6 +358,11 @@
     "price": "Package price in Egyptian pounds",
     "required": "Required",
     "startTime": "Start time",
-    "endTime": "End time"
+    "endTime": "End time",
+    "am": "AM",
+    "pm": "PM",
+    "scheduleChange": "A schedule change applies from the next session; sessions already recorded keep their times.",
+    "hour": "Hour",
+    "minute": "Minute"
   }
 }

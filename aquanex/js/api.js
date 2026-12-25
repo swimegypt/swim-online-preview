@@ -220,6 +220,12 @@ const API = (() => {
     return data;
   }
 
+  async function replaceSlots(groupId, slots) {
+    const { error: delErr } = await sb.from('group_sessions').delete().eq('group_id', groupId).eq('org_id', orgId());
+    if (delErr) throw delErr;
+    return addSlots(groupId, slots);
+  }
+
   async function addPackage(payload) {
     const { data, error } = await sb.from('packages').insert({ ...payload, org_id: orgId() }).select().single();
     if (error) throw error;
@@ -244,7 +250,7 @@ const API = (() => {
   async function recordPayment({ swimmerId, subscriptionId, amount, method, paidOn, reference, note }) {
     const { data, error } = await sb.from('payments').insert({
       org_id: orgId(), swimmer_id: swimmerId, subscription_id: subscriptionId || null,
-      amount, method, paid_on: paidOn || new Date().toISOString().slice(0, 10),
+      amount, method, paid_on: paidOn || UI.localISO(),
       reference: reference || null, note: note || null,
       recorded_by: state.session.user.id,
     }).select().single();
@@ -303,7 +309,7 @@ const API = (() => {
     sb, state, roles, isStaff, canManage, isOwner,
     signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
-    addSwimmer, addGroup, addSlots, addPackage, addBranch, startSubscription, recordPayment,
+    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, addBranch, startSubscription, recordPayment,
     inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, audit,
     paymentsInRange, mySwimmer,
   };

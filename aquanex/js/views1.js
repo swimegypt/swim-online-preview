@@ -31,7 +31,7 @@ const Views1 = (() => {
 
   function dashboard(d) {
     const { swimmers, groups, attendance, payments, packages, members } = d;
-    const month = new Date().toISOString().slice(0, 7);
+    const month = UI.localMonth();
     const monthAtt = attendance.filter((a) => String(a.session_date).startsWith(month));
     const present = monthAtt.filter((a) => a.status === 'present').length;
     const rate = monthAtt.length ? Math.round((present / monthAtt.length) * 100) : 0;
@@ -42,7 +42,7 @@ const Views1 = (() => {
     const fill = seats ? Math.round((taken / seats) * 100) : 0;
 
     const now = new Date();
-    const prevKey = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().slice(0, 7);
+    const prevKey = UI.localMonth(new Date(now.getFullYear(), now.getMonth() - 1, 15));
     const prevAtt = attendance.filter((a) => String(a.session_date).startsWith(prevKey));
     const prevPresent = prevAtt.filter((a) => a.status === 'present').length;
     const prevRate = prevAtt.length ? Math.round((prevPresent / prevAtt.length) * 100) : 0;
@@ -240,7 +240,7 @@ const Views1 = (() => {
         <td><div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
           <div><div style="font-weight:650">${esc(s.full_name)}</div><div class="small muted">${esc(s.level || '')}</div></div></div></td>
         <td><div class="row" style="gap:6px">${btn('present')}${btn('absent')}${btn('excused')}</div></td>
-        <td class="small muted">${rec ? esc(UI.time(new Date(rec.recorded_at).toISOString().slice(11, 16))) : '—'}</td>
+        <td class="small muted">${rec ? esc(UI.time(UI.localClock(rec.recorded_at))) : '—'}</td>
       </tr>`;
     }).join('');
 

@@ -138,7 +138,7 @@ const Views2 = (() => {
   function payments(d) {
     const { payments, swimmers } = d;
     const canManage = API.canManage();
-    const month = new Date().toISOString().slice(0, 7);
+    const month = UI.localMonth();
     const monthTotal = payments.filter((p) => String(p.paid_on).startsWith(month)).reduce((s, p) => s + Number(p.amount), 0);
     return `
       <div class="between wrap">
@@ -216,9 +216,9 @@ const Views2 = (() => {
             <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
               <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || '—'}</div></div></div>
             <div class="spacer"></div>
-            <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : esc(UI.count(left, 'sessions'))}</span>
+            <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(UI.count(left, 'sessions'))}</span>
           </div>
-          <div class="grid grid-2" style="padding:20px">
+          <div class="grid grid-3 portal-cols" style="padding:20px">
             <div class="stack">
               <h3>${esc(t('portal.schedule'))}</h3>
               ${s.groups.map((g) => {
@@ -226,10 +226,12 @@ const Views2 = (() => {
                 const when = slots.map((x) => `${esc(t('groups.daysShort')[x.day_of_week])} ${esc(UI.time(x.starts_at))}`).join(' · ');
                 return `<div class="between small"><span>${esc(g.name)}</span><span class="mono">${when || esc(t('groups.noSchedule'))}</span></div>`;
               }).join('') || `<span class="muted small">—</span>`}
-              <h3 style="margin-top:12px">${esc(t('portal.attendance'))}</h3>
+            </div>
+            <div class="stack portal-col">
+              <h3>${esc(t('portal.attendance'))}</h3>
               ${myAtt.length ? myAtt.slice(0, 6).map((a) => `<div class="between small"><span class="num">${esc(UI.date(a.session_date))}</span>${UI.badgeFor(a.status)}</div>`).join('') : `<span class="muted small">—</span>`}
             </div>
-            <div class="stack">
+            <div class="stack portal-col">
               <h3>${esc(t('portal.paid'))}</h3>
               ${myPay.length ? myPay.map((p) => `<div class="between small"><span class="num">${esc(UI.date(p.paid_on))}</span><span><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))} · ${esc(t('payments.' + p.method))}</span></div>`).join('') : `<span class="muted small">—</span>`}
             </div>
@@ -247,7 +249,7 @@ const Views2 = (() => {
           ${rows.length ? `<table class="table">
             <thead><tr><th>${esc(t('audit.when'))}</th><th>${esc(t('audit.action'))}</th><th>${esc(t('audit.entity'))}</th><th>${esc(t('common.name'))}</th></tr></thead>
             <tbody>${rows.map((r) => `<tr>
-              <td class="num"><span>${esc(UI.date(r.at))}</span> <span class="small muted">${esc(UI.time(new Date(r.at).toISOString().slice(11, 16)))}</span></td>
+              <td class="num"><span>${esc(UI.date(r.at))}</span> <span class="small muted">${esc(UI.time(UI.localClock(r.at)))}</span></td>
               <td><span class="badge badge-neutral">${esc(r.action)}</span></td>
               <td class="small">${esc(r.entity)}</td>
               <td class="small">${esc((d.people || {})[r.actor] || '—')}</td>
@@ -368,7 +370,7 @@ const Views2 = (() => {
           <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
             <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || esc(t('me.noGroup'))}</div></div></div>
           <div class="spacer"></div>
-          <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('me.noSub')) : esc(UI.count(left, 'sessions'))}</span>
+          <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('me.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(UI.count(left, 'sessions'))}</span>
         </div>
       </div>
       <div class="grid grid-3">

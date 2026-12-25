@@ -453,10 +453,25 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
   .modal input[type="time"]{flex:1 1 45%}
 }
 
-/* dashboard: «أحدث المدفوعات» 4 أعمدة (فيه عمود التاريخ) — لازم الجدول يدخل جوه الكارت على 1024 */
-@media (max-width:1279px){
-  .card-body>.table th,.card-body>.table td{padding:8px 9px;font-size:12.4px}
-  .card-body>.table th{font-size:10.2px}
-  .card-body>.table .badge{font-size:11px;padding:2px 8px}
+/* three compact selects for a time */
+.modal .row > .select{min-width:0;flex:1 1 0;padding:0 8px;font-size:13px}
+
+/* group schedule chips */
+.slot-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.slot-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2,#eef2f7);border:1px solid var(--line,#dfe6ee);
+  border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;color:var(--ink,#12202e)}
+.slot-chip .slot-x{border:0;background:transparent;cursor:pointer;color:var(--muted,#66788c);font-size:12px;line-height:1;padding:2px}
+.slot-chip .slot-x:hover{color:#c0392b}
+.slot-empty{font-size:13px;color:var(--muted,#66788c)}
+.btn-sm{padding:7px 12px;font-size:13px}
+.slot-add{margin-top:8px}
+.slot-add .btn{border:1px solid var(--line,#dfe6ee);background:var(--surface,#fff);color:var(--ink,#12202e);font-weight:600}
+.slot-add .btn:hover{border-color:var(--brand,#1d6fe0);color:var(--brand,#1d6fe0)}
+
+/* two-column dashboard blocks: stack before the tables start to overflow */
+@media (max-width:1140px){
+  .grid-2{grid-template-columns:1fr !important}
 }
-.card-body:has(> .table){overflow-x:auto}
+.grid-2 > *{min-width:0}
+.portal-cols > .stack{min-width:0}
+.portal-cols .between{max-width:340px}
