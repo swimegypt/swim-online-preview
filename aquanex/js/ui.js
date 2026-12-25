@@ -59,12 +59,16 @@ const UI = (() => {
     return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   }
 
+  // 12-hour clock, as people read it: "5:00 م" / "5:00 PM". Latin digits everywhere.
   function time(value) {
     if (!value) return '';
-    const [h, m] = String(value).split(':');
-    const d = new Date();
-    d.setHours(Number(h), Number(m), 0, 0);
-    return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const [hRaw, mRaw] = String(value).split(':');
+    const h = Number(hRaw);
+    const m = String(mRaw || '00').padStart(2, '0');
+    if (Number.isNaN(h)) return String(value);
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    const suffix = I18n.locale() === 'ar' ? (h < 12 ? 'ص' : 'م') : (h < 12 ? 'AM' : 'PM');
+    return `\u2066${h12}:${m}\u2069 ${suffix}`;
   }
 
   // numbers inside RTL text keep their own order: "3 / 12", never "12 / 3"
