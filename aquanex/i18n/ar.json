@@ -385,7 +385,9 @@
     "allChildren": "كل الأبناء",
     "academyReply": "رد الأكاديمية",
     "awaitingReply": "بانتظار الرد",
-    "replied": "تم الرد"
+    "replied": "تم الرد",
+    "lastAbsence": "آخر غياب",
+    "noAbsence": "لا يوجد غياب"
   },
   "errors": {
     "auth_invalid": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",

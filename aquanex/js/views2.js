@@ -474,17 +474,33 @@ const Views2 = (() => {
     }
     const today = UI.localISO();
     const nameOf = (id) => (swimmers.find((s) => s.id === id) || {}).full_name || '';
-    // only the day it was recorded: a later administrative correction is not a notice to the family
-    const absentToday = (attendance || []).filter((a) => a.status === 'absent' && a.session_date === today);
+    // the last seven days, each line naming its own day; a later correction is not a notice
+    const weekAgo = (() => { const d = new Date(`${today}T12:00:00`); d.setDate(d.getDate() - 6); return UI.localISO(d); })();
+    const absentRecent = (attendance || [])
+      .filter((a) => a.status === 'absent' && a.session_date >= weekAgo && a.session_date <= today)
+      .sort((a, b) => String(b.session_date).localeCompare(String(a.session_date)))
+      .slice(0, 6);
+    const lastAbsence = (swimmerId) => {
+      const rows = (attendance || []).filter((a) => a.status === 'absent' && a.swimmer_id === swimmerId)
+        .sort((a, b) => String(b.session_date).localeCompare(String(a.session_date)));
+      return rows[0]?.session_date || null;
+    };
+    // the week's absences; if the week is clean, the latest one still shows, with its own date
+    const noticeRows = absentRecent.length ? absentRecent
+      : swimmers.map((s) => ({ swimmer_id: s.id, session_date: lastAbsence(s.id) }))
+        .filter((r) => r.session_date)
+        .sort((a, b) => String(b.session_date).localeCompare(String(a.session_date)))
+        .slice(0, 6);
     const invoiceRows = (invoices || []).filter((p) => swimmers.some((s) => s.id === p.swimmer_id));
     const myMsgs = messages || [];
     return `
       <div class="section-title"><h1>${esc(t('portal.title'))}</h1><span class="muted">${esc(t('portal.subtitle'))}</span></div>
 
-      ${absentToday.length ? `<div class="card notice-card">
-        ${absentToday.map((a) => `<div class="notice-row">
+      ${noticeRows.length ? `<div class="card notice-card">
+        ${absentRecent.length ? '' : `<div class="small muted">${esc(t('portal.lastAbsence'))}</div>`}
+        ${noticeRows.map((a) => `<div class="notice-row">
           <span class="notice-dot"></span>
-          <div><b>${esc(nameOf(a.swimmer_id))}</b> — ${esc(t('portal.absenceNotice'))} <span class="num">${esc(UI.dmy(a.session_date))}</span></div>
+          <div><b>${esc(nameOf(a.swimmer_id))}</b> — ${esc(t('portal.absenceNotice'))} <span class="num">${esc(UI.date(a.session_date))}</span></div>
         </div>`).join('')}
       </div>` : ''}
 
@@ -498,7 +514,7 @@ const Views2 = (() => {
               <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || '—'}</div></div></div>
             <div class="spacer"></div>
             <button class="btn btn-sm" data-action="go-passport" data-id="${s.id}">${esc(t('passport.title'))}</button>
-            <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(UI.count(left, 'sessions'))}</span>
+            <span class="badge ${left === 0 ? 'badge-excused' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(UI.count(left, 'sessions'))}</span>
           </div>
           <div class="grid grid-3 portal-cols" style="padding:20px">
             <div class="stack">
@@ -511,6 +527,7 @@ const Views2 = (() => {
             </div>
             <div class="stack portal-col">
               <h3>${esc(t('portal.attendance'))}</h3>
+              <div class="small muted">${esc(t('portal.lastAbsence'))}: ${lastAbsence(s.id) ? `<span class="num">${esc(UI.dmy(lastAbsence(s.id)))}</span>` : esc(t('portal.noAbsence'))}</div>
               ${myAtt.length ? myAtt.slice(0, 6).map((a) => `<div class="between small portal-line"><span class="num">${esc(UI.date(a.session_date))}</span>${UI.badgeFor(a.status)}</div>`).join('') : `<span class="muted small">—</span>`}
             </div>
             <div class="stack portal-col">
@@ -525,7 +542,7 @@ const Views2 = (() => {
         <div class="card-head"><h2>${esc(t('portal.invoices'))}</h2><div class="spacer"></div>
           <span class="badge badge-neutral">${esc(UI.count(invoiceRows.length, 'payments'))}</span></div>
         <div class="card-body" style="padding:0">
-          ${invoiceRows.length ? `<table class="table invoice-table">
+          ${invoiceRows.length ? `<table class="table invoice-table inv-table-only">
             <thead><tr><th>${esc(t('portal.invoiceNo'))}</th><th>${esc(t('common.date'))}</th><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.amount'))}</th><th>${esc(t('payments.method'))}</th><th></th></tr></thead>
             <tbody>${invoiceRows.map((p) => `<tr>
               <td class="mono">${esc(p.invoice_no || '—')}</td>
@@ -534,7 +551,22 @@ const Views2 = (() => {
               <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
               <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
               <td style="text-align:end"><button class="btn btn-sm" data-action="open-invoice" data-id="${p.id}">${esc(t('portal.openInvoice'))}</button></td>
-            </tr>`).join('')}</tbody></table>`
+            </tr>`).join('')}</tbody></table>
+          <div class="inv-cards">${invoiceRows.map((p) => `<div class="inv-card">
+            <div class="between">
+              <span class="mono inv-no">${esc(p.invoice_no || '—')}</span>
+              <span class="num small muted">${esc(UI.dmy(p.paid_on))}</span>
+            </div>
+            <div class="between">
+              <span>${esc(p.swimmers?.full_name || nameOf(p.swimmer_id))}</span>
+              <span class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</span>
+            </div>
+            <div class="between small muted">
+              <span>${esc(t('payments.method'))}: ${esc(t('payments.' + p.method))}</span>
+              <span>${p.subscriptions ? esc(t('portal.periodFrom')) + ' ' + esc(UI.dmy(p.subscriptions.starts_on)) : ''}</span>
+            </div>
+            <button class="btn inv-open" data-action="open-invoice" data-id="${p.id}">${esc(t('portal.openInvoice'))}</button>
+          </div>`).join('')}</div>`
             : `<div class="empty"><h3>${esc(t('portal.noInvoices'))}</h3></div>`}
         </div>
       </div>
@@ -917,7 +949,7 @@ const Views2 = (() => {
           <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
             <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || esc(t('me.noGroup'))}</div></div></div>
           <div class="spacer"></div>
-          <span class="badge ${left === 0 ? 'badge-absent' : 'badge-present'}">${left === null ? esc(t('me.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(UI.count(left, 'sessions'))}</span>
+          <span class="badge ${left === 0 ? 'badge-excused' : 'badge-present'}">${left === null ? esc(t('me.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(UI.count(left, 'sessions'))}</span>
         </div>
       </div>
       <div class="grid grid-3">

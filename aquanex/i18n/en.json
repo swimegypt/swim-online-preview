@@ -385,7 +385,9 @@
     "allChildren": "All my swimmers",
     "academyReply": "Academy reply",
     "awaitingReply": "Awaiting reply",
-    "replied": "Replied"
+    "replied": "Replied",
+    "lastAbsence": "Last absence",
+    "noAbsence": "No absences"
   },
   "errors": {
     "auth_invalid": "Email or password is not correct.",
