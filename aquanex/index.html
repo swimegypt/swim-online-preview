@@ -99,7 +99,6 @@
     (async () => {
       let locale = localStorage.getItem('aquanex.locale') || 'ar';
       await I18n.load(locale);
-      document.documentElement.dataset.theme = localStorage.getItem('aquanex.theme') || 'light';
       I18n.apply();
 
       const msg = document.getElementById('auth-msg');

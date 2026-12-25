@@ -1577,9 +1577,7 @@ const App = (() => {
 
   async function boot() {
     S.locale = localStorage.getItem('aquanex.locale') || 'ar';
-    S.theme = localStorage.getItem('aquanex.theme') || 'light';
     await I18n.load(S.locale);
-    document.documentElement.dataset.theme = S.theme;
     I18n.apply();
 
     guardUnsavedOnExit();
@@ -1647,14 +1645,6 @@ const App = (() => {
         route();
       });
     });
-    const themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        S.theme = S.theme === 'light' ? 'dark' : 'light';
-        document.documentElement.dataset.theme = S.theme;
-        localStorage.setItem('aquanex.theme', S.theme);
-      });
-    }
     const out = document.getElementById('sign-out');
     if (out) out.addEventListener('click', async () => { await API.signOut(); location.replace('index.html'); });
     const burger = document.getElementById('burger');

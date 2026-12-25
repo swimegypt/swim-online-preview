@@ -375,10 +375,12 @@ const Views1 = (() => {
         <div class="card-head">
           <h2>${group ? `<span class="group-dot" style="background:${UI.groupColor(group.id)}"></span>${esc(group.name)}` : esc(t('attendance.pickGroup'))}</h2>
           <div class="spacer"></div>
+          <div class="att-actions">
           ${roster.length ? `<button class="btn btn-sm btn-ghost" data-action="export-attendance">${esc(t('attendance.exportSheet'))}</button>
           <button class="btn btn-sm btn-ghost" data-action="print-attendance">${esc(t('attendance.printSheet'))}</button>` : ''}
           ${canRecord && roster.length ? `<button class="btn btn-sm btn-ghost" data-action="mark-all">${esc(t('attendance.markAll'))}</button>
           <button class="btn btn-sm btn-primary" data-action="save-attendance">${esc(t('attendance.saveAll'))}</button>` : ''}
+          </div>
         </div>
         <div class="card-body" style="padding:0">
           ${group ? (roster.length ? `<table class="table">

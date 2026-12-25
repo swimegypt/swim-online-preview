@@ -42,12 +42,6 @@ body.theme-performance .alert-dot.info { background: var(--brand); }
 body.theme-performance .auth-note { color: var(--muted); }
 body.theme-performance .receipt, body.theme-performance .print-preview { background: #0B1220; color: var(--ink); }
 
-/* 1280-1440 laptops: a 44px money value wraps onto a second line in a four-up
-   KPI row, so the figure steps down instead of breaking */
-@media (max-width:1440px){
-  body.theme-performance .kpi .value{font-size:36px}
-}
-
 @media (max-width:620px){
   body.theme-performance .kpi{padding:12px 14px}
   body.theme-performance .kpi .value{font-size:28px}

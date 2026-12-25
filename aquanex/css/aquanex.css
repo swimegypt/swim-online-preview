@@ -734,5 +734,13 @@ button.week-slot:focus-visible{outline:3px solid var(--ocean);outline-offset:2px
   .kpi .trend{margin-top:2px}
   .portal-line{justify-content:flex-start;gap:10px}
 }
+
+/* attendance action bar: even 2×2 grid on phones, save stays the primary one */
+.att-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media (max-width:620px){
+  .att-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;flex:1 1 100%;margin-top:2px}
+  .att-actions .btn{height:44px;justify-content:center;width:100%;padding:0 10px}
+  .att-actions [data-action="save-attendance"]{order:-1}
+}
 .pay-sort-mobile{display:none}
 @media (max-width:620px){ .pay-sort-mobile{display:block} }
