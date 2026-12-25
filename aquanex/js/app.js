@@ -210,6 +210,7 @@ const App = (() => {
           swimmerMeta[s.id] = {
             group: (s.groups || []).map((g) => g.name).join(' · '),
             age: UI.age(s.birth_date) || '',
+            birth: s.birth_date || '',
             level: s.level || '',
           };
         }
@@ -500,7 +501,8 @@ const App = (() => {
       if (g) g.addEventListener('change', () => { attendanceState().group = g.value; route(); });
       if (d) d.addEventListener('change', () => {
         const iso = UI.parseDmy(d.value);
-        if (!iso) { UI.toast(t('common.badDate'), 'error'); return; }
+        if (!iso) { d.classList.add('bad'); UI.toast(t('common.badDate'), 'error'); return; }
+        d.classList.remove('bad');
         attendanceState().date = iso;
         route();
       });
@@ -791,7 +793,7 @@ const App = (() => {
         const get = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         const name = get('full_name');
         if (name.length < 2) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
-        const birth = readDate(modal, 'birth_date', null);
+        const birth = readDate(modal, 'birth_date', { required: false });
         if (!birth.ok) return;
         const swimmer = await API.addSwimmer({
           full_name: name, birth_date: birth.ok ? birth.iso : null,
@@ -1047,12 +1049,9 @@ const App = (() => {
         const parts = Object.entries(d.after || d.before || {}).slice(0, 6).map(([k, v]) => {
           const map = (currentAuditNames || {})[k];
           const empty = v === null || v === undefined || v === '';
-          const raw = String(v === null || v === undefined ? '' : v);
-          const isId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/i.test(raw);
-          const shown = empty ? '—' : (map && map[v] ? map[v] : (I18n.get('audit.val.' + v) || raw));
-          if (isId && !(map && map[v])) return null;   // an unmapped id tells the reader nothing
+          const shown = empty ? '—' : (map && map[v] ? map[v] : (I18n.get('audit.val.' + v) || v));
           return `${I18n.get('audit.field.' + k) || k}: ${shown}`;
-        }).filter(Boolean);
+        });
         return [String(r.at).slice(0, 19).replace('T', ' '), (currentPeople || {})[r.actor] || t('audit.system'),
           t('audit.act.' + r.action) || r.action, I18n.get('audit.ent.' + r.entity) || r.entity, parts.join(' | ')];
       });
@@ -1092,12 +1091,12 @@ const App = (() => {
     const meta2 = d.swimmerMeta || {};
     for (const [id, r] of byId) {
       const m = meta2[id] || {};
-      swimmerRows.push([names[id] || '—', m.group || '', m.age || '', r.total, r.present, r.absent, r.excused,
+      swimmerRows.push([names[id] || '—', m.group || '', m.birth || '', m.age || '', r.total, r.present, r.absent, r.excused,
         r.total ? Math.round((r.present / r.total) * 100) : '']);
     }
     const revenue = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
     const meta = [
-      [t('reports.title'), `${UI.date(d.from)} — ${UI.date(d.to)}`],
+      [t('reports.title'), `${d.from} → ${d.to}`],
       [t('reports.sessions'), att.length],
       [`${t('reports.revenue')} (${t('common.egp')})`, Number(revenue)],
       [],
@@ -1107,7 +1106,7 @@ const App = (() => {
       head,
       ...rows,
       [],
-      [t('payments.swimmer'), t('reports.group'), t('swimmers.age'), t('reports.count'), t('reports.present'), t('reports.absent'), t('reports.excused'), `${t('reports.rateShort')} %`],
+      [t('payments.swimmer'), t('reports.group'), t('swimmers.birthDate'), t('swimmers.age'), t('reports.count'), t('reports.present'), t('reports.absent'), t('reports.excused'), `${t('reports.rateShort')} %`],
       ...swimmerRows,
     ]);
     UI.toast(t('common.saved'));
@@ -1224,14 +1223,14 @@ const App = (() => {
         const hh = Number(val('hh')) || 0;
         const seconds = mm * 60 + ss + hh / 100;
         if (seconds <= 0) { UI.toast(t('passport.timeInvalid'), 'error'); return; }
-        const recordedWhen = readDate(modal, 'recorded_on', UI.localISO());
-        if (!recordedWhen.ok) return;
+        const recDate = readDate(modal, 'recorded_on');
+        if (!recDate.ok) return;
         await API.addMark({
           swimmer_id: swimmerId,
           stroke: val('stroke'),
           distance_m: Number(val('distance_m')),
           seconds: Math.round(seconds * 100) / 100,
-          recorded_on: recordedWhen.iso,
+          recorded_on: recDate.iso,
           kind: val('kind'),
           meet_name: val('kind') === 'competition' ? (val('meet_name').trim() || null) : null,
         });
@@ -1263,11 +1262,11 @@ const App = (() => {
         </div>`,
       onConfirm: async (modal) => {
         const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
-        const assessedWhen = readDate(modal, 'assessed_on', UI.localISO());
-        if (!assessedWhen.ok) return;
+        const assessDate = readDate(modal, 'assessed_on');
+        if (!assessDate.ok) return;
         await API.addSkillRating({
           swimmer_id: swimmerId, skill: val('skill'), stars: Number(val('stars')),
-          assessed_on: assessedWhen.iso, note: val('note').trim() || null,
+          assessed_on: assessDate.iso, note: val('note').trim() || null,
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
@@ -1278,23 +1277,6 @@ const App = (() => {
 
 
   // dates read day/month/year in this product; the database keeps ISO
-  function dmy(iso) {
-    const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
-    return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
-  }
-  function parseDmy(text) {
-    const s = String(text || '').trim();
-    if (!s) return null;
-    const m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
-    if (m) {
-      const [, d, mo, y] = m;
-      const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const dt = new Date(`${iso}T12:00:00`);
-      return Number.isNaN(dt.getTime()) ? null : iso;
-    }
-    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
-  }
-
   function openEditSubscription(subId, swimmerId) {
     const swimmer = currentSwimmer;
     const sub = swimmer && swimmer.subscription && swimmer.subscription.id === subId ? swimmer.subscription : null;
@@ -1317,8 +1299,9 @@ const App = (() => {
         </div>`,
       onConfirm: async (modal) => {
         const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
-        const ends = parseDmy(val('ends_on'));
-        if (val('ends_on').trim() && !ends) { UI.toast(t('common.badDate'), 'error'); return; }
+        const endsCheck = readDate(modal, 'ends_on', { required: false, fallback: null });
+        if (!endsCheck.ok) return;
+        const ends = endsCheck.iso;
         try {
           await API.updateSubscription(subId, {
             sessions_total: Number(val('sessions_total')),
@@ -1387,12 +1370,19 @@ const App = (() => {
   }
 
 
-  // a date field must be read as typed: an impossible date is refused, never shifted
-  function readDate(modal, name, fallback) {
-    const raw = ((modal.querySelector(`[name="${name}"]`) || {}).value || '').trim();
-    if (!raw) return { ok: true, iso: fallback || null };
+  // a date field is read exactly as typed: empty or impossible is refused, never invented
+  function readDate(modal, name, { required = true, fallback = null } = {}) {
+    const input = modal.querySelector(`[name="${name}"]`);
+    const raw = ((input || {}).value || '').trim();
+    const mark = (bad) => { if (input) input.classList.toggle('bad', bad); };
+    if (!raw) {
+      if (required) { mark(true); UI.toast(t('common.dateRequired'), 'error'); return { ok: false }; }
+      mark(false);
+      return { ok: true, iso: fallback };
+    }
     const iso = UI.parseDmy(raw);
-    if (!iso) { UI.toast(t('common.badDate'), 'error'); return { ok: false }; }
+    if (!iso) { mark(true); UI.toast(t('common.badDate'), 'error'); return { ok: false }; }
+    mark(false);
     return { ok: true, iso };
   }
 
@@ -1421,7 +1411,7 @@ const App = (() => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         const amount = Number(val('amount'));
         if (!amount || amount <= 0) { UI.toast(t('payments.amountRequired'), 'error'); return; }
-        const when = readDate(modal, 'paid_on', UI.localISO());
+        const when = readDate(modal, 'paid_on');
         if (!when.ok) return;
         await API.recordPayment({
           swimmerId: val('swimmer_id'), amount, method: val('method'),
@@ -1481,7 +1471,7 @@ const App = (() => {
           <textarea class="input" name="medical_notes" rows="2">${esc(s.medical_notes || '')}</textarea></div>`,
       onConfirm: async (modal) => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
-        const birth = readDate(modal, 'birth_date', null);
+        const birth = readDate(modal, 'birth_date', { required: false });
         if (!birth.ok) return;
         await API.updateSwimmer(s.id, {
           full_name: val('full_name'), birth_date: birth.ok ? birth.iso : null,

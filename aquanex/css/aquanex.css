@@ -719,5 +719,9 @@ button.week-slot:focus-visible{outline:3px solid var(--ocean);outline-offset:2px
 /* narrow schedule columns: keep coach and branch on one line each */
 .week-slot .small{line-height:1.5}
 .week-slot{overflow-wrap:anywhere}
+
+/* a field that was rejected stays visibly wrong until it is fixed */
+.input.bad{border-color:var(--danger) !important;background:color-mix(in srgb, var(--danger) 6%, transparent)}
+.input.bad:focus{outline-color:var(--danger)}
 .pay-sort-mobile{display:none}
 @media (max-width:620px){ .pay-sort-mobile{display:block} }

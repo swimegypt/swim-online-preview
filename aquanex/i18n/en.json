@@ -104,7 +104,8 @@
     "badDate": "Invalid date — use dd/mm/yyyy",
     "arabic": "Arabic",
     "english": "English",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "dateRequired": "A date is required"
   },
   "roles": {
     "owner": "Owner",

@@ -705,7 +705,7 @@ const Views2 = (() => {
     for (const a of att) {
       const key = a.swimmer_id;
       const meta = (d.swimmerMeta || {})[key] || {};
-      const row = bySwimmerMap.get(key) || { id: key, name: swimmerNames[key] || '—', group: meta.group || '', age: meta.age || '', total: 0, present: 0, absent: 0, excused: 0 };
+      const row = bySwimmerMap.get(key) || { id: key, name: swimmerNames[key] || '—', group: meta.group || '', age: meta.age || '', birth: meta.birth || '', total: 0, present: 0, absent: 0, excused: 0 };
       row.total += 1;
       if (a.status === 'present') row.present += 1;
       else if (a.status === 'absent') row.absent += 1;
@@ -802,10 +802,11 @@ const Views2 = (() => {
           <span class="small muted">${esc(t('reports.bySwimmerHint'))}</span></div>
         <div class="card-body" style="padding:0">
           ${bySwimmer.length ? `<div class="table-wrap"><table class="table">
-            <thead><tr><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('reports.group'))}</th><th>${esc(t('swimmers.age'))}</th><th>${esc(t('reports.count'))}</th><th>${esc(t('reports.present'))}</th><th>${esc(t('reports.absent'))}</th><th>${esc(t('reports.excused'))}</th><th class="num">${esc(t('reports.rateShort'))}</th></tr></thead>
+            <thead><tr><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('reports.group'))}</th><th>${esc(t('swimmers.birthDate'))}</th><th>${esc(t('swimmers.age'))}</th><th>${esc(t('reports.count'))}</th><th>${esc(t('reports.present'))}</th><th>${esc(t('reports.absent'))}</th><th>${esc(t('reports.excused'))}</th><th class="num">${esc(t('reports.rateShort'))}</th></tr></thead>
             <tbody>${bySwimmer.map((s) => `<tr>
               <td>${esc(s.name)}</td>
               <td class="small muted">${esc(s.group || '—')}</td>
+              <td class="num small muted">${esc(s.birth ? UI.date(s.birth) : '—')}</td>
               <td class="num">${esc(s.age || '—')}</td>
               <td class="num">${esc(UI.num(s.total))}</td>
               <td class="num">${esc(UI.num(s.present))}</td>
@@ -815,7 +816,7 @@ const Views2 = (() => {
             </tr>`).join('')}</tbody></table></div>
             <div class="mobile-list">${bySwimmer.map((s) => `<div class="ml-row">
               <div class="between"><b>${esc(s.name)}</b><span class="num">${s.rate === null ? '—' : esc(UI.num(s.rate)) + '%'}</span></div>
-              <div class="small muted">${esc(s.group || '—')}${s.age ? ` · ${esc(UI.num(s.age))} ${esc(t('swimmers.years'))}` : ''}</div>
+              <div class="small muted">${esc(s.group || '—')}${s.birth ? ` · ${esc(UI.date(s.birth))}` : ''}${s.age ? ` · ${esc(UI.num(s.age))} ${esc(t('swimmers.years'))}` : ''}</div>
               <div class="small muted">${esc(t('reports.present'))} ${esc(UI.num(s.present))} · ${esc(t('reports.absent'))} ${esc(UI.num(s.absent))} · ${esc(t('reports.excused'))} ${esc(UI.num(s.excused))}</div>
             </div>`).join('')}</div>` : `<div class="empty"><h3>${esc(t('reports.empty'))}</h3></div>`}
         </div>
