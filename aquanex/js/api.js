@@ -1,0 +1,282 @@
+// AQUANEX — data layer. Every call goes to the database; the database is the
+// authority on permissions, so a failure here is shown to the user, not hidden.
+
+const API = (() => {
+  const URL_BASE = 'https://sxznuhmkcndifpktwlho.supabase.co';
+  const KEY = 'sb_publishable_uHLU-2QHm2AgPldu0IuhAw_2Mzls6vQ';
+  const sb = window.supabase.createClient(URL_BASE, KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  });
+
+  const state = {
+    session: null,
+    memberships: [],
+    org: null,
+    role: null,
+    memberId: null,
+    locale: 'ar',
+    theme: 'light',
+  };
+
+  async function signIn(email, password) {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    return data;
+  }
+
+  async function signUp(email, password) {
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) throw error;
+    return data;
+  }
+
+  async function signOut() {
+    await sb.auth.signOut();
+  }
+
+  async function session() {
+    const { data } = await sb.auth.getSession();
+    state.session = data.session || null;
+    return state.session;
+  }
+
+  async function claimInvitations() {
+    const { data, error } = await sb.rpc('claim_invitations');
+    if (error) return 0;
+    return data || 0;
+  }
+
+  async function loadMemberships() {
+    const uid = state.session?.user?.id;
+    if (!uid) return [];
+    const { data, error } = await sb.from('org_members')
+      .select('id,org_id,role,full_name,is_active')
+      .eq('user_id', uid).eq('is_active', true);
+    if (error) throw error;
+    state.memberships = data || [];
+    return state.memberships;
+  }
+
+  function roles() {
+    return state.memberships.filter((m) => m.org_id === state.org?.id).map((m) => m.role);
+  }
+
+  function isStaff() {
+    return roles().some((r) => ['owner', 'manager', 'coach'].includes(r));
+  }
+
+  function canManage() {
+    return roles().some((r) => ['owner', 'manager'].includes(r));
+  }
+
+  function isOwner() {
+    return roles().includes('owner');
+  }
+
+  async function selectOrg(orgId) {
+    const { data, error } = await sb.from('organizations').select('*').eq('id', orgId).single();
+    if (error) throw error;
+    state.org = data;
+    const mine = state.memberships.filter((m) => m.org_id === orgId);
+    state.role = mine[0]?.role || null;
+    state.memberId = mine[0]?.id || null;
+    return data;
+  }
+
+  async function createOrganization(name, slug, locale) {
+    const { data, error } = await sb.rpc('create_organization', {
+      p_name: name, p_slug: slug, p_locale: locale || 'ar',
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  const orgId = () => state.org?.id;
+
+  async function branches() {
+    const { data, error } = await sb.from('branches').select('*').eq('org_id', orgId()).order('name');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function groups() {
+    const { data, error } = await sb.from('groups').select(`
+      id,name,level,capacity,branch_id,coach_member_id,is_active,
+      branches(name),
+      group_sessions(day_of_week,starts_at,ends_at),
+      group_members(id,left_on)
+    `).eq('org_id', orgId()).order('name');
+    if (error) throw error;
+    return (data || []).map((g) => ({
+      ...g,
+      enrolled: (g.group_members || []).filter((m) => !m.left_on).length,
+      slots: (g.group_sessions || []).slice().sort((a, b) => a.day_of_week - b.day_of_week || a.starts_at.localeCompare(b.starts_at)),
+    }));
+  }
+
+  async function swimmers() {
+    const { data, error } = await sb.from('swimmers').select(`
+      id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,
+      group_members(id,left_on,groups(id,name,group_sessions(day_of_week,starts_at,ends_at))),
+      guardians(relation,is_primary,org_members(id,full_name,user_id)),
+      subscriptions(id,sessions_total,sessions_used,status,starts_on,packages(name))
+    `).eq('org_id', orgId()).order('full_name');
+    if (error) throw error;
+    return (data || []).map((s) => ({
+      ...s,
+      groups: (s.group_members || []).filter((m) => !m.left_on).map((m) => m.groups).filter(Boolean),
+      guardianList: (s.guardians || []).map((g) => g.org_members).filter(Boolean),
+      subscription: (s.subscriptions || []).find((x) => x.status === 'active') || null,
+      subscriptions: s.subscriptions || [],
+    }));
+  }
+
+  async function attendance({ groupId, from, to } = {}) {
+    let q = sb.from('attendance')
+      .select('id,group_id,swimmer_id,session_date,status,note,recorded_by,recorded_at,updated_at')
+      .eq('org_id', orgId()).order('session_date', { ascending: false }).limit(600);
+    if (groupId) q = q.eq('group_id', groupId);
+    if (from) q = q.gte('session_date', from);
+    if (to) q = q.lte('session_date', to);
+    const { data, error } = await q;
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function saveAttendance(rows) {
+    const { data, error } = await sb.from('attendance').upsert(rows, {
+      onConflict: 'group_id,swimmer_id,session_date',
+    }).select();
+    if (error) throw error;
+    return data;
+  }
+
+  async function packages() {
+    const { data, error } = await sb.from('packages').select('*').eq('org_id', orgId()).order('sessions_count');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function payments(limit = 200) {
+    const { data, error } = await sb.from('payments')
+      .select('id,swimmer_id,subscription_id,amount,method,paid_on,reference,note,recorded_by,created_at,swimmers(full_name)')
+      .eq('org_id', orgId()).order('paid_on', { ascending: false }).limit(limit);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function members() {
+    const { data, error } = await sb.from('org_members')
+      .select('id,user_id,role,full_name,is_active,created_at')
+      .eq('org_id', orgId()).order('created_at');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function addSwimmer(payload) {
+    const { data, error } = await sb.from('swimmers').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function addGroup(payload) {
+    const { data, error } = await sb.from('groups').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function addSlots(groupId, slots) {
+    if (!slots.length) return [];
+    const rows = slots.map((s) => ({ ...s, group_id: groupId, org_id: orgId() }));
+    const { data, error } = await sb.from('group_sessions').insert(rows).select();
+    if (error) throw error;
+    return data;
+  }
+
+  async function addPackage(payload) {
+    const { data, error } = await sb.from('packages').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function addBranch(payload) {
+    const { data, error } = await sb.from('branches').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function startSubscription({ swimmerId, packageId, sessionsTotal }) {
+    const { data, error } = await sb.from('subscriptions').insert({
+      org_id: orgId(), swimmer_id: swimmerId, package_id: packageId,
+      sessions_total: sessionsTotal, created_by: state.session.user.id,
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function recordPayment({ swimmerId, subscriptionId, amount, method, paidOn, reference, note }) {
+    const { data, error } = await sb.from('payments').insert({
+      org_id: orgId(), swimmer_id: swimmerId, subscription_id: subscriptionId || null,
+      amount, method, paid_on: paidOn || new Date().toISOString().slice(0, 10),
+      reference: reference || null, note: note || null,
+      recorded_by: state.session.user.id,
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function updateSwimmer(id, patch) {
+    const { data, error } = await sb.from('swimmers').update(patch).eq('id', id).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteSwimmer(id) {
+    const { error } = await sb.from('swimmers').delete().eq('id', id);
+    if (error) throw error;
+  }
+
+  async function updateGroup(id, patch) {
+    const { data, error } = await sb.from('groups').update(patch).eq('id', id).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function audit(limit = 100) {
+    const { data, error } = await sb.from('audit_events')
+      .select('id,actor,action,entity,entity_id,at').eq('org_id', orgId())
+      .order('at', { ascending: false }).limit(limit);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function inviteMember(email, role) {
+    const { data, error } = await sb.rpc('invite_member', { p_org: orgId(), p_email: email, p_role: role });
+    if (error) throw error;
+    return data;
+  }
+
+  async function linkGuardian({ swimmerId, memberId, relation }) {
+    const { data, error } = await sb.from('guardians').insert({
+      org_id: orgId(), swimmer_id: swimmerId, member_id: memberId, relation,
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function joinGroup({ groupId, swimmerId }) {
+    const { data, error } = await sb.from('group_members').insert({
+      org_id: orgId(), group_id: groupId, swimmer_id: swimmerId,
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  return {
+    sb, state, roles, isStaff, canManage, isOwner,
+    signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
+    branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
+    addSwimmer, addGroup, addSlots, addPackage, addBranch, startSubscription, recordPayment,
+    inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, audit,
+  };
+})();

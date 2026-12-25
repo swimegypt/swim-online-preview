@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AQUANEX — One platform. Every swimmer.</title>
+  <meta name="description" content="AQUANEX — multi-organization swimming operations: groups, attendance, subscriptions and a parent portal.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/aquanex.css">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="auth-wrap">
+    <section class="auth-art">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.9" stroke-linecap="round">
+            <path d="M2 15c2.2 0 2.2 2 4.4 2s2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2"/>
+            <path d="M2 19c2.2 0 2.2 2 4.4 2s2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2" opacity=".55"/>
+            <path d="M12 3l6 4.5v4L12 16l-6-4.5v-4L12 3z" stroke="#F4F8FC" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">AQUANEX</div>
+          <div class="brand-sub" data-i18n="brand.tagline">One platform. Every swimmer. Every level.</div>
+        </div>
+      </div>
+
+      <div class="stack" style="gap:26px;position:relative;z-index:1">
+        <h1 class="auth-headline" data-i18n="auth.heroTitle" data-i18n-html>One platform. <em>Every swimmer.</em></h1>
+        <p style="color:rgba(255,255,255,.72);max-width:46ch" data-i18n="auth.heroSub"></p>
+        <div class="auth-points">
+          <div class="auth-point"><span class="tick">✓</span><div><b data-i18n="auth.point1Title"></b><span data-i18n="auth.point1"></span></div></div>
+          <div class="auth-point"><span class="tick">✓</span><div><b data-i18n="auth.point2Title"></b><span data-i18n="auth.point2"></span></div></div>
+          <div class="auth-point"><span class="tick">✓</span><div><b data-i18n="auth.point3Title"></b><span data-i18n="auth.point3"></span></div></div>
+        </div>
+      </div>
+
+      <div class="lang-toggle" style="align-self:flex-start;position:relative;z-index:1">
+        <button data-lang="ar" class="on">العربية</button>
+        <button data-lang="en">English</button>
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="demo-card">
+          <div class="demo-head">
+            <span class="demo-badge" data-i18n="demo.badge"></span>
+          </div>
+          <p class="demo-note" data-i18n="demo.note"></p>
+          <div class="demo-btns">
+            <button class="btn btn-primary" type="button" id="demo-owner" data-i18n="demo.owner"></button>
+            <button class="btn btn-ghost" type="button" id="demo-parent" data-i18n="demo.parent"></button>
+          </div>
+        </div>
+
+        <div class="auth-tabs">
+          <button data-tab="in" class="on" data-i18n="auth.signIn"></button>
+          <button data-tab="up" data-i18n="auth.signUp"></button>
+        </div>
+
+        <form id="auth-form" class="stack" style="gap:16px">
+          <div class="field">
+            <label data-i18n="auth.email"></label>
+            <input class="input" type="email" name="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label data-i18n="auth.password"></label>
+            <input class="input" type="password" name="password" autocomplete="current-password" minlength="8" required>
+          </div>
+          <button class="btn btn-primary" type="submit" style="height:44px" data-i18n="auth.signIn"></button>
+        </form>
+
+        <p class="auth-note" data-i18n="auth.demoNote"></p>
+        <p class="auth-note" id="auth-msg" style="color:var(--ocean)"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    (async () => {
+      let locale = localStorage.getItem('aquanex.locale') || 'ar';
+      await I18n.load(locale);
+      document.documentElement.dataset.theme = localStorage.getItem('aquanex.theme') || 'light';
+      I18n.apply();
+
+      const msg = document.getElementById('auth-msg');
+      const form = document.getElementById('auth-form');
+      const submit = form.querySelector('button[type="submit"]');
+      let mode = 'in';
+
+      document.querySelectorAll('.lang-toggle button').forEach((b) => {
+        b.addEventListener('click', async () => {
+          locale = b.dataset.lang;
+          localStorage.setItem('aquanex.locale', locale);
+          await I18n.load(locale);
+          I18n.apply();
+          document.querySelectorAll('.lang-toggle button').forEach((x) => x.classList.toggle('on', x.dataset.lang === locale));
+          setMode(mode);
+        });
+      });
+
+      function setMode(next) {
+        mode = next;
+        document.querySelectorAll('.auth-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === next));
+        submit.textContent = I18n.t(next === 'in' ? 'auth.signIn' : 'auth.signUp');
+        form.querySelector('[name="password"]').setAttribute('autocomplete', next === 'in' ? 'current-password' : 'new-password');
+        msg.textContent = '';
+      }
+      document.querySelectorAll('.auth-tabs button').forEach((b) => {
+        b.addEventListener('click', () => setMode(b.dataset.tab));
+      });
+      document.querySelectorAll('.lang-toggle button').forEach((x) => x.classList.toggle('on', x.dataset.lang === locale));
+
+      const DEMO = {
+        owner: ['demo-owner@aquanex.test', 'AquanexDemo!2026'],
+        parent: ['demo-parent@aquanex.test', 'AquanexDemo!2026'],
+      };
+      ['owner', 'parent'].forEach((role) => {
+        const btn = document.getElementById('demo-' + role);
+        if (!btn) return;
+        btn.addEventListener('click', async () => {
+          const [email, password] = DEMO[role];
+          const label = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = I18n.t('demo.working');
+          msg.textContent = '';
+          try {
+            await API.signIn(email, password);
+            location.replace('app.html');
+          } catch (err) {
+            msg.textContent = UI.errorText(err);
+            btn.disabled = false;
+            btn.textContent = label;
+          }
+        });
+      });
+
+      const existing = await API.session();
+      if (existing) { location.replace('app.html'); return; }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = form.querySelector('[name="email"]').value.trim();
+        const password = form.querySelector('[name="password"]').value;
+        submit.disabled = true;
+        submit.textContent = I18n.t(mode === 'in' ? 'auth.signingIn' : 'auth.creating');
+        try {
+          if (mode === 'in') {
+            await API.signIn(email, password);
+            location.replace('app.html');
+          } else {
+            const data = await API.signUp(email, password);
+            if (data.session) location.replace('app.html');
+            else { msg.textContent = I18n.t('auth.checkEmail'); setMode('in'); }
+          }
+        } catch (err) {
+          msg.textContent = UI.errorText(err);
+        } finally {
+          submit.disabled = false;
+          submit.textContent = I18n.t(mode === 'in' ? 'auth.signIn' : 'auth.signUp');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

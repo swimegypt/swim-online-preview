@@ -1,0 +1,630 @@
+// AQUANEX — application shell: session, organization, routing, actions.
+
+const App = (() => {
+  const t = (k, v) => I18n.t(k, v);
+  const esc = UI.esc;
+  const S = API.state;
+  let pendingAttendance = new Map();
+  let currentSwimmer = null;
+
+  const NAV = [
+    { id: 'overview', icon: 'M3 12h4l2.5 6 3-12 2.5 6H21', staff: true },
+    { id: 'groups', icon: 'M4 6h16M4 12h16M4 18h10', staff: true },
+    { id: 'attendance', icon: 'M5 4h14v16H5zM8 2v4M16 2v4M8 12l2.5 2.5L16 9', staff: true },
+    { id: 'swimmers', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', staff: true },
+    { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
+    { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true },
+    { id: 'audit', icon: 'M4 5h16M4 11h16M4 17h9M17 15l2 2 3-3', staff: true, manage: true },
+    { id: 'team', icon: 'M8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-2.8 2.7-5 6-5s6 2.2 6 5M17 11a3 3 0 100-6 3 3 0 000 6zM22 20c0-2.2-1.6-4-3.8-4.7', staff: true },
+    { id: 'children', icon: 'M12 3l8 4v6c0 4.4-3.4 7.4-8 8-4.6-.6-8-3.6-8-8V7l8-4z', parent: true },
+  ];
+
+  function svg(path) {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+  }
+
+  function navItems() {
+    const staff = API.isStaff();
+    const isParent = API.roles().includes('parent');
+    return NAV.filter((n) => (n.manage ? API.canManage() : (n.staff && staff) || (n.parent && isParent)));
+  }
+
+  function renderShell() {
+    const items = navItems();
+    const orgName = S.org?.name || 'AQUANEX';
+    document.getElementById('rail-nav').innerHTML = items.map((n) => `
+      <button class="nav-item" data-route="${n.id}">${svg(n.icon)}<span>${esc(t('nav.' + n.id))}</span></button>`).join('');
+    document.getElementById('org-name').textContent = orgName;
+    document.getElementById('org-locale').textContent = (S.org?.locale || 'ar').toUpperCase();
+    document.getElementById('user-name').textContent = S.session?.user?.email || '';
+    document.getElementById('user-role').textContent = S.role ? t('roles.' + S.role) : '';
+    document.querySelectorAll('.lang-toggle button').forEach((b) => {
+      b.classList.toggle('on', b.dataset.lang === I18n.locale());
+    });
+  }
+
+  function setActive(route) {
+    document.querySelectorAll('.nav-item').forEach((el) => {
+      el.classList.toggle('active', el.dataset.route === route);
+    });
+  }
+
+  async function loadFor(route, param) {
+    switch (route) {
+      case 'overview': {
+        const [swimmers, groups, attendance, payments, packages, members] = await Promise.all([
+          API.swimmers(), API.groups(), API.attendance(), API.payments(30), API.packages(), API.members(),
+        ]);
+        return { swimmers, groups, attendance, payments, packages, members };
+      }
+      case 'groups':
+        return { groups: await API.groups(), branches: await API.branches(), members: await API.members() };
+      case 'attendance': {
+        const [groups, swimmers, attendance, members] = await Promise.all([
+          API.groups(), API.swimmers(), API.attendance(), API.members(),
+        ]);
+        const state = attendanceState();
+        if (!state.group && groups.length) state.group = groups[0].id;
+        return { groups, swimmers, attendance, members, selectedGroup: state.group, selectedDate: state.date };
+      }
+      case 'swimmers':
+        return { swimmers: await API.swimmers(), groups: await API.groups(), members: await API.members() };
+      case 'swimmer': {
+        const [swimmers, attendance, payments, groups, members] = await Promise.all([
+          API.swimmers(), API.attendance(), API.payments(), API.groups(), API.members(),
+        ]);
+        const swimmer = swimmers.find((s) => s.id === param);
+        if (!swimmer) throw new Error('swimmer_not_found');
+        currentSwimmer = swimmer;
+        return { swimmer, attendance, payments, groups, members };
+      }
+      case 'packages':
+        return { packages: await API.packages(), swimmers: await API.swimmers() };
+      case 'payments':
+        return { payments: await API.payments(), swimmers: await API.swimmers() };
+      case 'team':
+        return { members: await API.members() };
+      case 'audit': {
+        const [audit, members] = await Promise.all([API.audit(), API.members()]);
+        const people = {};
+        for (const m of members) people[m.user_id] = m.full_name || m.role;
+        return { audit, people };
+      }
+      case 'children': {
+        const [swimmers, attendance, payments] = await Promise.all([
+          API.swimmers(), API.attendance(), API.payments(),
+        ]);
+        return { swimmers, attendance, payments };
+      }
+      default:
+        return {};
+    }
+  }
+
+  function attendanceState() {
+    if (!S._att) S._att = { group: null, date: new Date().toISOString().slice(0, 10) };
+    return S._att;
+  }
+
+  async function route() {
+    const hash = location.hash.replace(/^#\/?/, '') || 'overview';
+    const [name, param] = hash.split('/');
+    const view = document.getElementById('view');
+    setActive(name);
+    document.getElementById('rail').classList.remove('open');
+    view.innerHTML = `<div class="empty"><h3>${esc(t('common.loading'))}</h3></div>`;
+    try {
+      const data = await loadFor(name, param);
+      if (name === 'overview') view.innerHTML = Views1.dashboard(data);
+      else if (name === 'groups') view.innerHTML = Views1.groups(data);
+      else if (name === 'attendance') view.innerHTML = Views1.attendance(data);
+      else if (name === 'swimmers') view.innerHTML = Views2.swimmers(data);
+      else if (name === 'swimmer') view.innerHTML = Views2.swimmerProfile(data);
+      else if (name === 'packages') view.innerHTML = Views2.packages(data);
+      else if (name === 'payments') view.innerHTML = Views2.payments(data);
+      else if (name === 'team') view.innerHTML = Views2.team(data);
+      else if (name === 'audit') view.innerHTML = Views2.audit(data);
+      else if (name === 'children') view.innerHTML = Views2.portal(data);
+      else view.innerHTML = Views1.dashboard(await loadFor('overview'));
+      bindView(name, data);
+    } catch (err) {
+      view.innerHTML = `<div class="card"><div class="empty"><h3>${esc(t('common.error'))}</h3><p class="muted">${esc(UI.errorText(err))}</p>
+        <button class="btn" onclick="App.route()">${esc(t('common.retry'))}</button></div></div>`;
+    }
+  }
+
+  function bindView(name, data) {
+    const view = document.getElementById('view');
+
+    if (name === 'swimmers') {
+      const search = view.querySelector('[data-role="swimmer-search"]');
+      if (search) {
+        search.addEventListener('input', () => {
+          const q = search.value.trim().toLowerCase();
+          view.querySelectorAll('#swimmer-table tbody tr').forEach((tr) => {
+            tr.classList.toggle('hidden', q && !tr.dataset.name.includes(q));
+          });
+        });
+      }
+    }
+
+    if (name === 'attendance') {
+      const g = view.querySelector('[data-role="att-group"]');
+      const d = view.querySelector('[data-role="att-date"]');
+      if (g) g.addEventListener('change', () => { attendanceState().group = g.value; route(); });
+      if (d) d.addEventListener('change', () => { attendanceState().date = d.value; route(); });
+    }
+
+    view.addEventListener('click', async (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const action = el.dataset.action;
+      try {
+        if (action === 'open-swimmer') { location.hash = `#/swimmer/${el.dataset.id}`; }
+        else if (action === 'back-swimmers') { location.hash = '#/swimmers'; }
+        else if (action === 'group-attendance') {
+          attendanceState().group = el.dataset.id;
+          location.hash = '#/attendance';
+        } else if (action === 'group-swimmers') { location.hash = '#/swimmers'; }
+        else if (action === 'mark') {
+          const swimmerId = el.dataset.swimmer;
+          const status = el.dataset.status;
+          pendingAttendance.set(swimmerId, status);
+          const cell = el.closest('td');
+          cell.querySelectorAll('.att-btn').forEach((b) => {
+            b.className = `att-btn ${b.dataset.status === status ? 'on-' + status : ''}`;
+          });
+        } else if (action === 'mark-all') {
+          view.querySelectorAll('tbody tr').forEach((tr) => {
+            const btn = tr.querySelector('[data-status="present"]');
+            if (btn) btn.click();
+          });
+        } else if (action === 'save-attendance') {
+          await saveAttendance();
+        } else if (action === 'new-swimmer') { openNewSwimmer(data); }
+        else if (action === 'new-group') { openNewGroup(data); }
+        else if (action === 'new-branch') { openNewBranch(); }
+        else if (action === 'edit-group') { openEditGroup(data, el.dataset.id); }
+        else if (action === 'new-package') { openNewPackage(); }
+        else if (action === 'new-payment') { openNewPayment(data); }
+        else if (action === 'invite-member') { openInvite(); }
+        else if (action === 'link-guardian') { openLinkGuardian(data); }
+        else if (action === 'edit-swimmer') { openEditSwimmer(data); }
+        else if (action === 'delete-swimmer') { openDeleteSwimmer(data); }
+        else if (action === 'assign-package') { openAssignPackage(el.dataset.id, Number(el.dataset.sessions), data); }
+      } catch (err) {
+        UI.toast(UI.errorText(err), 'error');
+      }
+    });
+  }
+
+  async function saveAttendance() {
+    const st = attendanceState();
+    if (!st.group) return;
+    const rows = [...pendingAttendance.entries()].map(([swimmerId, status]) => ({
+      org_id: S.org.id, group_id: st.group, swimmer_id: swimmerId,
+      session_date: st.date, status,
+    }));
+    if (!rows.length) { UI.toast(t('common.empty')); return; }
+    try {
+      await API.saveAttendance(rows);
+      pendingAttendance.clear();
+      UI.toast(t('common.saved'));
+      route();
+    } catch (err) {
+      UI.toast(UI.errorText(err), 'error');
+    }
+  }
+
+  function openNewSwimmer(data) {
+    const groups = data.groups || [];
+    UI.openModal({
+      title: t('swimmers.newSwimmer'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="form-row">
+          <div class="field"><label>${esc(t('swimmers.fullName'))}</label><input class="input" name="full_name" required></div>
+          <div class="field"><label>${esc(t('swimmers.birthDate'))}</label><input class="input" type="date" name="birth_date"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('swimmers.gender'))}</label>
+            <select class="select" name="gender"><option value="">—</option>
+              <option value="male">${esc(t('swimmers.male'))}</option>
+              <option value="female">${esc(t('swimmers.female'))}</option></select></div>
+          <div class="field"><label>${esc(t('swimmers.level'))}</label><input class="input" name="level"></div>
+        </div>
+        <div class="field"><label>${esc(t('swimmers.group'))}</label>
+          <select class="select" name="group_id"><option value="">—</option>
+            ${groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>`,
+      onConfirm: async (modal) => {
+        const get = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
+        const name = get('full_name');
+        if (name.length < 2) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
+        const swimmer = await API.addSwimmer({
+          full_name: name, birth_date: get('birth_date') || null,
+          gender: get('gender') || null, level: get('level') || null,
+        });
+        const groupId = get('group_id');
+        if (groupId) await API.joinGroup({ groupId, swimmerId: swimmer.id });
+        UI.closeModal();
+        UI.toast(t('common.saved'));
+        route();
+      },
+    });
+  }
+
+  function openNewBranch() {
+    UI.openModal({
+      title: t('groups.newBranch'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="field"><label>${esc(t('common.name'))}</label><input class="input" name="name"></div>
+        <div class="field"><label>${esc(t('groups.branchAddress'))} (${esc(t('common.optional'))})</label><input class="input" name="address"></div>`,
+      onConfirm: async (modal) => {
+        const name = modal.querySelector('[name="name"]').value.trim();
+        if (name.length < 1) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
+        await API.addBranch({ name, address: modal.querySelector('[name="address"]').value.trim() || null });
+        UI.closeModal();
+        UI.toast(t('common.saved'));
+        route();
+      },
+    });
+  }
+
+  function openNewGroup(data) {
+    const branches = data.branches || [];
+    const coaches = (data.members || []).filter((m) => ['coach', 'manager', 'owner'].includes(m.role));
+    if (!branches.length) {
+      UI.toast(t('common.empty'), 'error');
+      return;
+    }
+    UI.openModal({
+      title: t('groups.newGroup'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="form-row">
+          <div class="field"><label>${esc(t('groups.name'))}</label><input class="input" name="name"></div>
+          <div class="field"><label>${esc(t('groups.level'))}</label><input class="input" name="level"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('groups.branch'))}</label>
+            <select class="select" name="branch_id">${branches.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>${esc(t('groups.capacity'))}</label><input class="input" type="number" min="1" max="500" name="capacity" value="12"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('groups.coach'))}</label>
+            <select class="select" name="coach_member_id"><option value="">—</option>
+              ${coaches.map((m) => `<option value="${m.id}">${esc(m.full_name || m.role)}</option>`).join('')}</select></div>
+          <div class="field"><label>${esc(t('groups.schedule'))} (${esc(t('common.optional'))})</label>
+            <input class="input" name="slot" placeholder="Mon 16:00-17:00"></div>
+        </div>`,
+      onConfirm: async (modal) => {
+        const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
+        const name = val('name');
+        if (name.length < 1) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
+        const group = await API.addGroup({
+          branch_id: val('branch_id'), name, level: val('level') || null,
+          capacity: Number(val('capacity')) || 12,
+          coach_member_id: val('coach_member_id') || null,
+        });
+        const slot = val('slot');
+        const m = slot.match(/^(\w{3})\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/i);
+        if (m) {
+          const idx = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 }[m[1].toLowerCase()];
+          if (idx !== undefined) {
+            await API.addSlots(group.id, [{ day_of_week: idx, starts_at: m[2], ends_at: m[3] }]);
+          }
+        }
+        UI.closeModal();
+        UI.toast(t('common.saved'));
+        route();
+      },
+    });
+  }
+
+  function openEditGroup(data, groupId) {
+    const group = (data.groups || []).find((x) => x.id === groupId);
+    if (!group) return;
+    const coaches = (data.members || []).filter((m) => ['coach', 'manager', 'owner'].includes(m.role));
+    UI.openModal({
+      title: group.name,
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="form-row">
+          <div class="field"><label>${esc(t('groups.name'))}</label><input class="input" name="name" value="${esc(group.name)}"></div>
+          <div class="field"><label>${esc(t('groups.level'))}</label><input class="input" name="level" value="${esc(group.level || '')}"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('groups.capacity'))}</label><input class="input" type="number" min="1" max="500" name="capacity" value="${group.capacity}"></div>
+          <div class="field"><label>${esc(t('groups.coach'))}</label>
+            <select class="select" name="coach_member_id"><option value="">—</option>
+              ${coaches.map((m) => `<option value="${m.id}" ${m.id === group.coach_member_id ? 'selected' : ''}>${esc(m.full_name || m.role)}</option>`).join('')}
+            </select></div>
+        </div>`,
+      onConfirm: async (modal) => {
+        const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
+        await API.updateGroup(group.id, {
+          name: val('name'), level: val('level') || null,
+          capacity: Number(val('capacity')) || group.capacity,
+          coach_member_id: val('coach_member_id') || null,
+        });
+        UI.closeModal();
+        UI.toast(t('common.saved'));
+        route();
+      },
+    });
+  }
+
+  function openNewPackage() {
+    UI.openModal({
+      title: t('packages.newPackage'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="field"><label>${esc(t('common.name'))}</label><input class="input" name="name"></div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('packages.sessionsCount'))}</label><input class="input" type="number" min="1" name="sessions_count" value="8"></div>
+          <div class="field"><label>${esc(t('packages.price'))} (${esc(t('common.egp'))})</label><input class="input" type="number" min="0" step="0.01" name="price" value="1200"></div>
+        </div>
+        <div class="field"><label>${esc(t('packages.validity'))}</label><input class="input" type="number" min="1" name="validity_days" value="60"></div>`,
+      onConfirm: async (modal) => {
+        const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
+        await API.addPackage({
+          name: val('name'), sessions_count: Number(val('sessions_count')),
+          price: Number(val('price')), validity_days: Number(val('validity_days')) || null,
+        });
+        UI.closeModal();
+        UI.toast(t('common.saved'));
+        route();
+      },
+    });
+  }
+
+  function openNewPayment(data) {
+    const swimmers = data.swimmers || [];
+    UI.openModal({
+      title: t('payments.record'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="field"><label>${esc(t('payments.swimmer'))}</label>
+          <select class="select" name="swimmer_id">${swimmers.map((s) => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select></div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('payments.amount'))} (${esc(t('common.egp'))})</label><input class="input" type="number" min="1" step="0.01" name="amount"></div>
+          <div class="field"><label>${esc(t('payments.method'))}</label>
+            <select class="select" name="method">
+              <option value="cash">${esc(t('payments.cash'))}</option>
+              <option value="transfer">${esc(t('payments.transfer'))}</option>
+            </select></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('payments.paidOn'))}</label><input class="input" type="date" name="paid_on" value="${new Date().toISOString().slice(0, 10)}"></div>
+          <div class="field"><label>${esc(t('payments.reference'))} (${esc(t('common.optional'))})</label><input class="input" name="reference"></div>
+        </div>
+        <p class="auth-note">${esc(t('payments.subtitle'))}</p>`,
+      onConfirm: async (modal) => {
+        const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
+        const amount = Number(val('amount'));
+        if (!amount || amount <= 0) { UI.toast(t('common.error'), 'error'); return; }
+        await API.recordPayment({
+          swimmerId: val('swimmer_id'), amount, method: val('method'),
+          paidOn: val('paid_on'), reference: val('reference'),
+        });
+        UI.closeModal();
+        UI.toast(t('common.saved'));
+        route();
+      },
+    });
+  }
+
+  function openInvite() {
+    UI.openModal({
+      title: t('team.invite'),
+      confirmLabel: t('common.add'),
+      body: `
+        <div class="field"><label>${esc(t('team.email'))}</label><input class="input" type="email" name="email"></div>
+        <div class="field"><label>${esc(t('team.role'))}</label>
+          <select class="select" name="role">
+            <option value="manager">${esc(t('roles.manager'))}</option>
+            <option value="coach">${esc(t('roles.coach'))}</option>
+            <option value="parent">${esc(t('roles.parent'))}</option>
+          </select></div>`,
+      onConfirm: async (modal) => {
+        const email = modal.querySelector('[name="email"]').value.trim();
+        const role = modal.querySelector('[name="role"]').value;
+        if (!email.includes('@')) { UI.toast(t('errors.email_invalid'), 'error'); return; }
+        const result = await API.inviteMember(email, role);
+        UI.closeModal();
+        UI.toast(t(result === 'added' ? 'team.added' : 'team.invited'));
+        route();
+      },
+    });
+  }
+
+  function openEditSwimmer(data) {
+    const s = data.swimmer;
+    UI.openModal({
+      title: t('swimmers.profile'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="form-row">
+          <div class="field"><label>${esc(t('swimmers.fullName'))}</label><input class="input" name="full_name" value="${esc(s.full_name)}"></div>
+          <div class="field"><label>${esc(t('swimmers.birthDate'))}</label><input class="input" type="date" name="birth_date" value="${esc(s.birth_date || '')}"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('swimmers.level'))}</label><input class="input" name="level" value="${esc(s.level || '')}"></div>
+          <div class="field"><label>${esc(t('swimmers.gender'))}</label>
+            <select class="select" name="gender">
+              <option value="">—</option>
+              <option value="male" ${s.gender === 'male' ? 'selected' : ''}>${esc(t('swimmers.male'))}</option>
+              <option value="female" ${s.gender === 'female' ? 'selected' : ''}>${esc(t('swimmers.female'))}</option>
+            </select></div>
+        </div>
+        <div class="field"><label>${esc(t('swimmers.medical'))} (${esc(t('common.optional'))})</label>
+          <textarea class="input" name="medical_notes" rows="2">${esc(s.medical_notes || '')}</textarea></div>`,
+      onConfirm: async (modal) => {
+        const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
+        await API.updateSwimmer(s.id, {
+          full_name: val('full_name'), birth_date: val('birth_date') || null,
+          level: val('level') || null, gender: val('gender') || null,
+          medical_notes: val('medical_notes') || null,
+        });
+        UI.closeModal();
+        UI.toast(t('common.saved'));
+        route();
+      },
+    });
+  }
+
+  function openDeleteSwimmer(data) {
+    UI.openModal({
+      title: t('swimmers.delete'),
+      body: `<p>${esc(t('swimmers.deleteConfirm'))}</p><p class="small muted">${esc(data.swimmer.full_name)}</p>`,
+      confirmLabel: t('swimmers.delete'),
+      danger: true,
+      onConfirm: async () => {
+        try {
+          await API.deleteSwimmer(data.swimmer.id);
+          UI.closeModal();
+          UI.toast(t('common.saved'));
+          location.hash = '#/swimmers';
+        } catch (err) {
+          UI.toast(UI.errorText(err), 'error');
+        }
+      },
+    });
+  }
+
+  function openLinkGuardian(data) {
+    const parents = (data.members || []).filter((m) => m.role === 'parent');
+    if (!parents.length) { UI.toast(t('swimmers.noGuardian'), 'error'); return; }
+    UI.openModal({
+      title: t('swimmers.linkGuardian'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="field"><label>${esc(t('swimmers.guardian'))}</label>
+          <select class="select" name="member_id">${parents.map((p) => `<option value="${p.id}">${esc(p.full_name || '—')}</option>`).join('')}</select></div>
+        <div class="field"><label>${esc(t('team.role'))}</label>
+          <select class="select" name="relation">
+            <option value="father">${esc(t('swimmers.male'))}</option>
+            <option value="mother">${esc(t('swimmers.female'))}</option>
+            <option value="guardian">${esc(t('roles.parent'))}</option>
+          </select></div>`,
+      onConfirm: async (modal) => {
+        await API.linkGuardian({
+          swimmerId: data.swimmer.id,
+          memberId: modal.querySelector('[name="member_id"]').value,
+          relation: modal.querySelector('[name="relation"]').value,
+        });
+        UI.closeModal();
+        UI.toast(t('common.saved'));
+        route();
+      },
+    });
+  }
+
+  function openAssignPackage(packageId, sessions, data) {
+    const swimmers = data.swimmers || [];
+    UI.openModal({
+      title: t('packages.assign'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="field"><label>${esc(t('packages.assignTo'))}</label>
+          <select class="select" name="swimmer_id">${swimmers.map((s) => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select></div>
+        <div class="field"><label>${esc(t('packages.sessionsCount'))}</label><input class="input" type="number" name="sessions_total" value="${sessions}" min="1"></div>`,
+      onConfirm: async (modal) => {
+        await API.startSubscription({
+          swimmerId: modal.querySelector('[name="swimmer_id"]').value,
+          packageId,
+          sessionsTotal: Number(modal.querySelector('[name="sessions_total"]').value),
+        });
+        UI.closeModal();
+        UI.toast(t('packages.started'));
+        route();
+      },
+    });
+  }
+
+  async function boot() {
+    S.locale = localStorage.getItem('aquanex.locale') || 'ar';
+    S.theme = localStorage.getItem('aquanex.theme') || 'light';
+    await I18n.load(S.locale);
+    document.documentElement.dataset.theme = S.theme;
+    I18n.apply();
+
+    const session = await API.session();
+    if (!session) { location.replace('index.html'); return; }
+
+    await API.claimInvitations();
+    const memberships = await API.loadMemberships();
+
+    if (!memberships.length) {
+      document.getElementById('onboard').classList.remove('hidden');
+      document.getElementById('shell').classList.add('hidden');
+      bindOnboard();
+      return;
+    }
+
+    const savedOrg = localStorage.getItem('aquanex.org');
+    const orgId = memberships.find((m) => m.org_id === savedOrg)?.org_id || memberships[0].org_id;
+    await API.selectOrg(orgId);
+    localStorage.setItem('aquanex.org', orgId);
+    document.getElementById('shell').classList.remove('hidden');
+    document.getElementById('onboard').classList.add('hidden');
+    renderShell();
+
+    const first = navItems()[0]?.id || 'overview';
+    if (!location.hash) location.hash = `#/${first}`;
+    await route();
+  }
+
+  function bindOnboard() {
+    const form = document.getElementById('onboard-form');
+    if (!form) return;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = form.querySelector('[name="org_name"]').value.trim();
+      const slug = form.querySelector('[name="org_slug"]').value.trim().toLowerCase();
+      const locale = form.querySelector('[name="org_locale"]').value;
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const id = await API.createOrganization(name, slug, locale);
+        localStorage.setItem('aquanex.org', id);
+        location.reload();
+      } catch (err) {
+        UI.toast(UI.errorText(err), 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  function bindChrome() {
+    document.querySelectorAll('.lang-toggle button').forEach((b) => {
+      b.addEventListener('click', async () => {
+        S.locale = b.dataset.lang;
+        localStorage.setItem('aquanex.locale', S.locale);
+        await I18n.load(S.locale);
+        I18n.apply();
+        renderShell();
+        route();
+      });
+    });
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        S.theme = S.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = S.theme;
+        localStorage.setItem('aquanex.theme', S.theme);
+      });
+    }
+    const out = document.getElementById('sign-out');
+    if (out) out.addEventListener('click', async () => { await API.signOut(); location.replace('index.html'); });
+    const burger = document.getElementById('burger');
+    if (burger) burger.addEventListener('click', () => document.getElementById('rail').classList.toggle('open'));
+    window.addEventListener('hashchange', route);
+  }
+
+  return { boot, route, bindChrome };
+})();
+
+window.App = App;
