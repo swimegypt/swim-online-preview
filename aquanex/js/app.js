@@ -371,6 +371,20 @@ const App = (() => {
     return false;
   }
 
+  // a route that exists but is closed to this role is not the same as a route that does not exist
+  function isKnownRoute(name) {
+    return NAV.some((n) => n.id === name) || name === 'swimmer' || name === 'passport';
+  }
+
+  function notFoundCard() {
+    const home = homeRoute();
+    return `<div class="card"><div class="empty">
+      <h3>${esc(t('errors.notFound'))}</h3>
+      <p class="muted">${esc(t('errors.notFoundHint'))}</p>
+      <button class="btn btn-primary" onclick="location.hash='#/${home}'">${esc(t('errors.backHome'))}</button>
+    </div></div>`;
+  }
+
   function noAccessCard() {
     const home = homeRoute();
     return `<div class="card"><div class="empty">
@@ -407,6 +421,12 @@ const App = (() => {
     const view = document.getElementById('view');
     if (name === 'overview' && !API.isStaff()) {   // the default hash is not everyone's home
       location.replace(`#/${homeRoute()}`);
+      return;
+    }
+    if (!isKnownRoute(name)) {                     // a typo or an old link: say so plainly
+      setActive('');
+      document.getElementById('rail').classList.remove('open');
+      view.innerHTML = notFoundCard();
       return;
     }
     if (!canRoute(name)) {                         // typed URL, not a nav click
@@ -1596,17 +1616,24 @@ const App = (() => {
         if (!endsCheck.ok) return;
         const ends = endsCheck.iso;
         const nextUsed = Number(val('sessions_used'));
+        const nextTotal = Number(val('sessions_total'));
+        const nextStatus = val('status');
         const reason = val('reason').trim();
-        if (nextUsed !== Number(sub.sessions_used) && !reason) {
+        // every field of a subscription carries money: no change goes through without a reason
+        const changed = nextUsed !== Number(sub.sessions_used)
+          || nextTotal !== Number(sub.sessions_total)
+          || nextStatus !== sub.status
+          || (ends || null) !== (sub.ends_on || null);
+        if (changed && !reason) {
           UI.toast(t('sub.reasonRequired'), 'error');
           return;
         }
         try {
           await API.adjustSubscription({
             id: subId,
-            sessions_total: Number(val('sessions_total')),
+            sessions_total: nextTotal,
             sessions_used: nextUsed,
-            status: val('status'),
+            status: nextStatus,
             ends_on: ends,
             reason,
           });

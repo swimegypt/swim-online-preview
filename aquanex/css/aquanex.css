@@ -828,3 +828,7 @@ tr.row-tap:hover{background:rgba(34,224,255,.06)}
 .grp-members summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:4px 0}
 .grp-members[open] summary{color:var(--ink)}
 .grp-members .stack{margin-top:6px;gap:6px}
+
+/* every control clears 44px: the rail on desktop, the sort arrow on phones */
+.nav-item{min-height:44px}
+.pay-sort-mobile .btn[data-action="sort"]{min-width:44px;min-height:44px;padding:0}

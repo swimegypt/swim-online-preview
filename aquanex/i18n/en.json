@@ -422,7 +422,10 @@
     "inUse": "Cannot delete it, it is linked to other data",
     "required": "A required field is empty",
     "badValue": "Invalid value",
-    "generic": "Something went wrong, try again"
+    "generic": "Something went wrong, try again",
+    "notFound": "Page not found",
+    "notFoundHint": "That link does not lead to a page in AQUANEX.",
+    "backHome": "Back to the home page"
   },
   "audit": {
     "title": "Audit trail",
@@ -721,7 +724,7 @@
     },
     "reason": "Reason for the change",
     "reasonHint": "For example: gifted sessions, rolled over from the previous pack, correcting a mistake",
-    "reasonRequired": "Say why the used-session count changes"
+    "reasonRequired": "Say why the subscription changes (total, used, status or dates)"
   },
   "schedule": {
     "title": "Weekly schedule",
