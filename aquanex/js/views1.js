@@ -4,13 +4,24 @@ const Views1 = (() => {
   const t = I18n.t;
   const esc = UI.esc;
 
-  function kpi(label, value, meta, pct) {
+  function kpi(label, value, meta, pct, hint, trend) {
+    const trendHtml = trend && trend.dir
+      ? `<div class="trend ${trend.dir}">${trend.dir === 'up' ? '▲' : trend.dir === 'down' ? '▼' : '•'} ${esc(trend.text)} <span class="muted">· ${esc(I18n.t('dash.vsLast'))}</span></div>`
+      : '';
     return `<div class="card kpi">
       <div class="label">${esc(label)}</div>
       <div class="value">${esc(value)}</div>
       ${meta ? `<div class="meta">${esc(meta)}</div>` : ''}
       ${pct !== undefined ? `<div class="spark"><i style="width:${Math.max(2, Math.min(100, pct))}%"></i></div>` : ''}
+      ${trendHtml}
+      ${hint ? `<div class="hint">${esc(hint)}</div>` : ''}
     </div>`;
+  }
+
+  function trendOf(now, before) {
+    if (!before) return null; // no history yet: show nothing rather than a fake flat line
+    const change = Math.round(((now - before) / before) * 100);
+    return { dir: change > 0 ? 'up' : change < 0 ? 'down' : 'flat', text: (change > 0 ? '+' : '') + change + '%' };
   }
 
   function dashboard(d) {
@@ -25,6 +36,16 @@ const Views1 = (() => {
     const taken = groups.reduce((s, g) => s + g.enrolled, 0);
     const fill = seats ? Math.round((taken / seats) * 100) : 0;
 
+    const now = new Date();
+    const prevKey = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().slice(0, 7);
+    const prevAtt = attendance.filter((a) => String(a.session_date).startsWith(prevKey));
+    const prevPresent = prevAtt.filter((a) => a.status === 'present').length;
+    const prevRate = prevAtt.length ? Math.round((prevPresent / prevAtt.length) * 100) : 0;
+    const prevPay = payments.filter((p) => String(p.paid_on).startsWith(prevKey));
+    const prevRevenue = prevPay.reduce((sum, p) => sum + Number(p.amount), 0);
+    const noGroup = swimmers.filter((s2) => s2.is_active !== false && !s2.groups.length);
+    const noCoach = groups.filter((g) => !g.coach_member_id);
+
     const today = new Date().getDay();
     const todaySlots = groups.flatMap((g) => (g.slots || [])
       .filter((s) => s.day_of_week === today)
@@ -38,11 +59,27 @@ const Views1 = (() => {
     const coachCount = new Set(groups.map((g) => g.coach_member_id).filter(Boolean)).size;
 
     return `
+      <div class="section-title"><h1>${esc(t('dash.title'))}</h1><span class="muted">${esc(t('dash.subtitle'))}</span></div>
       <div class="grid grid-4">
-        ${kpi(t('dash.swimmers'), UI.num(swimmers.length), t('dash.branches') + ': ' + UI.num(new Set(swimmers.map((s) => s.branch_id).filter(Boolean)).size))}
-        ${kpi(t('dash.groups'), UI.num(groups.length), t('dash.coaches') + ': ' + UI.num(coachCount))}
-        ${kpi(t('dash.attendanceRate'), rate + '%', UI.num(monthAtt.length) + ' ' + t('common.sessions'), rate)}
-        ${kpi(t('dash.revenue'), UI.money(revenue) + ' ' + t('common.egp'), UI.num(monthPay.length) + ' ' + t('nav.payments'), seats ? fill : 0)}
+        ${kpi(t('dash.swimmers'), UI.num(swimmers.length), t('dash.branches') + ': ' + UI.num(new Set(swimmers.map((s) => s.branch_id).filter(Boolean)).size), undefined, t('dash.hintSwimmers'))}
+        ${kpi(t('dash.groups'), UI.num(groups.length), t('dash.coaches') + ': ' + UI.num(coachCount), undefined, t('dash.hintGroups'))}
+        ${kpi(t('dash.attendanceRate'), rate + '%', UI.num(monthAtt.length) + ' ' + t('common.sessions'), rate, t('dash.hintRate'), trendOf(rate, prevRate))}
+        ${kpi(t('dash.revenue'), UI.money(revenue) + ' ' + t('common.egp'), UI.num(monthPay.length) + ' ' + t('nav.payments'), seats ? fill : 0, t('dash.hintRevenue'), trendOf(revenue, prevRevenue))}
+      </div>
+
+      <div class="card alerts-card">
+        <div class="card-head">
+          <h2>${esc(t('dash.alerts'))}</h2>
+          <div class="spacer"></div>
+          <span class="muted small">${esc(t('dash.alertsHint'))}</span>
+        </div>
+        <div class="card-body" style="padding:0">
+          ${(low.length || noGroup.length || noCoach.length) ? `<div class="alert-list">
+            ${low.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${UI.num(low.length)}</b> ${esc(t('dash.alertLow'))}</div><button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
+            ${noGroup.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${UI.num(noGroup.length)}</b> ${esc(t('dash.alertNoGroup'))}</div><button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
+            ${noCoach.length ? `<div class="alert-row"><span class="alert-dot info"></span><div class="grow"><b>${UI.num(noCoach.length)}</b> ${esc(t('dash.alertNoCoach'))}</div><button class="btn btn-sm" data-action="go" data-route="groups">${esc(t('dash.goGroups'))}</button></div>` : ''}
+          </div>` : `<div class="empty" style="padding:22px"><h3>${esc(t('dash.allGood'))}</h3></div>`}
+        </div>
       </div>
 
       <div class="grid grid-2">

@@ -67,7 +67,7 @@ const App = (() => {
     switch (route) {
       case 'overview': {
         const [swimmers, groups, attendance, payments, packages, members] = await Promise.all([
-          API.swimmers(), API.groups(), API.attendance(), API.payments(30), API.packages(), API.members(),
+          API.swimmers(), API.groups(), API.attendance(), API.payments(200), API.packages(), API.members(),
         ]);
         return { swimmers, groups, attendance, payments, packages, members };
       }
@@ -238,7 +238,8 @@ const App = (() => {
       if (!el) return;
       const action = el.dataset.action;
       try {
-        if (action === 'open-swimmer') { location.hash = `#/swimmer/${el.dataset.id}`; }
+        if (action === 'go') { location.hash = `#/${el.dataset.route}`; }
+        else if (action === 'open-swimmer') { location.hash = `#/swimmer/${el.dataset.id}`; }
         else if (action === 'back-swimmers') { location.hash = '#/swimmers'; }
         else if (action === 'group-attendance') {
           attendanceState().group = el.dataset.id;
