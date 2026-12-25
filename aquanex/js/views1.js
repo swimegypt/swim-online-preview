@@ -414,15 +414,20 @@ const Views1 = (() => {
       items.sort((a, b) => String(a.s.starts_at).localeCompare(String(b.s.starts_at)));
       return { label, items };
     });
-    // one meridiem per range: «6:30 – 8:00 م» instead of «6:30 م – 8:00 م»
+    // times are a left-to-right run inside an RTL page: isolate the numbers so the
+    // dash never flips and the range always reads start -> end
     const range = (s) => {
       const a = UI.time(s.starts_at);
-      if (!s.ends_at) return a;
+      if (!s.ends_at) return `<bdi dir="ltr">${esc(a)}</bdi>`;
       const b = UI.time(s.ends_at);
-      const markA = (a.match(/\s(\S+)$/) || [])[1] || '';
-      const markB = (b.match(/\s(\S+)$/) || [])[1] || '';
-      if (markA && markA === markB) return `${a.slice(0, a.length - markA.length).trim()} – ${b}`;
-      return `${a} – ${b}`;
+      const split = (x) => {
+        const m = String(x).match(/^(.*?)\s*([^\s\d:]+)$/);
+        return m ? [m[1].trim(), m[2]] : [String(x).trim(), ''];
+      };
+      const [ta, ma] = split(a);
+      const [tb, mb] = split(b);
+      if (ma && ma === mb) return `<bdi dir="ltr">${esc(ta)} – ${esc(tb)}</bdi> ${esc(ma)}`;
+      return `<bdi dir="ltr">${esc(a)} – ${esc(b)}</bdi>`;
     };
     const total = byDay.reduce((n, x) => n + x.items.length, 0);
     const busiest = byDay.slice().sort((a, b) => b.items.length - a.items.length)[0];
@@ -438,7 +443,7 @@ const Views1 = (() => {
         ${byDay.map(({ label, items }) => `<div class="week-col${items.length ? '' : ' quiet'}">
           <div class="week-head">${esc(label)}<span class="small muted">${items.length ? UI.num(items.length) : ''}</span></div>
           ${items.map(({ g, s }) => `<div class="week-slot" style="border-inline-start-color:${UI.groupColor(g.id)}">
-            <div class="mono week-time">${esc(range(s))}</div>
+            <div class="mono week-time">${range(s)}</div>
             <div class="week-group">${esc(g.name)}</div>
             <div class="small muted">${esc(coachName(g.coach_member_id))}${g.branches?.name ? ` · ${esc(g.branches.name)}` : ''}</div>
           </div>`).join('') || `<div class="small muted week-empty">${esc(t('schedule.free'))}</div>`}
