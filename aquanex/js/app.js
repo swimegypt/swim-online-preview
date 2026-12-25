@@ -310,6 +310,26 @@ const App = (() => {
     });
   }
 
+
+  // the lane rope above the roster mirrors the row buttons, so it has to be redrawn
+  // every time a status changes instead of only when the page is built
+  function syncLane() {
+    const segs = [...document.querySelectorAll('.lane-seg[data-swimmer]')];
+    if (!segs.length) return;
+    let done = 0;
+    let present = 0;
+    segs.forEach((seg) => {
+      const id = seg.dataset.swimmer;
+      const on = document.querySelector(`.att-btn[data-swimmer="${id}"].on-present, .att-btn[data-swimmer="${id}"].on-absent, .att-btn[data-swimmer="${id}"].on-excused`);
+      const status = on ? on.dataset.status : 'none';
+      seg.className = `lane-seg lane-${status}`;
+      if (status !== 'none') done += 1;
+      if (status === 'present') present += 1;
+    });
+    const summary = document.querySelector('.lane-summary');
+    if (summary) summary.textContent = t('attendance.laneSummary', { done: UI.num(done), total: UI.num(segs.length), present: UI.num(present) });
+  }
+
   function attendanceState() {
     if (!S._att) S._att = { group: null, date: UI.localISO() };
     return S._att;
@@ -608,6 +628,7 @@ const App = (() => {
               b.className = `att-btn ${b.dataset.status === 'present' ? 'on-present' : ''}`;
             });
           }
+          syncLane();
         } else if (action === 'mark') {
           const swimmerId = el.dataset.swimmer;
           const status = el.dataset.status;
@@ -616,6 +637,7 @@ const App = (() => {
           cell.querySelectorAll('.att-btn').forEach((b) => {
             b.className = `att-btn ${b.dataset.status === status ? 'on-' + status : ''}`;
           });
+          syncLane();
         } else if (action === 'pick-logo') {
           const input = document.querySelector('[data-role="org-logo"]');
           if (input) input.click();
