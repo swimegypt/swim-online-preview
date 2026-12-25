@@ -52,7 +52,8 @@
     "audit": "Audit",
     "reports": "Reports",
     "me": "My card",
-    "settings": "Settings"
+    "settings": "Settings",
+    "schedule": "Schedule"
   },
   "common": {
     "noSessionsLeft": "No sessions left",
@@ -619,5 +620,13 @@
       "expired": "Ended",
       "cancelled": "Cancelled"
     }
+  },
+  "schedule": {
+    "title": "Weekly schedule",
+    "subtitle": "Every session, every day, at a glance",
+    "busiest": "Busiest day",
+    "free": "No sessions",
+    "empty": "No slots yet",
+    "emptyHint": "Add slots to your groups and the week fills in"
   }
 }

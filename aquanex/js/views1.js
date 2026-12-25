@@ -396,5 +396,56 @@ const Views1 = (() => {
       </div>` : ''}`;
   }
 
-  return { dashboard, groups, attendance, kpi, barsChart, sixMonths };
+
+  // the week at a glance: one column per day, every slot of every active group
+  function weekSchedule(d) {
+    const { groups, members } = d;
+    const coachName = (id) => members.find((m) => m.id === id)?.full_name || '—';
+    const days = t('groups.days');
+    const active = (groups || []).filter((g) => g.is_active !== false);
+    const byDay = days.map((label, i) => {
+      const items = [];
+      for (const g of active) {
+        for (const s of g.slots || []) {
+          if (Number(s.day_of_week) !== i) continue;
+          items.push({ g, s });
+        }
+      }
+      items.sort((a, b) => String(a.s.starts_at).localeCompare(String(b.s.starts_at)));
+      return { label, items };
+    });
+    // one meridiem per range: «6:30 – 8:00 م» instead of «6:30 م – 8:00 م»
+    const range = (s) => {
+      const a = UI.time(s.starts_at);
+      if (!s.ends_at) return a;
+      const b = UI.time(s.ends_at);
+      const markA = (a.match(/\s(\S+)$/) || [])[1] || '';
+      const markB = (b.match(/\s(\S+)$/) || [])[1] || '';
+      if (markA && markA === markB) return `${a.slice(0, a.length - markA.length).trim()} – ${b}`;
+      return `${a} – ${b}`;
+    };
+    const total = byDay.reduce((n, x) => n + x.items.length, 0);
+    const busiest = byDay.slice().sort((a, b) => b.items.length - a.items.length)[0];
+    return `
+      <div class="between wrap">
+        <div class="section-title"><h1>${esc(t('schedule.title'))}</h1><span class="muted">${esc(t('schedule.subtitle'))}</span></div>
+        <div class="row wrap">
+          <span class="badge badge-neutral">${esc(UI.count(total, 'sessions'))}</span>
+          ${busiest && busiest.items.length ? `<span class="badge badge-violet">${esc(t('schedule.busiest'))}: ${esc(busiest.label)}</span>` : ''}
+        </div>
+      </div>
+      ${total ? `<div class="week-grid">
+        ${byDay.map(({ label, items }) => `<div class="week-col${items.length ? '' : ' quiet'}">
+          <div class="week-head">${esc(label)}<span class="small muted">${items.length ? UI.num(items.length) : ''}</span></div>
+          ${items.map(({ g, s }) => `<div class="week-slot" style="border-inline-start-color:${UI.groupColor(g.id)}">
+            <div class="mono week-time">${esc(range(s))}</div>
+            <div class="week-group">${esc(g.name)}</div>
+            <div class="small muted">${esc(coachName(g.coach_member_id))}${g.branches?.name ? ` · ${esc(g.branches.name)}` : ''}</div>
+          </div>`).join('') || `<div class="small muted week-empty">${esc(t('schedule.free'))}</div>`}
+        </div>`).join('')}
+      </div>` : `<div class="card card-pad"><div class="empty"><h3>${esc(t('schedule.empty'))}</h3><p class="muted">${esc(t('schedule.emptyHint'))}</p>
+        <button class="btn btn-primary" data-action="go" data-route="groups">${esc(t('nav.groups'))}</button></div></div>`}`;
+  }
+
+  return { dashboard, groups, attendance, weekSchedule, kpi, barsChart, sixMonths };
 })();

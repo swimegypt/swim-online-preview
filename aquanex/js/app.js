@@ -12,6 +12,7 @@ const App = (() => {
     { id: 'overview', icon: 'M3 12h4l2.5 6 3-12 2.5 6H21', staff: true },
     { id: 'groups', icon: 'M4 6h16M4 12h16M4 18h10', staff: true },
     { id: 'attendance', icon: 'M5 4h14v16H5zM8 2v4M16 2v4M8 12l2.5 2.5L16 9', staff: true },
+    { id: 'schedule', icon: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15h2M14 15h2', staff: true },
     { id: 'swimmers', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', staff: true },
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true, manage: true },
@@ -90,6 +91,10 @@ const App = (() => {
       }
       case 'groups':
         return { groups: await API.groups(), branches: await API.branches(), members: await API.members(), grpSort: S._grpSort || 'name', grpDir: S._grpDir || 'asc' };
+      case 'schedule': {
+        const [groups, members] = await Promise.all([API.groups(), API.members()]);
+        return { groups, members };
+      }
       case 'attendance': {
         const [groups, swimmers, attendance, members] = await Promise.all([
           API.groups(), API.swimmers(), API.attendance(), API.members(),
@@ -261,6 +266,7 @@ const App = (() => {
       if (name === 'overview') view.innerHTML = Views1.dashboard(data);
       else if (name === 'groups') view.innerHTML = Views1.groups(data);
       else if (name === 'attendance') view.innerHTML = Views1.attendance(data);
+      else if (name === 'schedule') view.innerHTML = Views1.weekSchedule(data);
       else if (name === 'swimmers') view.innerHTML = Views2.swimmers(data);
       else if (name === 'swimmer') view.innerHTML = Views2.swimmerProfile(data);
       else if (name === 'packages') view.innerHTML = Views2.packages(data);

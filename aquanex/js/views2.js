@@ -255,6 +255,7 @@ const Views2 = (() => {
             <span class="small muted">${esc(t('payments.showing').replace('{n}', UI.num(rows.length)).replace('{total}', UI.num(all.length)))} · <b>${esc(UI.money(shownTotal))}</b> ${esc(t('common.egp'))}</span>
           </div>
         </div>
+        <div class="card-body" style="padding:0">
         <div class="card-body pay-sort-mobile">
           <div class="row wrap" style="gap:8px;align-items:center">
             <span class="small muted">${esc(t('swimmers.sort'))}</span>
@@ -268,7 +269,6 @@ const Views2 = (() => {
             <button class="btn btn-sm" data-action="sort" data-table="pay" data-key="${esc(pSort)}" aria-label="${esc(t('swimmers.sort'))}">${pDir === 'asc' ? '↑' : '↓'}</button>
           </div>
         </div>
-        <div class="card-body" style="padding:0">
           ${rows.length ? `<div class="mobile-list pay-cards">
             ${rows.map((p) => `<div class="pay-card">
               <div class="between">

@@ -655,3 +655,15 @@ body.printing .modal-back{display:none !important}
 .sort-btn:hover{color:var(--brand)}
 .sort-arrow{font-size:11px;line-height:1;color:var(--brand)}
 th.on{background:color-mix(in srgb, var(--brand) 6%, transparent)}
+
+/* weekly schedule: a column per day */
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.week-col{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px}
+.week-col.quiet{opacity:.55}
+.week-head{display:flex;justify-content:space-between;align-items:center;font-weight:750;font-size:13px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.week-slot{border:1px solid var(--line);border-inline-start:4px solid var(--brand);border-radius:10px;padding:8px 10px;background:var(--surface-2)}
+.week-time{font-size:12px;font-weight:700;white-space:nowrap;letter-spacing:-0.2px}
+.week-group{font-weight:650;font-size:13.5px;margin:2px 0}
+.week-empty{padding:6px 2px}
+@media (max-width:900px){ .week-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:620px){ .week-grid{grid-template-columns:1fr} .week-col.quiet{display:none} }
