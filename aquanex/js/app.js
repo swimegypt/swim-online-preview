@@ -312,7 +312,7 @@ const App = (() => {
 
 
   // the lane rope above the roster mirrors the row buttons, so it has to be redrawn
-  // every time a status changes instead of only when the page is built
+  // whenever a status changes — watched on the roster, not only on one click path
   function syncLane() {
     const segs = [...document.querySelectorAll('.lane-seg[data-swimmer]')];
     if (!segs.length) return;
@@ -328,6 +328,17 @@ const App = (() => {
     });
     const summary = document.querySelector('.lane-summary');
     if (summary) summary.textContent = t('attendance.laneSummary', { done: UI.num(done), total: UI.num(segs.length), present: UI.num(present) });
+  }
+
+  function watchLane() {
+    const rope = document.querySelector('.lane-rope');
+    const table = document.querySelector('#view table');
+    if (!rope || !table) return;
+    if (rope._laneObserver) rope._laneObserver.disconnect();
+    const observer = new MutationObserver(() => syncLane());
+    observer.observe(table, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    rope._laneObserver = observer;
+    syncLane();
   }
 
   function attendanceState() {
@@ -855,6 +866,7 @@ const App = (() => {
       }
     };
     view.addEventListener('click', view._clickHandler);
+    watchLane();
   }
 
   async function saveAttendance() {
