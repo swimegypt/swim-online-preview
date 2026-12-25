@@ -185,5 +185,35 @@ const UI = (() => {
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
-  return { toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, openModal, closeModal, errorText, badgeFor, localISO, localMonth, localClock };
+  function downloadCSV(filename, rows) {
+    const cell = (v) => `"${String(v === null || v === undefined ? '' : v).replace(/"/g, '""')}"`;
+    const body = rows.map((r) => r.map(cell).join(',')).join('\r\n');
+    const blob = new Blob(['\ufeff' + body], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function printHtml(html) {
+    let area = document.getElementById('print-area');
+    if (!area) {
+      area = document.createElement('div');
+      area.id = 'print-area';
+      document.body.appendChild(area);
+    }
+    area.innerHTML = html;
+    document.body.classList.add('printing');
+    const done = () => {
+      document.body.classList.remove('printing');
+      setTimeout(() => { area.innerHTML = ''; }, 300);
+      window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    window.print();
+    setTimeout(done, 4000);
+  }
+
+  return { downloadCSV, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, openModal, closeModal, errorText, badgeFor, localISO, localMonth, localClock };
 })();

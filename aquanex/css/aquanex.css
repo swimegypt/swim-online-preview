@@ -542,3 +542,45 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
   .card-head .btn{flex:0 0 auto}
   .settings-row{flex-wrap:wrap}
 }
+
+/* print area: receipts and attendance sheets print alone */
+#print-area{display:none}
+@media print{
+  body.printing .shell,body.printing .rail,body.printing .topbar{display:none !important}
+  body.printing #print-area{display:block !important;padding:24px}
+  #print-area .receipt-head{border-bottom:2px solid #071D35;padding-bottom:8px;margin-bottom:12px}
+  #print-area .receipt-head h1{font-size:20px;margin:0}
+  #print-area .table th,#print-area .table td{border-bottom:1px solid #d8e0ea;padding:8px 10px;text-align:start}
+  #print-area .sig{width:180px}
+}
+
+/* accessibility: visible keyboard focus and comfortable touch targets */
+:focus-visible{outline:3px solid var(--ocean);outline-offset:2px;border-radius:6px}
+@media (max-width:620px){
+  .btn{min-height:42px}
+  .att-btn{min-width:52px;min-height:40px}
+  .nav-item{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}
+
+/* skeleton loading */
+.sk-wrap{display:flex;flex-direction:column;gap:16px}
+.sk{background:linear-gradient(90deg,var(--surface-2) 25%,#f7fafd 37%,var(--surface-2) 63%);
+  background-size:400% 100%;animation:sk 1.2s ease-in-out infinite;border-radius:10px}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.sk-head{height:34px;width:40%}
+.sk-card{padding:18px;display:flex;flex-direction:column;gap:10px}
+.sk-title{height:14px;width:55%}
+.sk-line{height:12px;width:100%}
+.sk-line:nth-child(3){width:80%}
+.sk-line:nth-child(4){width:65%}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+
+/* touch + contrast */
+.lang-toggle button{min-height:44px;min-width:44px}
+.btn-icon{min-width:44px;min-height:44px}
+.table .btn-sm{min-height:38px}
+@media (max-width:620px){ .table .btn-sm{min-height:44px} }
+.muted{color:#5C6F85}

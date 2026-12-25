@@ -140,42 +140,79 @@ const Views2 = (() => {
           <div class="value" style="font-size:28px;font-weight:800">${esc(UI.money(p.price))} <span class="small muted">${esc(t('common.egp'))}</span></div>
           <div class="small muted">${p.validity_days ? esc(t('packages.validity')) + ': ' + UI.num(p.validity_days) : ''}</div>
           ${canManage ? `<div class="row"><button class="btn btn-sm" data-action="assign-package" data-id="${p.id}" data-sessions="${p.sessions_count}">${esc(t('packages.assign'))}</button>
-            <button class="btn btn-sm btn-ghost" data-action="archive" data-kind="package" data-id="${p.id}" data-active="${p.is_active === false ? 'false' : 'true'}">${esc(p.is_active === false ? t('common.restore') : t('common.archive'))}</button></div>` : ''}
+            <button class="btn btn-sm" data-action="archive" data-kind="package" data-id="${p.id}" data-active="${p.is_active === false ? 'false' : 'true'}">${esc(p.is_active === false ? t('common.restore') : t('common.archive'))}</button></div>` : ''}
         </div>`).join('')}
       </div>`;
   }
 
   function payments(d) {
-    const { payments, swimmers } = d;
+    const { swimmers } = d;
     const canManage = API.canManage();
     const month = UI.localMonth();
-    const monthTotal = payments.filter((p) => String(p.paid_on).startsWith(month)).reduce((s, p) => s + Number(p.amount), 0);
+    const f = d.payFilter || {};
+    const q = (f.q || '').trim().toLowerCase();
+    const all = d.payments || [];
+    const rows = all.filter((p) => {
+      if (f.method && p.method !== f.method) return false;
+      if (f.month && !String(p.paid_on).startsWith(f.month)) return false;
+      if (!q) return true;
+      const name = (p.swimmers?.full_name || '').toLowerCase();
+      return name.includes(q) || String(p.reference || '').toLowerCase().includes(q) || String(p.note || '').toLowerCase().includes(q);
+    });
+    const monthTotal = all.filter((p) => String(p.paid_on).startsWith(month)).reduce((s, p) => s + Number(p.amount), 0);
+    const months = [...new Set(all.map((p) => String(p.paid_on).slice(0, 7)))].sort().reverse();
+    const shownTotal = rows.reduce((s, p) => s + Number(p.amount), 0);
     return `
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('payments.title'))}</h1><span class="muted">${esc(t('payments.subtitle'))}</span></div>
-        ${canManage ? `<button class="btn btn-primary" data-action="new-payment">+ ${esc(t('payments.record'))}</button>` : ''}
+        <div class="row wrap">
+          <button class="btn" data-action="export-payments">${esc(t('common.exportCsv'))}</button>
+          ${canManage ? `<button class="btn btn-primary" data-action="new-payment">+ ${esc(t('payments.record'))}</button>` : ''}
+        </div>
       </div>
       <div class="grid grid-3">
-        ${Views1.kpi(t('payments.thisMonth'), UI.money(monthTotal) + ' ' + t('common.egp'), UI.count(payments.filter((p) => String(p.paid_on).startsWith(month)).length, 'payments'))}
-        ${Views1.kpi(t('payments.cash'), UI.money(payments.filter((p) => p.method === 'cash').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), t('payments.allTime'))}
-        ${Views1.kpi(t('payments.transfer'), UI.money(payments.filter((p) => p.method === 'transfer').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), t('payments.allTime'))}
+        ${Views1.kpi(t('payments.thisMonth'), UI.money(monthTotal) + ' ' + t('common.egp'), UI.count(all.filter((p) => String(p.paid_on).startsWith(month)).length, 'payments'))}
+        ${Views1.kpi(t('payments.cash'), UI.money(all.filter((p) => p.method === 'cash').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), t('payments.allTime'))}
+        ${Views1.kpi(t('payments.transfer'), UI.money(all.filter((p) => p.method === 'transfer').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), t('payments.allTime'))}
       </div>
       <div class="card">
+        <div class="card-body">
+          <div class="row wrap audit-filters">
+            <input class="input" data-role="pay-q" aria-label="${esc(t('payments.search'))}" placeholder="${esc(t('payments.search'))}" value="${esc(f.q || '')}" style="max-width:220px">
+            <select class="select" data-role="pay-method" aria-label="${esc(t('payments.method'))}" style="max-width:160px">
+              <option value="">${esc(t('payments.allMethods'))}</option>
+              <option value="cash" ${f.method === 'cash' ? 'selected' : ''}>${esc(t('payments.cash'))}</option>
+              <option value="transfer" ${f.method === 'transfer' ? 'selected' : ''}>${esc(t('payments.transfer'))}</option>
+            </select>
+            <select class="select" data-role="pay-month" aria-label="${esc(t('payments.allMonths'))}" style="max-width:170px">
+              <option value="">${esc(t('payments.allMonths'))}</option>
+              ${months.map((m) => `<option value="${m}" ${f.month === m ? 'selected' : ''}>${esc(UI.monthYear(m + '-01'))}</option>`).join('')}
+            </select>
+            <button class="btn btn-primary" data-action="pay-apply">${esc(t('audit.apply'))}</button>
+            ${(f.q || f.method || f.month) ? `<button class="btn btn-ghost" data-action="pay-clear">${esc(t('audit.clear'))}</button>` : ''}
+            <div class="spacer"></div>
+            <span class="small muted">${esc(t('payments.showing').replace('{n}', UI.num(rows.length)).replace('{total}', UI.num(all.length)))} · <b>${esc(UI.money(shownTotal))}</b> ${esc(t('common.egp'))}</span>
+          </div>
+        </div>
         <div class="card-body" style="padding:0">
-          ${payments.length ? `<table class="table">
-            <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.reference'))}</th><th>${esc(t('payments.amount'))}</th></tr></thead>
-            <tbody>${payments.map((p) => `<tr>
+          ${rows.length ? `<table class="table">
+            <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.reference'))}</th><th>${esc(t('payments.amount'))}</th><th></th></tr></thead>
+            <tbody>${rows.map((p) => `<tr>
               <td class="num">${esc(UI.date(p.paid_on))}</td>
               <td>${esc(p.swimmers?.full_name || '—')}</td>
               <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
               <td class="small muted">${esc(p.reference || p.note || '—')}</td>
               <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
-              <td style="text-align:end">${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}</td>
-            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`}
+              <td style="text-align:end"><div class="row" style="justify-content:flex-end;gap:6px">
+                <button class="btn btn-sm" data-action="print-receipt" data-id="${p.id}">${esc(t('payments.receipt'))}</button>
+                ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}
+              </div></td>
+            </tr>`).join('')}</tbody></table>`
+            : `<div class="empty"><h3>${esc(t('payments.noMatch'))}</h3><p class="muted">${esc(t('payments.noMatchHint'))}</p>
+               <button class="btn btn-sm" data-action="pay-clear">${esc(t('audit.clear'))}</button></div>`}
         </div>
       </div>`;
   }
-
 
   function settings(d) {
     const org = d.org || {};
@@ -201,9 +238,9 @@ const Views2 = (() => {
           </div>
           <div class="form-row">
             <div class="field"><label>${esc(t('settings.name'))}</label>
-              <input class="input" name="name" value="${esc(org.name || '')}"></div>
+              <input class="input" name="name" aria-label="${esc(t('settings.name'))}" value="${esc(org.name || '')}"></div>
             <div class="field"><label>${esc(t('settings.slug'))}</label>
-              <input class="input" name="slug" value="${esc(org.slug || '')}" dir="ltr">
+              <input class="input" name="slug" aria-label="${esc(t('settings.slug'))}" value="${esc(org.slug || '')}" dir="ltr">
               <p class="field-help">${esc(t('settings.slugHint'))}</p></div>
           </div>
           <div class="form-row">
@@ -371,7 +408,9 @@ const Views2 = (() => {
     if (!detail || (!detail.before && !detail.after)) return `<span class="muted small">${esc(t('audit.noDetail'))}</span>`;
     const before = detail.before || {};
     const after = detail.after || {};
-    const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].slice(0, 6);
+    const NOISE = ['org_id', 'created_by', 'recorded_by', 'updated_by', 'id', 'entity_id', 'invited_by', 'assessed_by'];
+    const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])]
+      .filter((k) => !NOISE.includes(k)).slice(0, 6);
     if (!keys.length) return `<span class="muted small">${esc(t('audit.noDetail'))}</span>`;
     return `<ul class="audit-diff">${keys.map((k) => `<li>
         <span class="audit-key">${esc(k)}</span>
@@ -393,17 +432,17 @@ const Views2 = (() => {
       <div class="card">
         <div class="card-body">
           <div class="row wrap audit-filters">
-            <select class="select" data-role="audit-entity" style="max-width:190px">
+            <select class="select" data-role="audit-entity" aria-label="${esc(t('audit.entity'))}" style="max-width:190px">
               <option value="">${esc(t('audit.allEntities'))}</option>
               ${(d.facets?.entities || []).map((e) => `<option value="${esc(e)}" ${f.entity === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}
             </select>
-            <select class="select" data-role="audit-action" style="max-width:160px">
+            <select class="select" data-role="audit-action" aria-label="${esc(t('audit.action'))}" style="max-width:160px">
               <option value="">${esc(t('audit.allActions'))}</option>
               ${(d.facets?.actions || []).map((a) => `<option value="${esc(a)}" ${f.action === a ? 'selected' : ''}>${esc(t('audit.act.' + a) || a)}</option>`).join('')}
             </select>
-            <input class="input" type="date" data-role="audit-from" value="${esc(f.from || '')}" style="max-width:160px">
-            <input class="input" type="date" data-role="audit-to" value="${esc(f.to || '')}" style="max-width:160px">
-            <input class="input" data-role="audit-q" placeholder="${esc(t('audit.search'))}" value="${esc(f.q || '')}" style="max-width:200px">
+            <input class="input" type="date" data-role="audit-from" aria-label="${esc(t('audit.from'))}" value="${esc(f.from || '')}" style="max-width:160px">
+            <input class="input" type="date" data-role="audit-to" aria-label="${esc(t('audit.to'))}" value="${esc(f.to || '')}" style="max-width:160px">
+            <input class="input" data-role="audit-q" aria-label="${esc(t('audit.search'))}" placeholder="${esc(t('audit.search'))}" value="${esc(f.q || '')}" style="max-width:200px">
             <button class="btn btn-primary" data-action="audit-apply">${esc(t('audit.apply'))}</button>
             ${(f.entity || f.action || f.from || f.to || f.q) ? `<button class="btn btn-ghost" data-action="audit-clear">${esc(t('audit.clear'))}</button>` : ''}
           </div>

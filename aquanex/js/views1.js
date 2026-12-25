@@ -50,13 +50,27 @@ const Views1 = (() => {
     const prevPay = payments.filter((p) => String(p.paid_on).startsWith(prevKey));
     const prevRevenue = prevPay.reduce((sum, p) => sum + Number(p.amount), 0);
     const noGroup = swimmers.filter((s2) => s2.is_active !== false && !s2.groups.length);
-    const noCoach = groups.filter((g) => !g.coach_member_id);
+    const noCoach = activeGroups.filter((g) => !g.coach_member_id);
 
     const today = new Date().getDay();
     const todaySlots = groups.flatMap((g) => (g.slots || [])
       .filter((s) => s.day_of_week === today)
       .map((s) => ({ ...s, group: g })))
       .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+
+    // next 7 days of scheduled sessions — used when today has none
+    const upcoming = [];
+    for (let i = 0; i < 7; i += 1) {
+      const day = new Date();
+      day.setDate(day.getDate() + i);
+      const dow = day.getDay();
+      const list = groups.flatMap((g) => (g.slots || [])
+        .filter((sl) => sl.day_of_week === dow)
+        .map((sl) => ({ ...sl, group: g, date: UI.localISO(day) })))
+        .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+      if (list.length) upcoming.push({ date: UI.localISO(day), dow, list });
+      if (upcoming.length >= 3) break;
+    }
 
     const low = swimmers
       .filter((s) => s.subscription && (s.subscription.sessions_total - s.subscription.sessions_used) <= 2)
@@ -133,7 +147,15 @@ const Views1 = (() => {
                 <td>${esc(s.group.branches?.name || '—')}</td>
                 <td class="num">${esc(UI.time(s.starts_at))} – ${esc(UI.time(s.ends_at))}</td>
               </tr>`).join('')}</tbody>
-            </table>` : `<div class="empty"><h3>${esc(t('dash.noSessionsToday'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p><button class="btn btn-sm" data-action="go" data-route="attendance">${esc(t('common.openSchedule'))}</button></div>`}
+            </table>` : `<div class="empty" style="text-align:start">
+              <h3>${esc(t('dash.noSessionsToday'))}</h3>
+              <p class="muted">${esc(t('dash.nextSessionsHint'))}</p>
+              ${upcoming.map((u) => `<div class="between small" style="padding:6px 0;border-bottom:1px solid var(--line)">
+                <span><b>${esc(t('groups.daysShort')[u.dow])}</b> · ${esc(UI.date(u.date))}</span>
+                <span class="mono">${u.list.map((x) => `${esc(x.group.name)} ${esc(UI.time(x.starts_at))}`).join(' · ')}</span>
+              </div>`).join('')}
+              <button class="btn btn-sm" data-action="go" data-route="attendance" style="margin-top:10px">${esc(t('common.openSchedule'))}</button>
+            </div>`}
           </div>
         </div>
 
@@ -254,11 +276,11 @@ const Views1 = (() => {
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('attendance.title'))}</h1><span class="muted">${esc(t('attendance.subtitle'))}</span></div>
         <div class="row">
-          <select class="select" data-role="att-group" style="width:220px">
+          <select class="select" data-role="att-group" aria-label="${esc(t('attendance.group'))}" style="width:220px">
             <option value="">${esc(t('attendance.pickGroup'))}</option>
             ${groups.map((g) => `<option value="${g.id}" ${g.id === selectedGroup ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
           </select>
-          <input class="input" type="date" data-role="att-date" value="${esc(selectedDate)}" style="width:170px" aria-label="${esc(t('attendance.date'))}">
+          <input class="input" type="date" data-role="att-date" aria-label="${esc(t('attendance.date'))}" value="${esc(selectedDate)}" style="width:170px" aria-label="${esc(t('attendance.date'))}">
           <span class="small muted mono">${esc(UI.date(selectedDate))}</span>
         </div>
       </div>
@@ -267,6 +289,8 @@ const Views1 = (() => {
         <div class="card-head">
           <h2>${group ? esc(group.name) : esc(t('attendance.pickGroup'))}</h2>
           <div class="spacer"></div>
+          ${roster.length ? `<button class="btn btn-sm btn-ghost" data-action="export-attendance">${esc(t('attendance.exportSheet'))}</button>
+          <button class="btn btn-sm btn-ghost" data-action="print-attendance">${esc(t('attendance.printSheet'))}</button>` : ''}
           ${canRecord && roster.length ? `<button class="btn btn-sm btn-ghost" data-action="mark-all">${esc(t('attendance.markAll'))}</button>
           <button class="btn btn-sm btn-primary" data-action="save-attendance">${esc(t('attendance.saveAll'))}</button>` : ''}
         </div>

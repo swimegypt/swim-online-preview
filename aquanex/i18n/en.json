@@ -88,7 +88,8 @@
     "archived": "Archived",
     "confirm": "Confirm",
     "delete": "Delete",
-    "email": "Email"
+    "email": "Email",
+    "exportCsv": "Export CSV"
   },
   "roles": {
     "owner": "Owner",
@@ -128,7 +129,8 @@
     "trendUp": "+{n}%",
     "trendDown": "-{n}%",
     "trendFlat": "0%",
-    "alertLowShort": "with two sessions or fewer left"
+    "alertLowShort": "with two sessions or fewer left",
+    "nextSessionsHint": "The next scheduled sessions"
   },
   "groups": {
     "title": "Groups",
@@ -183,7 +185,12 @@
     "noSwimmers": "This group has no swimmers yet",
     "pickGroup": "Pick a group to take attendance",
     "recent": "Recent sessions",
-    "markAll": "Mark all present"
+    "markAll": "Mark all present",
+    "exportSheet": "Export attendance",
+    "printSheet": "Print sheet",
+    "sheetTitle": "Attendance sheet",
+    "noRoster": "No swimmers in this group yet",
+    "signature": "Signature"
   },
   "swimmers": {
     "title": "Swimmers",
@@ -252,7 +259,17 @@
     "date": "Date",
     "allTime": "All time",
     "delete": "Delete payment",
-    "deleteConfirm": "The payment is removed from lists and reports; the deletion is recorded in the audit trail."
+    "deleteConfirm": "The payment is removed from lists and reports; the deletion is recorded in the audit trail.",
+    "search": "Search name or reference",
+    "allMethods": "All methods",
+    "allMonths": "All months",
+    "showing": "Showing {n} of {total}",
+    "noMatch": "No matching payments",
+    "noMatchHint": "Try clearing the filters or another month",
+    "receipt": "Receipt",
+    "receiptTitle": "Payment receipt",
+    "receiptNote": "A simple receipt for a manual payment, not a tax invoice.",
+    "receiptIssued": "Printed on:"
   },
   "team": {
     "title": "Team",
@@ -328,7 +345,9 @@
       "insert": "Insert",
       "update": "Update",
       "delete": "Delete"
-    }
+    },
+    "from": "From",
+    "to": "To"
   },
   "demo": {
     "badge": "Demo data",

@@ -6,6 +6,7 @@ const App = (() => {
   const S = API.state;
   let pendingAttendance = new Map();
   let currentSwimmer = null;
+  let currentPayRows = [];
 
   const NAV = [
     { id: 'overview', icon: 'M3 12h4l2.5 6 3-12 2.5 6H21', staff: true },
@@ -61,6 +62,16 @@ const App = (() => {
     document.querySelectorAll('.lang-toggle button').forEach((b) => {
       b.classList.toggle('on', b.dataset.lang === I18n.locale());
     });
+  }
+
+  function skeleton() {
+    const card = (h) => `<div class="card sk-card"><div class="sk sk-title"></div>${Array.from({ length: h })
+      .map(() => '<div class="sk sk-line"></div>').join('')}</div>`;
+    return `<div class="sk-wrap">
+      <div class="sk sk-head"></div>
+      <div class="grid grid-4">${card(3)}${card(3)}${card(3)}${card(3)}</div>
+      <div class="grid grid-2">${card(6)}${card(6)}</div>
+    </div>`;
   }
 
   function setActive(route) {
@@ -123,7 +134,7 @@ const App = (() => {
       case 'packages':
         return { packages: await API.packages(), swimmers: await API.swimmers() };
       case 'payments':
-        return { payments: await API.payments(), swimmers: await API.swimmers() };
+        return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState() };
       case 'team': {
         const [members, invites] = await Promise.all([API.members(), API.invites()]);
         return { members, invites };
@@ -175,6 +186,11 @@ const App = (() => {
     }
   }
 
+  function payState() {
+    if (!S._pay) S._pay = { q: '', method: '', month: '' };
+    return S._pay;
+  }
+
   function auditState() {
     if (!S._audit) S._audit = { entity: '', action: '', from: '', to: '', q: '', page: 0, size: 25 };
     return S._audit;
@@ -194,7 +210,7 @@ const App = (() => {
     const view = document.getElementById('view');
     setActive(name);
     document.getElementById('rail').classList.remove('open');
-    view.innerHTML = `<div class="empty"><h3>${esc(t('common.loading'))}</h3></div>`;
+    view.innerHTML = skeleton();
     try {
       const data = await loadFor(name, param);
       if (seq !== routeSeq) return;
@@ -204,7 +220,18 @@ const App = (() => {
       else if (name === 'swimmers') view.innerHTML = Views2.swimmers(data);
       else if (name === 'swimmer') view.innerHTML = Views2.swimmerProfile(data);
       else if (name === 'packages') view.innerHTML = Views2.packages(data);
-      else if (name === 'payments') view.innerHTML = Views2.payments(data);
+      else if (name === 'payments') {
+        const f = data.payFilter || {};
+        const q = (f.q || '').trim().toLowerCase();
+        currentPayRows = (data.payments || []).filter((p) => {
+          if (f.method && p.method !== f.method) return false;
+          if (f.month && !String(p.paid_on).startsWith(f.month)) return false;
+          if (!q) return true;
+          const name2 = (p.swimmers?.full_name || '').toLowerCase();
+          return name2.includes(q) || String(p.reference || '').toLowerCase().includes(q);
+        });
+        view.innerHTML = Views2.payments(data);
+      }
       else if (name === 'passport') view.innerHTML = Views3.passport(data);
       else if (name === 'team') view.innerHTML = Views2.team(data) + Views2.invitesBlock(data);
       else if (name === 'audit') view.innerHTML = Views2.audit(data);
@@ -322,6 +349,43 @@ const App = (() => {
         } else if (action === 'pick-logo') {
           const input = document.querySelector('[data-role="org-logo"]');
           if (input) input.click();
+        } else if (action === 'export-attendance' || action === 'print-attendance') {
+          const st = attendanceState();
+          const group = (data.groups || []).find((g) => g.id === st.group);
+          const roster = (data.swimmers || []).filter((sw) => (sw.groups || []).some((g) => g.id === st.group));
+          if (!group || !roster.length) { UI.toast(t('attendance.noRoster'), 'error'); return; }
+          const saved = new Map((data.attendance || [])
+            .filter((a) => a.group_id === st.group && a.session_date === st.date)
+            .map((a) => [a.swimmer_id, a.status]));
+          const body = roster.map((sw) => [sw.full_name, t('attendance.' + (saved.get(sw.id) || 'absent'))]);
+          if (action === 'export-attendance') {
+            UI.downloadCSV(`attendance-${group.name}-${st.date}.csv`,
+              [[t('attendance.sheetTitle'), group.name, st.date], [t('swimmers.fullName'), t('common.status')], ...body]);
+            UI.toast(t('common.saved'));
+            return;
+          }
+          UI.printHtml(`<div class="receipt">
+            <div class="receipt-head"><h1>${esc(S.org?.name || 'AQUANEX')}</h1>
+              <div class="muted">${esc(t('attendance.sheetTitle'))} · ${esc(group.name)} · ${esc(UI.date(st.date))}</div></div>
+            <table class="table"><thead><tr><th>${esc(t('swimmers.fullName'))}</th><th>${esc(t('common.status'))}</th><th class="sig">${esc(t('attendance.signature'))}</th></tr></thead>
+            <tbody>${body.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="sig"></td></tr>`).join('')}</tbody></table>
+          </div>`);
+        } else if (action === 'pay-apply') {
+          const val = (r) => (view.querySelector(`[data-role="${r}"]`) || {}).value || '';
+          S._pay = { q: val('pay-q'), method: val('pay-method'), month: val('pay-month') };
+          route();
+        } else if (action === 'pay-clear') {
+          S._pay = { q: '', method: '', month: '' };
+          route();
+        } else if (action === 'export-payments') {
+          const rows = [['date', 'swimmer', 'method', 'reference', 'amount', 'currency']];
+          (currentPayRows || []).forEach((p) => rows.push([
+            p.paid_on, p.swimmers?.full_name || '', p.method, p.reference || p.note || '', p.amount, 'EGP',
+          ]));
+          UI.downloadCSV(`aquanex-payments-${UI.localISO()}.csv`, rows);
+          UI.toast(t('common.saved'));
+        } else if (action === 'print-receipt') {
+          printReceipt(el.dataset.id);
         } else if (action === 'cancel-invite') {
           UI.openModal({
             title: t('team.cancelInvite'),
@@ -685,6 +749,30 @@ const App = (() => {
     } catch (err) {
       UI.toast(UI.errorText(err), 'error');
     }
+  }
+
+  function printReceipt(paymentId) {
+    const p = (currentPayRows || []).find((x) => x.id === paymentId);
+    if (!p) return;
+    const org = S.org?.name || 'AQUANEX';
+    UI.printHtml(`
+      <div class="receipt">
+        <div class="receipt-head">
+          <h1>${esc(org)}</h1>
+          <div class="muted">${esc(t('payments.receiptTitle'))}</div>
+        </div>
+        <table class="table">
+          <tbody>
+            <tr><th>${esc(t('common.date'))}</th><td>${esc(UI.date(p.paid_on))}</td></tr>
+            <tr><th>${esc(t('payments.swimmer'))}</th><td>${esc(p.swimmers?.full_name || '—')}</td></tr>
+            <tr><th>${esc(t('payments.method'))}</th><td>${esc(t('payments.' + p.method))}</td></tr>
+            <tr><th>${esc(t('payments.reference'))}</th><td>${esc(p.reference || '—')}</td></tr>
+            <tr><th>${esc(t('payments.amount'))}</th><td><b>${esc(UI.money(p.amount))} ${esc(t('common.egp'))}</b></td></tr>
+          </tbody>
+        </table>
+        <p class="muted small">${esc(t('payments.receiptNote'))}</p>
+        <p class="muted small">${esc(t('payments.receiptIssued'))} ${esc(UI.date(UI.localISO()))}</p>
+      </div>`);
   }
 
   function openRecordMark(swimmerId) {
