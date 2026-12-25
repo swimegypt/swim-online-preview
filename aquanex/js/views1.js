@@ -65,7 +65,9 @@ const Views1 = (() => {
       const rev = payments.filter((p) => String(p.paid_on).startsWith(key)).reduce((sum, p) => sum + Number(p.amount), 0);
       points.push({
         key,
-        label: UI.monthYear(key + '-01').split(' ')[0].slice(0, 4),
+        label: (I18n.locale() === 'ar'
+          ? UI.monthYear(key + '-01').replace(/[\u2066\u2069]/g, '').split(' ')[0]
+          : UI.monthYear(key + '-01').split(' ')[0].slice(0, 4)),
         rate,
         rev,
         label2: att.length ? `${rate}%` : '—',
@@ -170,7 +172,7 @@ const Views1 = (() => {
           <div class="row" style="gap:18px;margin-top:6px">
             <span class="small muted">${esc(t('dash.attendanceRate'))} · ${esc(t('dash.revenue'))}</span>
             <div class="spacer"></div>
-            <span class="small muted">${esc(sixMonths(attendance, payments).map((p) => UI.money(p.rev)).join(' · '))}</span>
+            <span class="small muted" dir="ltr">${esc(sixMonths(attendance, payments).map((p) => UI.money(p.rev)).join(' · '))}</span>
           </div>
         </div>
       </div>
