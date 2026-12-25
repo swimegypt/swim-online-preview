@@ -13,11 +13,11 @@ const App = (() => {
     { id: 'attendance', icon: 'M5 4h14v16H5zM8 2v4M16 2v4M8 12l2.5 2.5L16 9', staff: true },
     { id: 'swimmers', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', staff: true },
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
-    { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true },
+    { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true, manage: true },
     { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, manage: true },
-    { id: 'audit', icon: 'M4 5h16M4 11h16M4 17h9M17 15l2 2 3-3', staff: true, manage: true },
-    { id: 'settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4', staff: true, manage: true },
-    { id: 'team', icon: 'M8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-2.8 2.7-5 6-5s6 2.2 6 5M17 11a3 3 0 100-6 3 3 0 000 6zM22 20c0-2.2-1.6-4-3.8-4.7', staff: true },
+    { id: 'audit', icon: 'M4 5h16M4 11h16M4 17h9M17 15l2 2 3-3', staff: true, owner: true },
+    { id: 'settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4', staff: true, owner: true },
+    { id: 'team', icon: 'M8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-2.8 2.7-5 6-5s6 2.2 6 5M17 11a3 3 0 100-6 3 3 0 000 6zM22 20c0-2.2-1.6-4-3.8-4.7', staff: true, owner: true },
     { id: 'me', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', self: true },
     { id: 'children', icon: 'M12 3l8 4v6c0 4.4-3.4 7.4-8 8-4.6-.6-8-3.6-8-8V7l8-4z', parent: true },
   ];
@@ -30,8 +30,10 @@ const App = (() => {
     const staff = API.isStaff();
     const isParent = API.roles().includes('parent');
     const isSelf = !!S.hasSwimmer;
+    const isOwner = API.roles().includes('owner');
     return NAV.filter((n) => {
       if (n.self) return isSelf;
+      if (n.owner) return isOwner;
       if (n.manage) return API.canManage();
       return (n.staff && staff) || (n.parent && isParent);
     });
@@ -123,10 +125,14 @@ const App = (() => {
         return { members: await API.members() };
       case 'audit': {
         const filter = auditState();
-        const [audit, members, facets] = await Promise.all([API.audit(filter), API.members(), API.auditFacets()]);
+        const [audit, members, facets, swimmers] = await Promise.all([
+          API.audit(filter), API.members(), API.auditFacets(), API.swimmers(),
+        ]);
         const people = {};
         for (const m of members) people[m.user_id] = m.full_name || m.role;
-        return { audit, people, facets, auditFilter: filter };
+        const swimmerNames = {};
+        for (const s of swimmers) swimmerNames[s.id] = s.full_name;
+        return { audit, people, facets, auditFilter: filter, swimmerNames };
       }
       case 'reports': {
         const month = /^\d{4}-\d{2}$/.test(param || '') ? param : UI.localMonth();
@@ -312,13 +318,13 @@ const App = (() => {
           const input = document.querySelector('[data-role="org-logo"]');
           if (input) input.click();
         } else if (action === 'archive') {
-          const active = el.dataset.active !== 'false';
-          const next = !active;
+          const isActive = el.dataset.active !== 'false';
+          const next = !isActive;                       // state after confirming
           UI.openModal({
-            title: t(next ? 'common.archive' : 'common.restore'),
+            title: t(isActive ? 'common.archive' : 'common.restore'),
             confirmLabel: t('common.confirm'),
-            danger: next,
-            body: `<p>${esc(t(next ? 'archive.confirm' : 'archive.restoreConfirm'))}</p>`,
+            danger: isActive,
+            body: `<p>${esc(t(isActive ? 'archive.confirm' : 'archive.restoreConfirm'))}</p>`,
             onConfirm: async () => {
               try {
                 await API.setActive(el.dataset.kind, el.dataset.id, next);

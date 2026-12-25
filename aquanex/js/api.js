@@ -127,7 +127,9 @@ const API = (() => {
       ...s,
       groups: (s.group_members || []).filter((m) => !m.left_on).map((m) => m.groups).filter(Boolean),
       guardianList: (s.guardians || []).map((g) => g.org_members).filter(Boolean),
-      subscription: (s.subscriptions || []).find((x) => x.status === 'active') || null,
+      subscription: (s.subscriptions || [])
+        .filter((x) => x.status === 'active')
+        .sort((a, b) => String(b.starts_on || '').localeCompare(String(a.starts_on || '')))[0] || null,
       subscriptions: s.subscriptions || [],
     }));
   }

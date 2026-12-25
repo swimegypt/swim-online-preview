@@ -228,7 +228,9 @@ const Views1 = (() => {
   }
 
   function attendance(d) {
-    const { groups, swimmers, attendance, selectedGroup, selectedDate, members } = d;
+    const { swimmers, attendance, selectedDate, members } = d;
+    const groups = (d.groups || []).filter((g) => g.is_active !== false);   // archived groups never take attendance
+    const selectedGroup = groups.some((g) => g.id === d.selectedGroup) ? d.selectedGroup : (groups[0] || {}).id;
     const group = groups.find((g) => g.id === selectedGroup);
     const roster = group ? swimmers.filter((s) => (s.groups || []).some((x) => x.id === group.id)) : [];
     const byKey = new Map(attendance.map((a) => [`${a.group_id}|${a.swimmer_id}|${a.session_date}`, a]));

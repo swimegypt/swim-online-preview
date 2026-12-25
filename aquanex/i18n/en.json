@@ -33,7 +33,8 @@
     "langLabel": "Language",
     "signingIn": "Signing in…",
     "creating": "Creating…",
-    "demoNote": "Phase 1 preview. Payments are recorded manually — there is no online payment."
+    "demoNote": "Phase 1 preview. Payments are recorded manually — there is no online payment.",
+    "signupNext": "After signing up you will create your organization (club name, link and language)."
   },
   "nav": {
     "overview": "Overview",
@@ -326,7 +327,8 @@
     "parent": "Sign in as a parent",
     "working": "Signing in…",
     "coach": "Sign in as coach",
-    "manager": "Sign in as manager"
+    "manager": "Sign in as manager",
+    "swimmer": "Sign in as swimmer"
   },
   "reports": {
     "title": "Reports",
@@ -481,5 +483,12 @@
   "archive": {
     "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",
     "restoreConfirm": "It will show in the active lists again."
+  },
+  "sub": {
+    "status": {
+      "active": "Active",
+      "expired": "Ended",
+      "cancelled": "Cancelled"
+    }
   }
 }

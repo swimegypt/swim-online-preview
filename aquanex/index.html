@@ -56,6 +56,7 @@
             <button class="btn btn-ghost" type="button" id="demo-parent" data-i18n="demo.parent"></button>
             <button class="btn btn-ghost" type="button" id="demo-coach" data-i18n="demo.coach"></button>
             <button class="btn btn-ghost" type="button" id="demo-manager" data-i18n="demo.manager"></button>
+            <button class="btn btn-ghost" type="button" id="demo-swimmer" data-i18n="demo.swimmer"></button>
           </div>
         </div>
 
@@ -76,6 +77,7 @@
           <button class="btn btn-primary" type="submit" style="height:44px" data-i18n="auth.signIn"></button>
         </form>
 
+        <p class="auth-note" data-i18n="auth.signupNext"></p>
         <p class="auth-note" data-i18n="auth.demoNote"></p>
         <p class="auth-note" id="auth-msg" style="color:var(--danger);font-weight:600"></p>
       </div>
@@ -127,8 +129,9 @@
         parent: ['demo-parent@aquanex.test', 'AquanexDemo!2026'],
         coach: ['demo-coach@aquanex.test', 'AquanexDemo!2026'],
         manager: ['demo-manager@aquanex.test', 'AquanexDemo!2026'],
+        swimmer: ['demo-swimmer@aquanex.test', 'AquanexDemo!2026'],
       };
-      ['owner', 'parent', 'coach', 'manager'].forEach((role) => {
+      ['owner', 'parent', 'coach', 'manager', 'swimmer'].forEach((role) => {
         const btn = document.getElementById('demo-' + role);
         if (!btn) return;
         btn.addEventListener('click', async () => {

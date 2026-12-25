@@ -327,6 +327,25 @@ const Views2 = (() => {
     return s.length > 40 ? s.slice(0, 40) + '…' : s;
   }
 
+  function auditSummary(row, detail, swimmerNames) {
+    const after = (detail && detail.after) || {};
+    const before = (detail && detail.before) || {};
+    if (row.entity === 'subscriptions') {
+      const who = swimmerNames[after.swimmer_id] || swimmerNames[before.swimmer_id] || null;
+      const sessions = after.sessions_total || before.sessions_total;
+      const status = after.status || before.status;
+      if (who) {
+        return `${esc(who)}${sessions ? ` · ${esc(UI.count(Number(sessions), 'sessions'))}` : ''}${status ? ` · ${esc(t('sub.status.' + status) || status)}` : ''}`;
+      }
+    }
+    if (row.entity === 'attendance') {
+      const who = swimmerNames[after.swimmer_id] || swimmerNames[before.swimmer_id];
+      const day = after.session_date || before.session_date;
+      if (who) return `${esc(who)}${day ? ` · ${esc(UI.date(day))}` : ''}${after.status ? ` · ${esc(t('attendance.' + after.status) || after.status)}` : ''}`;
+    }
+    return null;
+  }
+
   function auditChange(detail) {
     if (!detail || (!detail.before && !detail.after)) return `<span class="muted small">${esc(t('audit.noDetail'))}</span>`;
     const before = detail.before || {};
@@ -375,7 +394,7 @@ const Views2 = (() => {
               <td class="num" style="white-space:nowrap"><span>${esc(UI.date(r.at))}</span> <span class="small muted">${esc(UI.time(UI.localClock(r.at)))}</span></td>
               <td><span class="badge badge-neutral">${esc(t('audit.act.' + r.action) || r.action)}</span></td>
               <td class="small">${esc(r.entity)}</td>
-              <td class="small">${auditChange(r.detail)}</td>
+              <td class="small">${auditSummary(r, r.detail, d.swimmerNames || {}) || auditChange(r.detail)}</td>
               <td class="small">${esc((d.people || {})[r.actor] || t('audit.system'))}</td>
             </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('audit.empty'))}</h3><p class="muted">${esc(t('audit.emptyHint'))}</p></div>`}
         </div>
