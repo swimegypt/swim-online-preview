@@ -101,7 +101,9 @@
     "print": "Print",
     "printPreview": "Print preview",
     "dateHint": "dd/mm/yyyy",
-    "badDate": "Invalid date — use dd/mm/yyyy"
+    "badDate": "Invalid date — use dd/mm/yyyy",
+    "arabic": "Arabic",
+    "english": "English"
   },
   "roles": {
     "owner": "Owner",
@@ -213,7 +215,9 @@
     "sheetTitle": "Attendance sheet",
     "noRoster": "No swimmers in this group yet",
     "signature": "Signature",
-    "unsavedLeave": "You have unsaved attendance marks. Leave anyway?"
+    "unsavedLeave": "You have unsaved attendance marks. Leave anyway?",
+    "unsavedTitle": "Unsaved changes",
+    "leave": "Leave without saving"
   },
   "swimmers": {
     "title": "Swimmers",
@@ -513,7 +517,14 @@
     "compareHint": "The figures above compare with the previous period of the same length.",
     "exportPdf": "Export PDF",
     "noChange": "Same as before",
-    "last6": "Last 6 months"
+    "last6": "Last 6 months",
+    "from": "From",
+    "to": "To",
+    "applyRange": "Apply range",
+    "resetRange": "Back to quick range",
+    "badRange": "The start date is after the end date",
+    "bySwimmer": "Attendance per swimmer",
+    "bySwimmerHint": "Over the selected range"
   },
   "me": {
     "title": "My card",

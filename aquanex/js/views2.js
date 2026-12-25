@@ -183,8 +183,15 @@ const Views2 = (() => {
   function packages(d) {
     const { packages } = d;
     const canManage = API.canManage();
-    const live = packages.filter((p) => p.is_active !== false);
-    const archived = packages.filter((p) => p.is_active === false);
+    const en = I18n.locale() === 'en';
+    const shown = packages.map((p) => ({
+      ...p,
+      name: en && p.name_en ? p.name_en : p.name,
+      description: en && p.description_en ? p.description_en : p.description,
+      features: en && (p.features_en || []).length ? p.features_en : (p.features || []),
+    }));
+    const live = shown.filter((p) => p.is_active !== false);
+    const archived = shown.filter((p) => p.is_active === false);
     const card = (p) => `<div class="card card-pad stack pkg${p.is_featured ? ' pkg-featured' : ''}${p.is_active === false ? ' pkg-archived' : ''}">
       <div class="between">
         <h2>${esc(p.name)}</h2>
@@ -692,6 +699,21 @@ const Views2 = (() => {
         rate: rows.length ? Math.round((p / rows.length) * 100) : null };
     }).filter((g) => g.total > 0).sort((a, b) => b.total - a.total);
 
+    const swimmerNames = d.swimmerNames || {};
+    const bySwimmerMap = new Map();
+    for (const a of att) {
+      const key = a.swimmer_id;
+      const row = bySwimmerMap.get(key) || { id: key, name: swimmerNames[key] || '—', total: 0, present: 0, absent: 0, excused: 0 };
+      row.total += 1;
+      if (a.status === 'present') row.present += 1;
+      else if (a.status === 'absent') row.absent += 1;
+      else if (a.status === 'excused') row.excused += 1;
+      bySwimmerMap.set(key, row);
+    }
+    const bySwimmer = [...bySwimmerMap.values()]
+      .map((r) => ({ ...r, rate: r.total ? Math.round((r.present / r.total) * 100) : null }))
+      .sort((a, b) => b.total - a.total);
+
     const methods = ['cash', 'transfer'].map((m) => {
       const rows = pays.filter((p) => p.method === m);
       return { method: m, count: rows.length, amount: rows.reduce((sum, p) => sum + Number(p.amount || 0), 0) };
@@ -706,9 +728,17 @@ const Views2 = (() => {
           <div class="seg" role="group" aria-label="${esc(t('reports.range'))}">
             ${[1, 3, 12].map((r) => `<button class="seg-btn ${range === r ? 'on' : ''}" data-action="rep-range" data-range="${r}">${esc(r === 12 ? t('reports.range12') : r === 3 ? t('reports.range3') : t('reports.range1'))}</button>`).join('')}
           </div>
+          <button class="btn" data-action="rep-csv">${esc(t('common.exportCsv'))}</button>
           <button class="btn" data-action="rep-pdf">${esc(t('reports.exportPdf'))}</button>
         </div>
       </div>
+
+      <div class="card" style="margin-bottom:16px"><div class="card-body row wrap" style="gap:12px;align-items:flex-end">
+        <div class="field" style="margin:0;min-width:160px"><label>${esc(t('reports.from'))}</label>${UI.dateInput({ role: 'rep-from', value: d.from })}</div>
+        <div class="field" style="margin:0;min-width:160px"><label>${esc(t('reports.to'))}</label>${UI.dateInput({ role: 'rep-to', value: d.to })}</div>
+        <button class="btn" data-action="rep-custom">${esc(t('reports.applyRange'))}</button>
+        ${d.custom ? `<button class="btn btn-ghost" data-action="rep-range" data-range="${range}">${esc(t('reports.resetRange'))}</button>` : ''}
+      </div></div>
 
       <div class="grid grid-4" style="margin-bottom:18px">
         <div class="card kpi"><div class="label">${esc(t('reports.sessions'))}</div><div class="value num">${esc(UI.num(total))}</div>${delta(total, pAtt.length)}</div>
@@ -762,6 +792,27 @@ const Views2 = (() => {
             </div>`).join('')}<div class="ml-row"><div class="between"><b>${esc(t('reports.total'))}</b><span class="num"><b>${esc(UI.money(revenue))} ${esc(t('common.egp'))}</b></span></div></div></div>
             <p class="auth-note" style="padding:12px 16px">${esc(t('reports.note'))}</p>
           </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="card-head"><h2>${esc(t('reports.bySwimmer'))}</h2><div class="spacer"></div>
+          <span class="small muted">${esc(t('reports.bySwimmerHint'))}</span></div>
+        <div class="card-body" style="padding:0">
+          ${bySwimmer.length ? `<div class="table-wrap"><table class="table">
+            <thead><tr><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('reports.count'))}</th><th>${esc(t('reports.present'))}</th><th>${esc(t('reports.absent'))}</th><th>${esc(t('reports.excused'))}</th><th class="num">${esc(t('reports.rateShort'))}</th></tr></thead>
+            <tbody>${bySwimmer.map((s) => `<tr>
+              <td>${esc(s.name)}</td>
+              <td class="num">${esc(UI.num(s.total))}</td>
+              <td class="num">${esc(UI.num(s.present))}</td>
+              <td class="num">${esc(UI.num(s.absent))}</td>
+              <td class="num">${esc(UI.num(s.excused))}</td>
+              <td class="num">${s.rate === null ? '—' : esc(UI.num(s.rate)) + '%'}</td>
+            </tr>`).join('')}</tbody></table></div>
+            <div class="mobile-list">${bySwimmer.map((s) => `<div class="ml-row">
+              <div class="between"><b>${esc(s.name)}</b><span class="num">${s.rate === null ? '—' : esc(UI.num(s.rate)) + '%'}</span></div>
+              <div class="small muted">${esc(t('reports.present'))} ${esc(UI.num(s.present))} · ${esc(t('reports.absent'))} ${esc(UI.num(s.absent))}</div>
+            </div>`).join('')}</div>` : `<div class="empty"><h3>${esc(t('reports.empty'))}</h3></div>`}
         </div>
       </div>`;
   }

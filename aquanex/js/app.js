@@ -58,7 +58,7 @@ const App = (() => {
       });
     });
     document.getElementById('org-name').textContent = orgName;
-    document.getElementById('org-locale').textContent = (S.org?.locale || 'ar').toUpperCase();
+    document.getElementById('org-locale').textContent = t((S.org?.locale || 'ar') === 'en' ? 'common.english' : 'common.arabic');
     document.getElementById('user-name').textContent = S.session?.user?.email || '';
     const myRoles = API.roles();
     const primaryRole = ['owner', 'manager', 'coach', 'parent'].find((r) => myRoles.includes(r))
@@ -155,9 +155,18 @@ const App = (() => {
       }
       case 'audit': {
         const filter = auditState();
-        const [audit, members, facets, swimmers, groups, packages] = await Promise.all([
-          API.audit(filter), API.members(), API.auditFacets(), API.swimmers(), API.groups(), API.packages(),
+        const [membersAll, facets, swimmers, groups, packages] = await Promise.all([
+          API.members(), API.auditFacets(), API.swimmers(), API.groups(), API.packages(),
         ]);
+        // a name typed in the search box should find that person's actions, not just entities
+        const needle = (filter.q || '').trim().toLowerCase();
+        const actorIds = needle
+          ? membersAll.filter((m) => String(m.full_name || '').toLowerCase().includes(needle)).map((m) => m.user_id)
+          : [];
+        const auditFilter = { ...filter };
+        if (actorIds.length) { auditFilter.actorIds = actorIds; auditFilter.q = ''; }
+        const audit = await API.audit(auditFilter);
+        const members = membersAll;
         const people = {};
         for (const m of members) people[m.user_id] = m.full_name || m.role;
         // ids in the trail become names, so a delete line reads like a sentence
@@ -174,8 +183,11 @@ const App = (() => {
         const now = new Date();
         const iso = (d) => UI.localISO(d);
         const firstOf = (monthsBack) => new Date(now.getFullYear(), now.getMonth() - monthsBack, 1, 12);
-        const fromD = firstOf(range - 1);
-        const toD = new Date(now.getFullYear(), now.getMonth() + 1, 0, 12);
+        const customFrom = S._repFrom && UI.parseDmy(S._repFrom);
+        const customTo = S._repTo && UI.parseDmy(S._repTo);
+        const custom = !!(customFrom && customTo);
+        const fromD = custom ? new Date(`${customFrom}T12:00:00`) : firstOf(range - 1);
+        const toD = custom ? new Date(`${customTo}T12:00:00`) : new Date(now.getFullYear(), now.getMonth() + 1, 0, 12);
         const prevFromD = firstOf(range * 2 - 1);
         const prevToD = new Date(fromD.getFullYear(), fromD.getMonth(), 0, 12);
         const months = [];
@@ -183,14 +195,16 @@ const App = (() => {
           const dd = new Date(now.getFullYear(), now.getMonth() - i, 1);
           months.push(`${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}`);
         }
-        const [attendance, payments, prevAtt, prevPay, groups] = await Promise.all([
+        const [attendance, payments, prevAtt, prevPay, groups, swimmers] = await Promise.all([
           API.attendance({ from: iso(fromD), to: iso(toD) }),
           API.paymentsInRange(iso(fromD), iso(toD)),
           API.attendance({ from: iso(prevFromD), to: iso(prevToD) }),
           API.paymentsInRange(iso(prevFromD), iso(prevToD)),
           API.groups(),
+          API.swimmers(),
         ]);
-        const data = { range, from: iso(fromD), to: iso(toD), months, attendance, payments, groups,
+        const data = { range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups,
+          swimmerNames: Object.fromEntries(swimmers.map((s) => [s.id, s.full_name])),
           prev: { attendance: prevAtt, payments: prevPay } };
         currentReports = data;
         return data;
@@ -223,6 +237,22 @@ const App = (() => {
   function auditState() {
     if (!S._audit) S._audit = { entity: '', action: '', from: '', to: '', q: '', actor: '', page: 0, size: 25 };
     return S._audit;
+  }
+
+
+  // leaving attendance with marks that were never saved: ask in the product's own dialog
+  function askLeaveUnsaved(onLeave) {
+    UI.openModal({
+      title: t('attendance.unsavedTitle'),
+      confirmLabel: t('attendance.leave'),
+      danger: true,
+      body: `<p>${esc(t('attendance.unsavedLeave'))}</p>`,
+      onConfirm: () => {
+        pendingAttendance.clear();
+        UI.closeModal();
+        onLeave();
+      },
+    });
   }
 
   function attendanceState() {
@@ -265,16 +295,24 @@ const App = (() => {
   async function route() {
     const current = (location.hash.replace(/^#\/?/, '') || 'overview').split('/')[0];
     if (pendingAttendance.size && lastRoute === 'attendance' && current !== 'attendance') {
-      if (!confirm(t('attendance.unsavedLeave'))) {
-        location.hash = '#/attendance';
-        return;
-      }
-      pendingAttendance.clear();
+      const target = location.hash;
+      location.hash = '#/attendance';
+      askLeaveUnsaved(() => { pendingAttendance.clear(); location.hash = target; });
+      return;
     }
     lastRoute = current;
     const seq = ++routeSeq;                     // only the newest navigation may paint
-    const hash = location.hash.replace(/^#\/?/, '') || 'overview';
-    const [name, param] = hash.split('/');
+    const rawHash = location.hash.replace(/^#\/?/, '') || 'overview';
+    const [hashPath, hashQuery] = rawHash.split('?');
+    const hashParams = new URLSearchParams(hashQuery || '');
+    const [name, param] = hashPath.split('/');
+    if (name === 'attendance' && hashParams.toString()) {
+      const st = attendanceState();
+      const g = hashParams.get('group');
+      const d0 = hashParams.get('date');
+      if (g) st.group = g;
+      if (d0 && UI.parseDmy(d0)) st.date = UI.parseDmy(d0);
+    }
     const view = document.getElementById('view');
     if (name === 'overview' && !API.isStaff()) {   // the default hash is not everyone's home
       location.replace(`#/${homeRoute()}`);
@@ -592,15 +630,32 @@ const App = (() => {
             to: toIso || '', q: val('audit-q').trim(), actor: val('audit-actor'), page: 0, size: 25 };
           route();
         } else if (action === 'slot-attendance') {
-          if (pendingAttendance.size && !confirm(t('attendance.unsavedLeave'))) return;
-          pendingAttendance.clear();
-          const st = attendanceState();
-          st.group = el.dataset.group;
-          st.date = el.dataset.date;
-          location.hash = '#/attendance';
+          const go = () => {
+            pendingAttendance.clear();
+            const st = attendanceState();
+            st.group = el.dataset.group;
+            st.date = el.dataset.date;
+            location.hash = `#/attendance?group=${el.dataset.group}&date=${el.dataset.date}`;
+          };
+          if (pendingAttendance.size) { askLeaveUnsaved(go); return; }
+          go();
         } else if (action === 'rep-range') {
           S._repRange = Number(el.dataset.range) || 1;
+          S._repFrom = null;
+          S._repTo = null;
           route();
+        } else if (action === 'rep-custom') {
+          const f = (view.querySelector('[data-role="rep-from"]') || {}).value || '';
+          const tt = (view.querySelector('[data-role="rep-to"]') || {}).value || '';
+          const fromIso = UI.parseDmy(f);
+          const toIso = UI.parseDmy(tt);
+          if (!fromIso || !toIso) { UI.toast(t('common.badDate'), 'error'); return; }
+          if (fromIso > toIso) { UI.toast(t('reports.badRange'), 'error'); return; }
+          S._repFrom = fromIso;
+          S._repTo = toIso;
+          route();
+        } else if (action === 'rep-csv') {
+          exportReportsCsv();
         } else if (action === 'rep-pdf') {
           exportReportPdf();
         } else if (action === 'sort') {
@@ -983,6 +1038,49 @@ const App = (() => {
     }
   }
 
+
+  function exportReportsCsv() {
+    const d = currentReports;
+    if (!d) return;
+    const att = d.attendance || [];
+    const pays = d.payments || [];
+    const groups = d.groups || [];
+    const names = d.swimmerNames || {};
+    const head = [t('reports.group'), t('reports.count'), t('reports.present'), t('reports.absent'), t('reports.excused'), t('reports.rateShort')];
+    const rows = groups.map((g) => {
+      const mine = att.filter((x) => x.group_id === g.id);
+      const p = mine.filter((x) => x.status === 'present').length;
+      const ab = mine.filter((x) => x.status === 'absent').length;
+      const ex = mine.filter((x) => x.status === 'excused').length;
+      return [g.name, mine.length, p, ab, ex, mine.length ? `${Math.round((p / mine.length) * 100)}%` : ''];
+    }).filter((r) => r[1] > 0);
+    const swimmerRows = [];
+    const byId = new Map();
+    for (const a of att) {
+      const row = byId.get(a.swimmer_id) || { total: 0, present: 0 };
+      row.total += 1;
+      if (a.status === 'present') row.present += 1;
+      byId.set(a.swimmer_id, row);
+    }
+    for (const [id, r] of byId) swimmerRows.push([names[id] || '—', r.total, r.present, r.total - r.present, Math.round((r.present / r.total) * 100) + '%']);
+    const revenue = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+    const meta = [
+      [t('reports.title'), `${UI.date(d.from)} — ${UI.date(d.to)}`],
+      [t('reports.sessions'), att.length],
+      [t('reports.revenue'), `${UI.money(revenue)} ${t('common.egp')}`],
+      [],
+    ];
+    UI.downloadCSV(`aquanex-reports-${d.from}-${d.to}.csv`, [
+      ...meta,
+      head,
+      ...rows,
+      [],
+      [t('payments.swimmer'), t('reports.count'), t('reports.present'), t('reports.absent'), t('reports.rateShort')],
+      ...swimmerRows,
+    ]);
+    UI.toast(t('common.saved'));
+  }
+
   function exportReportPdf() {
     const d = currentReports;
     if (!d) return;
@@ -1094,14 +1192,12 @@ const App = (() => {
         const hh = Number(val('hh')) || 0;
         const seconds = mm * 60 + ss + hh / 100;
         if (seconds <= 0) { UI.toast(t('passport.timeInvalid'), 'error'); return; }
-        const recordedOn = needDate(val('recorded_on'));
-        if (!recordedOn) return;
         await API.addMark({
           swimmer_id: swimmerId,
           stroke: val('stroke'),
           distance_m: Number(val('distance_m')),
           seconds: Math.round(seconds * 100) / 100,
-          recorded_on: recordedOn,
+          recorded_on: UI.parseDmy(val('recorded_on')) || UI.localISO(),
           kind: val('kind'),
           meet_name: val('kind') === 'competition' ? (val('meet_name').trim() || null) : null,
         });
@@ -1133,11 +1229,9 @@ const App = (() => {
         </div>`,
       onConfirm: async (modal) => {
         const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
-        const assessedOn = needDate(val('assessed_on'));
-        if (!assessedOn) return;
         await API.addSkillRating({
           swimmer_id: swimmerId, skill: val('skill'), stars: Number(val('stars')),
-          assessed_on: assessedOn, note: val('note').trim() || null,
+          assessed_on: UI.parseDmy(val('assessed_on')) || UI.localISO(), note: val('note').trim() || null,
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
@@ -1152,12 +1246,6 @@ const App = (() => {
     const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
   }
-  function needDate(value) {
-    const iso = UI.parseDmy(value);
-    if (!iso) UI.toast(t('common.badDate'), 'error');
-    return iso;
-  }
-
   function parseDmy(text) {
     const s = String(text || '').trim();
     if (!s) return null;
@@ -1214,6 +1302,11 @@ const App = (() => {
 
   function openPackageForm(pkg) {
     const editing = !!pkg;
+    const en = I18n.locale() === 'en';
+    if (pkg && en) {
+      pkg = { ...pkg, name: pkg.name_en || pkg.name, description: pkg.description_en || pkg.description,
+        features: (pkg.features_en || []).length ? pkg.features_en : pkg.features };
+    }
     UI.openModal({
       title: t(editing ? 'packages.editPackage' : 'packages.newPackage'),
       confirmLabel: t('common.save'),
@@ -1240,8 +1333,13 @@ const App = (() => {
         };
         try {
           if (payload.is_featured) await API.clearFeaturedPackage().catch(() => {});
-          if (editing) await API.updatePackage(pkg.id, payload);
-          else await API.addPackage(payload);
+          // write back into the column that matches the interface language
+          const target = en
+            ? { ...payload, name_en: payload.name, description_en: payload.description, features_en: payload.features }
+            : payload;
+          if (en) { delete target.name; delete target.description; delete target.features; }
+          if (editing) await API.updatePackage(pkg.id, target);
+          else await API.addPackage(en ? { ...target, name: pkg?.name || target.name_en } : payload);
           UI.closeModal();
           UI.toast(t('common.saved'));
           route();
@@ -1277,11 +1375,9 @@ const App = (() => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         const amount = Number(val('amount'));
         if (!amount || amount <= 0) { UI.toast(t('common.error'), 'error'); return; }
-        const paidOn = needDate(val('paid_on'));
-        if (!paidOn) return;
         await API.recordPayment({
           swimmerId: val('swimmer_id'), amount, method: val('method'),
-          paidOn, reference: val('reference'),
+          paidOn: UI.parseDmy(val('paid_on')) || UI.localISO(), reference: val('reference'),
         });
         UI.closeModal();
         UI.toast(t('common.saved'));

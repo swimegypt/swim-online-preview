@@ -389,7 +389,7 @@ const API = (() => {
   }
 
   async function audit(opts = {}) {
-    const { entity, action, from, to, q, actor, page = 0, size = 25 } = opts;
+    const { entity, action, from, to, q, actor, actorIds, page = 0, size = 25 } = opts;
     let query = sb.from('audit_events')
       .select('id,actor,action,entity,entity_id,detail,at', { count: 'exact' })
       .eq('org_id', orgId());
@@ -398,6 +398,7 @@ const API = (() => {
     if (from) query = query.gte('at', `${from}T00:00:00`);
     if (to) query = query.lte('at', `${to}T23:59:59`);
     if (actor) query = query.eq('actor', actor);
+    if (actorIds && actorIds.length) query = query.in('actor', actorIds);
     if (q) query = query.or(`entity.ilike.%${q}%,action.ilike.%${q}%`);
     const { data, error, count } = await query
       .order('at', { ascending: false })
