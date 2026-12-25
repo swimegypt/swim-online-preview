@@ -311,8 +311,8 @@ const App = (() => {
   }
 
 
-  // the lane rope above the roster mirrors the row buttons, so it has to be redrawn
-  // whenever a status changes — watched on the roster, not only on one click path
+  // the lane rope above the roster mirrors the row buttons, so every status change
+  // redraws it in the same tick — one source of truth, no observer on the side
   function syncLane() {
     const segs = [...document.querySelectorAll('.lane-seg[data-swimmer]')];
     if (!segs.length) return;
@@ -328,17 +328,6 @@ const App = (() => {
     });
     const summary = document.querySelector('.lane-summary');
     if (summary) summary.textContent = t('attendance.laneSummary', { done: UI.num(done), total: UI.num(segs.length), present: UI.num(present) });
-  }
-
-  function watchLane() {
-    const rope = document.querySelector('.lane-rope');
-    const table = document.querySelector('#view table');
-    if (!rope || !table) return;
-    if (rope._laneObserver) rope._laneObserver.disconnect();
-    const observer = new MutationObserver(() => syncLane());
-    observer.observe(table, { subtree: true, attributes: true, attributeFilter: ['class'] });
-    rope._laneObserver = observer;
-    syncLane();
   }
 
   function attendanceState() {
@@ -648,6 +637,14 @@ const App = (() => {
           cell.querySelectorAll('.att-btn').forEach((b) => {
             b.className = `att-btn ${b.dataset.status === status ? 'on-' + status : ''}`;
           });
+          // once a status is chosen the row is no longer a one-tap "present" target
+          const tr = el.closest('tr');
+          if (tr && tr.dataset.action === 'row-present') {
+            tr.classList.remove('row-tap');
+            tr.removeAttribute('data-action');
+            const hint = tr.querySelector('.tap-hint');
+            if (hint) hint.remove();
+          }
           syncLane();
         } else if (action === 'pick-logo') {
           const input = document.querySelector('[data-role="org-logo"]');
@@ -866,7 +863,6 @@ const App = (() => {
       }
     };
     view.addEventListener('click', view._clickHandler);
-    watchLane();
   }
 
   async function saveAttendance() {
