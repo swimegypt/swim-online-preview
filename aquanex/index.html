@@ -193,12 +193,14 @@
       const meter = form.querySelector('[data-role="pw-meter"]');
       const pwLabel = form.querySelector('[data-role="pw-label"]');
       const scoreOf = (v) => {
-        let s = 0;
-        if (v.length >= 8) s += 1;
-        if (v.length >= 12) s += 1;
-        if (/[A-Za-z]/.test(v) && /\d/.test(v)) s += 1;
-        if (/[^A-Za-z0-9]/.test(v)) s += 1;
-        return Math.min(3, Math.max(1, s - 1));
+        // 1 weak, 2 fair, 3 strong: length alone is not enough, and a long
+        // mixed password should not be called weak just because it has no symbol
+        const mixed = /[A-Za-z]/.test(v) && /\d/.test(v);
+        const symbol = /[^A-Za-z0-9]/.test(v);
+        if (v.length < 8) return 1;
+        if (v.length >= 12 && mixed && symbol) return 3;
+        if (mixed || v.length >= 16) return 2;
+        return 1;
       };
       pwInput.addEventListener('input', () => {
         const v = pwInput.value;
