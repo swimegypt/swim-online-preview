@@ -34,7 +34,28 @@ const Views2 = (() => {
         <button class="btn btn-sm btn-ghost" data-action="go" data-route="swimmers">${esc(t('swimmers.allGroups'))}</button></div>` : ''}
       <div class="card">
         <div class="card-body" style="padding:0">
-          <table class="table" id="swimmer-table">
+          <div class="mobile-list sw-cards">
+            ${swimmers.map((s) => {
+              const l = s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : null;
+              return `<div class="pay-card">
+                <div class="between">
+                  <span class="row" style="gap:8px"><span class="avatar">${esc(UI.initials(s.full_name))}</span>
+                    <b>${esc(s.full_name)}</b></span>
+                  ${l === null ? `<span class="badge badge-neutral">${esc(t('swimmers.noSub'))}</span>`
+                    : `<span class="badge ${l === 0 ? 'badge-absent' : l <= 2 ? 'badge-excused' : 'badge-present'}">${UI.ratio(l, s.subscription.sessions_total)}</span>`}
+                </div>
+                <div class="between small muted" style="margin-top:4px">
+                  <span>${s.groups.length ? s.groups.map((g) => esc(g.name)).join(' · ') : '—'}</span>
+                  <span class="num">${esc(UI.age(s.birth_date))}</span>
+                </div>
+                <div class="row" style="justify-content:flex-end;gap:6px;margin-top:6px">
+                  <button class="btn btn-sm" data-action="go-passport" data-id="${s.id}">${esc(t('passport.title'))}</button>
+                  <button class="btn btn-sm btn-ghost" data-action="open-swimmer" data-id="${s.id}">${esc(t('swimmers.openProfile'))}</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+          <table class="table sw-table" id="swimmer-table">
             <thead><tr>
               <th>${esc(t('swimmers.fullName'))}</th>
               <th>${esc(t('swimmers.group'))}</th>
@@ -208,7 +229,24 @@ const Views2 = (() => {
           </div>
         </div>
         <div class="card-body" style="padding:0">
-          ${rows.length ? `<table class="table">
+          ${rows.length ? `<div class="mobile-list pay-cards">
+            ${rows.map((p) => `<div class="pay-card">
+              <div class="between">
+                <b>${esc(p.swimmers?.full_name || '—')}</b>
+                <span class="pay-amount">${esc(UI.money(p.amount))} <span class="small muted">${esc(t('common.egp'))}</span></span>
+              </div>
+              <div class="between small muted" style="margin-top:2px">
+                <span>${esc(UI.date(p.paid_on))}</span>
+                <span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span>
+              </div>
+              ${p.reference || p.note ? `<div class="small muted" style="margin-top:4px">${esc(p.reference || p.note)}</div>` : ''}
+              <div class="row" style="justify-content:flex-end;gap:6px;margin-top:6px">
+                <button class="btn btn-sm" data-action="print-receipt" data-id="${p.id}">${esc(t('payments.receipt'))}</button>
+                ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}
+              </div>
+            </div>`).join('')}
+          </div>
+          <table class="table pay-table">
             <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.reference'))}</th><th>${esc(t('payments.amount'))}</th><th></th></tr></thead>
             <tbody>${rows.map((p) => `<tr>
               <td class="num">${esc(UI.date(p.paid_on))}</td>
@@ -462,7 +500,7 @@ const Views2 = (() => {
           </div>
         </div>
         <div class="card-body" style="padding:0">
-          ${rows.length ? `<table class="table">
+          ${rows.length ? `<table class="table audit-table">
             <thead><tr><th>${esc(t('audit.when'))}</th><th>${esc(t('audit.action'))}</th><th>${esc(t('audit.entity'))}</th><th>${esc(t('audit.what'))}</th><th>${esc(t('audit.who'))}</th></tr></thead>
             <tbody>${rows.map((r) => `<tr>
               <td class="num" style="white-space:nowrap"><span>${esc(UI.date(r.at))}</span> <span class="small muted">${esc(UI.time(UI.localClock(r.at)))}</span></td>

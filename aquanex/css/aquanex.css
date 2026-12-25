@@ -594,3 +594,26 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .link-btn{background:none;border:0;color:var(--ocean);font-size:13px;font-weight:600;cursor:pointer;padding:4px 0}
 .link-btn:hover{text-decoration:underline}
 .group-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+
+/* six-month bars */
+.bars-chart{width:100%;height:auto}
+.bars-chart .bar-rect{fill:var(--ocean)}
+.bars-chart .bar-axis{stroke:var(--line-strong);stroke-width:1}
+.bars-chart .bar-val{font-size:10px;fill:var(--ink-2);font-weight:600}
+.bars-chart .bar-lbl{font-size:10px;fill:var(--muted)}
+
+/* payments on phones: a card per payment so the amount is never clipped */
+.pay-cards{display:none}
+.pay-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.pay-amount{font-weight:800;font-size:16px;white-space:nowrap}
+@media (max-width:620px){
+  .pay-cards{display:flex;flex-direction:column;gap:8px;padding:12px}
+  .pay-table{display:none}
+}
+@media (max-width:620px){
+  .card-body > .table.pay-table{display:none}
+  .sw-cards{display:flex;flex-direction:column;gap:8px;padding:12px}
+  .card-body > .table.sw-table{display:none}
+  .audit-table th:nth-child(3),.audit-table td:nth-child(3){display:none}
+}
+.sw-cards{display:none}

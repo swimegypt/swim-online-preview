@@ -133,7 +133,9 @@
     "trendDown": "أقل {n}% من الشهر اللي فات",
     "trendFlat": "زي الشهر اللي فات",
     "alertLowShort": "رصيدهم حصتان أو أقل",
-    "nextSessionsHint": "أقرب الحصص الجاية"
+    "nextSessionsHint": "أقرب الحصص الجاية",
+    "sixMonths": "آخر 6 شهور",
+    "sixMonthsHint": "نسبة الحضور الشهرية (الأعمدة) وإجمالي المدفوعات تحت"
   },
   "groups": {
     "title": "المجموعات",

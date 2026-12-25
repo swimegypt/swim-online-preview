@@ -29,6 +29,51 @@ const Views1 = (() => {
     return { dir, text };
   }
 
+
+  function barsChart(points, { height = 120, suffix = '' } = {}) {
+    const max = Math.max(1, ...points.map((p) => p.value));
+    const w = 560;
+    const h = height;
+    const pad = 22;
+    const gap = 10;
+    const bw = (w - pad * 2 - gap * (points.length - 1)) / points.length;
+    const bars = points.map((p, i) => {
+      const bh = Math.max(2, Math.round((p.value / max) * (h - pad - 18)));
+      const x = pad + i * (bw + gap);
+      const y = h - pad - bh;
+      return `<g>
+        <rect x="${x.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${bh}" rx="6" class="bar-rect"></rect>
+        <text x="${(x + bw / 2).toFixed(1)}" y="${y - 6}" text-anchor="middle" class="bar-val">${esc(p.label2 || '')}</text>
+        <text x="${(x + bw / 2).toFixed(1)}" y="${h - 6}" text-anchor="middle" class="bar-lbl">${esc(p.label)}</text>
+      </g>`;
+    }).join('');
+    return `<svg class="bars-chart" viewBox="0 0 ${w} ${h}" role="img">
+      <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" class="bar-axis"></line>
+      ${bars}
+    </svg>`;
+  }
+
+  function sixMonths(attendance, payments) {
+    const points = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i -= 1) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = UI.localMonth(d);
+      const att = attendance.filter((a) => String(a.session_date).startsWith(key));
+      const present = att.filter((a) => a.status === 'present').length;
+      const rate = att.length ? Math.round((present / att.length) * 100) : 0;
+      const rev = payments.filter((p) => String(p.paid_on).startsWith(key)).reduce((sum, p) => sum + Number(p.amount), 0);
+      points.push({
+        key,
+        label: UI.monthYear(key + '-01').split(' ')[0].slice(0, 4),
+        rate,
+        rev,
+        label2: att.length ? `${rate}%` : '—',
+      });
+    }
+    return points;
+  }
+
   function dashboard(d) {
     const { swimmers, groups, attendance, payments, packages, members } = d;
     const month = UI.localMonth();
@@ -117,6 +162,19 @@ const Views1 = (() => {
         ${kpi(t('dash.revenue'), UI.money(revenue) + ' ' + t('common.egp'), UI.count(monthPay.length, 'payments'), seats ? fill : 0, t('dash.hintRevenue'), trendOf(revenue, prevRevenue))}
       </div>
 
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('dash.sixMonths'))}</h2><div class="spacer"></div>
+          <span class="muted small">${esc(t('dash.sixMonthsHint'))}</span></div>
+        <div class="card-body">
+          ${barsChart(sixMonths(attendance, payments).map((p) => ({ ...p, value: p.rate })))}
+          <div class="row" style="gap:18px;margin-top:6px">
+            <span class="small muted">${esc(t('dash.attendanceRate'))} · ${esc(t('dash.revenue'))}</span>
+            <div class="spacer"></div>
+            <span class="small muted">${esc(sixMonths(attendance, payments).map((p) => UI.money(p.rev)).join(' · '))}</span>
+          </div>
+        </div>
+      </div>
+
       <div class="card alerts-card">
         <div class="card-head">
           <h2>${esc(t('dash.alerts'))}</h2>
@@ -193,7 +251,7 @@ const Views1 = (() => {
         <div class="card">
           <div class="card-head"><h2>${esc(t('dash.capacity'))}</h2><div class="spacer"></div><span class="muted small">${UI.ratio(taken, seats)}</span></div>
           <div class="card-body">
-            ${groups.map((g) => {
+            ${activeGroups.map((g) => {
               const pct = g.capacity ? Math.round((g.enrolled / g.capacity) * 100) : 0;
               return `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
                 <div class="between"><span style="font-weight:650">${esc(g.name)}</span><span class="small muted">${UI.ratio(g.enrolled, g.capacity)}</span></div>
@@ -318,5 +376,5 @@ const Views1 = (() => {
       </div>` : ''}`;
   }
 
-  return { dashboard, groups, attendance, kpi };
+  return { dashboard, groups, attendance, kpi, barsChart, sixMonths };
 })();

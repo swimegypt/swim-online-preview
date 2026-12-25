@@ -133,7 +133,9 @@
     "trendDown": "-{n}%",
     "trendFlat": "0%",
     "alertLowShort": "with two sessions or fewer left",
-    "nextSessionsHint": "The next scheduled sessions"
+    "nextSessionsHint": "The next scheduled sessions",
+    "sixMonths": "Last 6 months",
+    "sixMonthsHint": "Monthly attendance rate (bars) and payments total below"
   },
   "groups": {
     "title": "Groups",
