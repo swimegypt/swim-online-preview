@@ -11,6 +11,7 @@ const App = (() => {
   let currentPackages = [];
   let lastRoute = '';
   let currentPeople = {};
+  let currentAuditNames = {};
 
   const NAV = [
     { id: 'overview', icon: 'M3 12h4l2.5 6 3-12 2.5 6H21', staff: true },
@@ -176,6 +177,7 @@ const App = (() => {
         for (const p of packages) names.package_id[p.id] = p.name;
         for (const m of members) names.coach_member_id[m.id] = m.full_name;
         currentPeople = people;
+        currentAuditNames = names;
         return { audit, people, facets, auditFilter: filter, swimmerNames: names.swimmer_id, names };
       }
       case 'reports': {
@@ -375,6 +377,12 @@ const App = (() => {
     const view = document.getElementById('view');
 
     if (name === 'swimmers') {
+      const clearBtn = view.querySelector('[data-action="sw-clear"]');
+      if (clearBtn) clearBtn.addEventListener('click', () => {
+        localStorage.removeItem('aquanex.swGroup');
+        location.hash = '#/swimmers';
+        route();
+      });
       const groupSel = view.querySelector('[data-role="sw-group"]');
       if (groupSel) groupSel.addEventListener('change', () => {
         localStorage.setItem('aquanex.swGroup', groupSel.value);
@@ -484,7 +492,7 @@ const App = (() => {
       if (g) g.addEventListener('change', () => { attendanceState().group = g.value; route(); });
       if (d) d.addEventListener('change', () => {
         const iso = UI.parseDmy(d.value);
-        if (!iso) { d.value = UI.dmy(attendanceState().date); UI.toast(t('common.badDate'), 'error'); return; }
+        if (!iso) { UI.toast(t('common.badDate'), 'error'); return; }
         attendanceState().date = iso;
         route();
       });
@@ -517,9 +525,7 @@ const App = (() => {
           pendingAttendance.set(swimmerId, status);
           const cell = el.closest('td');
           cell.querySelectorAll('.att-btn').forEach((b) => {
-            const on = b.dataset.status === status;
-            b.className = `att-btn ${on ? 'on-' + status : ''}`;
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            b.className = `att-btn ${b.dataset.status === status ? 'on-' + status : ''}`;
           });
         } else if (action === 'pick-logo') {
           const input = document.querySelector('[data-role="org-logo"]');
@@ -777,8 +783,10 @@ const App = (() => {
         const get = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         const name = get('full_name');
         if (name.length < 2) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
+        const birth = readDate(modal, 'birth_date', null);
+        if (!birth.ok) return;
         const swimmer = await API.addSwimmer({
-          full_name: name, birth_date: UI.parseDmy(get('birth_date')) || null,
+          full_name: name, birth_date: birth.ok ? birth.iso : null,
           gender: get('gender') || null, level: get('level') || null,
         });
         const groupId = get('group_id');
@@ -1028,9 +1036,12 @@ const App = (() => {
       const head = [t('audit.when'), t('audit.who'), t('audit.action'), t('audit.entity'), t('audit.what')];
       const body = rows.map((r) => {
         const d = r.detail || {};
-        const parts = Object.entries(d.after || d.before || {}).slice(0, 6)
-          .map(([k, v]) => `${I18n.get('audit.field.' + k) || k}: ${I18n.get('audit.val.' + v) || v}`);
-        return [UI.date(r.at), (currentPeople || {})[r.actor] || t('audit.system'),
+        const parts = Object.entries(d.after || d.before || {}).slice(0, 6).map(([k, v]) => {
+          const map = (currentAuditNames || {})[k];
+          const shown = map && v && map[v] ? map[v] : (I18n.get('audit.val.' + v) || v);
+          return `${I18n.get('audit.field.' + k) || k}: ${shown}`;
+        });
+        return [String(r.at).slice(0, 19).replace('T', ' '), (currentPeople || {})[r.actor] || t('audit.system'),
           t('audit.act.' + r.action) || r.action, I18n.get('audit.ent.' + r.entity) || r.entity, parts.join(' | ')];
       });
       UI.downloadCSV(`aquanex-audit-${UI.localISO()}.csv`, [head, ...body]);
@@ -1194,12 +1205,14 @@ const App = (() => {
         const hh = Number(val('hh')) || 0;
         const seconds = mm * 60 + ss + hh / 100;
         if (seconds <= 0) { UI.toast(t('passport.timeInvalid'), 'error'); return; }
+        const recordedWhen = readDate(modal, 'recorded_on', UI.localISO());
+        if (!recordedWhen.ok) return;
         await API.addMark({
           swimmer_id: swimmerId,
           stroke: val('stroke'),
           distance_m: Number(val('distance_m')),
           seconds: Math.round(seconds * 100) / 100,
-          recorded_on: UI.parseDmy(val('recorded_on')) || UI.localISO(),
+          recorded_on: recordedWhen.iso,
           kind: val('kind'),
           meet_name: val('kind') === 'competition' ? (val('meet_name').trim() || null) : null,
         });
@@ -1231,9 +1244,11 @@ const App = (() => {
         </div>`,
       onConfirm: async (modal) => {
         const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
+        const assessedWhen = readDate(modal, 'assessed_on', UI.localISO());
+        if (!assessedWhen.ok) return;
         await API.addSkillRating({
           swimmer_id: swimmerId, skill: val('skill'), stars: Number(val('stars')),
-          assessed_on: UI.parseDmy(val('assessed_on')) || UI.localISO(), note: val('note').trim() || null,
+          assessed_on: assessedWhen.iso, note: val('note').trim() || null,
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
@@ -1277,7 +1292,7 @@ const App = (() => {
           <div class="field"><label>${esc(t('common.status'))}</label><select class="select" name="status">
             ${['active', 'expired', 'cancelled'].map((s) => `<option value="${s}" ${sub.status === s ? 'selected' : ''}>${esc(t('sub.status.' + s))}</option>`).join('')}
           </select></div>
-          <div class="field"><label>${esc(t('packages.validity'))}</label>
+          <div class="field"><label>${esc(t('swimmers.validUntil'))}</label>
             <input class="input" name="ends_on" dir="ltr" inputmode="numeric" placeholder="${esc(t('common.dateHint'))}" value="${sub.ends_on ? UI.localISO(new Date(sub.ends_on)) === sub.ends_on ? dmy(sub.ends_on) : sub.ends_on : ''}">
             <p class="field-help" data-role="ends-help">${sub.ends_on ? esc(UI.date(sub.ends_on)) : ''}</p></div>
         </div>`,
@@ -1352,6 +1367,16 @@ const App = (() => {
     });
   }
 
+
+  // a date field must be read as typed: an impossible date is refused, never shifted
+  function readDate(modal, name, fallback) {
+    const raw = ((modal.querySelector(`[name="${name}"]`) || {}).value || '').trim();
+    if (!raw) return { ok: true, iso: fallback || null };
+    const iso = UI.parseDmy(raw);
+    if (!iso) { UI.toast(t('common.badDate'), 'error'); return { ok: false }; }
+    return { ok: true, iso };
+  }
+
   function openNewPayment(data) {
     const swimmers = data.swimmers || [];
     UI.openModal({
@@ -1376,10 +1401,12 @@ const App = (() => {
       onConfirm: async (modal) => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         const amount = Number(val('amount'));
-        if (!amount || amount <= 0) { UI.toast(t('common.error'), 'error'); return; }
+        if (!amount || amount <= 0) { UI.toast(t('payments.amountRequired'), 'error'); return; }
+        const when = readDate(modal, 'paid_on', UI.localISO());
+        if (!when.ok) return;
         await API.recordPayment({
           swimmerId: val('swimmer_id'), amount, method: val('method'),
-          paidOn: UI.parseDmy(val('paid_on')) || UI.localISO(), reference: val('reference'),
+          paidOn: when.iso, reference: val('reference'),
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
@@ -1435,8 +1462,10 @@ const App = (() => {
           <textarea class="input" name="medical_notes" rows="2">${esc(s.medical_notes || '')}</textarea></div>`,
       onConfirm: async (modal) => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
+        const birth = readDate(modal, 'birth_date', null);
+        if (!birth.ok) return;
         await API.updateSwimmer(s.id, {
-          full_name: val('full_name'), birth_date: UI.parseDmy(val('birth_date')) || null,
+          full_name: val('full_name'), birth_date: birth.ok ? birth.iso : null,
           level: val('level') || null, gender: val('gender') || null,
           medical_notes: val('medical_notes') || null,
         });

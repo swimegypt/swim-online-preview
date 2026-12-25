@@ -37,6 +37,7 @@ const Views2 = (() => {
             <option value="">${esc(t('swimmers.allGroups'))}</option>
             ${(groups || []).map((g) => `<option value="${g.id}" ${filterGroup && filterGroup.id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
           </select>
+          ${(filterGroup || d.swSearch) ? `<button class="btn btn-ghost" data-action="sw-clear">${esc(t('common.clearFilters'))}</button>` : ''}
           <select class="select" data-role="sw-sort" style="width:170px" aria-label="${esc(t('swimmers.sort'))}">
             <option value="name" ${sortKey === 'name' ? 'selected' : ''}>${esc(t('swimmers.sortName'))}</option>
             <option value="left" ${sortKey === 'left' ? 'selected' : ''}>${esc(t('swimmers.sortLeft'))}</option>

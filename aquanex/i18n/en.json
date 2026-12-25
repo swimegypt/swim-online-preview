@@ -103,7 +103,8 @@
     "dateHint": "dd/mm/yyyy",
     "badDate": "Invalid date — use dd/mm/yyyy",
     "arabic": "Arabic",
-    "english": "English"
+    "english": "English",
+    "clearFilters": "Clear filters"
   },
   "roles": {
     "owner": "Owner",
@@ -258,7 +259,8 @@
     "sortAge": "Oldest first",
     "years": "yrs",
     "editSub": "Edit subscription",
-    "filterOn": "Filter on"
+    "filterOn": "Filter on",
+    "validUntil": "Valid until"
   },
   "packages": {
     "title": "Packages",
@@ -312,7 +314,8 @@
     "receipt": "Receipt",
     "receiptTitle": "Payment receipt",
     "receiptNote": "A simple receipt for a manual payment, not a tax invoice.",
-    "receiptIssued": "Printed on:"
+    "receiptIssued": "Printed on:",
+    "amountRequired": "Enter an amount above zero"
   },
   "team": {
     "title": "Team",
@@ -341,7 +344,7 @@
     "deactivateConfirm": "The member cannot sign in until you reactivate them; their data stays as it is.",
     "reactivateConfirm": "The member can sign in again.",
     "resend": "Resend",
-    "inviteResent": "Invite sent again"
+    "inviteResent": "Invite recorded again"
   },
   "portal": {
     "title": "My children",

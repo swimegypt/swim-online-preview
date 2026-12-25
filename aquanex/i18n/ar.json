@@ -103,7 +103,8 @@
     "dateHint": "يوم/شهر/سنة",
     "badDate": "التاريخ مش صحيح — اكتبه يوم/شهر/سنة",
     "arabic": "عربي",
-    "english": "إنجليزي"
+    "english": "إنجليزي",
+    "clearFilters": "مسح الفلاتر"
   },
   "roles": {
     "owner": "مالك",
@@ -258,7 +259,8 @@
     "sortAge": "الأكبر سناً",
     "years": "سنة",
     "editSub": "تعديل الاشتراك",
-    "filterOn": "فلتر مطبّق"
+    "filterOn": "فلتر مطبّق",
+    "validUntil": "صالح حتى"
   },
   "packages": {
     "title": "الباقات",
@@ -312,7 +314,8 @@
     "receipt": "إيصال",
     "receiptTitle": "إيصال استلام",
     "receiptNote": "إيصال بسيط للاستلام اليدوي، مش فاتورة ضريبية.",
-    "receiptIssued": "تاريخ الطباعة:"
+    "receiptIssued": "تاريخ الطباعة:",
+    "amountRequired": "اكتب مبلغ أكبر من صفر"
   },
   "team": {
     "title": "الفريق",
@@ -341,7 +344,7 @@
     "deactivateConfirm": "العضو مش هيقدر يدخل النظام لحد ما ترجّعه، وكل بياناته بتفضل زي ما هي.",
     "reactivateConfirm": "العضو هيرجع يقدر يدخل النظام تاني.",
     "resend": "إعادة إرسال",
-    "inviteResent": "تم إرسال الدعوة تاني"
+    "inviteResent": "اتسجلت الدعوة من جديد"
   },
   "portal": {
     "title": "أبنائي",

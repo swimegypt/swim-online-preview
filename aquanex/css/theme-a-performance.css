@@ -1,0 +1,58 @@
+/* Direction A — «أداء»: near-black navy, one aqua accent, big numbers, sharp edges. */
+:root {
+  --bg: #05080F;
+  --surface: #0B1220;
+  --surface-2: #111A2B;
+  --ink: #EAF6FF;
+  --ink-2: #A9BED4;
+  --muted: #6C819B;
+  --line: rgba(120, 200, 235, 0.14);
+  --line-strong: rgba(120, 200, 235, 0.26);
+  --brand: #22E0FF;
+  --ocean: #22E0FF;
+  --aqua: #22E0FF;
+  --violet: #22E0FF;
+  --ok: #35E39B;
+  --warn: #FFC44D;
+  --danger: #FF5C7A;
+  --shadow-sm: none;
+  --shadow: 0 20px 60px -40px rgba(34, 224, 255, 0.5);
+  --shadow-lg: 0 40px 120px -60px rgba(34, 224, 255, 0.55);
+  --r-sm: 4px; --r: 6px; --r-lg: 8px;
+  --rail: 240px;
+}
+body { background: var(--bg); color: var(--ink); }
+.rail { background: #070C15; border-inline-end: 1px solid var(--line); }
+.rail .nav-item { border-radius: 4px; color: var(--ink-2); font-weight: 600; letter-spacing: 0.01em; }
+.rail .nav-item.active { background: rgba(34, 224, 255, 0.10); color: var(--brand); box-shadow: inset 3px 0 0 var(--brand); }
+.topbar { background: rgba(5, 8, 15, 0.85); border-bottom: 1px solid var(--line); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: none; }
+.card-head { border-bottom: 1px solid var(--line); }
+.card-head h2, .section-title h1 { letter-spacing: -0.01em; }
+.section-title h1 { font-size: 30px; font-weight: 800; }
+.kpi .value { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; color: var(--brand); }
+.kpi .label { text-transform: uppercase; letter-spacing: 0.14em; font-size: 11px; color: var(--muted); }
+.badge { border-radius: 3px; font-weight: 700; letter-spacing: 0.02em; }
+.badge-neutral { background: rgba(34, 224, 255, 0.08); color: var(--brand); border-color: rgba(34, 224, 255, 0.22); }
+.badge-present { background: rgba(53, 227, 155, 0.14); color: var(--ok); border-color: rgba(53, 227, 155, 0.3); }
+.badge-excused { background: rgba(255, 196, 77, 0.14); color: var(--warn); border-color: rgba(255, 196, 77, 0.3); }
+.badge-absent { background: rgba(255, 92, 122, 0.14); color: var(--danger); border-color: rgba(255, 92, 122, 0.3); }
+.btn { border-radius: 4px; background: transparent; border: 1px solid var(--line-strong); color: var(--ink); font-weight: 700; }
+.btn:hover { background: rgba(34, 224, 255, 0.08); border-color: var(--brand); color: var(--brand); }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #05080F; }
+.btn-primary:hover { background: #7DEEFF; border-color: #7DEEFF; color: #05080F; }
+.input, .select { background: #070C15; border: 1px solid var(--line-strong); color: var(--ink); border-radius: 4px; }
+.table th { text-transform: uppercase; letter-spacing: 0.12em; font-size: 10.5px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.table td { border-bottom: 1px solid rgba(120, 200, 235, 0.07); }
+.table tbody tr:hover { background: rgba(34, 224, 255, 0.04); }
+.avatar { background: rgba(34, 224, 255, 0.10); color: var(--brand); border-radius: 4px; }
+.bar-rect { fill: var(--brand); }
+.bar-axis { stroke: var(--line-strong); }
+.week-col { background: #0B1220; border: 1px solid var(--line); border-radius: 6px; }
+.week-slot { background: #0E1727; border: 1px solid var(--line); border-radius: 4px; }
+.week-head { text-transform: uppercase; letter-spacing: 0.12em; font-size: 10.5px; color: var(--muted); }
+.pkg { border-radius: 6px; }
+.pkg-featured { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.bar { background: rgba(34, 224, 255, 0.12); }
+.bar i { background: var(--brand); }
+.modal { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 6px; }

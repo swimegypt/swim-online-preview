@@ -249,14 +249,23 @@ const UI = (() => {
   function parseDmy(text) {
     const s = String(text || '').trim();
     if (!s) return null;
+    const ok = (y, mo, d) => {
+      const dt = new Date(y, mo - 1, d, 12);
+      return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+    };
     const m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
     if (m) {
-      const [, d, mo, y] = m;
-      const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const dt = new Date(`${iso}T12:00:00`);
-      return Number.isNaN(dt.getTime()) ? null : iso;
+      const d = Number(m[1]);
+      const mo = Number(m[2]);
+      const y = Number(m[3]);
+      if (!ok(y, mo, d)) return null;               // 31/02 is not a date
+      return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     }
-    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      const [y, mo, d] = s.split('-').map(Number);
+      return ok(y, mo, d) ? s : null;
+    }
+    return null;
   }
 
   // a text field that takes dd/mm/yyyy on every browser, in every locale
