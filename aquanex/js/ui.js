@@ -80,13 +80,14 @@ const UI = (() => {
 
   // Counted nouns, done once. Arabic needs four shapes: 1 / 2 / 3-10 / 11+.
   const NOUNS = {
-    sessions: { ar: ['حصة واحدة', 'حصتان', '{n} حصص', '{n} حصة'], en: ['1 session', '2 sessions', '{n} sessions', '{n} sessions'] },
+    sessions: { ar: ['تمرين واحد', 'تمرينان', '{n} تمارين', '{n} تمرين'], en: ['1 session', '2 sessions', '{n} sessions', '{n} sessions'] },
     payments: { ar: ['دفعة واحدة', 'دفعتان', '{n} دفعات', '{n} دفعة'], en: ['1 payment', '2 payments', '{n} payments', '{n} payments'] },
     swimmers: { ar: ['سباح واحد', 'سباحان', '{n} سباحين', '{n} سباح'], en: ['1 swimmer', '2 swimmers', '{n} swimmers', '{n} swimmers'] },
     coaches: { ar: ['مدرب واحد', 'مدربان', '{n} مدربين', '{n} مدرب'], en: ['1 coach', '2 coaches', '{n} coaches', '{n} coaches'] },
     groups: { ar: ['مجموعة واحدة', 'مجموعتان', '{n} مجموعات', '{n} مجموعة'], en: ['1 group', '2 groups', '{n} groups', '{n} groups'] },
     branches: { ar: ['فرع واحد', 'فرعان', '{n} فروع', '{n} فرع'], en: ['1 branch', '2 branches', '{n} branches', '{n} branches'] },
-    children: { ar: ['طفل واحد', 'طفلان', '{n} أطفال', '{n} طفل'], en: ['1 child', '2 children', '{n} children', '{n} children'] },
+    children: { ar: ['سبّاح واحد', 'سبّاحان', '{n} سبّاحين', '{n} سبّاح'], en: ['1 child', '2 children', '{n} children', '{n} children'] },
+    messages: { ar: ['رسالة واحدة', 'رسالتان', '{n} رسائل', '{n} رسالة'], en: ['1 message', '2 messages', '{n} messages', '{n} messages'] },
     seats: { ar: ['مكان واحد', 'مكانان', '{n} أماكن', '{n} مكان'], en: ['1 seat', '2 seats', '{n} seats', '{n} seats'] },
   };
 

@@ -460,12 +460,54 @@ const API = (() => {
     return data;
   }
 
+
+  // ---- parent portal: the family's own receipts, messages ----
+  async function myPayments() {
+    const { data, error } = await sb.from('payments')
+      .select('id,swimmer_id,amount,method,paid_on,reference,note,invoice_no,swimmers(full_name),subscriptions(sessions_total,starts_on,packages(name))')
+      .order('paid_on', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function myMessages() {
+    const { data, error } = await sb.from('parent_messages')
+      .select('id,subject,body,status,reply_body,replied_at,created_at,swimmer_id')
+      .order('created_at', { ascending: false }).limit(50);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function sendMessage(payload) {
+    const { error } = await sb.from('parent_messages').insert({
+      org_id: orgId(), member_id: state.memberId,
+      swimmer_id: payload.swimmer_id || null,
+      subject: payload.subject, body: payload.body,
+    });
+    if (error) throw error;
+  }
+
+  async function inbox() {
+    const { data, error } = await sb.from('parent_messages')
+      .select('id,subject,body,status,reply_body,replied_at,created_at,swimmer_id,org_members(full_name),swimmers(full_name)')
+      .eq('org_id', orgId()).order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function replyMessage(id, replyBody) {
+    const { error } = await sb.from('parent_messages')
+      .update({ reply_body: replyBody, status: 'replied', replied_by: state.session?.user?.id, replied_at: new Date().toISOString() })
+      .eq('id', id);
+    if (error) throw error;
+  }
+
   return {
     sb, state, roles, isStaff, canManage, isOwner,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, updateSubscription, recordPayment,
     setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
-    paymentsInRange, mySwimmer,
+    paymentsInRange, mySwimmer, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();

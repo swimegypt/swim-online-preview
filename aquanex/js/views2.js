@@ -467,13 +467,27 @@ const Views2 = (() => {
   }
 
   function portal(d) {
-    const { swimmers, attendance, payments } = d;
+    const { swimmers, attendance, payments, invoices, messages } = d;
     if (!swimmers.length) {
       return `<div class="section-title"><h1>${esc(t('portal.title'))}</h1></div>
         <div class="card"><div class="empty"><h3>${esc(t('portal.noChildren'))}</h3><p class="muted">${esc(t('portal.noChildrenHint'))}</p></div></div>`;
     }
+    const today = UI.localISO();
+    const nameOf = (id) => (swimmers.find((s) => s.id === id) || {}).full_name || '';
+    // only the day it was recorded: a later administrative correction is not a notice to the family
+    const absentToday = (attendance || []).filter((a) => a.status === 'absent' && a.session_date === today);
+    const invoiceRows = (invoices || []).filter((p) => swimmers.some((s) => s.id === p.swimmer_id));
+    const myMsgs = messages || [];
     return `
       <div class="section-title"><h1>${esc(t('portal.title'))}</h1><span class="muted">${esc(t('portal.subtitle'))}</span></div>
+
+      ${absentToday.length ? `<div class="card notice-card">
+        ${absentToday.map((a) => `<div class="notice-row">
+          <span class="notice-dot"></span>
+          <div><b>${esc(nameOf(a.swimmer_id))}</b> — ${esc(t('portal.absenceNotice'))} <span class="num">${esc(UI.dmy(a.session_date))}</span></div>
+        </div>`).join('')}
+      </div>` : ''}
+
       ${swimmers.map((s) => {
         const left = s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : null;
         const myAtt = attendance.filter((a) => a.swimmer_id === s.id);
@@ -505,7 +519,71 @@ const Views2 = (() => {
             </div>
           </div>
         </div>`;
-      }).join('')}`;
+      }).join('')}
+
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('portal.invoices'))}</h2><div class="spacer"></div>
+          <span class="badge badge-neutral">${esc(UI.count(invoiceRows.length, 'payments'))}</span></div>
+        <div class="card-body" style="padding:0">
+          ${invoiceRows.length ? `<table class="table invoice-table">
+            <thead><tr><th>${esc(t('portal.invoiceNo'))}</th><th>${esc(t('common.date'))}</th><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.amount'))}</th><th>${esc(t('payments.method'))}</th><th></th></tr></thead>
+            <tbody>${invoiceRows.map((p) => `<tr>
+              <td class="mono">${esc(p.invoice_no || '—')}</td>
+              <td class="num">${esc(UI.dmy(p.paid_on))}</td>
+              <td>${esc(p.swimmers?.full_name || nameOf(p.swimmer_id))}</td>
+              <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
+              <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
+              <td style="text-align:end"><button class="btn btn-sm" data-action="open-invoice" data-id="${p.id}">${esc(t('portal.openInvoice'))}</button></td>
+            </tr>`).join('')}</tbody></table>`
+            : `<div class="empty"><h3>${esc(t('portal.noInvoices'))}</h3></div>`}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('portal.messages'))}</h2><div class="spacer"></div>
+          <button class="btn btn-sm btn-primary" data-action="new-message">${esc(t('portal.newMessage'))}</button></div>
+        <div class="card-body stack">
+          ${myMsgs.length ? myMsgs.map((m) => `<div class="msg">
+            <div class="between wrap">
+              <b>${esc(m.subject)}</b>
+              <span class="small muted num">${esc(UI.dmy(String(m.created_at).slice(0, 10)))}</span>
+            </div>
+            ${m.swimmer_id ? `<div class="small muted">${esc(t('portal.aboutChild'))}: ${esc(nameOf(m.swimmer_id))}</div>` : ''}
+            <p class="msg-body">${esc(m.body)}</p>
+            ${m.reply_body ? `<div class="msg-reply"><div class="small muted">${esc(t('portal.academyReply'))}${m.replied_at ? ` · <span class="num">${esc(UI.date(String(m.replied_at).slice(0, 10)))}</span>` : ''}</div><p class="msg-body">${esc(m.reply_body)}</p></div>`
+              : `<div class="row"><span class="badge badge-excused">${esc(t('portal.awaitingReply'))}</span></div>`}
+          </div>`).join('') : `<div class="empty"><h3>${esc(t('portal.noMessages'))}</h3><p class="muted">${esc(t('portal.noMessagesHint'))}</p></div>`}
+        </div>
+      </div>`;
+  }
+
+  function inbox(d) {
+    const { messages } = d;
+    const rows = messages || [];
+    const nameOf = (m) => (m.org_members && m.org_members.full_name) || '';
+    return `
+      <div class="section-title"><h1>${esc(t('inbox.title'))}</h1><span class="muted">${esc(t('inbox.subtitle'))}</span></div>
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('inbox.box'))}</h2><div class="spacer"></div>
+          <span class="badge badge-neutral">${esc(UI.count(rows.length, 'messages'))}</span></div>
+        <div class="card-body stack">
+          ${rows.length ? rows.map((m) => `<div class="msg">
+            <div class="between wrap">
+              <b>${esc(m.subject)}</b>
+              <span class="row" style="gap:8px">
+                ${m.status === 'replied' ? `<span class="badge badge-present">${esc(t('portal.replied'))}</span>` : `<span class="badge badge-excused">${esc(t('portal.awaitingReply'))}</span>`}
+                <span class="small muted num">${esc(UI.dmy(String(m.created_at).slice(0, 10)))}</span>
+              </span>
+            </div>
+            <div class="small muted">${esc(t('inbox.from'))}: ${esc(nameOf(m) || '—')}${m.swimmers?.full_name ? ` · ${esc(t('inbox.about'))}: ${esc(m.swimmers.full_name)}` : ''}</div>
+            <p class="msg-body">${esc(m.body)}</p>
+            ${m.reply_body ? `<div class="msg-reply"><div class="small muted">${esc(t('portal.academyReply'))}</div><p class="msg-body">${esc(m.reply_body)}</p></div>` : ''}
+            <div class="row msg-foot">
+              <button class="btn btn-sm ${m.reply_body ? '' : 'btn-primary'}" data-action="reply-message" data-id="${m.id}">${esc(t('inbox.reply'))}</button>
+            </div>
+          </div>`).join('') : `<div class="empty"><h3>${esc(t('inbox.empty'))}</h3><p class="muted">${esc(t('inbox.emptyHint'))}</p></div>`}
+        </div>
+      </div>`;
   }
 
   function auditValue(v, key) {
@@ -868,5 +946,5 @@ const Views2 = (() => {
       </div>`;
   }
 
-  return { invitesBlock, settings, swimmers, swimmerProfile, packages, payments, team, portal, audit, reports, me };
+  return { invitesBlock, settings, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
 })();

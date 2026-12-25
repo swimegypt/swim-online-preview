@@ -742,5 +742,25 @@ button.week-slot:focus-visible{outline:3px solid var(--ocean);outline-offset:2px
   .att-actions .btn{height:44px;justify-content:center;width:100%;padding:0 10px}
   .att-actions [data-action="save-attendance"]{order:-1}
 }
+
+/* parent portal: the absence notice and the message box */
+.notice-card{padding:14px 18px;display:flex;flex-direction:column;gap:8px;border-inline-start:4px solid var(--warn)}
+.notice-row{display:flex;align-items:center;gap:10px;font-size:14px}
+.notice-dot{width:8px;height:8px;border-radius:999px;background:var(--warn);flex:0 0 auto}
+.msg{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+.msg:last-child{border-bottom:none;padding-bottom:0}
+.msg-body{margin:0;white-space:pre-wrap;font-size:14px;line-height:1.65}
+.msg-reply{padding:10px 12px;border-radius:10px;background:var(--surface-2)}
+@media (max-width:620px){
+  .msg-body{font-size:14px}
+  .notice-row{align-items:flex-start}
+}
+.msg-foot{justify-content:flex-start}
+.msg-foot .btn{min-width:96px}
+.invoice-table td.mono, .invoice-table th{white-space:nowrap}
+@media (max-width:620px){
+  .invoice-table th, .invoice-table td{padding-inline:8px}
+  .invoice-table{font-size:12px}
+}
 .pay-sort-mobile{display:none}
 @media (max-width:620px){ .pay-sort-mobile{display:block} }

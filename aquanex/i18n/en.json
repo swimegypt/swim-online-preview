@@ -57,7 +57,8 @@
     "reports": "Reports",
     "me": "My card",
     "settings": "Settings",
-    "schedule": "Schedule"
+    "schedule": "Schedule",
+    "inbox": "Messages"
   },
   "common": {
     "noSessionsLeft": "No sessions left",
@@ -105,7 +106,8 @@
     "arabic": "Arabic",
     "english": "English",
     "clearFilters": "Clear filters",
-    "dateRequired": "A date is required"
+    "dateRequired": "A date is required",
+    "send": "Send"
   },
   "roles": {
     "owner": "Owner",
@@ -356,7 +358,30 @@
     "remaining": "sessions left",
     "paid": "Paid",
     "attendance": "Attendance",
-    "noPayments": "No payments yet"
+    "noPayments": "No payments yet",
+    "absenceNotice": "recorded absent on",
+    "invoices": "Invoices",
+    "noInvoices": "No invoices yet",
+    "invoice": "Invoice",
+    "invoiceNo": "Invoice no.",
+    "invoicePeriod": "Period",
+    "periodFrom": "starts",
+    "openInvoice": "View invoice",
+    "printInvoice": "Print or save PDF",
+    "invoiceNote": "This is a receipt of payment. Quote the invoice number in any enquiry.",
+    "messages": "Messages",
+    "noMessages": "No messages yet",
+    "noMessagesHint": "Send the academy a question or a request, and the reply arrives here.",
+    "newMessage": "New message",
+    "messageSubject": "Subject",
+    "messageBody": "Message",
+    "messageSent": "Your message was sent",
+    "messageRequired": "Write a subject and a message",
+    "aboutChild": "About",
+    "allChildren": "All my swimmers",
+    "academyReply": "Academy reply",
+    "awaitingReply": "Awaiting reply",
+    "replied": "Replied"
   },
   "errors": {
     "auth_invalid": "Email or password is not correct.",
@@ -681,5 +706,18 @@
     "today": "Today's sessions",
     "load": "Coach load",
     "openAttendance": "Open attendance"
+  },
+  "inbox": {
+    "title": "Message box",
+    "subtitle": "Parents' messages and the academy's replies",
+    "box": "Inbox",
+    "empty": "No messages",
+    "emptyHint": "Messages from parents appear here.",
+    "from": "From",
+    "about": "About",
+    "reply": "Reply",
+    "replyTitle": "Reply to the message",
+    "replyBody": "Reply",
+    "replied": "Reply sent"
   }
 }

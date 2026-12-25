@@ -7,6 +7,8 @@ const App = (() => {
   let pendingAttendance = new Map();
   let currentSwimmer = null;
   let currentPayRows = [];
+  let currentInvoices = [];
+  let currentMessages = [];
   let currentReports = null;
   let currentPackages = [];
   let lastRoute = '';
@@ -22,6 +24,7 @@ const App = (() => {
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true, manage: true },
     { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, manage: true },
+    { id: 'inbox', icon: 'M4 6h16v12H4zM4 7l8 6 8-6', staff: true, manage: true },
     { id: 'audit', icon: 'M4 5h16M4 11h16M4 17h9M17 15l2 2 3-3', staff: true, owner: true },
     { id: 'settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4', staff: true, owner: true },
     { id: 'team', icon: 'M8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-2.8 2.7-5 6-5s6 2.2 6 5M17 11a3 3 0 100-6 3 3 0 000 6zM22 20c0-2.2-1.6-4-3.8-4.7', staff: true, owner: true },
@@ -230,10 +233,15 @@ const App = (() => {
         return { org, branches };
       }
       case 'children': {
-        const [swimmers, attendance, payments] = await Promise.all([
-          API.swimmers(), API.attendance(), API.payments(),
+        const [swimmers, attendance, payments, invoices, messages] = await Promise.all([
+          API.swimmers(), API.attendance(), API.payments(), API.myPayments(), API.myMessages(),
         ]);
-        return { swimmers, attendance, payments };
+        return { swimmers, attendance, payments, invoices, messages };
+      }
+      case 'inbox': {
+        const messages = await API.inbox();
+        currentMessages = messages;
+        return { messages };
       }
       default:
         return {};
@@ -376,7 +384,8 @@ const App = (() => {
       else if (name === 'audit') view.innerHTML = Views2.audit(data);
       else if (name === 'reports') view.innerHTML = Views2.reports(data);
       else if (name === 'me') view.innerHTML = Views2.me(data);
-      else if (name === 'children') view.innerHTML = Views2.portal(data);
+      else if (name === 'children') { currentInvoices = data.invoices || []; S.children = data.swimmers || []; view.innerHTML = Views2.portal(data); }
+      else if (name === 'inbox') view.innerHTML = Views2.inbox(data);
       else if (name === 'settings') view.innerHTML = Views2.settings(data);
       else {
         // unknown route: say so instead of silently pretending it is the overview
@@ -610,6 +619,12 @@ const App = (() => {
           UI.toast(t('common.saved'));
         } else if (action === 'print-receipt') {
           printReceipt(el.dataset.id);
+        } else if (action === 'open-invoice') {
+          openInvoice(el.dataset.id);
+        } else if (action === 'new-message') {
+          openNewMessage();
+        } else if (action === 'reply-message') {
+          openReplyMessage(el.dataset.id);
         } else if (action === 'cancel-invite') {
           UI.openModal({
             title: t('team.cancelInvite'),
@@ -1171,6 +1186,42 @@ const App = (() => {
       </div>`, t('reports.exportPdf'));
   }
 
+  function invoiceHtml(p) {
+    const org = S.org?.name || 'AQUANEX';
+    const sub = p.subscriptions;
+    const period = sub ? `${esc(t('portal.periodFrom'))} <span class="num">${esc(UI.dmy(sub.starts_on))}</span> · ${esc(UI.count(sub.sessions_total, 'sessions'))}` : '—';
+    return `
+      <div class="receipt">
+        <div class="receipt-head">
+          <h1>${esc(org)}</h1>
+          <div class="muted">${esc(t('portal.invoice'))} · <span class="mono">${esc(p.invoice_no || '—')}</span></div>
+        </div>
+        <table class="table">
+          <tbody>
+            <tr><th>${esc(t('portal.invoiceNo'))}</th><td class="mono">${esc(p.invoice_no || '—')}</td></tr>
+            <tr><th>${esc(t('common.date'))}</th><td class="num">${esc(UI.dmy(p.paid_on))}</td></tr>
+            <tr><th>${esc(t('payments.swimmer'))}</th><td>${esc(p.swimmers?.full_name || '')}</td></tr>
+            <tr><th>${esc(t('portal.invoicePeriod'))}</th><td>${period}</td></tr>
+            <tr><th>${esc(t('payments.method'))}</th><td>${esc(t('payments.' + p.method))}</td></tr>
+            <tr><th>${esc(t('payments.amount'))}</th><td><b>${esc(UI.money(p.amount))} ${esc(t('common.egp'))}</b></td></tr>
+          </tbody>
+        </table>
+        <p class="muted small">${esc(t('portal.invoiceNote'))}</p>
+        <p class="muted small">${esc(t('payments.receiptIssued'))} ${esc(UI.date(UI.localISO()))}</p>
+      </div>`;
+  }
+
+  function openInvoice(id) {
+    const p = (currentInvoices || []).find((x) => x.id === id);
+    if (!p) return;
+    UI.openModal({
+      title: `${t('portal.invoice')} ${p.invoice_no || ''}`.trim(),
+      confirmLabel: t('portal.printInvoice'),
+      body: invoiceHtml(p),
+      onConfirm: () => { UI.closeModal(); UI.printHtml(invoiceHtml(p), t('portal.invoice')); },
+    });
+  }
+
   function printReceipt(paymentId) {
     const p = (currentPayRows || []).find((x) => x.id === paymentId);
     if (!p) return;
@@ -1193,6 +1244,54 @@ const App = (() => {
         <p class="muted small">${esc(t('payments.receiptNote'))}</p>
         <p class="muted small">${esc(t('payments.receiptIssued'))} ${esc(UI.date(UI.localISO()))}</p>
       </div>`, t('payments.receipt'));
+  }
+
+  function openNewMessage() {
+    const kids = (S.children || []);
+    UI.openModal({
+      title: t('portal.newMessage'),
+      confirmLabel: t('common.send'),
+      body: `
+        <div class="field"><label>${esc(t('portal.messageSubject'))}</label>
+          <input class="input" name="subject" maxlength="160" required></div>
+        <div class="field"><label>${esc(t('portal.messageBody'))}</label>
+          <textarea class="input" name="body" rows="5" maxlength="4000" required></textarea></div>
+        <div class="field"><label>${esc(t('portal.aboutChild'))}</label>
+          <select class="select" name="swimmer_id">
+            <option value="">${esc(t('portal.allChildren'))}</option>
+            ${kids.map((s) => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}
+          </select></div>`,
+      onConfirm: async (box) => {
+        const subject = (box.querySelector('[name="subject"]').value || '').trim();
+        const body = (box.querySelector('[name="body"]').value || '').trim();
+        if (!subject || !body) { UI.toast(t('portal.messageRequired'), 'error'); return; }
+        try {
+          await API.sendMessage({ subject, body, swimmer_id: box.querySelector('[name="swimmer_id"]').value || null });
+          UI.closeModal(); UI.toast(t('portal.messageSent')); route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+      },
+    });
+  }
+
+  function openReplyMessage(id) {
+    const m = (currentMessages || []).find((x) => x.id === id);
+    if (!m) return;
+    UI.openModal({
+      title: t('inbox.replyTitle'),
+      confirmLabel: t('common.send'),
+      body: `
+        <p class="muted small">${esc(m.subject)}</p>
+        <div class="field"><label>${esc(t('inbox.replyBody'))}</label>
+          <textarea class="input" name="reply" rows="5" maxlength="4000">${esc(m.reply_body || '')}</textarea></div>`,
+      onConfirm: async (box) => {
+        const reply = (box.querySelector('[name="reply"]').value || '').trim();
+        if (!reply) { UI.toast(t('portal.messageRequired'), 'error'); return; }
+        try {
+          await API.replyMessage(id, reply);
+          UI.closeModal(); UI.toast(t('inbox.replied')); route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+      },
+    });
   }
 
   function openRecordMark(swimmerId) {
