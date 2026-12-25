@@ -197,7 +197,16 @@
     "sortName": "By name",
     "sortFill": "Most full",
     "sortCapacity": "Capacity",
-    "sortLevel": "Level"
+    "sortLevel": "Level",
+    "manage": "Groups",
+    "addSwimmer": "Add a swimmer to the group",
+    "removeFromGroup": "Remove from group",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name} from {group}?",
+    "removeKeepsAttendance": "This swimmer has {n} saved attendance records in this group. They stay in the swimmer history but leave the group sheets.",
+    "allEnrolled": "Every swimmer is already in this group.",
+    "noMembers": "No swimmers in this group yet.",
+    "members": "Swimmers in the group"
   },
   "attendance": {
     "title": "Attendance",

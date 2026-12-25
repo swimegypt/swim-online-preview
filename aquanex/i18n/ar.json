@@ -197,7 +197,16 @@
     "sortName": "بالاسم",
     "sortFill": "الأكثر امتلاءً",
     "sortCapacity": "السعة",
-    "sortLevel": "المستوى"
+    "sortLevel": "المستوى",
+    "manage": "المجموعات",
+    "addSwimmer": "إضافة سبّاح للمجموعة",
+    "removeFromGroup": "إزالة من المجموعة",
+    "remove": "إزالة",
+    "removeConfirm": "تشيل {name} من {group}؟",
+    "removeKeepsAttendance": "عنده {n} سجل حضور محفوظ في المجموعة دي — السجلات بتفضل في تاريخه، بس مش هتظهر في كشوف المجموعة بعد كده.",
+    "allEnrolled": "كل السبّاحين مسجلين في المجموعة دي.",
+    "noMembers": "مفيش سبّاحين في المجموعة.",
+    "members": "سبّاحو المجموعة"
   },
   "attendance": {
     "title": "الحضور",

@@ -133,8 +133,12 @@ const App = (() => {
         ]);
         return { swimmers, groups, attendance, payments, packages, members };
       }
-      case 'groups':
-        return { groups: await API.groups(), branches: await API.branches(), members: await API.members(), grpSort: S._grpSort || 'name', grpDir: S._grpDir || 'asc' };
+      case 'groups': {
+        const [groups, branches, members, swimmers] = await Promise.all([
+          API.groups(), API.branches(), API.members(), API.swimmers(),
+        ]);
+        return { groups, branches, members, swimmers, grpSort: S._grpSort || 'name', grpDir: S._grpDir || 'asc' };
+      }
       case 'schedule': {
         const [groups, members] = await Promise.all([API.groups(), API.members()]);
         return { groups, members };
@@ -858,6 +862,9 @@ const App = (() => {
         else if (action === 'edit-swimmer') { openEditSwimmer(data); }
         else if (action === 'delete-swimmer') { openDeleteSwimmer(data); }
         else if (action === 'assign-package') { openAssignPackage(el.dataset.id, Number(el.dataset.sessions), data); }
+        else if (action === 'manage-groups') { openManageGroups(data); }
+        else if (action === 'group-add-swimmer') { openAddToGroup(el.dataset.id, data); }
+        else if (action === 'group-remove-swimmer') { removeFromGroup(el.dataset.group, el.dataset.swimmer, data); }
       } catch (err) {
         UI.toast(UI.errorText(err), 'error');
       }
@@ -919,6 +926,90 @@ const App = (() => {
         UI.closeModal();
         UI.toast(t('common.saved'));
         route();
+      },
+    });
+  }
+
+  function groupList(data) {
+    return (data.groups || []).filter((g) => g.is_active !== false);
+  }
+
+  function openManageGroups(data) {
+    const swimmer = data.swimmer;
+    const mine = (swimmer.groups || []).map((g) => g.id);
+    const available = groupList(data).filter((g) => !mine.includes(g.id));
+    const box = UI.openModal({
+      title: `${t('groups.manage')} · ${swimmer.full_name}`,
+      confirmLabel: available.length ? t('common.add') : '',
+      body: `
+        <div class="stack">
+          ${mine.length ? mine.map((id) => {
+            const g = groupList(data).find((x) => x.id === id);
+            return `<div class="between"><span>${esc(g ? g.name : id)}</span>
+              <button class="btn btn-sm btn-danger" data-drop="${esc(id)}">${esc(t('groups.removeFromGroup'))}</button></div>`;
+          }).join('') : `<span class="muted small">${esc(t('groups.noMembers'))}</span>`}
+        </div>
+        ${available.length ? `<div class="field"><label>${esc(t('groups.addSwimmer'))}</label>
+          <select class="select" name="group_id">${available.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></div>` : ''}`,
+      onConfirm: async (modal) => {
+        const sel = modal.querySelector('[name="group_id"]');
+        if (!sel || !sel.value) { UI.closeModal(); return; }
+        try {
+          await API.addToGroup({ groupId: sel.value, swimmerId: swimmer.id });
+          UI.closeModal(); UI.toast(t('common.saved')); route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+      },
+    });
+    if (!box) return;
+    box.addEventListener('click', (e) => {
+      const drop = e.target.closest('[data-drop]');
+      if (!drop) return;
+      UI.closeModal();
+      removeFromGroup(drop.dataset.drop, swimmer.id, data, () => openManageGroups(data));
+    });
+  }
+
+  async function removeFromGroup(groupId, swimmerId, data, after) {
+    const group = groupList(data).find((g) => g.id === groupId);
+    const swimmer = (data.swimmers || []).find((s) => s.id === swimmerId) || data.swimmer;
+    let saved = 0;
+    try { saved = await API.groupAttendanceCount({ groupId, swimmerId }); } catch { saved = 0; }
+    UI.openModal({
+      title: t('groups.removeFromGroup'),
+      confirmLabel: t('groups.remove'),
+      danger: true,
+      body: `<p>${esc(t('groups.removeConfirm', { name: swimmer?.full_name || '', group: group?.name || '' }))}</p>
+        ${saved ? `<p class="small">${esc(t('groups.removeKeepsAttendance', { n: UI.num(saved) }))}</p>` : ''}`,
+      onConfirm: async () => {
+        try {
+          await API.removeFromGroup({ groupId, swimmerId });
+          UI.closeModal();
+          UI.toast(t('common.saved'));
+          route();
+          if (after) setTimeout(after, 300);
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+      },
+    });
+  }
+
+  function openAddToGroup(groupId, data) {
+    const group = groupList(data).find((g) => g.id === groupId);
+    const inGroup = new Set((data.swimmers || []).filter((s) => (s.groups || []).some((g) => g.id === groupId)).map((s) => s.id));
+    const candidates = (data.swimmers || []).filter((s) => !inGroup.has(s.id));
+    UI.openModal({
+      title: `${t('groups.addSwimmer')} · ${group ? group.name : ''}`,
+      confirmLabel: t('common.add'),
+      body: candidates.length
+        ? `<div class="field"><label>${esc(t('swimmers.title'))}</label>
+            <select class="select" name="swimmer_id">${candidates.map((s) => `<option value="${esc(s.id)}">${esc(s.full_name)}${s.level ? ' · ' + esc(s.level) : ''}</option>`).join('')}</select></div>`
+        : `<p class="muted">${esc(t('groups.allEnrolled'))}</p>`,
+      onConfirm: async (modal) => {
+        const sel = modal.querySelector('[name="swimmer_id"]');
+        if (!sel || !sel.value) { UI.closeModal(); return; }
+        try {
+          await API.addToGroup({ groupId, swimmerId: sel.value });
+          UI.closeModal(); UI.toast(t('common.saved')); route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
       },
     });
   }

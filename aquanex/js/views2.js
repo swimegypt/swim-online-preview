@@ -124,7 +124,8 @@ const Views2 = (() => {
         </div>
         <div class="row">
           <button class="btn btn-primary" data-action="go-passport" data-id="${swimmer.id}">${esc(t('passport.title'))}</button>
-          ${canManage ? `<button class="btn" data-action="link-guardian" data-id="${swimmer.id}">${esc(t('swimmers.linkGuardian'))}</button>
+          ${canManage ? `<button class="btn" data-action="manage-groups" data-id="${swimmer.id}">${esc(t('groups.manage'))}</button>
+          <button class="btn" data-action="link-guardian" data-id="${swimmer.id}">${esc(t('swimmers.linkGuardian'))}</button>
           <button class="btn" data-action="edit-swimmer" data-id="${swimmer.id}">${esc(t('common.edit'))}</button>
           <button class="btn btn-danger" data-action="delete-swimmer" data-id="${swimmer.id}">${esc(t('swimmers.delete'))}</button>` : ''}
         </div>

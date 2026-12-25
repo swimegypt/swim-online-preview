@@ -452,6 +452,42 @@ const API = (() => {
     return data;
   }
 
+  // a swimmer can move between groups: leaving closes the old membership, joining re-opens it
+  async function addToGroup({ groupId, swimmerId }) {
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: existing, error: readErr } = await sb.from('group_members')
+      .select('id,left_on').eq('group_id', groupId).eq('swimmer_id', swimmerId).maybeSingle();
+    if (readErr) throw readErr;
+    if (existing) {
+      if (!existing.left_on) return existing;
+      const { error } = await sb.from('group_members')
+        .update({ left_on: null, joined_on: today }).eq('id', existing.id);
+      if (error) throw error;
+      return existing;
+    }
+    const { data, error } = await sb.from('group_members')
+      .insert({ org_id: orgId(), group_id: groupId, swimmer_id: swimmerId, joined_on: today })
+      .select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function groupAttendanceCount({ groupId, swimmerId }) {
+    const { count, error } = await sb.from('attendance')
+      .select('id', { count: 'exact', head: true })
+      .eq('group_id', groupId).eq('swimmer_id', swimmerId);
+    if (error) throw error;
+    return count || 0;
+  }
+
+  async function removeFromGroup({ groupId, swimmerId }) {
+    const today = new Date().toISOString().slice(0, 10);
+    const { error } = await sb.from('group_members')
+      .update({ left_on: today })
+      .eq('group_id', groupId).eq('swimmer_id', swimmerId).is('left_on', null);
+    if (error) throw error;
+  }
+
   async function joinGroup({ groupId, swimmerId }) {
     const { data, error } = await sb.from('group_members').insert({
       org_id: orgId(), group_id: groupId, swimmer_id: swimmerId,
@@ -507,7 +543,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, updateSubscription, recordPayment,
-    setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();

@@ -324,6 +324,19 @@ const Views1 = (() => {
                 <span class="mono">${g.slots.length ? g.slots.map((s) => `${esc(t('groups.daysShort')[s.day_of_week])} ${esc(UI.time(s.starts_at))}`).join(' · ') : esc(t('groups.noSchedule'))}</span>
               </div>
             </div>
+            ${(() => {
+              const inGroup = (d.swimmers || []).filter((s) => (s.groups || []).some((x) => x.id === g.id));
+              return `<details class="grp-members">
+                <summary>${esc(t('groups.members'))} · ${esc(UI.num(inGroup.length))}</summary>
+                <div class="stack small">
+                  ${inGroup.length ? inGroup.map((s) => `<div class="between">
+                    <span>${esc(s.full_name)}${s.level ? ` · <span class="muted">${esc(s.level)}</span>` : ''}</span>
+                    ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="group-remove-swimmer" data-group="${g.id}" data-swimmer="${s.id}">${esc(t('groups.remove'))}</button>` : ''}
+                  </div>`).join('') : `<span class="muted">${esc(t('groups.noMembers'))}</span>`}
+                  ${canManage ? `<button class="btn btn-sm" data-action="group-add-swimmer" data-id="${g.id}">+ ${esc(t('groups.addSwimmer'))}</button>` : ''}
+                </div>
+              </details>`;
+            })()}
             <div class="row wrap">
               <button class="btn btn-sm" data-action="group-attendance" data-id="${g.id}">${esc(t('nav.attendance'))}</button>
               <button class="btn btn-sm btn-ghost" data-action="group-swimmers" data-id="${g.id}">${esc(t('swimmers.title'))}</button>
