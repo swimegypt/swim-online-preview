@@ -709,9 +709,11 @@ button.week-slot:focus-visible{outline:3px solid var(--ocean);outline-offset:2px
 .logo-box img{width:100%;height:100%;object-fit:contain}
 
 /* dashboard trend: a value for every month, not just a bar */
-.trend-legend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
-.trend-col{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
-@media (max-width:620px){ .trend-legend{grid-template-columns:repeat(3,minmax(0,1fr))} }
+/* the bars are drawn left-to-right inside the SVG, so the value row under them must be
+   laid out the same way; otherwise RTL flips the numbers against their months */
+.trend-legend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.786%;padding:0 3.929%;margin-top:8px;direction:ltr}
+.trend-col{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;direction:rtl}
+@media (max-width:620px){ .trend-legend{grid-template-columns:repeat(3,minmax(0,1fr));gap:3%;padding:0 3.929%} }
 
 /* schedule side cards size to their content, not to the week grid */
 .week-side{align-self:start}

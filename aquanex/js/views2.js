@@ -546,7 +546,7 @@ const Views2 = (() => {
           ${myMsgs.length ? myMsgs.map((m) => `<div class="msg">
             <div class="between wrap">
               <b>${esc(m.subject)}</b>
-              <span class="small muted num">${esc(UI.dmy(String(m.created_at).slice(0, 10)))}</span>
+              <span class="small muted num">${esc(UI.dmy(UI.localISO(new Date(m.created_at))))}</span>
             </div>
             ${m.swimmer_id ? `<div class="small muted">${esc(t('portal.aboutChild'))}: ${esc(nameOf(m.swimmer_id))}</div>` : ''}
             <p class="msg-body">${esc(m.body)}</p>
@@ -572,7 +572,7 @@ const Views2 = (() => {
               <b>${esc(m.subject)}</b>
               <span class="row" style="gap:8px">
                 ${m.status === 'replied' ? `<span class="badge badge-present">${esc(t('portal.replied'))}</span>` : `<span class="badge badge-excused">${esc(t('portal.awaitingReply'))}</span>`}
-                <span class="small muted num">${esc(UI.dmy(String(m.created_at).slice(0, 10)))}</span>
+                <span class="small muted num">${esc(UI.dmy(UI.localISO(new Date(m.created_at))))}</span>
               </span>
             </div>
             <div class="small muted">${esc(t('inbox.from'))}: ${esc(nameOf(m) || '—')}${m.swimmers?.full_name ? ` · ${esc(t('inbox.about'))}: ${esc(m.swimmers.full_name)}` : ''}</div>
