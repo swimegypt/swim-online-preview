@@ -155,13 +155,28 @@ const UI = (() => {
 
   function errorText(err) {
     const raw = String(err?.message || err || '');
+    const code = String(err?.code || '');
     const known = ['org_slug_taken', 'org_slug_invalid', 'org_name_invalid', 'group_full',
-      'not_allowed', 'email_invalid', 'email_taken'];
+      'not_allowed', 'email_invalid', 'email_taken', 'group_full_or_closed'];
     for (const key of known) if (raw.includes(key)) return I18n.t(`errors.${key}`);
     if (/Invalid login credentials/i.test(raw)) return I18n.t('errors.auth_invalid');
     if (/already registered/i.test(raw)) return I18n.t('errors.email_taken');
     if (/Password should be at least/i.test(raw)) return I18n.t('errors.password_short');
-    if (/Failed to fetch|NetworkError/i.test(raw)) return I18n.t('errors.network');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(raw)) return I18n.t('errors.network');
+    // PostgREST / Postgres shapes the user should never read raw
+    if (code === 'PGRST116' || /Cannot coerce the result to a single JSON object/i.test(raw)) return I18n.t('errors.noData');
+    if (code === 'PGRST301' || /JWT expired|invalid claim/i.test(raw)) return I18n.t('errors.session');
+    if (code === '42501' || /row-level security|permission denied/i.test(raw)) return I18n.t('errors.forbidden');
+    if (code === '23505' || /duplicate key value/i.test(raw)) return I18n.t('errors.duplicate');
+    if (code === '23503' || /foreign key/i.test(raw)) return I18n.t('errors.inUse');
+    if (code === '23502' || /null value in column/i.test(raw)) return I18n.t('errors.required');
+    if (code === '22P02' || /invalid input syntax/i.test(raw)) return I18n.t('errors.badValue');
+    if (code === '23514' || /violates check constraint/i.test(raw)) return I18n.t('errors.badValue');
+    // last resort: if it still looks technical, say something plain in Arabic
+    if (/[A-Za-z]{4,}/.test(raw) && !/[\u0600-\u06FF]/.test(raw)) {
+      console.warn('[aquanex] unmapped error:', raw);
+      return I18n.t('errors.generic');
+    }
     return raw || I18n.t('common.error');
   }
 
@@ -204,7 +219,7 @@ const UI = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
-  function printHtml(html) {
+  function doPrint(html) {
     let area = document.getElementById('print-area');
     if (!area) {
       area = document.createElement('div');
@@ -223,5 +238,15 @@ const UI = (() => {
     setTimeout(done, 4000);
   }
 
-  return { groupColor, downloadCSV, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, openModal, closeModal, errorText, badgeFor, localISO, localMonth, localClock };
+  // never block the session: show the paper first, print only when asked
+  function printHtml(html, title) {
+    openModal({
+      title: title || I18n.t('common.printPreview'),
+      body: `<div class="print-preview">${html}</div>`,
+      confirmLabel: I18n.t('common.print'),
+      onConfirm: () => doPrint(html),
+    });
+  }
+
+  return { groupColor, downloadCSV, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
 })();

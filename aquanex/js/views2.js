@@ -46,7 +46,7 @@ const Views2 = (() => {
                 </div>
                 <div class="between small muted" style="margin-top:4px">
                   <span>${s.groups.length ? s.groups.map((g) => esc(g.name)).join(' · ') : '—'}</span>
-                  <span class="num">${esc(UI.age(s.birth_date))}</span>
+                  <span class="num">${esc(UI.age(s.birth_date))} ${esc(t('swimmers.years'))}</span>
                 </div>
                 <div class="row" style="justify-content:flex-end;gap:6px;margin-top:6px">
                   <button class="btn btn-sm" data-action="go-passport" data-id="${s.id}">${esc(t('passport.title'))}</button>
@@ -211,6 +211,9 @@ const Views2 = (() => {
       </div>
       <div class="card">
         <div class="card-body">
+          <div class="row wrap audit-filters-toggle">
+            <button class="btn btn-sm audit-filter-btn" data-action="audit-filters">${esc(t('audit.filters'))}</button>
+          </div>
           <div class="row wrap audit-filters">
             <input class="input" data-role="pay-q" aria-label="${esc(t('payments.search'))}" placeholder="${esc(t('payments.search'))}" value="${esc(f.q || '')}" style="max-width:220px">
             <select class="select" data-role="pay-method" aria-label="${esc(t('payments.method'))}" style="max-width:160px">
@@ -430,10 +433,14 @@ const Views2 = (() => {
       }).join('')}`;
   }
 
-  function auditValue(v) {
+  function auditValue(v, key) {
     if (v === null || v === undefined) return '—';
     if (typeof v === 'object') return JSON.stringify(v);
-    const s = String(v);
+    let s = String(v);
+    if (key === 'amount' || key === 'price') return `${UI.money(Number(s))} ${I18n.t('common.egp')}`;
+    if (/^\d{4}-\d{2}-\d{2}([T ]|$)/.test(s)) return UI.date(s.slice(0, 10));
+    const label = I18n.get('audit.val.' + s);
+    if (typeof label === 'string' && label) s = label;
     return s.length > 40 ? s.slice(0, 40) + '…' : s;
   }
 
@@ -456,18 +463,39 @@ const Views2 = (() => {
     return null;
   }
 
-  function auditChange(detail) {
-    if (!detail || (!detail.before && !detail.after)) return `<span class="muted small">${esc(t('audit.noDetail'))}</span>`;
-    const before = detail.before || {};
-    const after = detail.after || {};
+  function auditChange(detail, action, names) {
+    const before = (detail && detail.before) || null;
+    const after = (detail && detail.after) || null;
+    if (!before && !after) {
+      return `<span class="muted small">${esc(action === 'delete' ? t('audit.deleteOld') : t('audit.noDetail'))}</span>`;
+    }
     const NOISE = ['org_id', 'created_by', 'recorded_by', 'updated_by', 'id', 'entity_id', 'invited_by', 'assessed_by'];
-    const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])]
-      .filter((k) => !NOISE.includes(k)).slice(0, 6);
+    const b = before || {};
+    const a = after || {};
+    const empty = (x) => x === null || x === undefined || x === '';
+    const keys = [...new Set([...Object.keys(b), ...Object.keys(a)])]
+      .filter((k) => !NOISE.includes(k))
+      .filter((k) => !(empty(b[k]) && empty(a[k])))
+      .slice(0, 6);
     if (!keys.length) return `<span class="muted small">${esc(t('audit.noDetail'))}</span>`;
+    const label = (k) => esc(I18n.get('audit.field.' + k) || k);
+    const show = (k, val) => {
+      const map = names && names[k];
+      if (map && val && map[val]) return map[val];
+      return auditValue(val, k);
+    };
+    if (action === 'delete' && !after) {
+      // what was removed: the snapshot is all that is left of the row
+      return `<ul class="audit-diff">${keys.map((k) => `<li>
+        <span class="audit-key">${label(k)}</span>
+        <span class="audit-old">${esc(show(k, b[k]))}</span>
+        <span class="badge badge-absent">${esc(t('audit.deleted'))}</span>
+      </li>`).join('')}</ul>`;
+    }
     return `<ul class="audit-diff">${keys.map((k) => `<li>
-        <span class="audit-key">${esc(k)}</span>
-        ${'before' in detail ? `<span class="audit-old">${esc(auditValue(before[k]))}</span><span class="audit-arrow">→</span>` : ''}
-        <span class="audit-new">${esc(auditValue(after[k]))}</span>
+        <span class="audit-key">${label(k)}</span>
+        ${before ? `<span class="audit-old">${esc(show(k, b[k]))}</span><span class="audit-arrow">→</span>` : ''}
+        <span class="audit-new">${esc(show(k, a[k]))}</span>
       </li>`).join('')}</ul>`;
   }
 
@@ -483,10 +511,13 @@ const Views2 = (() => {
       <div class="section-title"><h1>${esc(t('audit.title'))}</h1><span class="muted">${esc(t('audit.subtitle'))}</span></div>
       <div class="card">
         <div class="card-body">
+          <div class="row wrap audit-filters-toggle">
+            <button class="btn btn-sm audit-filter-btn" data-action="audit-filters">${esc(t('audit.filters'))}</button>
+          </div>
           <div class="row wrap audit-filters">
             <select class="select" data-role="audit-entity" aria-label="${esc(t('audit.entity'))}" style="max-width:190px">
               <option value="">${esc(t('audit.allEntities'))}</option>
-              ${(d.facets?.entities || []).map((e) => `<option value="${esc(e)}" ${f.entity === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}
+              ${(d.facets?.entities || []).map((e) => `<option value="${esc(e)}" ${f.entity === e ? 'selected' : ''}>${esc((I18n.get('audit.ent.' + e) || e))}</option>`).join('')}
             </select>
             <select class="select" data-role="audit-action" aria-label="${esc(t('audit.action'))}" style="max-width:160px">
               <option value="">${esc(t('audit.allActions'))}</option>
@@ -500,13 +531,27 @@ const Views2 = (() => {
           </div>
         </div>
         <div class="card-body" style="padding:0">
-          ${rows.length ? `<table class="table audit-table">
+          ${rows.length ? `
+          <div class="mobile-list audit-cards">
+            ${rows.map((r) => `<div class="ml-row audit-card">
+              <div class="between">
+                <span class="badge badge-neutral">${esc(t('audit.act.' + r.action) || r.action)}</span>
+                <span class="small muted">${esc(I18n.get('audit.ent.' + r.entity) || r.entity)}</span>
+              </div>
+              <div class="small audit-what">${auditSummary(r, r.detail, d.swimmerNames || {}) || auditChange(r.detail, r.action, d.names)}</div>
+              <div class="between small muted audit-meta">
+                <span>${esc((d.people || {})[r.actor] || t('audit.system'))}</span>
+                <span class="num">${esc(UI.date(r.at))} · ${esc(UI.time(UI.localClock(r.at)))}</span>
+              </div>
+            </div>`).join('')}
+          </div>
+          <table class="table audit-table">
             <thead><tr><th>${esc(t('audit.when'))}</th><th>${esc(t('audit.action'))}</th><th>${esc(t('audit.entity'))}</th><th>${esc(t('audit.what'))}</th><th>${esc(t('audit.who'))}</th></tr></thead>
             <tbody>${rows.map((r) => `<tr>
               <td class="num" style="white-space:nowrap"><span>${esc(UI.date(r.at))}</span> <span class="small muted">${esc(UI.time(UI.localClock(r.at)))}</span></td>
               <td><span class="badge badge-neutral">${esc(t('audit.act.' + r.action) || r.action)}</span></td>
-              <td class="small">${esc(r.entity)}</td>
-              <td class="small">${auditSummary(r, r.detail, d.swimmerNames || {}) || auditChange(r.detail)}</td>
+              <td class="small">${esc(I18n.get('audit.ent.' + r.entity) || r.entity)}</td>
+              <td class="small">${auditSummary(r, r.detail, d.swimmerNames || {}) || auditChange(r.detail, r.action, d.names)}</td>
               <td class="small">${esc((d.people || {})[r.actor] || t('audit.system'))}</td>
             </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('audit.empty'))}</h3><p class="muted">${esc(t('audit.emptyHint'))}</p></div>`}
         </div>

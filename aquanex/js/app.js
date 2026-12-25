@@ -141,14 +141,18 @@ const App = (() => {
       }
       case 'audit': {
         const filter = auditState();
-        const [audit, members, facets, swimmers] = await Promise.all([
-          API.audit(filter), API.members(), API.auditFacets(), API.swimmers(),
+        const [audit, members, facets, swimmers, groups, packages] = await Promise.all([
+          API.audit(filter), API.members(), API.auditFacets(), API.swimmers(), API.groups(), API.packages(),
         ]);
         const people = {};
         for (const m of members) people[m.user_id] = m.full_name || m.role;
-        const swimmerNames = {};
-        for (const s of swimmers) swimmerNames[s.id] = s.full_name;
-        return { audit, people, facets, auditFilter: filter, swimmerNames };
+        // ids in the trail become names, so a delete line reads like a sentence
+        const names = { swimmer_id: {}, group_id: {}, package_id: {}, branch_id: {}, coach_member_id: {} };
+        for (const s of swimmers) names.swimmer_id[s.id] = s.full_name;
+        for (const g of groups) names.group_id[g.id] = g.name;
+        for (const p of packages) names.package_id[p.id] = p.name;
+        for (const m of members) names.coach_member_id[m.id] = m.full_name;
+        return { audit, people, facets, auditFilter: filter, swimmerNames: names.swimmer_id, names };
       }
       case 'reports': {
         const month = /^\d{4}-\d{2}$/.test(param || '') ? param : UI.localMonth();
@@ -201,6 +205,36 @@ const App = (() => {
     return S._att;
   }
 
+  function homeRoute() {
+    if (API.isStaff()) return 'overview';
+    if (API.roles().includes('parent')) return 'children';
+    return 'me';
+  }
+
+  // a route is reachable only when the same rules that build the rail allow it
+  function canRoute(name) {
+    const item = NAV.find((n) => n.id === name);
+    if (item) {
+      if (item.self) return !!S.hasSwimmer;
+      if (item.owner) return API.roles().includes('owner');
+      if (item.manage) return API.canManage();
+      if (item.parent) return API.roles().includes('parent');
+      return API.isStaff();
+    }
+    if (name === 'swimmer') return API.isStaff();
+    if (name === 'passport') return !!S.hasSwimmer || API.isStaff();
+    return false;
+  }
+
+  function noAccessCard() {
+    const home = homeRoute();
+    return `<div class="card"><div class="empty">
+      <h3>${esc(t('errors.noAccess'))}</h3>
+      <p class="muted">${esc(t('errors.noAccessHint'))}</p>
+      <button class="btn btn-primary" onclick="location.hash='#/${home}'">${esc(t('nav.' + home))}</button>
+    </div></div>`;
+  }
+
   let routeSeq = 0;
 
   async function route() {
@@ -208,6 +242,16 @@ const App = (() => {
     const hash = location.hash.replace(/^#\/?/, '') || 'overview';
     const [name, param] = hash.split('/');
     const view = document.getElementById('view');
+    if (name === 'overview' && !API.isStaff()) {   // the default hash is not everyone's home
+      location.replace(`#/${homeRoute()}`);
+      return;
+    }
+    if (!canRoute(name)) {                         // typed URL, not a nav click
+      setActive('');
+      document.getElementById('rail').classList.remove('open');
+      view.innerHTML = noAccessCard();
+      return;
+    }
     setActive(name);
     document.getElementById('rail').classList.remove('open');
     view.innerHTML = skeleton();
@@ -243,7 +287,7 @@ const App = (() => {
         // unknown route: say so instead of silently pretending it is the overview
         view.innerHTML = `<div class="card"><div class="empty"><h3>${esc(t('errors.route_unknown'))}</h3>
           <p class="muted">${esc(t('errors.route_unknown_hint'))}</p>
-          <button class="btn btn-primary" data-action="go" data-route="overview">${esc(t('nav.overview'))}</button></div></div>`;
+          <button class="btn btn-primary" data-action="go" data-route="${homeRoute()}">${esc(t('nav.' + homeRoute()))}</button></div></div>`;
         return;
       }
       bindView(name, data);
@@ -453,6 +497,9 @@ const App = (() => {
           S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: val('audit-from'),
             to: val('audit-to'), q: val('audit-q').trim(), page: 0, size: 25 };
           route();
+        } else if (action === 'audit-filters') {
+          const box = view.querySelector('.audit-filters');
+          if (box) box.classList.toggle('open');
         } else if (action === 'audit-clear') {
           S._audit = { entity: '', action: '', from: '', to: '', q: '', page: 0, size: 25 };
           route();
@@ -795,7 +842,7 @@ const App = (() => {
         </table>
         <p class="muted small">${esc(t('payments.receiptNote'))}</p>
         <p class="muted small">${esc(t('payments.receiptIssued'))} ${esc(UI.date(UI.localISO()))}</p>
-      </div>`);
+      </div>`, t('payments.receipt'));
   }
 
   function openRecordMark(swimmerId) {

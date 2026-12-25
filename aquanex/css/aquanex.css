@@ -604,7 +604,6 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 
 /* payments on phones: a card per payment so the amount is never clipped */
 .pay-cards{display:none}
-.sw-cards{display:none}
 .pay-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .pay-amount{font-weight:800;font-size:16px;white-space:nowrap}
 @media (max-width:620px){
@@ -616,4 +615,34 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
   .sw-cards{display:flex;flex-direction:column;gap:8px;padding:12px}
   .card-body > .table.sw-table{display:none}
   .audit-table th:nth-child(3),.audit-table td:nth-child(3){display:none}
+}
+@media (min-width:621px){ .sw-cards{display:none} }
+
+
+/* touch targets: 44px minimum, measured with getBoundingClientRect */
+.btn{min-height:44px}
+.btn-sm{height:auto;min-height:44px;padding:0 14px}
+.btn-icon{width:44px;height:44px;min-width:44px}
+.input,.select,.table .btn,.audit-table .btn{min-height:44px}
+.seg-btn,.tab,.chip{min-height:44px}
+@media (max-width:620px){ .btn,.btn-sm{min-height:44px} }
+body.printing .modal-back{display:none !important}
+
+/* badges stay on one line, on every width */
+.badge{white-space:nowrap}
+/* audit: card rows on a phone instead of a squeezed table */
+.audit-cards{display:none}
+.audit-card .audit-what{margin-top:6px;line-height:1.55}
+.audit-card .audit-meta{margin-top:8px}
+@media (max-width:620px){
+  .audit-table{display:none !important}
+  .audit-cards{display:flex}
+}
+
+/* audit filters: one button on a phone, always visible on a wide screen */
+.audit-filters-toggle{display:none}
+@media (max-width:620px){
+  .audit-filters-toggle{display:flex;margin-bottom:4px}
+  .audit-filters{display:none}
+  .audit-filters.open{display:flex}
 }

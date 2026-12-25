@@ -92,7 +92,9 @@
     "confirm": "Confirm",
     "delete": "Delete",
     "email": "Email",
-    "exportCsv": "Export CSV"
+    "exportCsv": "Export CSV",
+    "print": "Print",
+    "printPreview": "Print preview"
   },
   "roles": {
     "owner": "Owner",
@@ -233,7 +235,8 @@
     "sort": "Sort",
     "sortName": "By name",
     "sortLeft": "Fewest sessions left",
-    "sortAge": "Oldest first"
+    "sortAge": "Oldest first",
+    "years": "yrs"
   },
   "packages": {
     "title": "Packages",
@@ -332,7 +335,17 @@
     "slot_order": "The end time must be after the start time",
     "group_name_required": "Enter a group name first",
     "route_unknown": "Page not found",
-    "route_unknown_hint": "That link does not exist. Go back to the overview."
+    "route_unknown_hint": "That link does not exist. Go back to the overview.",
+    "noAccess": "Not allowed",
+    "noAccessHint": "This page is not available for your role.",
+    "noData": "Not enough data to show",
+    "session": "Session expired, sign in again",
+    "forbidden": "Not allowed",
+    "duplicate": "Already exists",
+    "inUse": "Cannot delete it, it is linked to other data",
+    "required": "A required field is empty",
+    "badValue": "Invalid value",
+    "generic": "Something went wrong, try again"
   },
   "audit": {
     "title": "Audit trail",
@@ -360,7 +373,76 @@
       "delete": "Delete"
     },
     "from": "From",
-    "to": "To"
+    "to": "To",
+    "ent": {
+      "attendance": "Attendance",
+      "groups": "Groups",
+      "org_members": "Team",
+      "packages": "Packages",
+      "payments": "Payments",
+      "subscriptions": "Subscriptions",
+      "swimmers": "Swimmers",
+      "org": "Club settings",
+      "branches": "Branches",
+      "invites": "Invites",
+      "members": "Team"
+    },
+    "field": {
+      "amount": "Amount",
+      "branch_id": "Branch",
+      "capacity": "Capacity",
+      "coach_member_id": "Coach",
+      "created_by": "Created by",
+      "ends_on": "Ends on",
+      "group_id": "Group",
+      "id": "ID",
+      "is_active": "Active",
+      "level": "Level",
+      "method": "Payment method",
+      "name": "Name",
+      "note": "Note",
+      "org_id": "Club",
+      "package_id": "Package",
+      "paid_on": "Paid on",
+      "reference": "Reference",
+      "session_date": "Session date",
+      "sessions_total": "Total sessions",
+      "sessions_used": "Sessions used",
+      "starts_on": "Starts on",
+      "status": "Status",
+      "subscription_id": "Subscription",
+      "swimmer_id": "Swimmer",
+      "email": "Email",
+      "full_name": "Name",
+      "phone": "Phone",
+      "role": "Role",
+      "created_at": "Created at",
+      "is_present": "Present",
+      "notes": "Notes"
+    },
+    "val": {
+      "active": "Active",
+      "expired": "Expired",
+      "present": "Present",
+      "absent": "Absent",
+      "excused": "Excused",
+      "cash": "Cash",
+      "instapay": "Instapay",
+      "card": "Card",
+      "true": "True",
+      "false": "False",
+      "cancelled": "Cancelled",
+      "canceled": "Canceled",
+      "paused": "Paused",
+      "pending": "Pending",
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "deleted": "Deleted",
+      "archived": "Archived"
+    },
+    "deleteOld": "Deleted before details were recorded",
+    "deleted": "Deleted",
+    "filters": "Filters"
   },
   "demo": {
     "badge": "Demo data",
