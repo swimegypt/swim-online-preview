@@ -604,6 +604,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 
 /* payments on phones: a card per payment so the amount is never clipped */
 .pay-cards{display:none}
+.sw-cards{display:none}
 .pay-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .pay-amount{font-weight:800;font-size:16px;white-space:nowrap}
 @media (max-width:620px){
@@ -616,4 +617,3 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
   .card-body > .table.sw-table{display:none}
   .audit-table th:nth-child(3),.audit-table td:nth-child(3){display:none}
 }
-.sw-cards{display:none}
