@@ -203,7 +203,8 @@
     "printSheet": "Print sheet",
     "sheetTitle": "Attendance sheet",
     "noRoster": "No swimmers in this group yet",
-    "signature": "Signature"
+    "signature": "Signature",
+    "unsavedLeave": "You have unsaved attendance marks. Leave anyway?"
   },
   "swimmers": {
     "title": "Swimmers",
@@ -645,6 +646,9 @@
     "busiest": "Busiest day",
     "free": "No sessions",
     "empty": "No slots yet",
-    "emptyHint": "Add slots to your groups and the week fills in"
+    "emptyHint": "Add slots to your groups and the week fills in",
+    "today": "Today's sessions",
+    "load": "Coach load",
+    "openAttendance": "Open attendance"
   }
 }

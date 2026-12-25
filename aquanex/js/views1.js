@@ -38,11 +38,12 @@ const Views1 = (() => {
     const gap = 10;
     const bw = (w - pad * 2 - gap * (points.length - 1)) / points.length;
     const bars = points.map((p, i) => {
-      const bh = Math.max(2, Math.round((p.value / max) * (h - pad - 18)));
+      const zero = !p.value;
+      const bh = zero ? 3 : Math.max(6, Math.round((p.value / max) * (h - pad - 18)));
       const x = pad + i * (bw + gap);
       const y = h - pad - bh;
       return `<g>
-        <rect x="${x.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${bh}" rx="6" class="bar-rect"></rect>
+        <rect x="${x.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${bh}" rx="${zero ? 2 : 6}" class="bar-rect${zero ? ' bar-zero' : ''}"></rect>
         <text x="${(x + bw / 2).toFixed(1)}" y="${y - 6}" text-anchor="middle" class="bar-val">${esc(p.label2 || '')}</text>
         <text x="${(x + bw / 2).toFixed(1)}" y="${h - 6}" text-anchor="middle" class="bar-lbl">${esc(p.label)}</text>
       </g>`;
@@ -402,13 +403,17 @@ const Views1 = (() => {
     const { groups, members } = d;
     const coachName = (id) => members.find((m) => m.id === id)?.full_name || '—';
     const days = t('groups.days');
+    // the calendar date of each weekday inside the current week (Sunday first)
+    const today = new Date();
+    const sunday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay(), 12);
+    const weekDate = (dayIndex) => UI.localISO(new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + dayIndex, 12));
     const active = (groups || []).filter((g) => g.is_active !== false);
     const byDay = days.map((label, i) => {
       const items = [];
       for (const g of active) {
         for (const s of g.slots || []) {
           if (Number(s.day_of_week) !== i) continue;
-          items.push({ g, s });
+          items.push({ g, s, date: weekDate(i) });
         }
       }
       items.sort((a, b) => String(a.s.starts_at).localeCompare(String(b.s.starts_at)));
@@ -439,15 +444,43 @@ const Views1 = (() => {
           ${busiest && busiest.items.length ? `<span class="badge badge-violet">${esc(t('schedule.busiest'))}: ${esc(busiest.label)}</span>` : ''}
         </div>
       </div>
-      ${total ? `<div class="week-grid">
+      ${total ? `<div class="week-layout">
+        <div class="week-grid">
         ${byDay.map(({ label, items }) => `<div class="week-col${items.length ? '' : ' quiet'}">
           <div class="week-head">${esc(label)}<span class="small muted">${items.length ? UI.num(items.length) : ''}</span></div>
-          ${items.map(({ g, s }) => `<div class="week-slot" style="border-inline-start-color:${UI.groupColor(g.id)}">
-            <div class="mono week-time">${range(s)}</div>
-            <div class="week-group">${esc(g.name)}</div>
-            <div class="small muted">${esc(coachName(g.coach_member_id))}${g.branches?.name ? ` · ${esc(g.branches.name)}` : ''}</div>
-          </div>`).join('') || `<div class="small muted week-empty">${esc(t('schedule.free'))}</div>`}
+          ${items.map(({ g, s, date }) => `<button type="button" class="week-slot" style="border-inline-start-color:${UI.groupColor(g.id)}" data-action="slot-attendance" data-group="${g.id}" data-date="${date}" title="${esc(t('schedule.openAttendance'))}">
+            <span class="mono week-time">${range(s)}</span>
+            <span class="week-group">${esc(g.name)}</span>
+            <span class="small muted">${esc(coachName(g.coach_member_id))}${g.branches?.name ? ` · ${esc(g.branches.name)}` : ''}</span>
+          </button>`).join('') || `<div class="small muted week-empty">${esc(t('schedule.free'))}</div>`}
         </div>`).join('')}
+        </div>
+        <aside class="week-side">
+          <div class="card card-pad stack">
+            <h2 style="font-size:15px">${esc(t('schedule.today'))}</h2>
+            ${(() => {
+              const idx = new Date().getDay();
+              const list = byDay[idx] ? byDay[idx].items : [];
+              return list.length
+                ? list.map(({ g, s }) => `<div class="side-row"><span class="mono">${range(s)}</span><span>${esc(g.name)}</span></div>`).join('')
+                : `<p class="small muted" style="margin:0">${esc(t('schedule.free'))}</p>`;
+            })()}
+          </div>
+          <div class="card card-pad stack">
+            <h2 style="font-size:15px">${esc(t('schedule.load'))}</h2>
+            ${(() => {
+              const perCoach = {};
+              for (const g of active) for (const s of g.slots || []) {
+                const n = coachName(g.coach_member_id);
+                perCoach[n] = (perCoach[n] || 0) + 1;
+              }
+              const rows = Object.entries(perCoach).sort((a, b) => b[1] - a[1]).slice(0, 6);
+              return rows.length
+                ? rows.map(([n, c]) => `<div class="side-row"><span>${esc(n)}</span><span class="badge badge-neutral">${esc(UI.count(c, 'sessions'))}</span></div>`).join('')
+                : `<p class="small muted" style="margin:0">${esc(t('schedule.free'))}</p>`;
+            })()}
+          </div>
+        </aside>
       </div>` : `<div class="card card-pad"><div class="empty"><h3>${esc(t('schedule.empty'))}</h3><p class="muted">${esc(t('schedule.emptyHint'))}</p>
         <button class="btn btn-primary" data-action="go" data-route="groups">${esc(t('nav.groups'))}</button></div></div>`}`;
   }

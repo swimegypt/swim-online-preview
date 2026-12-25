@@ -9,6 +9,7 @@ const App = (() => {
   let currentPayRows = [];
   let currentReports = null;
   let currentPackages = [];
+  let lastRoute = '';
 
   const NAV = [
     { id: 'overview', icon: 'M3 12h4l2.5 6 3-12 2.5 6H21', staff: true },
@@ -107,7 +108,9 @@ const App = (() => {
       }
       case 'swimmers': {
         const [swimmers, groups, members] = await Promise.all([API.swimmers(), API.groups(), API.members()]);
-        return { swimmers, groups, members, filterGroup: param || null, swSort: S._swSort || 'name', swDir: S._swDir || 'asc' };
+        const savedGroup = localStorage.getItem('aquanex.swGroup') || '';
+        const wanted = param || savedGroup || '';
+        return { swimmers, groups, members, filterGroup: groups.some((g) => g.id === wanted) ? wanted : null, swSort: S._swSort || 'name', swDir: S._swDir || 'asc' };
       }
       case 'swimmer': {
         const [swimmers, attendance, payments, groups, members] = await Promise.all([
@@ -258,6 +261,15 @@ const App = (() => {
   let routeSeq = 0;
 
   async function route() {
+    const current = (location.hash.replace(/^#\/?/, '') || 'overview').split('/')[0];
+    if (pendingAttendance.size && lastRoute === 'attendance' && current !== 'attendance') {
+      if (!confirm(t('attendance.unsavedLeave'))) {
+        location.hash = '#/attendance';
+        return;
+      }
+      pendingAttendance.clear();
+    }
+    lastRoute = current;
     const seq = ++routeSeq;                     // only the newest navigation may paint
     const hash = location.hash.replace(/^#\/?/, '') || 'overview';
     const [name, param] = hash.split('/');
@@ -323,6 +335,12 @@ const App = (() => {
     const view = document.getElementById('view');
 
     if (name === 'swimmers') {
+      const groupSel = view.querySelector('[data-role="sw-group"]');
+      if (groupSel) groupSel.addEventListener('change', () => {
+        localStorage.setItem('aquanex.swGroup', groupSel.value);
+        location.hash = groupSel.value ? `#/swimmers/${groupSel.value}` : '#/swimmers';
+        route();
+      });
       const sort = view.querySelector('[data-role="sw-sort"]');
       if (sort) sort.addEventListener('change', () => { S._swSort = sort.value; S._swDir = 'asc'; route(); });
       const search = view.querySelector('[data-role="swimmer-search"]');
@@ -528,6 +546,13 @@ const App = (() => {
           S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: val('audit-from'),
             to: val('audit-to'), q: val('audit-q').trim(), page: 0, size: 25 };
           route();
+        } else if (action === 'slot-attendance') {
+          if (pendingAttendance.size && !confirm(t('attendance.unsavedLeave'))) return;
+          pendingAttendance.clear();
+          const st = attendanceState();
+          st.group = el.dataset.group;
+          st.date = el.dataset.date;
+          location.hash = '#/attendance';
         } else if (action === 'rep-range') {
           S._repRange = Number(el.dataset.range) || 1;
           route();

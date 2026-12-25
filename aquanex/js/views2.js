@@ -33,6 +33,10 @@ const Views2 = (() => {
         <div class="section-title"><h1>${esc(t('swimmers.title'))}</h1><span class="muted">${esc(t('swimmers.subtitle'))}</span></div>
         <div class="row">
           <input class="input" data-role="swimmer-search" placeholder="${esc(t('swimmers.searchPlaceholder'))}" style="width:200px" aria-label="${esc(t('swimmers.searchPlaceholder'))}">
+          <select class="select" data-role="sw-group" style="width:180px" aria-label="${esc(t('swimmers.group'))}">
+            <option value="">${esc(t('swimmers.allGroups'))}</option>
+            ${(groups || []).map((g) => `<option value="${g.id}" ${filterGroup && filterGroup.id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
+          </select>
           <select class="select" data-role="sw-sort" style="width:170px" aria-label="${esc(t('swimmers.sort'))}">
             <option value="name" ${sortKey === 'name' ? 'selected' : ''}>${esc(t('swimmers.sortName'))}</option>
             <option value="left" ${sortKey === 'left' ? 'selected' : ''}>${esc(t('swimmers.sortLeft'))}</option>
@@ -192,7 +196,7 @@ const Views2 = (() => {
       <div class="row wrap" style="margin-top:auto;gap:8px">
         ${p.is_active === false ? '' : `<button class="btn btn-sm" data-action="assign-package" data-id="${p.id}" data-sessions="${p.sessions_count}">${esc(t('packages.assign'))}</button>`}
         ${canManage ? `<button class="btn btn-sm" data-action="edit-package" data-id="${p.id}">${esc(t('common.edit'))}</button>
-        <button class="btn btn-sm ${p.is_active === false ? '' : 'btn-ghost'}" data-action="archive" data-kind="package" data-id="${p.id}" data-active="${p.is_active === false ? 'false' : 'true'}">${esc(p.is_active === false ? t('common.restore') : t('common.archive'))}</button>` : ''}
+        <button class="btn btn-sm" data-action="archive" data-kind="package" data-id="${p.id}" data-active="${p.is_active === false ? 'false' : 'true'}">${esc(p.is_active === false ? t('common.restore') : t('common.archive'))}</button>` : ''}
       </div>
     </div>`;
     return `
@@ -269,7 +273,7 @@ const Views2 = (() => {
           </div>
         </div>
         <div class="card-body" style="padding:0">
-        <div class="card-body pay-sort-mobile">
+          ${rows.length ? `<div class="card-body pay-sort-mobile">
           <div class="row wrap" style="gap:8px;align-items:center">
             <span class="small muted">${esc(t('swimmers.sort'))}</span>
             <select class="select" data-role="pay-sort" aria-label="${esc(t('swimmers.sort'))}" style="max-width:190px">
@@ -282,7 +286,7 @@ const Views2 = (() => {
             <button class="btn btn-sm" data-action="sort" data-table="pay" data-key="${esc(pSort)}" aria-label="${esc(t('swimmers.sort'))}">${pDir === 'asc' ? '↑' : '↓'}</button>
           </div>
         </div>
-          ${rows.length ? `<div class="mobile-list pay-cards">
+        <div class="mobile-list pay-cards">
             ${rows.map((p) => `<div class="pay-card">
               <div class="between">
                 <b>${esc(p.swimmers?.full_name || '—')}</b>
@@ -664,7 +668,7 @@ const Views2 = (() => {
     }
     const points = months.map((m) => {
       const n = att.filter((a) => String(a.session_date).startsWith(m)).length;
-      return { label: UI.monthYear(m).split(' ')[0], label2: n ? UI.num(n) : '', value: n };
+      return { label: UI.monthYear(m).split(' ')[0], label2: UI.num(n), value: n };
     });
 
     const byGroup = groups.map((g) => {
