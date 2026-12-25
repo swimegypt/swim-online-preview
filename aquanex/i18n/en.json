@@ -247,7 +247,8 @@
     "sortName": "By name",
     "sortLeft": "Fewest sessions left",
     "sortAge": "Oldest first",
-    "years": "yrs"
+    "years": "yrs",
+    "editSub": "Edit subscription"
   },
   "packages": {
     "title": "Packages",

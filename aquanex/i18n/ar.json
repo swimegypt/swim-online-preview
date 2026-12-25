@@ -247,7 +247,8 @@
     "sortName": "بالاسم",
     "sortLeft": "الأقل حصصاً",
     "sortAge": "الأكبر سناً",
-    "years": "سنة"
+    "years": "سنة",
+    "editSub": "تعديل الاشتراك"
   },
   "packages": {
     "title": "الباقات",

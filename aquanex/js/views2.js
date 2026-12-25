@@ -138,7 +138,11 @@ const Views2 = (() => {
 
       <div class="grid grid-2">
         <div class="card">
-          <div class="card-head"><h2>${esc(t('swimmers.subscription'))}</h2></div>
+          <div class="card-head"><h2>${esc(t('swimmers.subscription'))}</h2>
+            ${canManage ? `<div class="spacer"></div><div class="row" style="gap:6px">
+              ${swimmer.subscription ? `<button class="btn btn-sm" data-action="edit-subscription" data-id="${swimmer.subscription.id}" data-swimmer="${swimmer.id}">${esc(t('swimmers.editSub'))}</button>` : ''}
+              <button class="btn btn-sm" data-action="pay-for-swimmer" data-id="${swimmer.id}">${esc(t('payments.record'))}</button>
+            </div>` : ''}</div>
           <div class="card-body stack">
             <div class="between"><span class="muted">${esc(t('swimmers.group'))}</span><span>${swimmer.groups.length ? swimmer.groups.map((g) => esc(g.name)).join(' · ') : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.total'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_total) : '—'}</span></div>

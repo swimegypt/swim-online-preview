@@ -603,6 +603,10 @@ const App = (() => {
           S[sortKey] = key;
           S[dirKey] = nextDir;
           route();
+        } else if (action === 'edit-subscription') {
+          openEditSubscription(el.dataset.id, el.dataset.swimmer);
+        } else if (action === 'pay-for-swimmer') {
+          openNewPayment({ swimmers: [currentSwimmer].filter(Boolean), presetSwimmer: el.dataset.id });
         } else if (action === 'resend-invite') {
           try {
             await API.cancelInvite(el.dataset.id);          // one clean row, fresh timestamp
@@ -1124,6 +1128,44 @@ const App = (() => {
         UI.closeModal();
         UI.toast(t('common.saved'));
         route();
+      },
+    });
+  }
+
+
+  function openEditSubscription(subId, swimmerId) {
+    const swimmer = currentSwimmer;
+    const sub = swimmer && swimmer.subscription && swimmer.subscription.id === subId ? swimmer.subscription : null;
+    if (!sub) return;
+    UI.openModal({
+      title: t('swimmers.editSub'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="form-row">
+          <div class="field"><label>${esc(t('swimmers.total'))}</label><input class="input" type="number" min="0" name="sessions_total" value="${esc(sub.sessions_total)}"></div>
+          <div class="field"><label>${esc(t('swimmers.used'))}</label><input class="input" type="number" min="0" name="sessions_used" value="${esc(sub.sessions_used)}"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('common.status'))}</label><select class="select" name="status">
+            ${['active', 'expired', 'cancelled'].map((s) => `<option value="${s}" ${sub.status === s ? 'selected' : ''}>${esc(t('sub.status.' + s))}</option>`).join('')}
+          </select></div>
+          <div class="field"><label>${esc(t('packages.validity'))}</label><input class="input" type="date" name="ends_on" value="${esc(sub.ends_on || '')}"></div>
+        </div>`,
+      onConfirm: async (modal) => {
+        const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
+        try {
+          await API.updateSubscription(subId, {
+            sessions_total: Number(val('sessions_total')),
+            sessions_used: Number(val('sessions_used')),
+            status: val('status'),
+            ends_on: val('ends_on') || null,
+          });
+          UI.closeModal();
+          UI.toast(t('common.saved'));
+          route();
+        } catch (err) {
+          UI.toast(UI.errorText(err), 'error');
+        }
       },
     });
   }
