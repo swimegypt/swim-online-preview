@@ -39,7 +39,7 @@ const UI = (() => {
   const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
-  // day first, always. Arabic: 23 ديسمبر 2026 — English: 23/12/2026
+  // day first, always. Arabic: 23 ديسمبر 2026 — English: 2 Dec 2026
   function date(value) {
     if (!value) return '—';
     const d = value instanceof Date ? value : new Date(String(value).length === 10 ? `${value}T00:00:00` : value);
@@ -48,7 +48,8 @@ const UI = (() => {
     const month = String(d.getMonth() + 1).padStart(2, '0');
     // wrapped in Unicode isolates so the parts never reorder inside RTL text
     if (I18n.locale() === 'ar') return `\u2066${day} ${AR_MONTHS[d.getMonth()]} \u200E${d.getFullYear()}\u2069`;
-    return `\u2066${day}/${month}/${d.getFullYear()}\u2069`;
+    const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `\u2066${d.getDate()} ${enMonths[d.getMonth()]} ${d.getFullYear()}\u2069`;
   }
 
   // 'YYYY-MM' -> 'ديسمبر 2026' (ar) / 'December 2026' (en)

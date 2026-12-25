@@ -300,7 +300,7 @@ const Views2 = (() => {
         <div class="card kpi"><div class="label">${esc(t('reports.paymentsCount'))}</div><div class="value num">${esc(UI.num(pays.length))}</div></div>
       </div>
 
-      <div class="grid grid-2">
+      <div class="grid grid-2 reports-grid">
         <div class="card">
           <div class="card-head"><h2>${esc(t('reports.byGroup'))}</h2></div>
           <div class="card-body" style="padding:0">

@@ -379,3 +379,18 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
   .table-wrap{display:none}
   .mobile-list{display:flex}
 }
+
+/* reports: the two tables must never scroll sideways on a normal desktop */
+.reports-grid .table th,
+.reports-grid .table td{padding:9px 11px;font-size:12.8px}
+.reports-grid .table th{font-size:10.5px;letter-spacing:.04em}
+.reports-grid .card-head h2{font-size:15.5px}
+@media (min-width:1280px){ .reports-grid{grid-template-columns:1.32fr 1fr !important} }
+@media (max-width:1279px){ .reports-grid{grid-template-columns:1fr !important} }
+@media (max-width:900px){
+  .reports-grid .table-wrap{display:none}
+  .reports-grid .mobile-list{display:flex}
+}
+@media (min-width:901px){
+  .reports-grid .mobile-list{display:none}
+}
