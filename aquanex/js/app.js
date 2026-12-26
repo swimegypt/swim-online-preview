@@ -1575,11 +1575,23 @@ const App = (() => {
             route();
           } catch (err) { UI.toast(UI.errorText(err), 'error'); }
         } else if (action === 'toggle-permission') {
+          // a permission switch changes what a whole role can do, so it names the role and
+          // the capability and says which way it is going before it changes anything
           const allowed = el.dataset.allowed !== 'true';
-          try {
-            await API.setRolePermission(el.dataset.role, el.dataset.capability, allowed);
-            route();
-          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+          const roleName = t('roles.' + el.dataset.role);
+          const capName = t('cap.' + el.dataset.capability);
+          UI.openModal({
+            title: t('settings.permConfirmTitle'),
+            danger: !allowed,
+            body: `<p class="small muted" style="margin:0">${esc(t(allowed ? 'settings.permConfirmOn' : 'settings.permConfirmOff', { role: roleName, cap: capName }))}</p>`,
+            confirmLabel: t(allowed ? 'settings.permAllow' : 'settings.permBlock'),
+            onConfirm: async () => {
+              await API.setRolePermission(el.dataset.role, el.dataset.capability, allowed);
+              UI.closeModal();
+              UI.toast(t('settings.permSaved', { role: roleName, cap: capName, state: t(allowed ? 'settings.permOn' : 'settings.permOff') }));
+              route();
+            },
+          });
         } else if (action === 'assess-score') {
           const row = el.closest('.skill-row');
           if (row) {
