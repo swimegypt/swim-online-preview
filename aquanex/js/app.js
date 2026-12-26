@@ -946,7 +946,7 @@ const App = (() => {
         const file = f.files && f.files[0];
         if (!file) return;
         const ta = view.querySelector('[name=import-text]');
-        if (/\.xlsx$/i.test(file.name)) {
+        if (String(file.name).toLowerCase().endsWith('.xlsx')) {
           // an xlsx is a zip of XML: read it here, no library and no server
           Xlsx.read(file).then((rows) => {
             if (ta) ta.value = Xlsx.toCsv(rows);
