@@ -1168,3 +1168,9 @@ body.rail-open,html.rail-open{overflow:hidden;height:100%}
 
 /* an amount and its currency stay on one line */
 .num, .pp-num, .kpi .value, .money{white-space:nowrap}
+
+/* the active marker belongs on the reading side: box-shadow has no logical form */
+[dir="rtl"] body.theme-performance .rail .nav-item.active{box-shadow:inset -3px 0 0 var(--brand)}
+[dir="ltr"] body.theme-performance .rail .nav-item.active{box-shadow:inset 3px 0 0 var(--brand)}
+/* the club seal is a stamp, not a placeholder ring */
+.pp-a-seal{border-style:solid;border-color:rgba(255,255,255,.28)}
