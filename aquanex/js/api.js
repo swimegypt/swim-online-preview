@@ -149,8 +149,8 @@ const API = (() => {
 
   async function swimmers() {
     const { data, error } = await sb.from('swimmers').select(`
-      id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,created_at,
-      group_members(id,left_on,groups(id,name,group_sessions(day_of_week,starts_at,ends_at))),
+      id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,medical_flag,created_at,
+      group_members(id,left_on,groups(id,name,coach_member_id,group_sessions(day_of_week,starts_at,ends_at))),
       guardians(relation,is_primary,org_members(id,full_name,user_id)),
       subscriptions(id,package_id,sessions_total,sessions_used,status,starts_on,packages(name))
     `).eq('org_id', orgId()).order('full_name');
@@ -261,7 +261,7 @@ const API = (() => {
 
   async function payments(limit = 200) {
     const { data, error } = await sb.from('payments')
-      .select('id,swimmer_id,subscription_id,amount,method,paid_on,reference,note,invoice_no,recorded_by,created_at,swimmers(full_name),subscriptions(package_id,sessions_total,starts_on,packages(name))')
+      .select('id,swimmer_id,subscription_id,amount,method,paid_on,reference,note,invoice_no,recorded_by,created_at,swimmers(full_name),subscriptions(package_id,sessions_total,starts_on,discount_amount,discount_reason,packages(name,price))')
       .eq('org_id', orgId()).order('paid_on', { ascending: false }).limit(limit);
     if (error) throw error;
     return data || [];
@@ -609,10 +609,12 @@ const API = (() => {
     return data;
   }
 
-  async function startSubscription({ swimmerId, packageId, sessionsTotal }) {
+  async function startSubscription({ swimmerId, packageId, sessionsTotal, discountAmount = 0, discountReason = null }) {
     const { data, error } = await sb.from('subscriptions').insert({
       org_id: orgId(), swimmer_id: swimmerId, package_id: packageId,
       sessions_total: sessionsTotal, created_by: state.session.user.id,
+      discount_amount: Number(discountAmount) || 0,
+      discount_reason: (Number(discountAmount) || 0) > 0 ? (discountReason || null) : null,
     }).select().single();
     if (error) throw error;
     return data;
