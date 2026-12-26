@@ -2090,8 +2090,7 @@ const App = (() => {
     await API.claimInvitations();
     const memberships = await API.loadMemberships();
     const selfSwimmer = await API.mySwimmer().catch(() => null);
-    const invSettings = await API.orgInvoiceSettings().catch(() => null);
-    if (invSettings) S.org = { ...(S.org || {}), ...invSettings };
+    // the invoice settings are merged after selectOrg, which replaces the org row
     S.hasSwimmer = !!selfSwimmer;
 
     if (!memberships.length && !selfSwimmer) {
@@ -2106,6 +2105,11 @@ const App = (() => {
       || memberships[0]?.org_id
       || selfSwimmer.org_id;
     await API.selectOrg(orgId, selfSwimmer?.org_name || '');
+    // selectOrg replaces the org with the organizations row, which a swimmer cannot
+    // read at all: merge the invoice settings after it, so a swimmer's invoice keeps
+    // the academy's note and field order instead of falling back to the defaults
+    const invSettings = await API.orgInvoiceSettings().catch(() => null);
+    if (invSettings) S.org = { ...(S.org || {}), ...invSettings };
     localStorage.setItem('aquanex.org', orgId);
     document.getElementById('shell').classList.remove('hidden');
     document.getElementById('onboard').classList.add('hidden');
