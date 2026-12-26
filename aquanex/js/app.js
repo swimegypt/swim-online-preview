@@ -22,6 +22,7 @@ const App = (() => {
     { id: 'attendance', icon: 'M5 4h14v16H5zM8 2v4M16 2v4M8 12l2.5 2.5L16 9', staff: true },
     { id: 'schedule', icon: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15h2M14 15h2', staff: true },
     { id: 'swimmers', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', staff: true },
+    { id: 'assess', icon: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z', staff: true },
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true, manage: true },
     { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, cap: 'reports' },
@@ -334,6 +335,14 @@ const App = (() => {
         const state = attendanceState();
         if (!state.group && groups.length) state.group = groups[0].id;
         return { groups, swimmers, attendance, members, selectedGroup: state.group, selectedDate: state.date };
+      }
+      case 'assess': {
+        const [swimmers, members] = await Promise.all([API.swimmers(), API.members()]);
+        const wanted = param || (swimmers[0] && swimmers[0].id) || null;
+        const swimmer = swimmers.find((x) => x.id === wanted) || null;
+        const payload = swimmer ? await API.assessmentPayload(swimmer.id) : null;
+        const canAssess = API.roles().includes('owner') || API.roles().includes('manager');
+        return { swimmers, members, swimmer, payload, canAssess };
       }
       case 'swimmers': {
         const [swimmers, groups, members] = await Promise.all([API.swimmers(), API.groups(), API.members()]);
@@ -671,6 +680,7 @@ const App = (() => {
     else if (name === 'groups') view.innerHTML = Views1.groups(data);
     else if (name === 'attendance') view.innerHTML = Views1.attendance(data);
     else if (name === 'schedule') view.innerHTML = Views1.weekSchedule(data);
+    else if (name === 'assess') view.innerHTML = Views2.assessment(data);
     else if (name === 'swimmers') view.innerHTML = Views2.swimmers(data);
     else if (name === 'swimmer') {
       currentPayRows = (data.payments || []).filter((p) => p.swimmer_id === data.swimmer.id);
@@ -794,6 +804,11 @@ const App = (() => {
 
   function bindView(name, data) {
     const view = document.getElementById('view');
+
+    if (name === 'assess') {
+      const sel = view.querySelector('[data-role="assess-swimmer"]');
+      if (sel) sel.addEventListener('change', () => { location.hash = `#/assess/${sel.value}`; });
+    }
 
     if (name === 'schedule') {
       currentScheduleGroups = data.groups || [];
@@ -1318,6 +1333,26 @@ const App = (() => {
           const allowed = el.dataset.allowed !== 'true';
           try {
             await API.setRolePermission(el.dataset.role, el.dataset.capability, allowed);
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'assess-score') {
+          const row = el.closest('.skill-row');
+          if (row) {
+            row.dataset.score = el.dataset.score;
+            row.querySelectorAll('.star').forEach((b) => b.classList.toggle('sel', Number(b.dataset.score) <= Number(el.dataset.score)));
+          }
+        } else if (action === 'save-assessment') {
+          const view = document.getElementById('view');
+          const rows = [...view.querySelectorAll('.skill-row')]
+            .map((r) => ({ skill: r.dataset.skill, score: Number(r.dataset.score || 0) }))
+            .filter((x) => x.score > 0);
+          const decision = (view.querySelector('input[name=assess-decision]:checked') || {}).value || 'stay';
+          const note = (view.querySelector('input[name=assess-note]') || {}).value || '';
+          const swimmerId = (view.querySelector('[data-role=assess-swimmer]') || {}).value;
+          if (!rows.length) { UI.toast(t('assess.scoresNeeded'), 'error'); return; }
+          try {
+            await API.saveAssessment({ swimmerId, scores: rows, decision, note });
+            UI.toast(t('common.saved'));
             route();
           } catch (err) { UI.toast(UI.errorText(err), 'error'); }
         } else if (action === 'save-settings') {
