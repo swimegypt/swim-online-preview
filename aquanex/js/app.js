@@ -99,6 +99,13 @@ const App = (() => {
     renderBottomNav();
   }
 
+  // a row menu is a popover: a tap anywhere outside it puts it away
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('details.row-menu[open]').forEach((d) => {
+      if (!d.contains(e.target)) d.open = false;
+    });
+  });
+
   // phones get five destinations at the bottom: the four daily ones and the rest of the rail
   const BOTTOM_IDS = ['overview', 'attendance', 'swimmers', 'payments', 'children', 'me', 'groups', 'schedule', 'packages', 'reports'];
   function renderBottomNav() {
