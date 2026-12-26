@@ -252,7 +252,10 @@
     "leave": "امشي من غير حفظ",
     "laneSummary": "سُجِّل {done} من {total}، الحاضرون {present}",
     "laneTitle": "حالة المجموعة",
-    "tapPresent": "المس للحضور"
+    "tapPresent": "المس للحضور",
+    "markAllAbsent": "الكل غايب",
+    "exportHistory": "تصدير آخر 30 يوم",
+    "noHistory": "مفيش حضور مسجل للمجموعة دي لسه."
   },
   "swimmers": {
     "title": "السبّاحون",
@@ -302,7 +305,11 @@
     "nextSession": "الموعد الجاي",
     "noNext": "مفيش موعد قادم",
     "activeSubs": "الاشتراكات النشطة",
-    "overlapWarn": "أكتر من اشتراك نشط في نفس الوقت"
+    "overlapWarn": "أكتر من اشتراك نشط في نفس الوقت",
+    "balance": "الرصيد",
+    "allBalances": "كل الأرصدة",
+    "balanceLow": "الرصيد 2 أو أقل",
+    "balanceZero": "خلص رصيده"
   },
   "packages": {
     "title": "الباقات",
@@ -324,7 +331,8 @@
     "editPackage": "تعديل الباقة",
     "days": "يوم",
     "empty": "مفيش باقات بعد",
-    "validFor": "صالح {n} يوم"
+    "validFor": "صالح {n} يوم",
+    "revenue": "الإيراد من الباقة"
   },
   "payments": {
     "title": "المدفوعات",
@@ -490,7 +498,8 @@
     "org_locale_invalid": "اللغة المختارة مش مدعومة.",
     "reason_required": "اكتب سبب الإجراء.",
     "subscription_not_found": "الاشتراك مش موجود.",
-    "unknown_action": "الإجراء ده مش معروف."
+    "unknown_action": "الإجراء ده مش معروف.",
+    "noMatch": "مفيش صفحة بالاسم ده."
   },
   "audit": {
     "title": "سجل التدقيق",

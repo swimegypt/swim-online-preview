@@ -252,7 +252,10 @@
     "leave": "Leave without saving",
     "laneSummary": "Recorded {done} of {total}, {present} present",
     "laneTitle": "Group status",
-    "tapPresent": "Tap to mark present"
+    "tapPresent": "Tap to mark present",
+    "markAllAbsent": "All absent",
+    "exportHistory": "Export the last 30 days",
+    "noHistory": "No attendance recorded for this group yet."
   },
   "swimmers": {
     "title": "Swimmers",
@@ -302,7 +305,11 @@
     "nextSession": "Next session",
     "noNext": "No upcoming session",
     "activeSubs": "Active subscriptions",
-    "overlapWarn": "More than one active subscription at once"
+    "overlapWarn": "More than one active subscription at once",
+    "balance": "Balance",
+    "allBalances": "All balances",
+    "balanceLow": "2 or fewer left",
+    "balanceZero": "Out of sessions"
   },
   "packages": {
     "title": "Packages",
@@ -324,7 +331,8 @@
     "editPackage": "Edit package",
     "days": "days",
     "empty": "No packages yet",
-    "validFor": "Valid {n} days"
+    "validFor": "Valid {n} days",
+    "revenue": "Revenue from this package"
   },
   "payments": {
     "title": "Payments",
@@ -490,7 +498,8 @@
     "org_locale_invalid": "That language is not supported.",
     "reason_required": "Write a reason for this action.",
     "subscription_not_found": "That subscription is not there.",
-    "unknown_action": "That action is not known."
+    "unknown_action": "That action is not known.",
+    "noMatch": "No screen by that name."
   },
   "audit": {
     "title": "Audit trail",

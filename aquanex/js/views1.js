@@ -448,7 +448,9 @@ const Views1 = (() => {
           <div class="att-actions">
           ${roster.length ? `<button class="btn btn-sm btn-ghost" data-action="export-attendance">${esc(t('attendance.exportSheet'))}</button>
           <button class="btn btn-sm btn-ghost" data-action="print-attendance">${esc(t('attendance.printSheet'))}</button>` : ''}
+          ${roster.length ? `<button class="btn btn-sm btn-ghost" data-action="export-att-history">${esc(t('attendance.exportHistory'))}</button>` : ''}
           ${canRecord && roster.length ? `<button class="btn btn-sm btn-ghost" data-action="mark-all">${esc(t('attendance.markAll'))}</button>
+          <button class="btn btn-sm btn-ghost" data-action="mark-all-absent">${esc(t('attendance.markAllAbsent'))}</button>
           <button class="btn btn-sm btn-primary" data-action="save-attendance">${esc(t('attendance.saveAll'))}</button>` : ''}
           </div>
         </div>

@@ -231,7 +231,7 @@ const App = (() => {
         const [swimmers, groups, members] = await Promise.all([API.swimmers(), API.groups(), API.members()]);
         const savedGroup = localStorage.getItem('aquanex.swGroup') || '';
         const wanted = param || savedGroup || '';
-        return { swimmers, groups, members, filterGroup: groups.some((g) => g.id === wanted) ? wanted : null, swSort: S._swSort || 'name', swDir: S._swDir || 'asc' };
+        return { swimmers, groups, members, filterGroup: groups.some((g) => g.id === wanted) ? wanted : null, swSort: S._swSort || 'name', swDir: S._swDir || 'asc', swBalance: S._swBalance || '' };
       }
       case 'swimmer': {
         const [swimmers, attendance, payments, groups, members] = await Promise.all([
@@ -264,9 +264,16 @@ const App = (() => {
         return { swimmer, attendance, groups, members, marks, skills, nthDate, coachName, joinedOn, orgName: S.org?.name || 'AQUANEX' };
       }
       case 'packages': {
-        const [packages, swimmers] = await Promise.all([API.packages(), API.swimmers()]);
+        const [packages, swimmers, payments] = await Promise.all([API.packages(), API.swimmers(), API.payments()]);
         currentPackages = packages;
-        return { packages, swimmers };
+        // what each package actually brought in, counted from the payments themselves
+        const revenue = {};
+        for (const pay of payments || []) {
+          const pkgName = pay.subscriptions && pay.subscriptions.packages && pay.subscriptions.packages.name;
+          if (!pkgName) continue;
+          revenue[pkgName] = (revenue[pkgName] || 0) + Number(pay.amount || 0);
+        }
+        return { packages, swimmers, revenue };
       }
       case 'payments':
         return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState(), paySort: S._paySort || 'date', payDir: S._payDir || 'desc' };
@@ -481,6 +488,7 @@ const App = (() => {
   function notFoundCard() {
     const home = homeRoute();
     const path = (location.hash || '').replace(/^#\/?/, '');
+    const remembered = lastGoodRoute || (() => { try { return sessionStorage.getItem('aquanex.lastRoute') || ''; } catch (err) { return ''; } })();
     const order = [home, 'swimmers', 'groups', 'attendance', 'schedule', 'packages', 'payments', 'reports', 'inbox', 'team', 'audit', 'settings', 'me', 'children'];
     const links = order.filter((r, i, arr) => arr.indexOf(r) === i && isKnownRoute(r) && canRoute(r));
     return `<div class="nf-page">
@@ -488,12 +496,13 @@ const App = (() => {
       <h1>${esc(t('errors.notFound'))}</h1>
       <p class="nf-text">${esc(t('errors.notFoundHint'))}</p>
       ${path ? `<p class="nf-path"><span class="muted small">${esc(t('errors.notFoundPath'))}</span> <code dir="ltr">#/${esc(path)}</code></p>` : ''}
-      ${lastGoodRoute && canRoute(lastGoodRoute) ? `<div class="row" style="justify-content:center;margin-top:4px">
-        <a class="btn" href="#/${esc(lastGoodRoute)}">${esc(t('errors.backToLast', { page: t('nav.' + lastGoodRoute) }))}</a>
+      ${remembered && remembered !== path && isKnownRoute(remembered) && canRoute(remembered) ? `<div class="row" style="justify-content:center;margin-top:4px">
+        <a class="btn" href="#/${esc(remembered)}">${esc(t('errors.backToLast', { page: t('nav.' + remembered) }))}</a>
       </div>` : ''}
       <div class="nf-search">
         <input class="input" data-role="nf-search" placeholder="${esc(t('errors.searchPlace'))}" aria-label="${esc(t('errors.searchPlace'))}">
       </div>
+      <p class="small muted" data-role="nf-none" hidden>${esc(t('errors.noMatch'))}</p>
       <div class="nf-links" data-role="nf-results">
         ${links.map((r) => `<a class="btn ${r === home ? 'btn-primary' : ''}" data-route-label="${esc(t('nav.' + r))}" href="#/${r}">${esc(t('nav.' + r))}</a>`).join('')}
       </div>
@@ -613,6 +622,7 @@ const App = (() => {
       paint(name, data);
       lastRender = { name, param, data };
       lastGoodRoute = name;
+      try { sessionStorage.setItem('aquanex.lastRoute', name); } catch (err) { /* private mode */ }
       bindView(name, data);
     } catch (err) {
       if (seq !== routeSeq) return;
@@ -650,6 +660,8 @@ const App = (() => {
         location.hash = '#/swimmers';
         route();
       });
+      const balSel = view.querySelector('[data-role="sw-balance"]');
+      if (balSel) balSel.addEventListener('change', () => { S._swBalance = balSel.value; route(); });
       const groupSel = view.querySelector('[data-role="sw-group"]');
       if (groupSel) groupSel.addEventListener('change', () => {
         localStorage.setItem('aquanex.swGroup', groupSel.value);
@@ -1106,6 +1118,23 @@ const App = (() => {
             const btn = tr.querySelector('[data-status="present"]');
             if (btn) btn.click();
           });
+        } else if (action === 'mark-all-absent') {
+          view.querySelectorAll('tbody tr').forEach((tr) => {
+            const btn = tr.querySelector('[data-status="absent"]');
+            if (btn) btn.click();
+          });
+        } else if (action === 'export-att-history') {
+          const st = attendanceState();
+          const group = (data.groups || []).find((g) => g.id === st.group);
+          const roster = (data.swimmers || []).filter((sw) => (sw.groups || []).some((g) => g.id === st.group));
+          if (!group || !roster.length) { UI.toast(t('attendance.noRoster'), 'error'); return; }
+          const days = [...new Set((data.attendance || []).filter((a) => a.group_id === st.group).map((a) => a.session_date))].sort().reverse().slice(0, 30);
+          if (!days.length) { UI.toast(t('attendance.noHistory'), 'error'); return; }
+          const cell = new Map((data.attendance || []).filter((a) => a.group_id === st.group).map((a) => [`${a.swimmer_id}|${a.session_date}`, a.status]));
+          const head = [t('swimmers.fullName'), ...days];
+          const body = roster.map((sw) => [sw.full_name, ...days.map((d) => (cell.get(`${sw.id}|${d}`) ? t('attendance.' + cell.get(`${sw.id}|${d}`)) : ''))]);
+          UI.downloadCSV(`attendance-${group.name}-last30.csv`, [head, ...body]);
+          UI.toast(t('common.saved'));
         } else if (action === 'save-attendance') {
           await saveAttendance();
         } else if (action === 'new-swimmer') { openNewSwimmer(data); }
@@ -2467,8 +2496,9 @@ const App = (() => {
           a.style.display = hit ? '' : 'none';
           if (hit) shown += 1;
         });
-        // nothing matches the words typed: show the whole list again rather than an empty box
-        if (!shown) chips.forEach((a) => { a.style.display = ''; });
+        const note = view0.querySelector('[data-role="nf-none"]');
+        if (note) note.hidden = shown > 0 || !q;
+        if (!shown && !q) chips.forEach((a) => { a.style.display = ''; });
       });
     }
     const burger = document.getElementById('burger');

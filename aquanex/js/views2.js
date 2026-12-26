@@ -17,7 +17,12 @@ const Views2 = (() => {
     const { groups, members } = d;
     const canManage = API.canManage();
     const filterGroup = d.filterGroup ? (groups || []).find((g) => g.id === d.filterGroup) : null;
-    const base = filterGroup ? d.swimmers.filter((s) => (s.groups || []).some((g) => g.id === filterGroup.id)) : d.swimmers;
+    const balance = d.swBalance || '';
+    const base0 = filterGroup ? d.swimmers.filter((s) => (s.groups || []).some((g) => g.id === filterGroup.id)) : d.swimmers;
+    const left0 = (s) => (s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : -1);
+    const base = balance === 'low' ? base0.filter((s) => left0(s) >= 0 && left0(s) <= 2)
+      : balance === 'zero' ? base0.filter((s) => left0(s) === 0)
+      : base0;
     const sortKey = d.swSort || 'name';
     const sortDir = d.swDir || 'asc';
     const left = (s) => (s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : -1);
@@ -40,6 +45,11 @@ const Views2 = (() => {
             ${(groups || []).map((g) => `<option value="${g.id}" ${filterGroup && filterGroup.id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
           </select>
           ${(filterGroup || d.swSearch) ? `<button class="btn btn-ghost" data-action="sw-clear">${esc(t('common.clearFilters'))}</button>` : ''}
+          <select class="select" data-role="sw-balance" style="width:170px" aria-label="${esc(t('swimmers.balance'))}">
+            <option value="" ${balance === '' ? 'selected' : ''}>${esc(t('swimmers.allBalances'))}</option>
+            <option value="low" ${balance === 'low' ? 'selected' : ''}>${esc(t('swimmers.balanceLow'))}</option>
+            <option value="zero" ${balance === 'zero' ? 'selected' : ''}>${esc(t('swimmers.balanceZero'))}</option>
+          </select>
           <select class="select" data-role="sw-sort" style="width:170px" aria-label="${esc(t('swimmers.sort'))}">
             <option value="name" ${sortKey === 'name' ? 'selected' : ''}>${esc(t('swimmers.sortName'))}</option>
             <option value="left" ${sortKey === 'left' ? 'selected' : ''}>${esc(t('swimmers.sortLeft'))}</option>
@@ -293,6 +303,10 @@ const Views2 = (() => {
       </div>
       ${p.description ? `<p class="pkg-desc">${esc(p.description)}</p>` : ''}
       ${(p.features || []).length ? `<ul class="pkg-features">${p.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+      <div class="between small" style="border-top:1px solid var(--line);padding-top:8px">
+        <span class="muted">${esc(t('packages.revenue'))}</span>
+        <span class="num">${esc(UI.money((d.revenue || {})[p.name] || 0))} ${esc(t('common.egp'))}</span>
+      </div>
       <div class="row wrap" style="margin-top:auto;gap:8px">
         ${p.is_active === false ? '' : `<button class="btn btn-sm" data-action="assign-package" data-id="${p.id}" data-sessions="${p.sessions_count}">${esc(t('packages.assign'))}</button>`}
         ${canManage ? `<button class="btn btn-sm" data-action="edit-package" data-id="${p.id}">${esc(t('common.edit'))}</button>
