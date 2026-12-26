@@ -385,13 +385,15 @@ const Views1 = (() => {
               </details>`;
             })()}
             <div class="grp-actions">
+              <button class="btn btn-sm btn-primary" data-action="group-attendance" data-id="${g.id}">${esc(t('nav.attendance'))}</button>
               ${canManage && tab !== 'archived' ? (inGroupLen(g) >= (g.capacity || 0)
-                ? `<button class="btn btn-sm btn-ghost" data-action="group-full" data-id="${g.id}" aria-disabled="true">${esc(t('groups.full'))}</button>`
-                : `<button class="btn btn-sm btn-ghost" data-action="group-add-swimmer" data-id="${g.id}">+ ${esc(t('groups.addSwimmer'))}</button>`) : ''}
-              <button class="btn btn-sm" data-action="group-attendance" data-id="${g.id}">${esc(t('nav.attendance'))}</button>
-              <button class="btn btn-sm btn-ghost" data-action="group-swimmers" data-id="${g.id}">${esc(t('swimmers.title'))}</button>
-              ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="edit-group" data-id="${g.id}">${esc(t('common.edit'))}</button>
-              <button class="btn btn-sm btn-ghost" data-action="archive" data-kind="group" data-id="${g.id}" data-active="${g.is_active === false ? 'false' : 'true'}">${esc(g.is_active === false ? t('common.restore') : t('common.archive'))}</button>` : ''}
+                ? `<button class="btn btn-sm" data-action="group-full" data-id="${g.id}" aria-disabled="true">${esc(t('groups.full'))}</button>`
+                : `<button class="btn btn-sm" data-action="group-add-swimmer" data-id="${g.id}">+ ${esc(t('groups.addSwimmer'))}</button>`) : ''}
+              <button class="btn btn-sm" data-action="group-swimmers" data-id="${g.id}">${esc(t('swimmers.title'))}</button>
+              ${canManage ? `<details class="row-menu grp-more"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body">
+                <button class="btn btn-sm btn-ghost" data-action="edit-group" data-id="${g.id}">${esc(t('common.edit'))}</button>
+                <button class="btn btn-sm btn-ghost" data-action="archive" data-kind="group" data-id="${g.id}" data-active="${g.is_active === false ? 'false' : 'true'}">${esc(g.is_active === false ? t('common.restore') : t('common.archive'))}</button>
+              </div></details>` : ''}
             </div>
           </div>`;
         }).join('')}
