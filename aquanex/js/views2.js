@@ -971,8 +971,9 @@ const Views2 = (() => {
           <span class="badge badge-neutral">${esc(UI.count(d.notices.length, 'messages'))}</span></div>
         <div class="card-body stack" style="gap:8px">
           <p class="muted small" style="margin:0">${esc(t('inbox.noticesHint'))}</p>
-          ${d.notices.map((n) => `<button type="button" class="notice-row" ${n.swimmer_id ? `data-action="open-swimmer" data-id="${n.swimmer_id}"` : 'disabled'}>
-            <span>${esc(n.swimmer_name ? t('notice.line.' + n.kind, { name: n.swimmer_name, date: UI.date(n.ref_date) }) : n.text)}</span>
+          ${d.notices.map((n) => `<button type="button" class="notice-row notice-${esc(n.kind)}" ${n.swimmer_id ? `data-action="open-swimmer" data-id="${n.swimmer_id}"` : 'disabled'}>
+            <span class="notice-dot" aria-hidden="true"></span>
+            <span class="notice-text">${esc(n.swimmer_name ? t('notice.line.' + n.kind, { name: n.swimmer_name, date: UI.date(n.ref_date) }) : n.text)}</span>
             <span class="small muted num">${esc(UI.date(UI.localISO(new Date(n.at))))}</span>
           </button>`).join('')}
         </div>
