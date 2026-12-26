@@ -769,7 +769,7 @@
     "skillsHint": "Coach rating per skill, out of 5",
     "notAssessed": "Not assessed yet",
     "timeline": "Timeline",
-    "chartTitle": "Best freestyle time, last 12 months",
+    "chartTitle": "Swimmer's best times",
     "chartSub": "Recorded times only",
     "chartNote": "The axis is time: a higher dot is a faster swim, a lower dot is slower",
     "noChart": "Not enough times to chart",
