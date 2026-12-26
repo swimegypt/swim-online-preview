@@ -1456,3 +1456,9 @@ body.att-sheet-open{overflow:hidden}
   .export-row { flex-wrap: wrap; }
   .export-row .btn { width: 100%; }
 }
+
+/* import preview: a row is green, amber or red before anything is written */
+tr.imp-ok td { background: rgba(34, 197, 94, .07); }
+tr.imp-warn td { background: rgba(234, 179, 8, .09); }
+tr.imp-error td { background: rgba(239, 68, 68, .10); }
+textarea[name="import-text"] { font-family: ui-monospace, monospace; font-size: 12px; }
