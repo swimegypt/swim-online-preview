@@ -1396,7 +1396,8 @@ const App = (() => {
 
   function invoiceHtml(p) {
     const org = S.org?.name || 'AQUANEX';
-    const sub = p.subscriptions;
+    // the staff queries embed subscriptions, the swimmer card returns subscription: accept both
+    const sub = p.subscriptions || p.subscription;
     const period = sub ? `${esc(t('portal.periodFrom'))} <span class="num">${esc(UI.dmy(sub.starts_on))}</span> · ${esc(UI.count(sub.sessions_total, 'sessions'))}` : '—';
     return `
       <div class="receipt">
