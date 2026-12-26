@@ -26,6 +26,7 @@ const Views2 = (() => {
     const sortKey = d.swSort || 'name';
     const sortDir = d.swDir || 'asc';
     const left = (s) => (s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : -1);
+    const activeCount = (filterGroup ? 1 : 0) + (balance ? 1 : 0) + (d.swSearch ? 1 : 0);   // sort is a view, not a filter
     const sign = sortDir === 'desc' ? -1 : 1;
     const swimmers = base.slice().sort((a, b) => {
       let cmp;
@@ -45,25 +46,39 @@ const Views2 = (() => {
         </div>
       </div>
       <div class="sw-filters">
-          <input class="input" data-role="swimmer-search" placeholder="${esc(t('swimmers.searchPlaceholder'))}" style="width:320px" aria-label="${esc(t('swimmers.searchPlaceholder'))}">
-          <select class="select" style="min-width:0" data-role="sw-group" style="width:180px" aria-label="${esc(t('swimmers.group'))}">
-            <option value="">${esc(t('swimmers.allGroups'))}</option>
-            ${(groups || []).map((g) => `<option value="${g.id}" ${filterGroup && filterGroup.id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
-          </select>
-          ${(filterGroup || d.swSearch) ? `<button class="btn btn-ghost" data-action="sw-clear">${esc(t('common.clearFilters'))}</button>` : ''}
-          <select class="select" style="min-width:0" data-role="sw-balance" style="width:170px" aria-label="${esc(t('swimmers.balance'))}">
-            <option value="" ${balance === '' ? 'selected' : ''}>${esc(t('swimmers.allBalances'))}</option>
-            <option value="low" ${balance === 'low' ? 'selected' : ''}>${esc(t('swimmers.balanceLow'))}</option>
-            <option value="zero" ${balance === 'zero' ? 'selected' : ''}>${esc(t('swimmers.balanceZero'))}</option>
-          </select>
-          <select class="select" style="min-width:0" data-role="sw-sort" style="width:170px" aria-label="${esc(t('swimmers.sort'))}">
-            <option value="name" ${sortKey === 'name' ? 'selected' : ''}>${esc(t('swimmers.sortName'))}</option>
-            <option value="left" ${sortKey === 'left' ? 'selected' : ''}>${esc(t('swimmers.sortLeft'))}</option>
-            <option value="age" ${sortKey === 'age' ? 'selected' : ''}>${esc(t('swimmers.sortAge'))}</option>
-          </select>
+        <input class="input" data-role="swimmer-search" placeholder="${esc(t('swimmers.searchPlaceholder'))}" style="width:320px" aria-label="${esc(t('swimmers.searchPlaceholder'))}">
+        <div class="sw-sheet">
+          <button type="button" class="sw-sheet-btn" data-action="sw-sheet-toggle" aria-label="${esc(t('swimmers.filters'))}"><span aria-hidden="true">⚙</span>${activeCount ? `<span class="sw-badge">${esc(UI.num(activeCount))}</span>` : ''}</button>
+          <div class="sw-sheet-panel">
+            <div class="sw-sheet-head">${esc(t('swimmers.filters'))}</div>
+            <label class="sw-field"><span>${esc(t('swimmers.group'))}</span>
+              <select class="select" data-role="sw-group" aria-label="${esc(t('swimmers.group'))}">
+                <option value="">${esc(t('swimmers.allGroups'))}</option>
+                ${(groups || []).map((g) => `<option value="${g.id}" ${filterGroup && filterGroup.id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
+              </select></label>
+            <label class="sw-field"><span>${esc(t('swimmers.balance'))}</span>
+              <select class="select" data-role="sw-balance" aria-label="${esc(t('swimmers.balance'))}">
+                <option value="" ${balance === '' ? 'selected' : ''}>${esc(t('swimmers.allBalances'))}</option>
+                <option value="low" ${balance === 'low' ? 'selected' : ''}>${esc(t('swimmers.balanceLow'))}</option>
+                <option value="zero" ${balance === 'zero' ? 'selected' : ''}>${esc(t('swimmers.balanceZero'))}</option>
+              </select></label>
+            <label class="sw-field"><span>${esc(t('swimmers.sort'))}</span>
+              <select class="select" data-role="sw-sort" aria-label="${esc(t('swimmers.sort'))}">
+                <option value="name" ${sortKey === 'name' ? 'selected' : ''}>${esc(t('swimmers.sortName'))}</option>
+                <option value="left" ${sortKey === 'left' ? 'selected' : ''}>${esc(t('swimmers.sortLeft'))}</option>
+                <option value="age" ${sortKey === 'age' ? 'selected' : ''}>${esc(t('swimmers.sortAge'))}</option>
+              </select></label>
+            <button class="btn btn-primary sw-sheet-go" data-action="sw-sheet-close">${esc(t('swimmers.showCount').replace('{n}', UI.count(swimmers.length, 'swimmers')))}</button>
+            ${activeCount ? `<button class="btn btn-ghost" data-action="sw-clear">${esc(t('common.clearFilters'))}</button>` : ''}
+          </div>
+        </div>
       </div>
-      ${filterGroup ? `<div class="row wrap"><span class="badge badge-violet">${esc(t('swimmers.filterOn'))}: ${esc(filterGroup.name)} · ${esc(UI.num(swimmers.length))}</span>
-        <button class="btn btn-sm btn-ghost" data-action="go" data-route="swimmers">${esc(t('swimmers.allGroups'))}</button></div>` : ''}
+      <div class="sw-count">
+        <span>${activeCount ? t('swimmers.ofCount', { n: UI.num(swimmers.length), total: UI.num(base0.length) }) : UI.count(swimmers.length, 'swimmers')}</span>
+        ${filterGroup ? `<button class="chip" data-action="go" data-route="swimmers">${esc(filterGroup.name)} <span aria-hidden="true">✕</span></button>` : ''}
+        ${balance ? `<button class="chip" data-action="sw-balance-clear">${esc(balance === 'low' ? t('swimmers.balanceLow') : t('swimmers.balanceZero'))} <span aria-hidden="true">✕</span></button>` : ''}
+        ${activeCount ? `<button class="chip chip-clear" data-action="sw-clear">${esc(t('common.clearFilters'))}</button>` : ''}
+      </div>
       <div class="card">
         <div class="card-body" style="padding:0">
           ${narrow ? `<div class="mobile-list sw-cards">

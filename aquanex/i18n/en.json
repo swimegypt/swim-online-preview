@@ -334,7 +334,10 @@
     "bulkAdd": "Add several to a group",
     "bulkPick": "Pick the swimmers",
     "bulkNone": "Everyone is already in this group.",
-    "bulkDone": "Added: {n}."
+    "bulkDone": "Added: {n}.",
+    "filters": "Filter",
+    "showCount": "Show {n}",
+    "ofCount": "{n} of {total} swimmers"
   },
   "packages": {
     "title": "Packages",

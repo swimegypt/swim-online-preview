@@ -1026,6 +1026,15 @@ const App = (() => {
           const val = (r) => (view.querySelector(`[data-role="${r}"]`) || {}).value || '';
           S._inbox = { q: val('inbox-q'), status: S._inbox?.status || '' };
           route();
+        } else if (action === 'sw-sheet-toggle') {
+          const sheet = view.querySelector('.sw-sheet');
+          if (sheet) sheet.classList.toggle('on');
+        } else if (action === 'sw-sheet-close') {
+          const sheet = view.querySelector('.sw-sheet');
+          if (sheet) sheet.classList.remove('on');
+        } else if (action === 'sw-balance-clear') {
+          S._swBalance = '';
+          route();
         } else if (action === 'inbox-tab') {
           S._inboxTab = el.dataset.tab === 'notices' ? 'notices' : 'messages';
           route();

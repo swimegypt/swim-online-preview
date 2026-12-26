@@ -334,7 +334,10 @@
     "bulkAdd": "إضافة جماعية لمجموعة",
     "bulkPick": "اختار السباحين",
     "bulkNone": "كله في المجموعة دي بالفعل.",
-    "bulkDone": "اتضاف {n}."
+    "bulkDone": "اتضاف {n}.",
+    "filters": "فلترة",
+    "showCount": "عرض {n}",
+    "ofCount": "{n} من {total} سبّاح"
   },
   "packages": {
     "title": "الباقات",
