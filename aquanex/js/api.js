@@ -389,9 +389,16 @@ const API = (() => {
   }
 
   async function updateOrg(patch) {
-    const { data, error } = await sb.from('organizations').update(patch).eq('id', orgId()).select().single();
+    const { data, error } = await sb.from('organizations').update(patch).eq('id', orgId()).select();
     if (error) throw error;
-    return data;
+    // a row the server refused to touch comes back as an empty list, not as an error:
+    // saying nothing here is how a manager saw a silent 204 and «مفيش بيانات كفاية للعرض»
+    if (!Array.isArray(data) || !data.length) {
+      const refused = new Error('not_allowed_settings');
+      refused.code = 'not_allowed_settings';
+      throw refused;
+    }
+    return data[0];
   }
 
   async function uploadLogo(file) {
