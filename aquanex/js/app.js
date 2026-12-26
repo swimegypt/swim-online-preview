@@ -612,6 +612,7 @@ const App = (() => {
     if (item) {
       if (item.self) return !!S.hasSwimmer;
       if (item.owner) return API.roles().includes('owner');
+      if (item.cap) return API.can(item.cap);   // the rail's rule is the route's rule
       if (item.manage) return API.canManage();
       if (item.parent) return API.roles().includes('parent');
       return API.isStaff();
