@@ -1,0 +1,1065 @@
+// AQUANEX — data layer. Every call goes to the database; the database is the
+// authority on permissions, so a failure here is shown to the user, not hidden.
+
+const API = (() => {
+  const URL_BASE = 'https://sxznuhmkcndifpktwlho.supabase.co';
+  const KEY = 'sb_publishable_uHLU-2QHm2AgPldu0IuhAw_2Mzls6vQ';
+  // "remember me" off keeps the session in sessionStorage: it dies with the tab.
+  const remember = () => localStorage.getItem('aquanex.remember') !== '0';
+  const authStorage = {
+    getItem: (k) => sessionStorage.getItem(k) ?? localStorage.getItem(k),
+    setItem: (k, v) => {
+      // write to exactly one store: a stale token in the other one would keep the
+      // session alive after "remember me" was turned off
+      if (remember()) { localStorage.setItem(k, v); sessionStorage.removeItem(k); }
+      else { sessionStorage.setItem(k, v); localStorage.removeItem(k); }
+    },
+    removeItem: (k) => { sessionStorage.removeItem(k); localStorage.removeItem(k); },
+  };
+  const sb = window.supabase.createClient(URL_BASE, KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage },
+  });
+
+  const state = {
+    session: null,
+    memberships: [],
+    org: null,
+    role: null,
+    memberId: null,
+    locale: 'ar',
+    theme: 'light',
+  };
+
+  async function resetPassword(email) {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.replace(/index\.html.*$/, 'index.html') });
+    if (error) throw error;
+  }
+
+  async function signIn(email, password) {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    return data;
+  }
+
+  async function signUp(email, password) {
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) throw error;
+    return data;
+  }
+
+  async function signOut() {
+    await sb.auth.signOut();
+  }
+
+  async function session() {
+    const { data } = await sb.auth.getSession();
+    state.session = data.session || null;
+    return state.session;
+  }
+
+  async function claimInvitations() {
+    const { data, error } = await sb.rpc('claim_invitations');
+    if (error) return 0;
+    return data || 0;
+  }
+
+  async function loadMemberships() {
+    const uid = state.session?.user?.id;
+    if (!uid) return [];
+    const { data, error } = await sb.from('org_members')
+      .select('id,org_id,role,full_name,is_active')
+      .eq('user_id', uid).eq('is_active', true);
+    if (error) throw error;
+    state.memberships = data || [];
+    return state.memberships;
+  }
+
+  function roles() {
+    return state.memberships.filter((m) => m.org_id === state.org?.id).map((m) => m.role);
+  }
+
+  function isStaff() {
+    return roles().some((r) => ['owner', 'manager', 'coach'].includes(r));
+  }
+
+  function canManage() {
+    return roles().some((r) => ['owner', 'manager'].includes(r));
+  }
+
+  function isOwner() {
+    return roles().includes('owner');
+  }
+
+  // one question, the same one the database asks: may this person do this here?
+  // a missing map (older session, offline) falls back to the manage rule, which is
+  // what the server did before the matrix existed.
+  function can(capability) {
+    const perms = state.perms || {};
+    if (perms[capability] === undefined) return canManage();
+    return perms[capability] === true;
+  }
+
+  async function selectOrg(orgId, fallbackName) {
+    const { data, error } = await sb.from('organizations').select('*').eq('id', orgId).maybeSingle();
+    if (error) throw error;
+    // a swimmer is not an org member, so the row may be unreadable: keep a stub instead of failing
+    state.org = data || { id: orgId, name: fallbackName || '', locale: 'ar' };
+    const mine = state.memberships.filter((m) => m.org_id === orgId);
+    state.role = mine[0]?.role || null;
+    state.memberId = mine[0]?.id || null;
+    // the capability map the server itself checks, so the screen asks the same question
+    state.perms = {};
+    try {
+      const { data: perms } = await sb.rpc('my_permissions', { p_org: orgId });
+      state.perms = perms || {};
+    } catch (e) { state.perms = {}; }
+    return state.org;
+  }
+
+  async function createOrganization(name, slug, locale) {
+    const { data, error } = await sb.rpc('create_organization', {
+      p_name: name, p_slug: slug, p_locale: locale || 'ar',
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  const orgId = () => state.org?.id;
+
+  async function branches() {
+    const { data, error } = await sb.from('branches').select('*').eq('org_id', orgId()).order('name');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function groups() {
+    const { data, error } = await sb.from('groups').select(`
+      id,name,level,capacity,branch_id,coach_member_id,is_active,
+      branches(name),
+      group_sessions(id,day_of_week,starts_at,ends_at),
+      group_members(id,left_on)
+    `).eq('org_id', orgId()).order('name');
+    if (error) throw error;
+    return (data || []).map((g) => ({
+      ...g,
+      enrolled: (g.group_members || []).filter((m) => !m.left_on).length,
+      slots: (g.group_sessions || []).slice().sort((a, b) => a.day_of_week - b.day_of_week || a.starts_at.localeCompare(b.starts_at)),
+    }));
+  }
+
+  async function swimmers() {
+    const { data, error } = await sb.from('swimmers').select(`
+      id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,created_at,
+      group_members(id,left_on,groups(id,name,group_sessions(day_of_week,starts_at,ends_at))),
+      guardians(relation,is_primary,org_members(id,full_name,user_id)),
+      subscriptions(id,package_id,sessions_total,sessions_used,status,starts_on,packages(name))
+    `).eq('org_id', orgId()).order('full_name');
+    if (error) throw error;
+    return (data || []).map((s) => ({
+      ...s,
+      groups: (s.group_members || []).filter((m) => !m.left_on).map((m) => m.groups).filter(Boolean),
+      guardianList: (s.guardians || []).map((g) => g.org_members).filter(Boolean),
+      // a frozen package is still the swimmer's current one: it keeps its card and can be resumed
+      // the current package is the live one; if there is none, the most recent closed one still
+      // holds the swimmer's numbers (a cancelled package keeps its sessions on the card)
+      subscription: (s.subscriptions || [])
+        .filter((x) => ['active', 'paused', 'cancelled', 'expired'].includes(x.status))
+        .sort((a, b) => (a.status === 'paused') - (b.status === 'paused')
+          || String(b.starts_on || '').localeCompare(String(a.starts_on || '')))[0] || null,
+      subscriptions: s.subscriptions || [],
+    }));
+  }
+
+  // the passport shows one swimmer: fetch that one, not the whole roster
+  async function swimmerOne(id) {
+    const { data, error } = await sb.from('swimmers').select(`
+      id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,created_at,
+      group_members(id,left_on,groups(id,name,group_sessions(day_of_week,starts_at,ends_at))),
+      guardians(relation,is_primary,org_members(id,full_name,user_id)),
+      subscriptions(id,package_id,sessions_total,sessions_used,status,starts_on,packages(name))
+    `).eq('org_id', orgId()).eq('id', id).single();
+    if (error) throw error;
+    const s0 = data;
+    return {
+      ...s0,
+      groups: (s0.group_members || []).filter((m) => !m.left_on).map((m) => m.groups).filter(Boolean),
+      guardianList: (s0.guardians || []).map((g) => g.org_members).filter(Boolean),
+      subscription: (s0.subscriptions || [])
+        .filter((x) => ['active', 'paused', 'cancelled', 'expired'].includes(x.status))
+        .sort((a, b) => (a.status === 'paused') - (b.status === 'paused')
+          || String(b.starts_on || '').localeCompare(String(a.starts_on || '')))[0] || null,
+      subscriptions: s0.subscriptions || [],
+    };
+  }
+
+  // one round trip for the whole passport (see migration 0047)
+  async function passportPayload(swimmerId) {
+    const { data, error } = await sb.rpc('passport_payload', { p_swimmer: swimmerId });
+    if (error) throw error;
+    const d = data || {};
+    const s0 = d.swimmer || {};
+    const subs = s0.subscriptions || [];
+    return {
+      swimmer: {
+        ...s0,
+        guardianList: (s0.guardians || []).map((g) => ({ id: g.id, full_name: g.full_name, user_id: g.user_id })),
+        subscription: subs
+          .filter((x) => ['active', 'paused', 'cancelled', 'expired'].includes(x.status))
+          .sort((a, b) => (a.status === 'paused') - (b.status === 'paused')
+            || String(b.starts_on || '').localeCompare(String(a.starts_on || '')))[0] || null,
+        subscriptions: subs,
+      },
+      attendance: d.attendance || [],
+      marks: d.marks || [],
+      skills: d.skills || [],
+      coachName: d.coach || null,
+    };
+  }
+
+  async function attendanceFor(swimmerId) {
+    const { data, error } = await sb.from('attendance')
+      .select('id,group_id,swimmer_id,session_date,status,note,recorded_by,recorded_at,updated_at')
+      .eq('org_id', orgId()).eq('swimmer_id', swimmerId)
+      .order('session_date', { ascending: false }).limit(600);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function attendance({ groupId, from, to } = {}) {
+    let q = sb.from('attendance')
+      .select('id,group_id,swimmer_id,session_date,status,note,recorded_by,recorded_at,updated_at')
+      .eq('org_id', orgId()).order('session_date', { ascending: false }).limit(600);
+    if (groupId) q = q.eq('group_id', groupId);
+    if (from) q = q.gte('session_date', from);
+    if (to) q = q.lte('session_date', to);
+    const { data, error } = await q;
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function saveAttendance(rows) {
+    const { data, error } = await sb.from('attendance').upsert(rows, {
+      onConflict: 'group_id,swimmer_id,session_date',
+    }).select();
+    if (error) throw error;
+    return data;
+  }
+
+  // one group, one day: the correction path a wrong sheet needs (migration 0048).
+  // the function checks owner/manager itself and returns how many rows went
+  async function clearAttendanceDay(groupId, date) {
+    const { data, error } = await sb.rpc('attendance_clear_day', { p_group_id: groupId, p_date: date });
+    if (error) throw error;
+    return Number(data) || 0;
+  }
+
+  async function packages() {
+    const { data, error } = await sb.from('packages').select('*').eq('org_id', orgId()).order('sessions_count');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function payments(limit = 200) {
+    const { data, error } = await sb.from('payments')
+      .select('id,swimmer_id,subscription_id,amount,method,paid_on,reference,note,invoice_no,recorded_by,created_at,swimmers(full_name),subscriptions(package_id,sessions_total,starts_on,packages(name))')
+      .eq('org_id', orgId()).order('paid_on', { ascending: false }).limit(limit);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function paymentsInRange(from, to) {
+    const { data, error } = await sb.from('payments')
+      .select('id,swimmer_id,amount,method,paid_on,swimmers(full_name)')
+      .eq('org_id', orgId()).gte('paid_on', from).lte('paid_on', to)
+      .order('paid_on', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+
+  // the subscription's life as the office sees it: freeze, resume, extend, exhaustion, expiry
+  async function subscriptionEvents(limit = 60) {
+    const { data, error } = await sb.from('subscription_events')
+      .select('id,subscription_id,swimmer_id,kind,text,at,swimmer_name,ref_date,swimmers(full_name)')
+      .eq('org_id', orgId()).order('at', { ascending: false }).limit(limit);
+    if (error) throw error;
+    return data || [];
+  }
+
+  // expiry is a date passing, so it is caught up once per load; the function is idempotent
+  async function catchUpNotices() {
+    const { error } = await sb.rpc('catch_up_subscription_notices', { p_org: orgId() });
+    return error ? 0 : 1;
+  }
+
+  // the signed-in person's own swimmer card (security-definer function: works without org membership)
+  async function mySwimmer() {
+    const { data, error } = await sb.rpc('my_swimmer_card');
+    if (error) return null;
+    if (!data || !data.swimmer) return null;
+    const card = data;
+    const subs = (card.subscriptions || []).slice();
+    let sub = card.subscription || null;
+    if (!sub && !subs.length) {
+      // the card function only lists an active package, but a frozen one is still the swimmer's
+      // own: read it directly so the screen keeps the remaining sessions instead of "no package"
+      const { data: own } = await sb.from('subscriptions')
+        .select('id,sessions_total,sessions_used,status,starts_on,ends_on')
+        .eq('swimmer_id', card.swimmer.id).eq('status', 'paused')
+        .order('starts_on', { ascending: false }).limit(1);
+      if (own && own.length) { sub = own[0]; subs.push(own[0]); }
+    }
+    return {
+      ...card.swimmer,
+      org_id: card.swimmer.org_id,
+      org_name: card.org_name || '',
+      groups: (card.groups || []).map((g) => ({ ...g, group_sessions: g.slots || [] })),
+      subscription: sub,
+      subscriptions: subs,
+      attendance: card.attendance || [],
+      payments: card.payments || [],
+    };
+  }
+
+  async function saveOrgSettings(patch) {
+    const { error } = await sb.rpc('save_org_settings', {
+      p_org: orgId(),
+      p_session_minutes: patch.session_minutes || null,
+      p_logo_url: patch.logo_url || null,
+      p_invoice_note: patch.invoice_note || null,
+      p_invoice_note_en: patch.invoice_note_en || null,
+      p_invoice_show_logo: patch.invoice_show_logo === undefined ? null : patch.invoice_show_logo,
+    });
+    if (error) throw error;
+  }
+
+  async function saveInvoiceFields(fields) {
+    const { error } = await sb.rpc('save_invoice_fields', { p_org: orgId(), p_fields: fields });
+    if (error) throw error;
+  }
+
+  async function saveInvoiceNumbering(prefix, next) {
+    const { error } = await sb.rpc('save_invoice_numbering', { p_org: orgId(), p_prefix: prefix, p_next: Number(next) || 1 });
+    if (error) throw error;
+  }
+
+  async function saveTax(rate, label) {
+    const { error } = await sb.rpc('save_tax', { p_org: orgId(), p_rate: Number(rate) || 0, p_label: label || null });
+    if (error) throw error;
+  }
+
+  async function exportOrganization() {
+    const { data, error } = await sb.rpc('export_organization', { p_org: orgId() });
+    if (error) throw error;
+    return data || {};
+  }
+
+  async function deleteOrganization(name) {
+    const { error } = await sb.rpc('delete_organization', { p_org: orgId(), p_confirm: String(name || '') });
+    if (error) throw error;
+  }
+
+  async function changePassword(next) {
+    const { error } = await sb.auth.updateUser({ password: next });
+    if (error) throw error;
+  }
+
+  async function deleteBranch(id) {
+    const { error } = await sb.rpc('delete_branch', { p_id: id });
+    if (error) throw error;
+  }
+
+  async function orgInvoiceSettings() {
+    const { data, error } = await sb.rpc('org_invoice_settings');
+    if (error) return null;
+    return data || null;
+  }
+
+  async function currentOrg() {
+    const { data, error } = await sb.from('organizations')
+      .select('id,name,slug,locale,timezone,logo_url,session_minutes,invoice_note,invoice_note_en,invoice_show_logo,invoice_fields,invoice_prefix,invoice_next_no,tax_rate,tax_label').eq('id', orgId()).single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function slugAvailable(slug) {
+    const { data, error } = await sb.rpc('slug_available', { p_slug: String(slug || '').toLowerCase() });
+    if (error) throw error;
+    return !!data;
+  }
+
+  async function updateOrg(patch) {
+    const { data, error } = await sb.from('organizations').update(patch).eq('id', orgId()).select();
+    if (error) throw error;
+    // a row the server refused to touch comes back as an empty list, not as an error:
+    // saying nothing here is how a manager saw a silent 204 and «مفيش بيانات كفاية للعرض»
+    if (!Array.isArray(data) || !data.length) {
+      const refused = new Error('not_allowed_settings');
+      refused.code = 'not_allowed_settings';
+      throw refused;
+    }
+    return data[0];
+  }
+
+  async function uploadLogo(file) {
+    const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+    const path = `${orgId()}/logo-${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from('org-logos').upload(path, file, { upsert: true, contentType: file.type });
+    if (error) throw error;
+    const { data } = sb.storage.from('org-logos').getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  async function members() {
+    const { data, error } = await sb.from('org_members')
+      .select('id,user_id,role,full_name,is_active,created_at')
+      .eq('org_id', orgId()).order('created_at');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function addSwimmer(payload) {
+    const { data, error } = await sb.from('swimmers').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function addGroup(payload) {
+    const { data, error } = await sb.from('groups').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function addSlots(groupId, slots) {
+    if (!slots.length) return [];
+    const rows = slots.map((s) => ({ ...s, group_id: groupId, org_id: orgId() }));
+    const { data, error } = await sb.from('group_sessions').insert(rows).select();
+    if (error) throw error;
+    return data;
+  }
+
+  // one slot at a time: an edit or a delete must never rewrite the whole group's week
+  async function updateSlot(id, patch) {
+    const { data, error } = await sb.from('group_sessions').update(patch).eq('id', id).eq('org_id', orgId()).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteSlot(id) {
+    const { error } = await sb.from('group_sessions').delete().eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
+  async function memberContacts() {
+    const { data, error } = await sb.from('member_contacts').select('member_id,email').eq('org_id', orgId());
+    if (error) return {};                       // a coach or a parent simply has no access
+    return Object.fromEntries((data || []).map((r) => [r.member_id, r.email]));
+  }
+
+  async function resetMemberPassword(email) {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.replace(/app\.html.*$/, 'index.html') });
+    if (error) throw error;
+  }
+
+  async function replaceSlots(groupId, slots) {
+    const { error: delErr } = await sb.from('group_sessions').delete().eq('group_id', groupId).eq('org_id', orgId());
+    if (delErr) throw delErr;
+    return addSlots(groupId, slots);
+  }
+
+  // reconcile a group's week: keep what stayed (same row, same id), add what is new,
+  // remove only what the user actually removed
+  async function syncSlots(groupId, current, next) {
+    const key = (x) => `${Number(x.day_of_week)}|${String(x.starts_at).slice(0, 5)}|${String(x.ends_at || '').slice(0, 5)}`;
+    const before = current || [];
+    const after = next || [];
+    const beforeKeys = new Set(before.map(key));
+    const afterKeys = new Set(after.map(key));
+    const keep = before.filter((x) => afterKeys.has(key(x)));
+    const drop = before.filter((x) => !afterKeys.has(key(x)));
+    const add = after.filter((x) => !beforeKeys.has(key(x)));
+    for (const row of drop) await deleteSlot(row.id);
+    for (const row of add) await addSlots(groupId, [{ day_of_week: Number(row.day_of_week), starts_at: row.starts_at, ends_at: row.ends_at }]);
+    return { kept: keep.length, added: add.length, removed: drop.length };
+  }
+
+  async function marks(swimmerId) {
+    const { data, error } = await sb.from('swim_marks')
+      .select('id,stroke,distance_m,seconds,recorded_on,kind,meet_name,note')
+      .eq('org_id', orgId()).eq('swimmer_id', swimmerId)
+      .order('recorded_on', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function addMark(payload) {
+    const { data, error } = await sb.from('swim_marks').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function skills(swimmerId) {
+    const { data, error } = await sb.from('skill_ratings')
+      .select('id,skill,stars,assessed_on,note')
+      .eq('org_id', orgId()).eq('swimmer_id', swimmerId)
+      .order('assessed_on', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function addSkillRating(payload) {
+    const { data, error } = await sb.from('skill_ratings').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  // ---- levels and assessment: a ladder, not a word in a text box ----
+  async function assessmentPayload(swimmerId) {
+    const { data, error } = await sb.rpc('assessment_payload', { p_swimmer: swimmerId });
+    if (error) throw error;
+    return data || { current: null, levels: [], history: [] };
+  }
+
+  async function saveAssessment({ swimmerId, scores, decision, note }) {
+    const { data, error } = await sb.rpc('save_assessment', {
+      p_swimmer: swimmerId, p_scores: scores || [], p_decision: decision, p_note: note || null,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function coachName(swimmerId) {
+    const { data, error } = await sb.rpc('coach_name_of_swimmer', { p_swimmer: swimmerId });
+    if (error) return null;
+    return data || null;
+  }
+
+  async function myPassport() {
+    const { data, error } = await sb.rpc('my_passport');
+    if (error) throw error;
+    return data;
+  }
+
+  async function addPackage(payload) {
+    const { data, error } = await sb.from('packages').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function clearFeaturedPackage() {
+    const { error } = await sb.from('packages').update({ is_featured: false }).eq('org_id', orgId()).eq('is_featured', true);
+    if (error) throw error;
+  }
+
+  async function updatePackage(id, payload) {
+    const { data, error } = await sb.from('packages').update(payload).eq('id', id).eq('org_id', orgId()).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function addBranch(payload) {
+    const { data, error } = await sb.from('branches').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function updateBranch(id, patch) {
+    const { data, error } = await sb.from('branches').update(patch).eq('id', id).eq('org_id', orgId()).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function startSubscription({ swimmerId, packageId, sessionsTotal }) {
+    const { data, error } = await sb.from('subscriptions').insert({
+      org_id: orgId(), swimmer_id: swimmerId, package_id: packageId,
+      sessions_total: sessionsTotal, created_by: state.session.user.id,
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function updateSubscription(id, patch) {
+    const { data, error } = await sb.from('subscriptions').update(patch).eq('id', id).eq('org_id', orgId()).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function recordPayment({ swimmerId, subscriptionId, amount, method, paidOn, reference, note }) {
+    const { data, error } = await sb.from('payments').insert({
+      org_id: orgId(), swimmer_id: swimmerId, subscription_id: subscriptionId || null,
+      amount, method, paid_on: paidOn || UI.localISO(),
+      reference: reference || null, note: note || null,
+      recorded_by: state.session.user.id,
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function updateSwimmer(id, patch) {
+    const { data, error } = await sb.from('swimmers').update(patch).eq('id', id).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteSwimmer(id) {
+    const { error } = await sb.from('swimmers').delete().eq('id', id);
+    if (error) throw error;
+  }
+
+  async function updateGroup(id, patch) {
+    const { data, error } = await sb.from('groups').update(patch).eq('id', id).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function setActive(kind, id, active) {
+    const table = { group: 'groups', branch: 'branches', package: 'packages' }[kind];
+    if (!table) throw new Error('unknown_kind');
+    const { error } = await sb.from(table).update({ is_active: active }).eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
+  // the lifecycle: one reading of a subscription, and the three moves that change it
+  // settings the academy runs on: opening hours, capacity, and what each role may do
+  async function branchHours() {
+    const { data, error } = await sb.from('branch_hours')
+      .select('id,branch_id,weekday,opens_at,closes_at').eq('org_id', orgId());
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function saveBranchHours(branchId, rows) {
+    const { error: delErr } = await sb.from('branch_hours').delete().eq('branch_id', branchId).eq('org_id', orgId());
+    if (delErr) throw delErr;
+    if (!rows.length) return;
+    const { error } = await sb.from('branch_hours').insert(rows.map((r) => ({
+      org_id: orgId(), branch_id: branchId, weekday: r.weekday, opens_at: r.opens_at, closes_at: r.closes_at,
+    })));
+    if (error) throw error;
+  }
+
+  async function rolePermissions() {
+    const { data, error } = await sb.from('role_permissions')
+      .select('role,capability,allowed').eq('org_id', orgId());
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function setRolePermission(role, capability, allowed) {
+    const { error } = await sb.rpc('set_role_permission', {
+      p_org: orgId(), p_role: role, p_capability: capability, p_allowed: allowed,
+    });
+    if (error) throw error;
+  }
+
+  async function myPermissions() {
+    const { data, error } = await sb.rpc('my_permissions', { p_org: orgId() });
+    if (error) return {};
+    return data || {};
+  }
+
+
+  // every package with its life state, so the report can show frozen and expired rows too
+
+  // the reports screen reads through one gated function: same rows, one permission check
+  async function reportPayload(from, to) {
+    const { data, error } = await sb.rpc('report_payload', { p_from: from, p_to: to });
+    if (error) throw error;
+    return data || { attendance: [], payments: [], balance: [], states: [] };
+  }
+
+  // the swimmer's own package state, including why it is frozen and until when
+  async function mySubscriptionStates() {
+    const { data, error } = await sb.rpc('my_subscription_states');
+    if (error) return [];
+    return data || [];
+  }
+
+  async function balanceReport() {
+    const { data, error } = await sb.rpc('subscription_balance_report');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function subscriptionStates() {
+    const { data, error } = await sb.rpc('subscription_states');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function subscriptionAction(id, action, { days = null, endsOn = null, reason } = {}) {
+    const { data, error } = await sb.rpc('subscription_action', {
+      p_id: id, p_action: action, p_days: days, p_ends_on: endsOn, p_reason: reason,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function sweepSubscriptions() {
+    const { error } = await sb.rpc('sweep_subscriptions');
+    if (error) throw error;
+  }
+
+  async function audit(opts = {}) {
+    const { entity, action, from, to, q, actor, actorIds, page = 0, size = 25 } = opts;
+    let query = sb.from('audit_events')
+      .select('id,actor,action,entity,entity_id,detail,at', { count: 'exact' })
+      .eq('org_id', orgId());
+    if (entity) query = query.eq('entity', entity);
+    if (action) query = query.eq('action', action);
+    if (from) query = query.gte('at', `${from}T00:00:00`);
+    if (to) query = query.lte('at', `${to}T23:59:59`);
+    if (actor) query = query.eq('actor', actor);
+    if (actorIds && actorIds.length) query = query.in('actor', actorIds);
+    if (q) query = query.or(`entity.ilike.%${q}%,action.ilike.%${q}%`);
+    const { data, error, count } = await query
+      .order('at', { ascending: false })
+      .range(page * size, page * size + size - 1);
+    if (error) throw error;
+    return { rows: data || [], total: count || 0, page, size };
+  }
+
+  async function auditFacets() {
+    const { data, error } = await sb.from('audit_events')
+      .select('entity,action').eq('org_id', orgId()).limit(2000);
+    if (error) throw error;
+    const entities = [...new Set((data || []).map((r) => r.entity))].sort();
+    const actions = [...new Set((data || []).map((r) => r.action))].sort();
+    return { entities, actions };
+  }
+
+  async function setMemberRole(id, role) {
+    const { error } = await sb.rpc('set_member_role', { p_member: id, p_role: role });
+    if (error) throw error;
+  }
+
+  async function setMemberActive(id, active) {
+    const { error } = await sb.from('org_members').update({ is_active: active }).eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
+  async function invites() {
+    const { data, error } = await sb.from('member_invites')
+      .select('id,email,role,created_at').eq('org_id', orgId()).order('created_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function cancelInvite(id) {
+    const { error } = await sb.from('member_invites').delete().eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
+  async function deletePayment(id) {
+    const { error } = await sb.from('payments').delete().eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
+  async function inviteMember(email, role) {
+    const { data, error } = await sb.rpc('invite_member', { p_org: orgId(), p_email: email, p_role: role });
+    if (error) throw error;
+    if (data === 'added') {
+      // the person is on the team now: keep their address beside the member, not on the roster
+      const { data: m } = await sb.from('org_members').select('id').eq('org_id', orgId()).eq('role', role).order('created_at', { ascending: false }).limit(1);
+      const memberId = (m && m[0] && m[0].id) || null;
+      if (memberId) await sb.from('member_contacts').upsert({ member_id: memberId, org_id: orgId(), email }, { onConflict: 'member_id' }).then(() => {}).catch(() => {});
+    }
+    return data;
+  }
+
+  async function linkGuardian({ swimmerId, memberId, relation }) {
+    const { data, error } = await sb.from('guardians').insert({
+      org_id: orgId(), swimmer_id: swimmerId, member_id: memberId, relation,
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  // a swimmer can move between groups: leaving closes the old membership, joining re-opens it
+  async function addToGroup({ groupId, swimmerId }) {
+    // the academy's own day, not UTC: a move made after midnight in Cairo must not land on yesterday
+    const today = UI.localISO();
+    const { data: existing, error: readErr } = await sb.from('group_members')
+      .select('id,left_on').eq('group_id', groupId).eq('swimmer_id', swimmerId).maybeSingle();
+    if (readErr) throw readErr;
+    if (existing) {
+      if (!existing.left_on) return existing;
+      const { error } = await sb.from('group_members')
+        .update({ left_on: null, joined_on: today }).eq('id', existing.id);
+      if (error) throw error;
+      return existing;
+    }
+    const { data, error } = await sb.from('group_members')
+      .insert({ org_id: orgId(), group_id: groupId, swimmer_id: swimmerId, joined_on: today })
+      .select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function groupAttendanceCount({ groupId, swimmerId }) {
+    const { count, error } = await sb.from('attendance')
+      .select('id', { count: 'exact', head: true })
+      .eq('group_id', groupId).eq('swimmer_id', swimmerId);
+    if (error) throw error;
+    return count || 0;
+  }
+
+  async function removeFromGroup({ groupId, swimmerId }) {
+    // the academy's own day, not UTC: a move made after midnight in Cairo must not land on yesterday
+    const today = UI.localISO();
+    const { error } = await sb.from('group_members')
+      .update({ left_on: today })
+      .eq('group_id', groupId).eq('swimmer_id', swimmerId).is('left_on', null);
+    if (error) throw error;
+  }
+
+  async function joinGroup({ groupId, swimmerId }) {
+    const { data, error } = await sb.from('group_members').insert({
+      org_id: orgId(), group_id: groupId, swimmer_id: swimmerId,
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+
+  // ---- parent portal: the family's own receipts, messages ----
+  async function adjustSubscription(payload) {
+    const { error } = await sb.rpc('adjust_subscription', {
+      p_id: payload.id, p_total: payload.sessions_total, p_used: payload.sessions_used,
+      p_status: payload.status, p_ends_on: payload.ends_on || null, p_reason: payload.reason || '',
+    });
+    if (error) throw error;
+  }
+
+  async function balanceDiff() {
+    const { data, error } = await sb.rpc('subscription_balance_diff');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function myPayments() {
+    const { data, error } = await sb.from('payments')
+      .select('id,swimmer_id,amount,method,paid_on,reference,note,invoice_no,swimmers(full_name),subscriptions(package_id,sessions_total,starts_on,packages(name))')
+      .order('paid_on', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function myMessages() {
+    const { data, error } = await sb.from('parent_messages')
+      .select('id,subject,body,status,reply_body,replied_at,created_at,swimmer_id')
+      .order('created_at', { ascending: false }).limit(50);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function sendMessage(payload) {
+    const { error } = await sb.from('parent_messages').insert({
+      org_id: orgId(), member_id: state.memberId,
+      swimmer_id: payload.swimmer_id || null,
+      subject: payload.subject, body: payload.body,
+    });
+    if (error) throw error;
+  }
+
+  async function inbox() {
+    const { data, error } = await sb.from('parent_messages')
+      .select('id,subject,body,status,reply_body,replied_at,created_at,swimmer_id,org_members(full_name),swimmers(full_name)')
+      .eq('org_id', orgId()).order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function replyMessage(id, replyBody) {
+    const { error } = await sb.from('parent_messages')
+      .update({ reply_body: replyBody, status: 'replied', replied_by: state.session?.user?.id, replied_at: new Date().toISOString() })
+      .eq('id', id);
+    if (error) throw error;
+  }
+
+  // ---------- coach hours and payroll ----------
+  function monthBounds(month) {
+    const base = month ? new Date(`${month}-01T00:00:00`) : new Date();
+    const y = base.getFullYear();
+    const m = base.getMonth();
+    const pad = (n) => String(n).padStart(2, '0');
+    const from = `${y}-${pad(m + 1)}-01`;
+    const next = new Date(y, m + 1, 1);
+    const to = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-01`;
+    return { from, to, period: from };
+  }
+
+  async function coachHours(month) {
+    const { from, to } = monthBounds(month);
+    const { data, error } = await sb.from('coach_hours')
+      .select('id,coach_id,work_date,hours,note,status,logged_by,approved_by,approved_at,edit_reason')
+      .eq('org_id', orgId())
+      .gte('work_date', from).lt('work_date', to)
+      .order('work_date', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function saveCoachHours({ coachId, date, hours, note, reason }) {
+    const { data, error } = await sb.rpc('save_coach_hours', {
+      p_org: orgId(), p_coach: coachId || null, p_date: date,
+      p_hours: hours, p_note: note || null, p_reason: reason || null,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function approveCoachHours(id, approve, reason) {
+    const { error } = await sb.rpc('approve_coach_hours', {
+      p_id: id, p_approve: !!approve, p_reason: reason || null,
+    });
+    if (error) throw error;
+  }
+
+  async function payrollReport(month) {
+    const { period } = monthBounds(month);
+    const { data, error } = await sb.rpc('payroll_report', { p_org: orgId(), p_period: period });
+    if (error) throw error;
+    return data || { period, coaches: [], grand_total: 0 };
+  }
+
+  async function setCoachRate(coachId, rate, from) {
+    const { error } = await sb.rpc('set_coach_rate', {
+      p_org: orgId(), p_coach: coachId, p_rate: rate, p_from: from || null,
+    });
+    if (error) throw error;
+  }
+
+  async function addPayrollAdjustment({ coachId, month, kind, amount, reason }) {
+    const { period } = monthBounds(month);
+    const { data, error } = await sb.rpc('add_payroll_adjustment', {
+      p_org: orgId(), p_coach: coachId, p_period: period, p_kind: kind,
+      p_amount: amount, p_reason: reason,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function exportRows(what, from, to) {
+    const { data, error } = await sb.rpc('export_rows', {
+      p_org: orgId(), p_what: what, p_from: from || null, p_to: to || null,
+    });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function backupOrganization() {
+    const { data, error } = await sb.rpc('backup_organization', { p_org: orgId() });
+    if (error) throw error;
+    return data || {};
+  }
+
+  async function importPreview(rows) {
+    const { data, error } = await sb.rpc('import_preview', { p_org: orgId(), p_rows: rows });
+    if (error) throw error;
+    return data || { rows: [], total: 0, errors: 0, warnings: 0, ok: false };
+  }
+
+  async function importFamilies(rows) {
+    const { data, error } = await sb.rpc('import_families', { p_org: orgId(), p_rows: rows });
+    if (error) throw error;
+    return data || {};
+  }
+
+  async function unknownLevels() {
+    const { data, error } = await sb.rpc('unknown_levels', { p_org: orgId() });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function mapLegacyLevels() {
+    const { data, error } = await sb.rpc('map_legacy_levels', { p_org: orgId() });
+    if (error) throw error;
+    return data || {};
+  }
+
+  async function assignLevelName(text, levelId) {
+    const { data, error } = await sb.rpc('assign_level_name', { p_org: orgId(), p_text: text, p_level_id: levelId });
+    if (error) throw error;
+    return data;
+  }
+
+  // ---- month close: the month is shut after payout, and reopening it needs a reason ----
+  async function periodSummary(month) {
+    const { period } = monthBounds(month);
+    const { data, error } = await sb.rpc('period_summary', { p_org: orgId(), p_period: period });
+    if (error) throw error;
+    return data || { period, closed: false, coaches: [], log: [] };
+  }
+
+  async function closePeriod(month) {
+    const { period } = monthBounds(month);
+    const { data, error } = await sb.rpc('close_period', { p_org: orgId(), p_period: period });
+    if (error) throw error;
+    return data;
+  }
+
+  async function reopenPeriod(month, reason) {
+    const { period } = monthBounds(month);
+    const { data, error } = await sb.rpc('reopen_period', { p_org: orgId(), p_period: period, p_reason: reason });
+    if (error) throw error;
+    return data;
+  }
+
+  // ---- what needs attention today, computed by the database ----
+  async function orgAlerts() {
+    const { data, error } = await sb.rpc('org_alerts', { p_org: orgId() });
+    if (error) throw error;
+    return data || { expiring: [], unpaid: [], expiring_count: 0, unpaid_count: 0 };
+  }
+
+  // ---- branch against branch, one period ----
+  async function branchCompare(from, to) {
+    const { data, error } = await sb.rpc('branch_compare', { p_org: orgId(), p_from: from, p_to: to });
+    if (error) throw error;
+    return data || { branches: [] };
+  }
+
+  // ---- a coach missed a session: who covered it, and what it does to the money ----
+  async function coachAbsences(from, to) {
+    const { data, error } = await sb.rpc('coach_absences', { p_org: orgId(), p_from: from || null, p_to: to || null });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function logCoachAbsence({ groupId, date, absentId, substituteId, hours, reason }) {
+    const { data, error } = await sb.rpc('log_coach_absence', {
+      p_org: orgId(), p_group: groupId || null, p_date: date,
+      p_absent: absentId, p_sub: substituteId || null, p_hours: hours, p_reason: reason,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteCoachAbsence(id) {
+    const { error } = await sb.rpc('delete_coach_absence', { p_id: id });
+    if (error) throw error;
+  }
+
+  // ---- the audit trail by person: who did what ----
+  async function auditActorSummary(from, to) {
+    const fromTs = from ? `${from}T00:00:00` : new Date(Date.now() - 30 * 864e5).toISOString();
+    const toTs = to ? `${to}T23:59:59` : new Date().toISOString();
+    const { data, error } = await sb.rpc('audit_actor_summary', { p_org: orgId(), p_from: fromTs, p_to: toTs });
+    if (error) throw error;
+    return data || [];
+  }
+
+  return {
+    sb, state, roles, isStaff, canManage, isOwner, can,
+    monthBounds, periodSummary, closePeriod, reopenPeriod, orgAlerts, branchCompare,
+    coachAbsences, logCoachAbsence, deleteCoachAbsence, auditActorSummary,
+    coachHours, saveCoachHours, approveCoachHours, payrollReport, setCoachRate, addPayrollAdjustment,
+    resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
+    currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
+    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
+    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    exportRows, backupOrganization, importPreview, importFamilies, unknownLevels, mapLegacyLevels, assignLevelName,
+    paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
+  };
+})();
