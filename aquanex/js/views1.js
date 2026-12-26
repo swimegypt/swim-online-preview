@@ -555,8 +555,9 @@ const Views1 = (() => {
       };
       const [ta, ma] = split(a);
       const [tb, mb] = split(b);
-      if (ma && ma === mb) return `<bdi dir="ltr">${esc(ta)} – ${esc(tb)}</bdi> ${esc(ma)}`;
-      return `<bdi dir="ltr">${esc(a)} – ${esc(b)}</bdi>`;
+      // the whole range is one isolated phrase: numbers, dash and the Arabic suffix read as a unit
+      if (ma && ma === mb) return `\u2067${esc(ta)} – ${esc(tb)} ${esc(ma)}\u2069`;
+      return `\u2067${esc(a)} – ${esc(b)}\u2069`;
     };
     const total = byDay.reduce((n, x) => n + x.items.length, 0);
     const busiest = byDay.slice().sort((a, b) => b.items.length - a.items.length)[0];
@@ -594,10 +595,10 @@ const Views1 = (() => {
       ${total ? `<div class="week-layout">
         <div class="week-grid">
         ${byDay.map(({ label, items }, i) => `<div class="week-col${items.length ? '' : ' quiet'}${weekDate(i) === todayISO ? ' is-today' : ''}">
-          <div class="week-head">${esc(label)}
-            <span class="small muted mono">${esc(UI.dmy(weekDate(i)).slice(0, 5))}</span>
+          <div class="week-head"><span class="week-day">${esc(label)}</span>
+            <bdi class="small muted mono" dir="ltr">${esc(UI.dmy(weekDate(i)).slice(0, 5))}</bdi>
             ${weekDate(i) === todayISO ? `<span class="badge badge-present">${esc(t('schedule.todayBadge'))}</span>` : ''}
-            <span class="small muted">${items.length ? UI.num(items.length) : ''}</span>
+            ${items.length ? `<span class="week-count">${UI.num(items.length)}</span>` : ''}
             ${canManage ? `<button class="btn btn-xs btn-ghost week-add" data-action="slot-add" data-day="${i}" aria-label="${esc(t('schedule.addSession'))}">+</button>` : ''}
           </div>
           ${items.map(({ g, s, date }) => `<div class="week-slot-wrap">
