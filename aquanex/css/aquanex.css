@@ -1448,3 +1448,11 @@ body.att-sheet-open{overflow:hidden}
   .pay-cards { display: block; }
   .pay-table { display: none; }
 }
+
+/* export screen */
+.export-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.export-row:last-child { border-bottom: 0; }
+@media (max-width: 480px) {
+  .export-row { flex-wrap: wrap; }
+  .export-row .btn { width: 100%; }
+}
