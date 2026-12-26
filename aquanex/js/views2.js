@@ -1814,5 +1814,62 @@ const Views2 = (() => {
     </div>`;
   }
 
-  return { invitesBlock, settings, assessment, coachHours, payroll, exportData, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
+  function importSheet(d) {
+    const prev = d.preview || null;
+    const rows = (prev && prev.rows) || [];
+    const canImport = !!d.canImport;
+    const reason = (r) => t('import.reason.' + r) || r;
+    if (!canImport) {
+      return `<div class="page-head"><div><h1>${esc(t('nav.import'))}</h1></div></div>
+        <div class="card"><div class="empty"><p class="muted">${esc(t('import.denied'))}</p></div></div>`;
+    }
+    return `<div class="page-head">
+      <div><h1>${esc(t('nav.import'))}</h1>
+        <p class="muted small">${esc(t('import.hint'))}</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>${esc(t('import.paste'))}</h2></div>
+      <div class="card-body stack">
+        <p class="small muted">${esc(t('import.columns'))}</p>
+        <textarea class="input" name="import-text" rows="6" dir="ltr" placeholder="child,guardian,phone,email,birth_date,group,package">${esc(d.text || '')}</textarea>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" data-action="import-preview">${esc(t('import.preview'))}</button>
+          ${prev ? `<button class="btn btn-ghost" data-action="import-clear">${esc(t('import.clear'))}</button>` : ''}
+        </div>
+        <input type="file" accept=".csv,text/csv" data-role="import-file" class="input">
+      </div>
+    </div>
+
+    ${prev ? `<div class="card">
+      <div class="card-head"><h2>${esc(t('import.result'))}</h2><div class="spacer"></div>
+        <span class="badge badge-${prev.ok ? 'present' : 'absent'}">${prev.ok ? esc(t('import.ready')) : esc(t('import.blocked'))}</span></div>
+      <div class="card-body stack">
+        <div class="row" style="gap:14px;flex-wrap:wrap">
+          <span class="small">${esc(t('import.total'))}: <strong>${prev.total}</strong></span>
+          <span class="small">${esc(t('import.errors'))}: <strong>${prev.errors}</strong></span>
+          <span class="small">${esc(t('import.warnings'))}: <strong>${prev.warnings}</strong></span>
+        </div>
+        <div style="overflow-x:auto">
+        <table class="table"><thead><tr>
+          <th>#</th><th>${esc(t('import.child'))}</th><th>${esc(t('import.guardian'))}</th>
+          <th>${esc(t('import.phone'))}</th><th>${esc(t('import.group'))}</th><th>${esc(t('import.package'))}</th>
+          <th>${esc(t('import.status'))}</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr class="imp-${esc(r.status)}">
+          <td class="num">${esc(String(r.row))}</td>
+          <td>${esc(r.child || '—')}</td>
+          <td>${esc(r.guardian || '—')}</td>
+          <td class="num" dir="ltr">${esc(r.phone || '—')}</td>
+          <td>${esc(r.group || '—')}</td>
+          <td>${esc(r.package || '—')}</td>
+          <td><span class="badge badge-${r.status === 'ok' ? 'present' : r.status === 'warn' ? 'neutral' : 'absent'}">${esc(t('import.state.' + r.status))}</span>
+            ${r.reason ? `<div class="small muted">${esc(reason(r.reason))}</div>` : ''}</td>
+        </tr>`).join('')}</tbody></table></div>
+        <button class="btn btn-primary" data-action="import-commit" ${prev.ok ? '' : 'disabled'}>${esc(t('import.save'))}</button>
+        <p class="small muted">${esc(t('import.saveHint'))}</p>
+      </div>
+    </div>` : ''}`;
+  }
+
+  return { invitesBlock, settings, assessment, coachHours, payroll, exportData, importSheet, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
 })();
