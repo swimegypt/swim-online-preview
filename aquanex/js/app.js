@@ -11,6 +11,7 @@ const App = (() => {
   let currentMessages = [];
   let currentReports = null;
   let currentPackages = [];
+  let currentPassport = null;
   let lastRoute = '';
   let currentPeople = {};
   let currentAuditNames = {};
@@ -266,6 +267,10 @@ const App = (() => {
         return { swimmer, attendance, payments, groups, members, states };
       }
       case 'passport': {
+        // ?design=card|dossier|certificate — three structures over the same rows
+        const designParam = (location.hash.split('?')[1] || '');
+        const design = /design=(card|dossier|certificate)/.exec(designParam);
+        S._ppDesign = design ? design[1] : null;
         // one swimmer, their own sessions, their coach: the whole roster and every
         // attendance row in the academy were being fetched to show a single card
         // one request answers the whole card: six parallel round trips were ~700ms on a phone
@@ -289,7 +294,14 @@ const App = (() => {
           swimmer.subscription && swimmer.subscription.starts_on,
           myAtt.length ? myAtt[0].session_date : null,
         ].filter(Boolean).sort()[0] || null;
-        return { swimmer, attendance, groups, members, marks, skills, nthDate, coachName, joinedOn, orgName: S.org?.name || 'AQUANEX' };
+        // the family's own money: RLS decides what comes back, the filter keeps it to this swimmer
+        const pays = (await API.payments(200).catch(() => []))
+          .filter((p) => p.swimmer_id === swimmer.id);
+        // a package name is the club's own words, so it has an English side; the passport
+        // shows the one that matches the page
+        const pkgs = await API.packages().catch(() => []);
+        return { swimmer, attendance, groups, members, marks, skills, nthDate, coachName, joinedOn,
+          payments: pays, packages: pkgs, design: S._ppDesign, orgName: S.org?.name || 'AQUANEX' };
       }
       case 'packages': {
         const [packages, swimmers, payments] = await Promise.all([API.packages(), API.swimmers(), API.payments()]);
@@ -583,7 +595,17 @@ const App = (() => {
       });
       view.innerHTML = Views2.payments(data);
     }
-    else if (name === 'passport') view.innerHTML = Views3.passport(data);
+    else if (name === 'passport') {
+      // the merged page is the passport now; the three studies stay behind ?design=
+      currentPassport = data;
+      // a missing passport-designs.js must not take the page down: fall back to the older view
+      const designs = typeof ViewsDesigns === 'undefined' ? null : ViewsDesigns;
+      if (!designs) view.innerHTML = Views3.passport(data);
+      else {
+        const design = data.design && designs[data.design] ? data.design : 'merged';
+        view.innerHTML = designs[design](data);
+      }
+    }
     else if (name === 'team') view.innerHTML = Views2.team(data) + Views2.invitesBlock(data);
     else if (name === 'audit') view.innerHTML = Views2.audit(data);
     else if (name === 'reports') view.innerHTML = Views2.reports(data);
@@ -982,7 +1004,10 @@ const App = (() => {
         } else if (action === 'export-payments') {
           const rows = [[t('common.date'), t('payments.swimmer'), t('payments.method'), t('payments.reference'), t('payments.amount'), t('common.egp')]];
           (currentPayRows || []).forEach((p) => rows.push([
-            p.paid_on, p.swimmers?.full_name || '', p.method, p.reference || p.note || '', p.amount, 'EGP',
+            // the file speaks the interface language, values included: a column headed «جنيه»
+            // cannot hold «EGP», and a method column cannot hold a raw enum
+            p.paid_on, p.swimmers?.full_name || '', t('payments.' + p.method), p.reference || p.note || '',
+            p.amount, t('common.egp'),
           ]));
           UI.downloadCSV(`aquanex-payments-${UI.localISO()}.csv`, rows);
           UI.toast(t('common.saved'));
@@ -1181,6 +1206,29 @@ const App = (() => {
           await saveSettings(el);
         } else if (action === 'go-passport') {
           location.hash = `#/passport/${el.dataset.id}`;
+        } else if (action === 'pp-design') {
+          const id = currentSwimmer ? currentSwimmer.id : '';
+          location.hash = `#/passport/${id}?design=${el.dataset.design}`;
+        } else if (action === 'pp-share') {
+          // a text summary on WhatsApp: the app cannot draw an image without a library
+          const d = currentPassport;
+          if (!d) return;
+          const sw = d.swimmer || {};
+          const att = (d.attendance || []);
+          const present = att.filter((a) => a.status === 'present').length;
+          const rate = att.length ? Math.round((present / att.length) * 100) : 0;
+          const best = (d.marks || []).filter((m) => m.stroke === 'free' && Number(m.distance_m) === 100)
+            .reduce((a, b) => (!a || Number(b.seconds) < Number(a.seconds) ? b : a), null);
+          const lines = [
+            `${sw.full_name} — ${S.org?.name || 'AQUANEX'}`,
+            best ? `${t('passport.best100')}: ${Views3.clock(best.seconds)}` : null,
+            `${t('passport.sessions')}: ${present} · ${t('attendance.rate')}: ${rate}%`,
+            `${location.origin}${location.pathname}#/passport/${sw.id}`,
+          ].filter(Boolean);
+          window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+        } else if (action === 'pp-mypayments') {
+          // the swimmer's own tab if they are the swimmer, the payments screen for the office
+          location.hash = API.isStaff() ? '#/payments' : '#/me';
         } else if (action === 'print-passport') {
           window.print();
         } else if (action === 'record-mark') {

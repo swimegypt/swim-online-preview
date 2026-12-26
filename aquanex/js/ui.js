@@ -109,6 +109,8 @@ const UI = (() => {
     days: { ar: ['يوم واحد', 'يومان', '{n} أيام', '{n} يوم'], en: ['1 day', '2 days', '{n} days', '{n} days'] },
     weeks: { ar: ['أسبوع واحد', 'أسبوعان', '{n} أسابيع', '{n} أسبوع'], en: ['1 week', '2 weeks', '{n} weeks', '{n} weeks'] },
     subs: { ar: ['اشتراك واحد', 'اشتراكان', '{n} اشتراكات', '{n} اشتراك'], en: ['1 subscription', '2 subscriptions', '{n} subscriptions', '{n} subscriptions'] },
+    guardians: { ar: ['ولي أمر واحد', 'وليّان', '{n} أولياء أمر', '{n} ولي أمر'], en: ['1 guardian', '2 guardians', '{n} guardians', '{n} guardians'] },
+    minutes: { ar: ['دقيقة واحدة', 'دقيقتان', '{n} دقائق', '{n} دقيقة'], en: ['1 minute', '2 minutes', '{n} minutes', '{n} minutes'] },
     drills: { ar: ['تمرين واحد', 'تمرينان', '{n} تمارين', '{n} تمرين'], en: ['1 session', '2 sessions', '{n} sessions', '{n} sessions'] },
   };
 

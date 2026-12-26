@@ -912,7 +912,9 @@
     "cancelled": "ملغي",
     "activeWord": "نشط",
     "frozenWord": "متجمد",
-    "freezeReason": "سبب التجميد: {reason}"
+    "freezeReason": "سبب التجميد: {reason}",
+    "active": "نشط",
+    "exhausted": "خلص"
   },
   "schedule": {
     "title": "الجدول الأسبوعي",
@@ -1025,5 +1027,31 @@
     "subtotal": "الإجمالي قبل الضريبة",
     "tax": "الضريبة",
     "total": "الإجمالي"
+  },
+  "pp": {
+    "card": "بطاقة",
+    "dossier": "ملف",
+    "cert": "شهادة",
+    "subscription": "الاشتراك",
+    "guardians": "أولياء الأمر",
+    "payments": "المدفوعات",
+    "attendance": "الحضور",
+    "endsOn": "ينتهي",
+    "openPayments": "مدفوعاتي",
+    "sessionsDone": "تمرين مكتمل",
+    "certKicker": "شهادة إنجاز — سباحة",
+    "merged": "الجواز",
+    "notYet": "لسه",
+    "sessions": "تمرين",
+    "linked": "مرتبط بحساب",
+    "notLinked": "مش مرتبط بحساب",
+    "lastAssess": "آخر تقييم من المدرب",
+    "numbersOnly": "تقييم بأرقام — مفيش نص مكتوب",
+    "share": "مشاركة"
+  },
+  "relations": {
+    "father": "الأب",
+    "mother": "الأم",
+    "guardian": "ولي أمر"
   }
 }

@@ -912,7 +912,9 @@
     "cancelled": "Cancelled",
     "activeWord": "active",
     "frozenWord": "frozen",
-    "freezeReason": "Freeze reason: {reason}"
+    "freezeReason": "Freeze reason: {reason}",
+    "active": "Active",
+    "exhausted": "Finished"
   },
   "schedule": {
     "title": "Weekly schedule",
@@ -1025,5 +1027,31 @@
     "subtotal": "Subtotal",
     "tax": "Tax",
     "total": "Total"
+  },
+  "pp": {
+    "card": "Card",
+    "dossier": "Dossier",
+    "cert": "Certificate",
+    "subscription": "Subscription",
+    "guardians": "Guardians",
+    "payments": "Payments",
+    "attendance": "Attendance",
+    "endsOn": "Ends",
+    "openPayments": "My payments",
+    "sessionsDone": "sessions done",
+    "certKicker": "Certificate of achievement — swimming",
+    "merged": "Passport",
+    "notYet": "not yet",
+    "sessions": "sessions",
+    "linked": "has a login",
+    "notLinked": "no login",
+    "lastAssess": "Last coach assessment",
+    "numbersOnly": "a rating in numbers — no written note",
+    "share": "Share"
+  },
+  "relations": {
+    "father": "Father",
+    "mother": "Mother",
+    "guardian": "Guardian"
   }
 }
