@@ -339,6 +339,12 @@ const API = (() => {
     return data;
   }
 
+  async function updateBranch(id, patch) {
+    const { data, error } = await sb.from('branches').update(patch).eq('id', id).eq('org_id', orgId()).select().single();
+    if (error) throw error;
+    return data;
+  }
+
   async function startSubscription({ swimmerId, packageId, sessionsTotal }) {
     const { data, error } = await sb.from('subscriptions').insert({
       org_id: orgId(), swimmer_id: swimmerId, package_id: packageId,
@@ -559,7 +565,7 @@ const API = (() => {
     sb, state, roles, isStaff, canManage, isOwner,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
-    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, startSubscription, updateSubscription, recordPayment,
+    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
     setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };

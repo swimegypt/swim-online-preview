@@ -108,7 +108,8 @@
     "english": "English",
     "clearFilters": "Clear filters",
     "dateRequired": "A date is required",
-    "send": "Send"
+    "send": "Send",
+    "phone": "Phone"
   },
   "roles": {
     "owner": "Owner",
@@ -721,7 +722,8 @@
     "branches": "Branches",
     "status": "Status",
     "slugFree": "This link is available",
-    "slugTaken": "This link is taken, try another"
+    "slugTaken": "This link is taken, try another",
+    "editBranch": "Edit branch"
   },
   "archive": {
     "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",

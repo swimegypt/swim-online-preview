@@ -878,6 +878,7 @@ const App = (() => {
         } else if (action === 'new-swimmer') { openNewSwimmer(data); }
         else if (action === 'new-group') { openNewGroup(data); }
         else if (action === 'new-branch') { openNewBranch(); }
+        else if (action === 'edit-branch') { openBranchForm((data.branches || []).find((b) => b.id === el.dataset.id) || null); }
         else if (action === 'edit-group') { openEditGroup(data, el.dataset.id); }
         else if (action === 'new-package') { openPackageForm(null); }
         else if (action === 'edit-package') {
@@ -1043,23 +1044,34 @@ const App = (() => {
     });
   }
 
-  function openNewBranch() {
+  // a branch that was typed wrong used to be stuck: archive and start over.
+  // one form now covers both, so fixing an address is an edit, not a new branch.
+  function openBranchForm(branch) {
+    const b = branch || null;
     UI.openModal({
-      title: t('groups.newBranch'),
+      title: t(b ? 'settings.editBranch' : 'groups.newBranch'),
       confirmLabel: t('common.save'),
       body: `
-        <div class="field"><label>${esc(t('common.name'))}</label><input class="input" name="name"></div>
-        <div class="field"><label>${esc(t('groups.branchAddress'))} (${esc(t('common.optional'))})</label><input class="input" name="address"></div>`,
+        <div class="field"><label>${esc(t('common.name'))}</label><input class="input" name="name" value="${esc(b?.name || '')}"></div>
+        <div class="field"><label>${esc(t('groups.branchAddress'))} (${esc(t('common.optional'))})</label><input class="input" name="address" value="${esc(b?.address || '')}"></div>
+        <div class="field"><label>${esc(t('common.phone'))} (${esc(t('common.optional'))})</label><input class="input" name="phone" inputmode="tel" value="${esc(b?.phone || '')}"></div>`,
       onConfirm: async (modal) => {
-        const name = modal.querySelector('[name="name"]').value.trim();
+        const val = (n) => (modal.querySelector(`[name="${n}"]`).value || '').trim();
+        const name = val('name');
         if (name.length < 1) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
-        await API.addBranch({ name, address: modal.querySelector('[name="address"]').value.trim() || null });
-        UI.closeModal();
-        UI.toast(t('common.saved'));
-        route();
+        const patch = { name, address: val('address') || null, phone: val('phone') || null };
+        try {
+          if (b) await API.updateBranch(b.id, patch);
+          else await API.addBranch(patch);
+          UI.closeModal();
+          UI.toast(t('common.saved'));
+          route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
       },
     });
   }
+
+  function openNewBranch() { openBranchForm(null); }
 
   const HOURS12 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const MINUTES = ['00', '15', '30', '45'];
