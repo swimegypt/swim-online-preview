@@ -327,7 +327,7 @@ const App = (() => {
         return { packages, swimmers, revenue, subsByPackage };
       }
       case 'payments':
-        return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState(), paySort: S._paySort || 'date', payDir: S._payDir || 'desc' };
+        return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState(), payPeriod: payState().period || 'month', paySort: S._paySort || 'date', payDir: S._payDir || 'desc' };
       case 'team': {
         const [members, invites, swimmers] = await Promise.all([API.members(), API.invites(), API.swimmers()]);
         const contacts = API.canManage() ? await API.memberContacts().catch(() => ({})) : {};
@@ -445,7 +445,7 @@ const App = (() => {
   }
 
   function payState() {
-    if (!S._pay) S._pay = { q: '', method: '', month: '' };
+    if (!S._pay) S._pay = { q: '', method: '', month: '', period: 'month' };
     return S._pay;
   }
 
@@ -998,8 +998,11 @@ const App = (() => {
           const val = (r) => (view.querySelector(`[data-role="${r}"]`) || {}).value || '';
           S._pay = { q: val('pay-q'), method: val('pay-method'), month: val('pay-month') };
           route();
+        } else if (action === 'pay-period') {
+          S._pay = Object.assign({}, payState(), { period: el.dataset.period === 'all' ? 'all' : 'month' });
+          route();
         } else if (action === 'pay-clear') {
-          S._pay = { q: '', method: '', month: '' };
+          S._pay = { q: '', method: '', month: '', period: payState().period || 'month' };
           route();
         } else if (action === 'export-payments') {
           const rows = [[t('common.date'), t('payments.swimmer'), t('payments.method'), t('payments.reference'), t('payments.amount'), t('common.egp')]];

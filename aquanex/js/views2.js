@@ -360,6 +360,17 @@ const Views2 = (() => {
     const monthTotal = all.filter((p) => String(p.paid_on).startsWith(month)).reduce((s, p) => s + Number(p.amount), 0);
     const months = [...new Set(all.map((p) => String(p.paid_on).slice(0, 7)))].sort().reverse();
     const shownTotal = rows.reduce((s, p) => s + Number(p.amount), 0);
+    // one period for the whole screen: the three numbers answer the same question
+    const period = d.payPeriod === 'all' ? 'all' : 'month';
+    const periodRows = period === 'all' ? all : all.filter((p) => String(p.paid_on).startsWith(month));
+    const periodTotal = periodRows.reduce((sum, p) => sum + Number(p.amount), 0);
+    const periodAvg = periodRows.length ? Math.round(periodTotal / periodRows.length) : 0;
+    const monthName = UI.monthYear(month + '-01').replace(/[\u2066\u2069]/g, '').split(' ')[0];
+    const days = periodRows.map((p) => String(p.paid_on).slice(0, 10)).sort();
+    const periodRange = period === 'all'
+      ? t('payments.sinceFirst')
+      : (days.length ? `${UI.num(Number(days[0].slice(8, 10)))}–${UI.num(Number(days[days.length - 1].slice(8, 10)))} ${monthName} ${days[days.length - 1].slice(0, 4)}` : t('payments.sinceFirst'));
+    const periodNote = period === 'all' ? '' : `${t('payments.inMonth')} ${monthName}`;
     return `
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('payments.title'))}</h1><span class="muted">${esc(t('payments.subtitle'))}</span></div>
@@ -368,10 +379,26 @@ const Views2 = (() => {
           ${canManage ? `<button class="btn btn-primary" data-action="new-payment">+ ${esc(t('payments.record'))}</button>` : ''}
         </div>
       </div>
-      <div class="grid grid-3">
-        ${Views1.kpi(t('payments.thisMonth'), UI.money(monthTotal) + ' ' + t('common.egp'), UI.count(all.filter((p) => String(p.paid_on).startsWith(month)).length, 'payments'))}
-        ${Views1.kpi(t('payments.cash'), UI.money(all.filter((p) => p.method === 'cash').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), t('payments.allTime'))}
-        ${Views1.kpi(t('payments.transfer'), UI.money(all.filter((p) => p.method === 'transfer').reduce((s, p) => s + Number(p.amount), 0)) + ' ' + t('common.egp'), t('payments.allTime'))}
+      <div class="pay-period" role="group" aria-label="${esc(t('payments.periodLabel'))}">
+        <button class="seg ${period === 'month' ? 'on' : ''}" data-action="pay-period" data-period="month">${esc(t('payments.thisMonth'))}</button>
+        <button class="seg ${period === 'all' ? 'on' : ''}" data-action="pay-period" data-period="all">${esc(t('payments.allTime'))}</button>
+      </div>
+      <div class="card pay-sum">
+        <div class="label">${esc(t('payments.totalPaid'))}</div>
+        <div class="value"><bdi dir="ltr">${esc(UI.money(periodTotal))}</bdi><span class="unit">${esc(t('common.egp'))}</span></div>
+        <div class="meta num">${esc(periodRange)}</div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card pay-sum">
+          <div class="label">${esc(t('payments.countLabel'))}</div>
+          <div class="value"><bdi dir="ltr">${esc(UI.num(periodRows.length))}</bdi></div>
+          ${periodNote ? `<div class="meta">${esc(periodNote)}</div>` : ''}
+        </div>
+        <div class="card pay-sum">
+          <div class="label">${esc(t('payments.avgPayment'))}</div>
+          <div class="value"><bdi dir="ltr">${esc(UI.money(periodAvg))}</bdi><span class="unit">${esc(t('common.egp'))}</span></div>
+          ${periodNote ? `<div class="meta">${esc(periodNote)}</div>` : ''}
+        </div>
       </div>
       <div class="card">
         <div class="card-body">

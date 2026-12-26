@@ -1219,3 +1219,14 @@ body.rail-open,html.rail-open{overflow:hidden;height:100%}
 /* the theme paints trends green/red; inside a stat card the movement is a note, not an alarm */
 body.theme-performance .kpi .trend.up, body.theme-performance .kpi .trend.down, body.theme-performance .kpi .trend.flat{color:var(--muted)}
 .kpi .trend{color:var(--muted)}
+
+/* one period control for the payments screen, then the numbers it governs */
+.pay-period{display:inline-flex;gap:4px;padding:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;align-self:flex-start}
+.pay-period .seg{height:40px;padding:0 16px;border:none;background:none;border-radius:9px;font:inherit;font-weight:650;font-size:14px;color:var(--muted);cursor:pointer}
+.pay-period .seg.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm, none)}
+.pay-sum{padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start}
+.pay-sum .label{font-size:13px;line-height:20px;font-weight:600;color:var(--muted)}
+.pay-sum .value{display:flex;align-items:baseline;gap:6px}
+.pay-sum .value bdi{font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pay-sum .unit{font-size:14px;font-weight:600;color:var(--muted)}
+.pay-sum .meta{font-size:12px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}

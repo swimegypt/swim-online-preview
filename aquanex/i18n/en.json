@@ -393,7 +393,13 @@
     "receiptTitle": "Payment receipt",
     "receiptNote": "A simple receipt for a manual payment, not a tax invoice.",
     "receiptIssued": "Printed on:",
-    "amountRequired": "Enter an amount above zero"
+    "amountRequired": "Enter an amount above zero",
+    "periodLabel": "Period",
+    "totalPaid": "Total paid",
+    "countLabel": "Payments",
+    "avgPayment": "Average payment",
+    "inMonth": "in",
+    "sinceFirst": "From the first recorded payment to today"
   },
   "team": {
     "title": "Team",

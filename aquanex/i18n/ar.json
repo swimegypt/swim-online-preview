@@ -393,7 +393,13 @@
     "receiptTitle": "إيصال استلام",
     "receiptNote": "إيصال بسيط للاستلام اليدوي، مش فاتورة ضريبية.",
     "receiptIssued": "تاريخ الطباعة:",
-    "amountRequired": "اكتب مبلغ أكبر من صفر"
+    "amountRequired": "اكتب مبلغ أكبر من صفر",
+    "periodLabel": "فترة العرض",
+    "totalPaid": "إجمالي المدفوعات",
+    "countLabel": "عدد الدفعات",
+    "avgPayment": "متوسط الدفعة",
+    "inMonth": "في",
+    "sinceFirst": "من أول تسجيل لحد النهارده"
   },
   "team": {
     "title": "الفريق",
