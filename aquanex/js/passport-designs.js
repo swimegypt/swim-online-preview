@@ -51,7 +51,9 @@ const ViewsDesigns = (() => {
       }, 0) / group.slots.length : 0;
     const distance = slotMinutes ? Math.round((present * slotMinutes) / 10) * 10 : null;
     const latest = {};
-    (d.skills || []).forEach((r) => { if (!latest[r.skill]) latest[r.skill] = r; });
+    // newest first: the payload does not promise an order, and the lane must show the last word
+    (d.skills || []).slice().sort((a, b) => String(b.assessed_on || '').localeCompare(String(a.assessed_on || '')))
+      .forEach((r) => { if (!latest[r.skill]) latest[r.skill] = r; });
     return {
       sw, sub, present, all, rate, b100, group, distance, latest,
       left: sub ? Number(sub.sessions_total) - Number(sub.sessions_used) : null,
