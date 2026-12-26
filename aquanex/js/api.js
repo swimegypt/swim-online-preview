@@ -954,6 +954,18 @@ const API = (() => {
     return data || {};
   }
 
+  async function importPreview(rows) {
+    const { data, error } = await sb.rpc('import_preview', { p_org: orgId(), p_rows: rows });
+    if (error) throw error;
+    return data || { rows: [], total: 0, errors: 0, warnings: 0, ok: false };
+  }
+
+  async function importFamilies(rows) {
+    const { data, error } = await sb.rpc('import_families', { p_org: orgId(), p_rows: rows });
+    if (error) throw error;
+    return data || {};
+  }
+
   return {
     sb, state, roles, isStaff, canManage, isOwner, can,
     coachHours, saveCoachHours, approveCoachHours, payrollReport, setCoachRate, addPayrollAdjustment,
@@ -961,7 +973,7 @@ const API = (() => {
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
     reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
-    exportRows, backupOrganization,
+    exportRows, backupOrganization, importPreview, importFamilies,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();
