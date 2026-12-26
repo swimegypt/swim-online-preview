@@ -656,7 +656,8 @@
     "deleteOld": "Deleted before details were recorded",
     "deleted": "Deleted",
     "filters": "Filters",
-    "allPeople": "Everyone"
+    "allPeople": "Everyone",
+    "details": "Details"
   },
   "demo": {
     "badge": "Demo data",

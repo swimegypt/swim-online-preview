@@ -986,23 +986,44 @@ const Views2 = (() => {
     return s.length > 40 ? s.slice(0, 40) + '…' : s;
   }
 
-  function auditSummary(row, detail, swimmerNames) {
-    const after = (detail && detail.after) || {};
-    const before = (detail && detail.before) || {};
-    if (row.entity === 'subscriptions') {
-      const who = swimmerNames[after.swimmer_id] || swimmerNames[before.swimmer_id] || null;
-      const sessions = after.sessions_total || before.sessions_total;
-      const status = after.status || before.status;
-      if (who) {
-        return `${esc(who)}${sessions ? ` · ${esc(UI.count(Number(sessions), 'sessions'))}` : ''}${status ? ` · ${esc(t('sub.status.' + status) || status)}` : ''}`;
-      }
-    }
+  // one readable line per event: what changed, in the product's own words
+  function auditLine(row, detail, swimmerNames) {
+    const b = (detail && detail.before) || {};
+    const a = (detail && detail.after) || {};
+    const pick = (k) => (a[k] !== undefined && a[k] !== null && a[k] !== '' ? a[k] : b[k]);
+    const who = (id) => (id && swimmerNames[id]) || null;
+    const act = I18n.get('audit.act.' + row.action) || row.action;
+    const ent = I18n.get('audit.ent.' + row.entity) || row.entity;
+    let subject = null;
+    if (row.entity === 'swimmers') subject = pick('full_name');
+    else if (['attendance', 'group_members', 'group_sessions', 'payments', 'subscriptions', 'swim_marks', 'skill_ratings', 'session_logs'].includes(row.entity)) subject = who(pick('swimmer_id'));
+    else subject = pick('name') || pick('full_name') || pick('email') || null;
+    const bits = [`<b>${esc(act)} ${esc(ent)}</b>`];
+    if (subject) bits.push(`<span>${esc(String(subject))}</span>`);
     if (row.entity === 'attendance') {
-      const who = swimmerNames[after.swimmer_id] || swimmerNames[before.swimmer_id];
-      const day = after.session_date || before.session_date;
-      if (who) return `${esc(who)}${day ? ` · ${esc(UI.date(day))}` : ''}${after.status ? ` · ${esc(t('attendance.' + after.status) || after.status)}` : ''}`;
+      const day = pick('session_date');
+      const st = pick('status');
+      if (day) bits.push(`<span class="muted num">${esc(UI.date(String(day).slice(0, 10)))}</span>`);
+      if (st) bits.push(`<span class="muted">${esc(t('attendance.' + st) || st)}</span>`);
     }
-    return null;
+    if (row.entity === 'payments') {
+      const amount = pick('amount');
+      if (amount !== undefined && amount !== null && amount !== '') bits.push(`<span class="muted num">${esc(UI.money(Number(amount)))} ${esc(t('common.egp'))}</span>`);
+    }
+    if (row.entity === 'subscriptions') {
+      const sessions = pick('sessions_total');
+      const st = pick('status');
+      if (sessions) bits.push(`<span class="muted">${esc(UI.count(Number(sessions), 'sessions'))}</span>`);
+      if (st) bits.push(`<span class="muted">${esc(t('sub.status.' + st) || st)}</span>`);
+    }
+    return `<div class="audit-line">${bits.join('')}</div>`;
+  }
+
+  // the field-by-field record is for whoever needs it: it opens, it does not sit in the face of the page
+  function auditDetail(detail, action, names) {
+    const body = auditChange(detail, action, names);
+    if (!body) return '';
+    return `<details class="audit-more"><summary>${esc(t('audit.details'))}</summary>${body}</details>`;
   }
 
   // old rows were written with the word we renamed (حصة → تمرين). The record keeps its
@@ -1016,9 +1037,7 @@ const Views2 = (() => {
   function auditChange(detail, action, names) {
     const before = (detail && detail.before) || null;
     const after = (detail && detail.after) || null;
-    if (!before && !after) {
-      return `<span class="muted small">${esc(action === 'delete' ? t('audit.deleteOld') : t('audit.noDetail'))}</span>`;
-    }
+    if (!before && !after) return '';
     const NOISE = ['org_id', 'created_by', 'recorded_by', 'updated_by', 'id', 'entity_id', 'invited_by', 'assessed_by'];
     const b = before || {};
     const a = after || {};
@@ -1027,7 +1046,7 @@ const Views2 = (() => {
       .filter((k) => !NOISE.includes(k))
       .filter((k) => !(empty(b[k]) && empty(a[k])))
       .slice(0, 6);
-    if (!keys.length) return `<span class="muted small">${esc(t('audit.noDetail'))}</span>`;
+    if (!keys.length) return '';
     const label = (k) => esc(I18n.get('audit.field.' + k) || k);
     const show = (k, val) => {
       const map = names && names[k];
@@ -1096,7 +1115,7 @@ const Views2 = (() => {
                 <span class="badge badge-neutral">${esc(t('audit.act.' + r.action) || r.action)}</span>
                 <span class="small muted">${esc(I18n.get('audit.ent.' + r.entity) || r.entity)}</span>
               </div>
-              <div class="small audit-what">${auditSummary(r, r.detail, d.swimmerNames || {}) || auditChange(r.detail, r.action, d.names)}</div>
+              <div class="small audit-what">${auditLine(r, r.detail, d.swimmerNames || {})}${auditDetail(r.detail, r.action, d.names)}</div>
               <div class="between small muted audit-meta">
                 <span>${esc((d.people || {})[r.actor] || t('audit.system'))}</span>
                 <span class="num">${esc(UI.date(r.at))} · ${esc(UI.time(UI.localClock(r.at)))}</span>
@@ -1109,7 +1128,7 @@ const Views2 = (() => {
               <td class="num" style="white-space:nowrap"><span>${esc(UI.date(r.at))}</span> <span class="small muted">${esc(UI.time(UI.localClock(r.at)))}</span></td>
               <td><span class="badge badge-neutral">${esc(t('audit.act.' + r.action) || r.action)}</span></td>
               <td class="small">${esc(I18n.get('audit.ent.' + r.entity) || r.entity)}</td>
-              <td class="small">${auditSummary(r, r.detail, d.swimmerNames || {}) || auditChange(r.detail, r.action, d.names)}</td>
+              <td class="small">${auditLine(r, r.detail, d.swimmerNames || {})}${auditDetail(r.detail, r.action, d.names)}</td>
               <td class="small">${esc((d.people || {})[r.actor] || t('audit.system'))}</td>
             </tr>`).join('')}</tbody></table>`}` : `<div class="empty"><h3>${esc(t('audit.empty'))}</h3><p class="muted">${esc(t('audit.emptyHint'))}</p></div>`}
         </div>
