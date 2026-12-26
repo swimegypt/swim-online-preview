@@ -596,7 +596,7 @@ const Views1 = (() => {
         <div class="week-grid">
         ${byDay.map(({ label, items }, i) => `<div class="week-col${items.length ? '' : ' quiet'}${weekDate(i) === todayISO ? ' is-today' : ''}">
           <div class="week-head"><span class="week-day">${esc(label)}</span>
-            <bdi class="small muted mono" dir="ltr">${esc(UI.dmy(weekDate(i)).slice(0, 5))}</bdi>
+            <span class="small muted mono">${esc(UI.dayMonth(weekDate(i)))}</span>
             ${weekDate(i) === todayISO ? `<span class="badge badge-present">${esc(t('schedule.todayBadge'))}</span>` : ''}
             ${items.length ? `<span class="week-count">${UI.num(items.length)}</span>` : ''}
             ${canManage ? `<button class="btn btn-xs btn-ghost week-add" data-action="slot-add" data-day="${i}" aria-label="${esc(t('schedule.addSession'))}">+</button>` : ''}

@@ -341,6 +341,12 @@ const UI = (() => {
     return m ? `\u2066${m[3]}/${m[2]}/${m[1]}\u2069` : '';
   }
 
+  // day and month only, still isolated: slicing the full dmy() would cut into its isolate
+  function dayMonth(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `\u2066${m[3]}/${m[2]}\u2069` : '';
+  }
+
   function parseDmy(text) {
     const s = String(text || '').trim();
     if (!s) return null;
@@ -409,5 +415,5 @@ const UI = (() => {
     if (e.key === 'Escape' && document.querySelector('.modal-back')) { e.preventDefault(); closeModal(); }
   });
 
-  return { groupColor, downloadCSV, swimmerLabel, plural, printHtml, toast, esc, money, num, ratio, date, dateRange, monthYear, time, initials, age, count, dmy, parseDmy, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
+  return { groupColor, downloadCSV, swimmerLabel, plural, printHtml, toast, esc, money, num, ratio, date, dateRange, monthYear, time, initials, age, count, dmy, parseDmy, dayMonth, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
 })();
