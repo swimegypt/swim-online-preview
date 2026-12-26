@@ -580,6 +580,8 @@
     "next": "التالي",
     "emptyHint": "جرّب توسّع التاريخ أو تشيل الفلتر",
     "act": {
+      "levels_mapped": "ربط المستويات",
+      "level_name_assigned": "تسمية المستوى",
       "act_levels_mapped": "ربط المستويات",
       "act_level_name_assigned": "تسمية المستوى",
       "insert": "إضافة",

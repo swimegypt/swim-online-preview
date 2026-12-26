@@ -580,6 +580,8 @@
     "next": "Next",
     "emptyHint": "Widen the date range or clear the filters",
     "act": {
+      "levels_mapped": "Levels mapped",
+      "level_name_assigned": "Level name assigned",
       "act_levels_mapped": "Levels mapped",
       "act_level_name_assigned": "Level name assigned",
       "insert": "Insert",
