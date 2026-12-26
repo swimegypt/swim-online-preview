@@ -573,7 +573,7 @@ const Views1 = (() => {
           <button class="btn btn-sm" data-action="week-prev" aria-label="${esc(t('schedule.prevWeek'))}">${I18n.locale() === 'ar' ? '›' : '‹'}</button>
           <button class="btn btn-sm ${offset === 0 ? 'btn-primary' : ''}" data-action="week-today">${esc(t('schedule.thisWeek'))}</button>
           <button class="btn btn-sm" data-action="week-next" aria-label="${esc(t('schedule.nextWeek'))}">${I18n.locale() === 'ar' ? '‹' : '›'}</button>
-          <span class="small muted mono" dir="ltr">${esc(UI.dmy(UI.localISO(sunday)))} – ${esc(UI.dmy(weekDate(6)))}</span>
+          <span class="small muted">${esc(UI.dateRange(UI.localISO(sunday), weekDate(6)))}</span>
           ${offset === 0 ? `<span class="badge badge-present">${esc(t('schedule.weekCurrent'))}</span>` : `<span class="badge badge-neutral">${esc(offset > 0 ? t('schedule.weekAhead', { n: UI.count(offset, 'weeks') }) : t('schedule.weekBack', { n: UI.count(Math.abs(offset), 'weeks') }))}</span>`}
         </div>
         <div class="row wrap" style="gap:6px">

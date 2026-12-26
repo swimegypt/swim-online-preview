@@ -1233,3 +1233,6 @@ body.theme-performance .kpi .trend.up, body.theme-performance .kpi .trend.down, 
 
 .pay-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:620px){ .pay-split{gap:8px} .pay-sum .value bdi{font-size:26px} }
+
+/* the theme's .week-col border outranks the base today rule; today has to read as today */
+body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var(--aqua) 70%,transparent);background:color-mix(in srgb,var(--aqua) 8%,transparent)}

@@ -87,6 +87,22 @@ const UI = (() => {
     return `\u2066${h12}:${m}\u2069 ${suffix}`;
   }
 
+  // a range reads as one phrase in the reading direction: "من 20 إلى 26 ديسمبر 2026"
+  function dateRange(fromISO, toISO) {
+    if (!fromISO || !toISO) return '—';
+    const a = date(fromISO);
+    const b = date(toISO);
+    if (I18n.locale() === 'ar') {
+      const ma = String(a).replace(/[\u2066-\u2069]/g, '').split(' ');
+      const mb = String(b).replace(/[\u2066-\u2069]/g, '').split(' ');
+      if (ma[1] === mb[1] && ma[2] === mb[2]) {
+        return `\u2067${I18n.t('common.fromDay')} ${ma[0]} ${I18n.t('common.toDay')} ${mb[0]} ${mb[1]} ${mb[2]}\u2069`;
+      }
+      return `\u2067${I18n.t('common.fromDay')} ${a} ${I18n.t('common.toDay')} ${b}\u2069`;
+    }
+    return `${a} – ${b}`;
+  }
+
   // numbers inside RTL text keep their own order: "3 / 12", never "12 / 3"
   function ratio(a, b) {
     return `<span dir="ltr">${num(a)} / ${num(b)}</span>`;
@@ -393,5 +409,5 @@ const UI = (() => {
     if (e.key === 'Escape' && document.querySelector('.modal-back')) { e.preventDefault(); closeModal(); }
   });
 
-  return { groupColor, downloadCSV, swimmerLabel, plural, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, dmy, parseDmy, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
+  return { groupColor, downloadCSV, swimmerLabel, plural, printHtml, toast, esc, money, num, ratio, date, dateRange, monthYear, time, initials, age, count, dmy, parseDmy, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
 })();

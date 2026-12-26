@@ -115,7 +115,9 @@
     "phone": "Phone",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "ofN": "of"
+    "ofN": "of",
+    "fromDay": "from",
+    "toDay": "to"
   },
   "roles": {
     "owner": "Owner",
