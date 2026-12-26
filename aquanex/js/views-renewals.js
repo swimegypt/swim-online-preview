@@ -31,8 +31,8 @@ const ViewsRenewals = (() => {
         <button class="btn btn-sm" data-renew="all">${esc(t('renew.selectAll'))}</button>
         <button class="btn btn-sm btn-ghost" data-renew="none">${esc(t('renew.selectNone'))}</button>
         <div class="spacer"></div>
-        <span class="badge badge-neutral">${esc(t('renew.picked', { n: UI.num(n) }))}</span>
-        <span class="badge">${esc(t('renew.total', { v: money(selectedTotal(d.rows)) }))}</span>
+        <span class="badge badge-neutral" data-renew="count">${esc(t('renew.picked', { n: UI.num(n) }))}</span>
+        <span class="badge" data-renew="sum">${esc(t('renew.total', { v: money(selectedTotal(d.rows)) }))}</span>
         <button class="btn btn-primary" data-renew="go" ${n ? '' : 'disabled'}>${esc(t('renew.go'))}</button>
       </div>
       <p class="small muted" style="margin:8px 0 0">${esc(t('renew.hint'))}</p>
@@ -167,6 +167,15 @@ const ViewsRenewals = (() => {
     });
   }
 
+  // a tick must not repaint the page: the row stays where the finger is and only the bar moves
+  function sync(view, rows) {
+    const n = rows.filter(isPicked).length;
+    view.querySelectorAll('[data-renew="count"]').forEach((el) => { el.textContent = t('renew.picked', { n: UI.num(n) }); });
+    view.querySelectorAll('[data-renew="sum"]').forEach((el) => { el.textContent = t('renew.total', { v: money(selectedTotal(rows)) }); });
+    view.querySelectorAll('[data-renew="go"]').forEach((el) => { el.disabled = !n; });
+    view.querySelectorAll('[data-renew="pick"]').forEach((el) => { el.checked = picked.has(el.dataset.id); });
+  }
+
   function bind(view, d) {
     const rows = d.rows || [];
     const byId = {};
@@ -177,7 +186,7 @@ const ViewsRenewals = (() => {
         const id = el.dataset.id;
         if (el.checked) picked.set(id, picked.has(id) ? picked.get(id) : defaultAmount(byId[id] || { price: 0 }));
         else picked.delete(id);
-        App.route();
+        sync(view, rows);
       });
     });
 
@@ -186,17 +195,17 @@ const ViewsRenewals = (() => {
         const id = el.dataset.id;
         if (!picked.has(id)) return;                 // an amount only counts on a picked row
         picked.set(id, el.value);
-        App.route();
+        sync(view, rows);
       });
     });
 
     const all = view.querySelector('[data-renew="all"]');
     if (all) all.addEventListener('click', () => {
       rows.forEach((r) => picked.set(r.subscriptionId, picked.has(r.subscriptionId) ? picked.get(r.subscriptionId) : defaultAmount(r)));
-      App.route();
+      sync(view, rows);
     });
     const none = view.querySelector('[data-renew="none"]');
-    if (none) none.addEventListener('click', () => { picked.clear(); App.route(); });
+    if (none) none.addEventListener('click', () => { picked.clear(); sync(view, rows); });
 
     const win = view.querySelector('[data-renew="window"]');
     if (win) win.addEventListener('change', () => { API.state.renewWithin = Number(win.value) || 7; App.route(); });
