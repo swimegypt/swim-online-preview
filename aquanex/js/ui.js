@@ -33,6 +33,9 @@ const UI = (() => {
     }
   }
 
+  // a list separator is punctuation, not a style: Arabic takes «،» and English takes ","
+  function listSep() { return I18n.locale() === 'ar' ? '، ' : ', '; }
+
   function esc(value) {
     return String(value ?? '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -456,5 +459,5 @@ const UI = (() => {
     if (e.key === 'Escape' && document.querySelector('.modal-back')) { e.preventDefault(); closeModal(); }
   });
 
-  return { groupColor, downloadCSV, swimmerLabel, plural, printHtml, toast, esc, money, num, ratio, date, dateRange, monthYear, time, initials, age, count, dmy, parseDmy, dayMonth, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
+  return { groupColor, listSep, downloadCSV, swimmerLabel, plural, printHtml, toast, esc, money, num, ratio, date, dateRange, monthYear, time, initials, age, count, dmy, parseDmy, dayMonth, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
 })();
