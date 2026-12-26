@@ -1205,7 +1205,9 @@ const Views2 = (() => {
     if (!Number.isFinite(change) || change === 0) return `<span class="trend flat">${esc(t('reports.noChange'))}</span>`;
     const cls = change > 0 ? 'up' : 'down';
     const arrow = change > 0 ? '↑' : '↓';
-    const shown = money ? UI.money(Math.abs(cur - prev)) : UI.num(Math.abs(change)) + '%';
+    // one shape for every KPI: «أكثر بـ…» / «أقل بـ…» + the amount in its own unit
+    const amount = money ? `${UI.money(Math.abs(cur - prev))} ${t('common.egp')}` : `${UI.num(Math.abs(change))}%`;
+    const shown = `${t(change > 0 ? 'reports.moreBy' : 'reports.lessBy')} ${amount}`;
     return `<span class="trend ${cls}">${arrow} ${esc(shown)}</span>`;
   }
 

@@ -764,7 +764,9 @@
     "stateEnding": "قرب يخلص",
     "stateEndingHint": "فاضل تمرين أو اتنين",
     "demoRow": "صف ديمو",
-    "custom": "مخصص"
+    "custom": "مخصص",
+    "moreBy": "أكثر بـ",
+    "lessBy": "أقل بـ"
   },
   "me": {
     "title": "بطاقتي",

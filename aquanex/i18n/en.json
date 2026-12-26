@@ -764,7 +764,9 @@
     "stateEnding": "Ending soon",
     "stateEndingHint": "One or two sessions left",
     "demoRow": "demo row",
-    "custom": "Custom"
+    "custom": "Custom",
+    "moreBy": "more by",
+    "lessBy": "less by"
   },
   "me": {
     "title": "My card",
