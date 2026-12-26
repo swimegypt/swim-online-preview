@@ -2739,6 +2739,14 @@ const App = (() => {
       reference: () => R(t('payments.reference'), esc(p.reference || '—')),
       note: () => R(t('payments.note'), esc(p.note || '—')),
     };
+    // the package price, what was taken off it, and what was actually paid
+    const disc = Number((sub && sub.discount_amount) || 0);
+    if (disc > 0) {
+      const price = Number((sub.packages && sub.packages.price) || 0);
+      if (price > 0) rows.push(R(t('discount.price'), esc(UI.money(price)) + ' ' + esc(t('common.egp'))));
+      rows.push(R(t('discount.label'), '<b dir="ltr">-' + esc(UI.money(disc)) + '</b> ' + esc(t('common.egp'))
+        + (sub.discount_reason ? ' <span class="small muted">' + esc(sub.discount_reason) + '</span>' : '')));
+    }
     const rate = Number(S.org && S.org.tax_rate) || 0;
     const keep = rate > 0 ? chosen.filter((k) => k !== 'amount') : chosen;
     const rows = keep.filter((k) => line[k]).map((k) => line[k]());
@@ -3326,8 +3334,15 @@ const App = (() => {
               <option value="female" ${s.gender === 'female' ? 'selected' : ''}>${esc(t('swimmers.female'))}</option>
             </select></div>
         </div>
-        <div class="field"><label>${esc(t('swimmers.medical'))} (${esc(t('common.optional'))})</label>
-          <textarea class="input" name="medical_notes" rows="2">${esc(s.medical_notes || '')}</textarea></div>`,
+        <div class="form-row">
+          <div class="field"><label>${esc(t('medical.flag'))}</label>
+            <select class="select" name="medical_flag">
+              <option value="">—</option>
+              ${['injury', 'allergy', 'chronic', 'other'].map((f) => `<option value="${f}" ${s.medical_flag === f ? 'selected' : ''}>${esc(t('medical.' + f))}</option>`).join('')}
+            </select></div>
+          <div class="field"><label>${esc(t('swimmers.medical'))} (${esc(t('common.optional'))})</label>
+            <textarea class="input" name="medical_notes" rows="2">${esc(s.medical_notes || '')}</textarea></div>
+        </div>`,
       onConfirm: async (modal) => {
         const val = (n) => modal.querySelector(`[name="${n}"]`).value.trim();
         const birth = readDate(modal, 'birth_date', { required: false });
@@ -3336,6 +3351,7 @@ const App = (() => {
           full_name: val('full_name'), birth_date: birth.ok ? birth.iso : null,
           level: val('level') || null, gender: val('gender') || null,
           medical_notes: val('medical_notes') || null,
+          medical_flag: val('medical_flag') || null,
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
@@ -3393,18 +3409,35 @@ const App = (() => {
 
   function openAssignPackage(packageId, sessions, data) {
     const swimmers = data.swimmers || [];
+    const pkg = (currentPackages || []).find((p) => p.id === packageId) || {};
+    const price = Number(pkg.price || 0);
+    // a discount is money off the price, not a quiet edit of it: the price stays on the
+    // invoice and the discount is its own line with a written reason
     UI.openModal({
       title: t('packages.assign'),
       confirmLabel: t('common.save'),
       body: `
         <div class="field"><label>${esc(t('packages.assignTo'))}</label>
           <select class="select" name="swimmer_id">${swimmers.map((s) => `<option value="${s.id}">${esc(UI.swimmerLabel(s))}</option>`).join('')}</select></div>
-        <div class="field"><label>${esc(t('packages.sessionsCount'))}</label><input class="input" type="number" name="sessions_total" value="${sessions}" min="1"></div>`,
+        <div class="field"><label>${esc(t('packages.sessionsCount'))}</label><input class="input" type="number" name="sessions_total" value="${sessions}" min="1"></div>
+        <div class="field"><label>${esc(t('discount.price'))}</label>
+          <input class="input" dir="ltr" value="${esc(UI.money(price))} ${esc(t('common.egp'))}" readonly></div>
+        <div class="field"><label>${esc(t('discount.amount'))} (${esc(t('common.optional'))})</label>
+          <input class="input" type="number" min="0" step="0.01" dir="ltr" name="discount_amount" value="0"></div>
+        <div class="field"><label>${esc(t('discount.reason'))}</label>
+          <input class="input" name="discount_reason" maxlength="200" placeholder="${esc(t('discount.reasonHint'))}"></div>
+        <p class="small muted" style="margin:0">${esc(t('discount.hint'))}</p>`,
       onConfirm: async (modal) => {
+        const amount = Number(modal.querySelector('[name="discount_amount"]').value || 0);
+        const reason = String(modal.querySelector('[name="discount_reason"]').value || '').trim();
+        if (amount > 0 && amount > price) { UI.toast(t('discount.exceeds'), 'error'); return; }
+        if (amount > 0 && reason.length < 3) { UI.toast(t('discount.needReason'), 'error'); return; }
         await API.startSubscription({
           swimmerId: modal.querySelector('[name="swimmer_id"]').value,
           packageId,
           sessionsTotal: Number(modal.querySelector('[name="sessions_total"]').value),
+          discountAmount: amount,
+          discountReason: reason || null,
         });
         UI.closeModal();
         UI.toast(t('packages.started'));
