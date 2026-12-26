@@ -480,8 +480,17 @@ const App = (() => {
         S._pkgSubs = subsByPackage;
         return { packages, swimmers, revenue, subsByPackage };
       }
-      case 'payments':
-        return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState(), payPeriod: payState().period || 'month', paySort: S._paySort || 'date', payDir: S._payDir || 'desc' };
+      case 'payments': {
+        const [payments, swimmers, refundRows] = await Promise.all([
+          API.payments(), API.swimmers(), API.refunds().catch(() => []),
+        ]);
+        // a refund is shown on the payment it gives back, never as a payment of its own
+        S.refundsByPayment = {};
+        for (const r of refundRows) {
+          (S.refundsByPayment[r.payment_id] = S.refundsByPayment[r.payment_id] || []).push(r);
+        }
+        return { payments, swimmers, refunds: refundRows, refundsByPayment: S.refundsByPayment, payFilter: payState(), payPeriod: payState().period || 'month', paySort: S._paySort || 'date', payDir: S._payDir || 'desc' };
+      }
       case 'team': {
         const [members, invites, swimmers] = await Promise.all([API.members(), API.invites(), API.swimmers()]);
         const contacts = API.canManage() ? await API.memberContacts().catch(() => ({})) : {};
@@ -1640,6 +1649,48 @@ const App = (() => {
               route();
             },
           });
+        } else if (action === 'refund-payment') {
+          const p = (currentPayRows || []).find((x) => x.id === el.dataset.id);
+          if (!p) return;
+          const already = ((S.refundsByPayment || {})[p.id] || []).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+          const left = Math.max(0, Number(p.amount || 0) - already);
+          UI.openModal({
+            title: t('refund.title'),
+            danger: true,
+            body: `<div class="stack">
+              <p class="small muted" style="margin:0">${esc(t('refund.hint', { swimmer: p.swimmers?.full_name || '—', amount: UI.money(p.amount), left: UI.money(left) }))}</p>
+              <div class="field"><label>${esc(t('refund.date'))}</label>${UI.dateInput({ role: 'refund-date', value: UI.localISO() })}</div>
+              <div class="field"><label>${esc(t('refund.amount'))}</label><input class="input" name="refund_amount" type="number" min="0" step="0.01" dir="ltr" value="${esc(left)}"></div>
+              <div class="field"><label>${esc(t('refund.reason'))}</label><textarea class="input" name="refund_reason" rows="2" maxlength="400"></textarea></div>
+            </div>`,
+            confirmLabel: t('refund.confirm'),
+            onConfirm: async (root) => {
+              const dateIso = UI.parseDmy((root.querySelector('[data-role="refund-date"]') || {}).value || '');
+              const amount = Number((root.querySelector('[name=refund_amount]') || {}).value || 0);
+              const reason = String((root.querySelector('[name=refund_reason]') || {}).value || '').trim();
+              if (!dateIso) { UI.toast(t('common.badDate'), 'error'); return; }
+              if (!(amount > 0)) { UI.toast(t('refund.needAmount'), 'error'); return; }
+              if (amount > left) { UI.toast(t('refund.tooMuch'), 'error'); return; }
+              if (reason.length < 3) { UI.toast(t('refund.needReason'), 'error'); return; }
+              await API.addRefund({ paymentId: p.id, amount, reason, refundedOn: dateIso });
+              UI.closeModal();
+              UI.toast(t('refund.saved'));
+              route();
+            },
+          });
+        } else if (action === 'delete-refund') {
+          UI.openModal({
+            title: t('refund.deleteTitle'),
+            danger: true,
+            body: `<p class="small muted" style="margin:0">${esc(t('refund.deleteHint'))}</p>`,
+            confirmLabel: t('common.delete'),
+            onConfirm: async () => {
+              await API.deleteRefund(el.dataset.id);
+              UI.closeModal();
+              UI.toast(t('common.saved'));
+              route();
+            },
+          });
         } else if (action === 'assess-score') {
           const row = el.closest('.skill-row');
           if (row) {
@@ -2724,6 +2775,14 @@ const App = (() => {
         <table class="table">
           <tbody>
             ${invoiceRows(p, sub, period).join('')}
+            ${(() => {
+              const rf = ((S.refundsByPayment || {})[p.id] || []);
+              if (!rf.length) return '';
+              const back = rf.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+              return rf.map((r) => `<tr><th>${esc(t('refund.row'))} · <span class="num">${esc(UI.dmy(r.refunded_on))}</span></th>
+                <td><b dir="ltr">-${esc(UI.money(r.amount))} ${esc(t('common.egp'))}</b> <span class="small muted">${esc(r.reason || '')}</span></td></tr>`).join('')
+                + `<tr><th>${esc(t('refund.netPaid'))}</th><td><b>${esc(UI.money(Number(p.amount || 0) - back))} ${esc(t('common.egp'))}</b></td></tr>`;
+            })()}
           </tbody>
         </table>
         ${invoiceNoteLine()}
