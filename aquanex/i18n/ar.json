@@ -655,7 +655,9 @@
       "stroke": "السباحة",
       "seconds": "الزمن",
       "stars": "التقييم",
-      "skill": "المهارة"
+      "skill": "المهارة",
+      "capability": "الصلاحية",
+      "allowed": "مسموح"
     },
     "val": {
       "active": "نشط",
