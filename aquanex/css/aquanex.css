@@ -1400,3 +1400,9 @@ body.more-open{overflow:hidden}
   .att-more .row-menu-body .btn{height:48px;justify-content:center;font-size:15px}
   .att-more .row-menu-body .row-menu-sep{margin:8px 0}
 }
+
+/* the attendance sheet gets the «المزيد» scrim, and the page behind it stops scrolling */
+@media (max-width:620px){
+  .att-more[open]::before{content:"";position:fixed;inset:0;background:rgba(4,14,26,.6);z-index:79}
+}
+body.att-sheet-open{overflow:hidden}

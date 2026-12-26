@@ -125,6 +125,17 @@ const App = (() => {
     });
   });
 
+  // the attendance sheet takes the page with it: the same scrim as «المزيد», and a locked body
+  document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!d || !d.classList || !d.classList.contains('att-more')) return;
+    document.body.classList.toggle('att-sheet-open', !!d.open);
+  }, true);
+  document.addEventListener('click', (e) => {
+    const d = e.target.closest && e.target.closest('details.att-more[open]');
+    if (d && e.target === d) d.open = false;   // a tap on the scrim puts it away
+  });
+
   // phones get five destinations at the bottom: the four daily ones and the rest of the rail
   const BOTTOM_IDS = ['overview', 'attendance', 'swimmers', 'payments', 'children', 'me', 'groups', 'schedule', 'packages', 'reports'];
   function renderBottomNav() {
