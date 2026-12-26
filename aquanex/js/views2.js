@@ -38,19 +38,19 @@ const Views2 = (() => {
     return `
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('swimmers.title'))}</h1><span class="muted">${esc(t('swimmers.subtitle'))}</span></div>
-        <div class="row">
-          <input class="input" data-role="swimmer-search" placeholder="${esc(t('swimmers.searchPlaceholder'))}" style="width:200px" aria-label="${esc(t('swimmers.searchPlaceholder'))}">
-          <select class="select" data-role="sw-group" style="width:180px" aria-label="${esc(t('swimmers.group'))}">
+        <div class="row wrap" style="min-width:0">
+          <input class="input" data-role="swimmer-search" placeholder="${esc(t('swimmers.searchPlaceholder'))}" style="width:200px;min-width:0;flex:1 1 160px" aria-label="${esc(t('swimmers.searchPlaceholder'))}">
+          <select class="select" style="min-width:0" data-role="sw-group" style="width:180px" aria-label="${esc(t('swimmers.group'))}">
             <option value="">${esc(t('swimmers.allGroups'))}</option>
             ${(groups || []).map((g) => `<option value="${g.id}" ${filterGroup && filterGroup.id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
           </select>
           ${(filterGroup || d.swSearch) ? `<button class="btn btn-ghost" data-action="sw-clear">${esc(t('common.clearFilters'))}</button>` : ''}
-          <select class="select" data-role="sw-balance" style="width:170px" aria-label="${esc(t('swimmers.balance'))}">
+          <select class="select" style="min-width:0" data-role="sw-balance" style="width:170px" aria-label="${esc(t('swimmers.balance'))}">
             <option value="" ${balance === '' ? 'selected' : ''}>${esc(t('swimmers.allBalances'))}</option>
             <option value="low" ${balance === 'low' ? 'selected' : ''}>${esc(t('swimmers.balanceLow'))}</option>
             <option value="zero" ${balance === 'zero' ? 'selected' : ''}>${esc(t('swimmers.balanceZero'))}</option>
           </select>
-          <select class="select" data-role="sw-sort" style="width:170px" aria-label="${esc(t('swimmers.sort'))}">
+          <select class="select" style="min-width:0" data-role="sw-sort" style="width:170px" aria-label="${esc(t('swimmers.sort'))}">
             <option value="name" ${sortKey === 'name' ? 'selected' : ''}>${esc(t('swimmers.sortName'))}</option>
             <option value="left" ${sortKey === 'left' ? 'selected' : ''}>${esc(t('swimmers.sortLeft'))}</option>
             <option value="age" ${sortKey === 'age' ? 'selected' : ''}>${esc(t('swimmers.sortAge'))}</option>

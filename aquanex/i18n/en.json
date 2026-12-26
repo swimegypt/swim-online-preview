@@ -265,13 +265,14 @@
     "rangeDone": "{n} days recorded for {s} swimmers.",
     "reloadFirst": "The sheet is reloading — wait for the day to load before saving.",
     "clearDay": "Clear this day",
-    "clearConfirm": "Every attendance row for {group} on {date} will be deleted. This cannot be undone, and subscription sessions are not changed.",
+    "clearConfirm": "Every attendance row for {group} on {date} will be deleted. This cannot be undone. The sessions it counted go back to the subscription: {n}.",
     "clearPending": "Some marks are not saved yet. Clearing removes only what is saved.",
     "cleared": "{n} rows cleared.",
     "clearedNone": "Nothing was cleared: the day was already empty.",
     "archivedGroup": "This group is archived: read-only, no new marks.",
     "offDay": "This is not one of the group's days ({days}). Marking is allowed and counts as a make-up session.",
-    "strayTitle": "Marks recorded for swimmers no longer in this group:"
+    "strayTitle": "Marks recorded for swimmers no longer in this group:",
+    "clearRows": "Rows on this day: {rows}."
   },
   "swimmers": {
     "title": "Swimmers",
@@ -566,7 +567,17 @@
       "org": "Club settings",
       "branches": "Branches",
       "invites": "Invites",
-      "members": "Team"
+      "members": "Team",
+      "group_members": "Group members",
+      "group_sessions": "Group schedule",
+      "skill_ratings": "Skill ratings",
+      "swim_marks": "Swim marks",
+      "session_logs": "Session log",
+      "member_invites": "Invites",
+      "video_requests": "Video requests",
+      "profiles": "Accounts",
+      "role_permissions": "Role permissions",
+      "audit_events": "Audit log"
     },
     "field": {
       "amount": "Amount",

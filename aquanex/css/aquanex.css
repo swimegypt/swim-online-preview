@@ -161,7 +161,8 @@ button { font: inherit; color: inherit; }
 .btn-primary:hover { background: #0668BC; }
 .btn-ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
 .btn-ghost:hover { background: var(--surface-2); color: var(--ink); }
-.btn-sm { height: 32px; padding: 0 11px; font-size: 13px; border-radius: 9px; }
+/* 40px is the smallest target a thumb hits reliably, so no button goes under it */
+.btn-sm { min-height: 40px; padding: 0 12px; font-size: 13px; border-radius: 9px; }
 .btn-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
 /* an irreversible action is a solid red button, not a quiet outline */
 body .btn-danger[data-action="delete-org"], body .modal-foot .btn-danger { color: #fff; background: var(--danger); border-color: var(--danger); }
@@ -200,7 +201,9 @@ body.theme-performance .btn-danger[data-action="delete-org"]:hover, body.theme-p
   color: var(--muted); font-weight: 700; padding: 12px 16px; border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
-.table td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+/* a wide sheet scrolls inside its card instead of pushing the page sideways */
+.card-body > .table { max-width: 100%; }
 .table tr:last-child td { border-bottom: none; }
 .table tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
 .table .num { font-variant-numeric: tabular-nums; }
@@ -416,7 +419,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .alert-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
 .alert-dot.warn{background:#f59e0b}
 .alert-dot.info{background:var(--ocean)}
-.btn-sm{height:32px;padding:0 12px;font-size:12.5px;border-radius:10px}
+.btn-sm{height:auto;min-height:40px;min-width:40px;padding:0 12px;font-size:12.5px;border-radius:10px}
 
 /* club setup steps */
 .onb{margin-bottom:18px}
@@ -888,14 +891,14 @@ body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-co
 @media (max-width:620px){.nf-mark{font-size:72px}.nf-page{margin-top:3vh}}
 
 /* a group card ends in four equal actions, never three and a stray */
-.grp-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.grp-actions .btn{width:100%;min-height:38px}
+.grp-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+.grp-actions .btn{width:100%;min-height:40px;min-width:0;height:auto;white-space:normal;line-height:1.2;padding:6px 8px;text-align:center}
 @media (max-width:620px){.grp-actions .btn{min-height:44px}}
 /* the last table column holds one button: it should not stretch the row */
 .inv-table-only th:last-child,.inv-table-only td:last-child{width:1%;white-space:nowrap}
 
 /* the role is a control in the row, small enough to sit in a table cell */
-.role-select{height:36px;min-height:36px;padding:0 8px;font-size:13px;width:auto;min-width:110px;max-width:170px}
+.role-select{height:40px;min-height:40px;padding:0 8px;font-size:13px;width:auto;min-width:110px;max-width:170px}
 @media (max-width:620px){.role-select{height:44px;min-height:44px}}
 
 /* the schedule is the coach's morning page: week controls, filters, and a session you can change */

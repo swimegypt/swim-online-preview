@@ -133,8 +133,12 @@ const UI = (() => {
     return a;
   }
 
+  // where the keyboard was before the modal opened, so closing puts it back there
+  let modalReturnFocus = null;
+
   function openModal({ title, body, confirmLabel, onConfirm, danger }) {
     closeModal();
+    modalReturnFocus = document.activeElement;
     const back = document.createElement('div');
     back.className = 'modal-back';
     back.innerHTML = `
@@ -153,6 +157,14 @@ const UI = (() => {
     document.body.appendChild(back);
     back.addEventListener('click', (e) => {
       if (e.target === back || e.target.closest('[data-close]')) closeModal();
+    });
+    // the keyboard goes into the dialog, and Escape gets out of it
+    const focusables = () => [...back.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.getBoundingClientRect().width > 0);
+    const first = focusables()[0];
+    if (first) first.focus();
+    back.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); closeModal(); }
     });
     const confirm = back.querySelector('[data-confirm]');
     if (confirm && onConfirm) {
@@ -177,7 +189,13 @@ const UI = (() => {
   }
 
   function closeModal() {
-    document.querySelectorAll('.modal-back').forEach((el) => el.remove());
+    const open = document.querySelectorAll('.modal-back');
+    if (!open.length) return;
+    open.forEach((el) => el.remove());
+    // focus comes back to the control that opened the dialog, not to the top of the page
+    const back = modalReturnFocus;
+    modalReturnFocus = null;
+    if (back && document.contains(back) && typeof back.focus === 'function') back.focus();
   }
 
   function errorText(err) {
@@ -342,6 +360,11 @@ const UI = (() => {
       onConfirm: () => doPrint(html),
     });
   }
+
+  // one listener for the whole page: Escape always closes the topmost dialog
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.querySelector('.modal-back')) { e.preventDefault(); closeModal(); }
+  });
 
   return { groupColor, downloadCSV, swimmerLabel, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, dmy, parseDmy, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
 })();

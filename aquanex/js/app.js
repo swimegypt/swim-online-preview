@@ -1195,11 +1195,16 @@ const App = (() => {
           const st = attendanceState();
           const group = (data.groups || []).find((g) => g.id === st.group);
           if (!group) return;
+          // clearing a day returns its sessions to the subscription, so the sheet says how
+          // many go back before anyone presses the button
+          const dayRows = (data.attendance || []).filter((a) => a.group_id === group.id && a.session_date === st.date);
+          const back = dayRows.filter((a) => a.status === 'present').length;
           UI.openModal({
             title: t('attendance.clearDay'),
             confirmLabel: t('attendance.clearDay'),
             danger: true,
-            body: `<p>${esc(t('attendance.clearConfirm', { group: group.name, date: UI.dmy(st.date) }))}</p>
+            body: `<p>${esc(t('attendance.clearConfirm', { group: group.name, date: UI.dmy(st.date), n: UI.num(back) }))}</p>
+              <p class="small muted">${esc(t('attendance.clearRows', { rows: UI.num(dayRows.length) }))}</p>
               ${pendingAttendance.size ? `<p class="small">${esc(t('attendance.clearPending'))}</p>` : ''}`,
             onConfirm: async () => {
               try {

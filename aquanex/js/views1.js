@@ -432,7 +432,10 @@ const Views1 = (() => {
     const rows = roster.map((s) => {
       const rec = byKey.get(`${selectedGroup}|${s.id}|${selectedDate}`);
       const status = rec?.status || '';
-      const btn = (val) => `<button class="att-btn ${status === val ? 'on-' + val : ''}" aria-pressed="${status === val ? 'true' : 'false'}" data-action="mark" data-swimmer="${s.id}" data-status="${val}">${esc(t('attendance.' + val))}</button>`;
+      // a read-only sheet shows what was recorded; it does not offer buttons that do nothing
+      const btn = (val) => (canRecord
+        ? `<button class="att-btn ${status === val ? 'on-' + val : ''}" aria-pressed="${status === val ? 'true' : 'false'}" data-action="mark" data-swimmer="${s.id}" data-status="${val}">${esc(t('attendance.' + val))}</button>`
+        : (status === val ? `<span class="att-btn on-${val}" aria-disabled="true">${esc(t('attendance.' + val))}</span>` : ''));
       const tap = canRecord && !status;
       return `<tr data-row="${s.id}"${tap ? ` class="row-tap" data-action="row-present" data-swimmer="${s.id}"` : ''}>
         <td><div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
