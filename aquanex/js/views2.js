@@ -181,6 +181,11 @@ const Views2 = (() => {
     const showAllAtt = !!API.state.showAllAtt;
     const total = myPay.reduce((s, p) => s + Number(p.amount), 0);
     const canManage = API.canManage();
+    // a medical note is the family's private information: the office always sees it, a coach
+    // only for the swimmers he actually trains
+    const meUser = (API.state.session && API.state.session.user) || {};
+    const myMember = (d.members || []).find((m) => m.user_id === meUser.id);
+    const canSeeMedical = API.canManage() || (!!myMember && (d.swimmer.groups || []).some((g) => g.coach_member_id === myMember.id));
     const parents = members.filter((m) => m.role === 'parent');
     const subState = subStateOf(d.states, swimmer.id);
 
@@ -286,7 +291,7 @@ const Views2 = (() => {
             <div class="between"><span class="muted">${esc(t('swimmers.used'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_used) : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.remaining'))}</span><span class="num"><b>${left === null ? '—' : UI.num(left)}</b></span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.guardian'))}</span><span>${esc(guardianLabel(swimmer) || t('swimmers.noGuardian'))}</span></div>
-            ${swimmer.medical_notes ? `<div class="between"><span class="muted">${esc(t('swimmers.medical'))}</span><span>${esc(swimmer.medical_notes)}</span></div>` : ''}
+            ${(canSeeMedical && (swimmer.medical_notes || swimmer.medical_flag)) ? `<div class="between"><span class="muted">${esc(t('swimmers.medical'))}</span><span>${swimmer.medical_flag ? `<span class="badge badge-absent">${esc(t('medical.' + swimmer.medical_flag))}</span> ` : ''}${esc(swimmer.medical_notes || '')}</span></div>` : ''}
           </div>
         </div>
 
