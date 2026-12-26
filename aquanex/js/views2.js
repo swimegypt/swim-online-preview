@@ -1590,5 +1590,61 @@ const Views2 = (() => {
       </div>`;
   }
 
-  return { invitesBlock, settings, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
+  // ---- assessment: the ladder, the skills of the level, and one decision ----
+  function assessment(d) {
+    const p = d.payload || {};
+    const levels = p.levels || [];
+    const cur = levels.find((l) => l.name === p.current) || levels[0] || null;
+    const idx = cur ? levels.findIndex((l) => l.id === cur.id) : -1;
+    const next = idx >= 0 ? levels[idx + 1] : null;
+    const sw = d.swimmer || {};
+    const canAssess = d.canAssess;
+    const hist = p.history || [];
+    const dec = (h) => t('assess.decision.' + h);
+
+    return `<div class="page-head">
+      <div><h1>${esc(t('nav.assess'))}</h1>
+        <p class="muted small">${esc(t('assess.hint'))}</p></div>
+      <div class="spacer"></div>
+      <select class="select" data-role="assess-swimmer" aria-label="${esc(t('assess.pickSwimmer'))}">
+        ${(d.swimmers || []).map((x) => `<option value="${esc(x.id)}" ${x.id === sw.id ? 'selected' : ''}>${esc(x.full_name)}</option>`).join('')}
+      </select>
+    </div>
+
+    ${!sw.id ? `<div class="card"><div class="empty"><h3>${esc(t('assess.pickSwimmer'))}</h3></div></div>` : `
+    <div class="card">
+      <div class="card-head"><h2>${esc(sw.full_name)}</h2><div class="spacer"></div>
+        <span class="badge">${esc(p.current || t('assess.noLevel'))}</span></div>
+      <div class="card-body stack">
+        <div class="ladder">${levels.map((l, i) => `<span class="rung ${i < idx ? 'done' : i === idx ? 'now' : 'next'}">${esc(l.name)}</span>`).join('')}</div>
+        ${cur ? `<div class="skills">${(cur.skills || []).map((k) => `<div class="skill-row" data-skill="${esc(k.name)}">
+          <span>${esc(k.name)}</span>
+          <span class="stars" role="group" aria-label="${esc(k.name)}">
+            ${[1, 2, 3, 4, 5].map((n) => `<button class="star" data-action="assess-score" data-skill="${esc(k.name)}" data-score="${n}" ${canAssess ? '' : 'disabled'}>${n}</button>`).join('')}
+          </span></div>`).join('')}</div>` : ''}
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          ${['stay', 'up', 'down'].map((k) => `<label class="chip"><input type="radio" name="assess-decision" value="${k}" ${k === 'stay' ? 'checked' : ''} ${canAssess ? '' : 'disabled'}> ${esc(dec(k))}${k === 'up' && next ? ` → ${esc(next.name)}` : ''}</label>`).join('')}
+        </div>
+        <input class="input" name="assess-note" placeholder="${esc(t('assess.notePlaceholder'))}" ${canAssess ? '' : 'disabled'}>
+        <p class="small muted">${esc(t('assess.downRule'))}</p>
+        <button class="btn btn-primary" data-action="save-assessment" ${canAssess ? '' : 'disabled'}>${esc(t('assess.save'))}</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>${esc(t('assess.history'))}</h2></div>
+      <div class="card-body" style="padding:0">
+        ${hist.length ? `<table class="table"><thead><tr><th>${esc(t('assess.when'))}</th><th>${esc(t('assess.level'))}</th><th>${esc(t('assess.decisionLabel'))}</th><th>${esc(t('assess.who'))}</th><th>${esc(t('assess.note'))}</th></tr></thead>
+        <tbody>${hist.map((h) => `<tr>
+          <td class="num">${esc(String(h.at || '').slice(0, 10))}</td>
+          <td>${esc(h.level || '')}</td>
+          <td><span class="badge badge-${h.decision === 'up' ? 'present' : h.decision === 'down' ? 'absent' : 'neutral'}">${esc(dec(h.decision))}</span></td>
+          <td>${esc(h.by || '—')}</td>
+          <td class="small">${esc(h.note || '')}</td></tr>`).join('')}</tbody></table>`
+        : `<div class="empty"><p class="muted">${esc(t('assess.noHistory'))}</p></div>`}
+      </div>
+    </div>`}`;
+  }
+
+  return { invitesBlock, settings, assessment, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
 })();
