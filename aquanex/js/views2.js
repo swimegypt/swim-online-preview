@@ -1631,6 +1631,22 @@ const Views2 = (() => {
       </div>
     </div>
 
+    ${(d.unknown || []).length ? `<div class="card">
+      <div class="card-head"><h2>${esc(t('assess.unknownTitle'))}</h2></div>
+      <div class="card-body stack">
+        <p class="small muted">${esc(t('assess.unknownHint'))}</p>
+        ${(d.unknown || []).map((u) => `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <strong>${esc(u.level)}</strong><span class="badge">${esc(String(u.count))}</span>
+          <div class="spacer"></div>
+          <select class="select" data-role="lvl-for" data-text="${esc(u.level)}">
+            ${levels.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('')}
+          </select>
+          <button class="btn btn-sm btn-primary" data-action="assign-level" data-text="${esc(u.level)}" ${canAssess ? '' : 'disabled'}>${esc(t('assess.assign'))}</button>
+        </div>`).join('')}
+        <button class="btn" data-action="map-levels" ${canAssess ? '' : 'disabled'}>${esc(t('assess.mapAuto'))}</button>
+      </div>
+    </div>` : ''}
+
     <div class="card">
       <div class="card-head"><h2>${esc(t('assess.history'))}</h2></div>
       <div class="card-body" style="padding:0">
