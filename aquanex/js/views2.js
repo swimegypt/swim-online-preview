@@ -185,6 +185,9 @@ const Views2 = (() => {
     const subState = subStateOf(d.states, swimmer.id);
 
     const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
+    const rfOf = (p) => ((d.refundsByPayment || {})[p.id] || []);
+    const rfLine = (p) => rfOf(p).map((r) => `<div class="small muted" style="display:flex;gap:6px;align-items:center">${esc(t('refund.row'))} ${esc(UI.money(r.amount))} · ${esc(r.reason || '')}<button class="btn btn-sm btn-ghost" data-action="delete-refund" data-id="${esc(r.id)}" aria-label="${esc(t('common.remove'))}">✕</button></div>`).join('');
+    const rfBadge = (p) => rfOf(p).length ? ` <span class="badge badge-excused">${esc(t('refund.row'))}</span>` : '';
     const payTable = () => `<table class="table inv-table-only">
       <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.reference'))}</th><th>${esc(t('payments.amount'))}</th><th></th></tr></thead>
       <tbody>${myPay.map((p) => `<tr>
@@ -194,7 +197,7 @@ const Views2 = (() => {
         <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
         <td style="text-align:end"><div class="row" style="gap:6px;justify-content:flex-end">
           <button class="btn btn-sm btn-ghost" data-action="print-receipt" data-id="${p.id}">${esc(t('payments.receipt'))}</button>
-          ${canManage ? `<details class="row-menu"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body"><button class="btn btn-sm btn-ghost" data-action="refund-payment" data-id="${p.id}">${esc(t('refund.action'))}</button><button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button></div></details>` : ''}</div></td>
+          ${canManage ? `<details class="row-menu"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body"><button class="btn btn-sm btn-ghost" data-action="refund-payment" data-id="${p.id}">${esc(t('refund.action'))}</button><button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>${rfLine(p)}</div></details>` : ''}</div></td>
       </tr>`).join('')}</tbody></table>`;
     const payCards = () => `<div class="inv-cards">${myPay.map((p) => `<div class="inv-card">
       <div class="between">
@@ -205,7 +208,7 @@ const Views2 = (() => {
         <span>${esc(t('payments.method'))}: ${esc(t('payments.' + p.method))}</span>
         <span>${esc(p.reference || p.note || '')}</span>
       </div>
-      ${canManage ? `<details class="row-menu"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body"><button class="btn btn-sm btn-ghost" data-action="refund-payment" data-id="${p.id}">${esc(t('refund.action'))}</button><button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button></div></details>` : ''}
+      ${canManage ? `<details class="row-menu"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body"><button class="btn btn-sm btn-ghost" data-action="refund-payment" data-id="${p.id}">${esc(t('refund.action'))}</button><button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>${rfLine(p)}</div></details>` : ''}
     </div>`).join('')}</div>`;
     const paymentsBlock = myPay.length ? (narrow ? payCards() : payTable())
       : `<div class="empty"><h3>${esc(t('payments.noPayments'))}</h3><button class="btn btn-sm" data-action="new-payment">${esc(t('payments.addFirst'))}</button></div>`;
@@ -473,7 +476,7 @@ const Views2 = (() => {
             ${rows.map((p) => `<div class="pay-card">
               <div class="between">
                 <b>${esc(p.swimmers?.full_name || '—')}</b>
-                <span class="pay-amount">${esc(UI.money(p.amount))} <span class="small muted">${esc(t('common.egp'))}</span></span>
+                <span class="pay-amount">${esc(UI.money(p.amount))} <span class="small muted">${esc(t('common.egp'))}</span>${rfBadge(p)}</span>
               </div>
               <div class="between small muted" style="margin-top:2px">
                 <span>${esc(UI.date(p.paid_on))}</span>
@@ -485,6 +488,7 @@ const Views2 = (() => {
                 ${canManage ? `<details class="row-menu"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body">
                   <button class="btn btn-sm btn-ghost" data-action="refund-payment" data-id="${p.id}">${esc(t('refund.action'))}</button>
                   <button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>
+                  ${rfLine(p)}
                 </div></details>` : ''}
               </div>
             </div>`).join('')}
@@ -502,10 +506,10 @@ const Views2 = (() => {
               <td>${esc(p.swimmers?.full_name || '—')}</td>
               <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
               <td class="small muted">${esc(p.reference || p.note || '—')}</td>
-              <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
+              <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}${rfBadge(p)}</td>
               <td style="text-align:end"><div class="row" style="justify-content:flex-end;gap:6px">
                 <button class="btn btn-sm" data-action="print-receipt" data-id="${p.id}">${esc(t('payments.receipt'))}</button>
-                ${canManage ? `<details class="row-menu"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body"><button class="btn btn-sm btn-ghost" data-action="refund-payment" data-id="${p.id}">${esc(t('refund.action'))}</button><button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button></div></details>` : ''}
+                ${canManage ? `<details class="row-menu"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body"><button class="btn btn-sm btn-ghost" data-action="refund-payment" data-id="${p.id}">${esc(t('refund.action'))}</button><button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>${rfLine(p)}</div></details>` : ''}
               </div></td>
             </tr>`).join('')}</tbody></table>`}`
             : `<div class="empty"><h3>${esc(t('payments.noMatch'))}</h3><p class="muted">${esc(t('payments.noMatchHint'))}</p>
