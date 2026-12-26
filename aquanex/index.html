@@ -45,19 +45,6 @@
 
     <section class="auth-panel">
       <div class="auth-card">
-        <div class="demo-card">
-          <div class="demo-head">
-            <span class="demo-badge" data-i18n="demo.badge"></span>
-          </div>
-          <p class="demo-note" data-i18n="demo.note"></p>
-          <div class="demo-btns">
-            <button class="btn btn-primary" type="button" id="demo-owner" data-i18n="demo.owner"></button>
-            <button class="btn btn-ghost" type="button" id="demo-parent" data-i18n="demo.parent"></button>
-            <button class="btn btn-ghost" type="button" id="demo-coach" data-i18n="demo.coach"></button>
-            <button class="btn btn-ghost" type="button" id="demo-manager" data-i18n="demo.manager"></button>
-            <button class="btn btn-ghost" type="button" id="demo-swimmer" data-i18n="demo.swimmer"></button>
-          </div>
-        </div>
 
         <div class="auth-tabs">
           <button data-tab="in" class="on" data-i18n="auth.signIn"></button>
@@ -85,7 +72,6 @@
         </form>
 
         <p class="auth-note" data-i18n="auth.signupNext"></p>
-        <p class="auth-note" data-i18n="auth.demoNote"></p>
         <p class="auth-note" id="auth-msg" style="color:var(--danger);font-weight:600"></p>
       </div>
     </section>
@@ -167,35 +153,6 @@
         b.addEventListener('click', () => setMode(b.dataset.tab));
       });
       document.querySelectorAll('.lang-toggle button').forEach((x) => x.classList.toggle('on', x.dataset.lang === locale));
-
-      const DEMO = {
-        owner: ['demo-owner@aquanex.test', 'AquanexDemo!2026'],
-        parent: ['demo-parent@aquanex.test', 'AquanexDemo!2026'],
-        coach: ['demo-coach@aquanex.test', 'AquanexDemo!2026'],
-        manager: ['demo-manager@aquanex.test', 'AquanexDemo!2026'],
-        swimmer: ['demo-swimmer@aquanex.test', 'AquanexDemo!2026'],
-      };
-      ['owner', 'parent', 'coach', 'manager', 'swimmer'].forEach((role) => {
-        const btn = document.getElementById('demo-' + role);
-        if (!btn) return;
-        btn.addEventListener('click', async () => {
-          const [email, password] = DEMO[role];
-          const rb = form.querySelector('[name="remember"]');
-          localStorage.setItem('aquanex.remember', rb && !rb.checked ? '0' : '1');
-          const label = btn.textContent;
-          btn.disabled = true;
-          btn.textContent = I18n.t('demo.working');
-          msg.textContent = '';
-          try {
-            await settleWithin(API.signIn(email, password));
-            location.replace('app.html');
-          } catch (err) {
-            msg.textContent = UI.errorText(err);
-            btn.disabled = false;
-            btn.textContent = label;
-          }
-        });
-      });
 
       // password strength: length plus a mix of letters, digits and symbols
       const pwInput = form.querySelector('[name="password"]');
