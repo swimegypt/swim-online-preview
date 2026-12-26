@@ -757,10 +757,10 @@ const Views2 = (() => {
                   ${['owner', 'manager', 'coach', 'parent'].map((r) => `<option value="${r}" ${m.role === r ? 'selected' : ''}>${esc(t('roles.' + r))}</option>`).join('')}
                 </select>` : `<span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span>`}</td>
               <td>${m.is_active ? `<span class="badge badge-present">${esc(t('team.active'))}</span>` : `<span class="badge badge-neutral">${esc(t('team.inactive'))}</span>`}</td>
-              <td style="text-align:end"><div class="row" style="justify-content:flex-end;gap:6px">
-                ${canManage && (d.contacts || {})[m.id] ? `<button class="btn btn-sm btn-ghost" data-action="reset-member-pw" data-email="${esc(d.contacts[m.id])}" data-name="${esc(m.full_name || '')}">${esc(t('team.resetPassword'))}</button>` : ''}
-                ${m.user_id === me ? '' : `<button class="btn btn-sm btn-ghost" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}
-              </div></td>
+              <td style="text-align:end">${canManage ? `<details class="row-menu"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body">
+                ${(d.contacts || {})[m.id] ? `<button class="btn btn-sm btn-ghost" data-action="reset-member-pw" data-email="${esc(d.contacts[m.id])}" data-name="${esc(m.full_name || '')}">${esc(t('team.resetPassword'))}</button>` : ''}
+                ${m.user_id === me ? '' : `<button class="btn btn-sm btn-ghost ${m.is_active ? 'btn-danger' : ''}" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}
+              </div></details>` : ''}</td>
             </tr>`).join('') : `<tr><td colspan="4">${emptyBlock(tab)}</td></tr>`}</tbody>
           </table>`}
           ${narrow ? `<div class="inv-cards">${rows.length ? rows.map((m) => `<div class="inv-card">
@@ -778,8 +778,10 @@ const Views2 = (() => {
             <div class="between">
               <span>${m.is_active ? `<span class="badge badge-present">${esc(t('team.active'))}</span>` : `<span class="badge badge-neutral">${esc(t('team.inactive'))}</span>`}</span>
               <span class="row" style="gap:6px">
-                ${canManage && (d.contacts || {})[m.id] ? `<button class="btn inv-open" data-action="reset-member-pw" data-email="${esc(d.contacts[m.id])}" data-name="${esc(m.full_name || '')}">${esc(t('team.resetPassword'))}</button>` : ''}
-                ${m.user_id === me ? '' : `<button class="btn inv-open" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}
+                ${canManage ? `<details class="row-menu"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body">
+                  ${(d.contacts || {})[m.id] ? `<button class="btn btn-sm btn-ghost" data-action="reset-member-pw" data-email="${esc(d.contacts[m.id])}" data-name="${esc(m.full_name || '')}">${esc(t('team.resetPassword'))}</button>` : ''}
+                  ${m.user_id === me ? '' : `<button class="btn btn-sm btn-ghost ${m.is_active ? 'btn-danger' : ''}" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}
+                </div></details>` : ''}
               </span>
             </div>
           </div>`).join('') : emptyBlock(tab)}</div>` : ''}
