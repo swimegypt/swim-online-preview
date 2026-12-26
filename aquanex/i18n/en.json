@@ -442,6 +442,7 @@
     "org_slug_invalid": "Short name must be 3–40 characters: lowercase letters, numbers and dashes.",
     "org_name_invalid": "Organization name is too short.",
     "group_full": "This group is full.",
+    "group_full_or_closed": "This group is full or closed. Move the swimmer to another group.",
     "not_allowed": "You do not have permission for this action.",
     "email_invalid": "That email is not valid.",
     "password_short": "Password must be at least 8 characters.",

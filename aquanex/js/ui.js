@@ -17,6 +17,20 @@ const UI = (() => {
     el.textContent = message;
     toastWrap().appendChild(el);
     setTimeout(() => el.remove(), ms);
+    // a refusal has to be readable where the person is looking: inside the open modal
+    if (kind === 'error') {
+      const body = document.querySelector('.modal-back .modal-body');
+      if (body) {
+        let box = body.querySelector('.modal-error');
+        if (!box) {
+          box = document.createElement('div');
+          box.className = 'modal-error';
+          box.setAttribute('role', 'alert');
+          body.appendChild(box);
+        }
+        box.textContent = message;
+      }
+    }
   }
 
   function esc(value) {
