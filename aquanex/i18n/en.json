@@ -70,7 +70,8 @@
     },
     "assess": "Assessment",
     "hours": "Coach hours",
-    "payroll": "Payroll"
+    "payroll": "Payroll",
+    "export": "Export & backup"
   },
   "common": {
     "noSessionsLeft": "No sessions left",
@@ -1229,5 +1230,27 @@
     "rateInvalid": "The rate must be zero or more",
     "amountInvalid": "The amount must be more than zero",
     "pending": "Waiting:"
+  },
+  "export": {
+    "hint": "Download the club data as an Excel file, or take a full backup.",
+    "sheets": "Excel files",
+    "from": "From",
+    "to": "To",
+    "rangeHint": "The dates apply to payments, attendance and subscriptions. Leave them empty for everything.",
+    "swimmers": "Swimmers",
+    "swimmersHint": "Name, level, branch, group, guardian and phone.",
+    "payments": "Payments",
+    "paymentsHint": "Date, swimmer, amount, method, package, invoice number.",
+    "attendance": "Attendance",
+    "attendanceHint": "Date, swimmer, group, status.",
+    "subscriptions": "Subscriptions",
+    "subscriptionsHint": "Swimmer, package, sessions total and used, start and end, status.",
+    "download": "Download Excel",
+    "backup": "Full backup",
+    "backupHint": "One file with everything: swimmers, subscriptions, attendance, payments, assessments, coach hours and payroll, and permissions. Keep it somewhere safe.",
+    "backupBtn": "Download the backup",
+    "done": "Downloaded",
+    "empty": "No data in that range",
+    "denied": "Export is for the owner and manager only."
   }
 }
