@@ -544,11 +544,13 @@ const App = (() => {
       }
 
       case 'renewals': {
-        const [swimmers, history] = await Promise.all([
-          API.swimmers(), RenewalsAPI.history(60).catch(() => []),
+        const [swimmers, history, packages] = await Promise.all([
+          API.swimmers(), RenewalsAPI.history(60).catch(() => []), API.packages().catch(() => []),
         ]);
         const within = Number(S.renewWithin) === 30 ? 30 : 7;
-        return { swimmers, history, within, rows: RenewalsAPI.dueList(swimmers, within) };
+        const prices = {};
+        for (const pkg of packages) prices[pkg.id] = pkg.price;
+        return { swimmers, history, within, prices, rows: RenewalsAPI.dueList(swimmers, within, prices) };
       }
       case 'reports': {
         const range = [1, 3, 12].includes(Number(S._repRange)) ? Number(S._repRange) : 1;
@@ -1675,24 +1677,53 @@ const App = (() => {
             },
           });
         } else if (action === 'wa-guardian') {
-          // no paid API and no stored number to trust: the number is typed or confirmed here,
-          // and the club's own WhatsApp opens with the message already written
+          // no paid API: the club's own WhatsApp opens with the message already written
+          const phone = String(el.dataset.phone || '').replace(/\D/g, '');
+          if (!phone) { UI.toast(t('whatsapp.noPhone'), 'error'); return; }
+          const name = el.dataset.name || '';
           const swimmer = el.dataset.swimmer || '';
+          const text = t('whatsapp.template', { name: name || t('whatsapp.guardian'), swimmer });
+          window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        } else if (action === 'refund-payment') {
+          const p = (currentPayRows || []).find((x) => x.id === el.dataset.id);
+          if (!p) return;
+          const already = ((S.refundsByPayment || {})[p.id] || []).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+          const left = Math.max(0, Number(p.amount || 0) - already);
           UI.openModal({
-            title: t('whatsapp.action'),
-            confirmLabel: t('whatsapp.open'),
+            title: t('refund.title'),
+            danger: true,
             body: `<div class="stack">
-              <div class="field"><label>${esc(t('whatsapp.phone'))}</label>
-                <input class="input" name="wa_phone" dir="ltr" inputmode="tel" value="${esc(el.dataset.phone || '')}" placeholder="20xxxxxxxxxx"></div>
-              <div class="field"><label>${esc(t('whatsapp.message'))}</label>
-                <textarea class="input" name="wa_text" rows="4">${esc(t('whatsapp.template', { name: el.dataset.name || t('whatsapp.guardian'), swimmer }))}</textarea></div>
+              <p class="small muted" style="margin:0">${esc(t('refund.hint', { swimmer: p.swimmers?.full_name || '—', amount: UI.money(p.amount), left: UI.money(left) }))}</p>
+              <div class="field"><label>${esc(t('refund.date'))}</label>${UI.dateInput({ role: 'refund-date', value: UI.localISO() })}</div>
+              <div class="field"><label>${esc(t('refund.amount'))}</label><input class="input" name="refund_amount" type="number" min="0" step="0.01" dir="ltr" value="${esc(left)}"></div>
+              <div class="field"><label>${esc(t('refund.reason'))}</label><textarea class="input" name="refund_reason" rows="2" maxlength="400"></textarea></div>
             </div>`,
+            confirmLabel: t('refund.confirm'),
             onConfirm: async (root) => {
-              const phone = String((root.querySelector('[name=wa_phone]') || {}).value || '').replace(/\D/g, '');
-              const text = String((root.querySelector('[name=wa_text]') || {}).value || '').trim();
-              if (phone.length < 8) { UI.toast(t('whatsapp.noPhone'), 'error'); return; }
+              const dateIso = UI.parseDmy((root.querySelector('[data-role="refund-date"]') || {}).value || '');
+              const amount = Number((root.querySelector('[name=refund_amount]') || {}).value || 0);
+              const reason = String((root.querySelector('[name=refund_reason]') || {}).value || '').trim();
+              if (!dateIso) { UI.toast(t('common.badDate'), 'error'); return; }
+              if (!(amount > 0)) { UI.toast(t('refund.needAmount'), 'error'); return; }
+              if (amount > left) { UI.toast(t('refund.tooMuch'), 'error'); return; }
+              if (reason.length < 3) { UI.toast(t('refund.needReason'), 'error'); return; }
+              await API.addRefund({ paymentId: p.id, amount, reason, refundedOn: dateIso });
               UI.closeModal();
-              window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+              UI.toast(t('refund.saved'));
+              route();
+            },
+          });
+        } else if (action === 'delete-refund') {
+          UI.openModal({
+            title: t('refund.deleteTitle'),
+            danger: true,
+            body: `<p class="small muted" style="margin:0">${esc(t('refund.deleteHint'))}</p>`,
+            confirmLabel: t('common.delete'),
+            onConfirm: async () => {
+              await API.deleteRefund(el.dataset.id);
+              UI.closeModal();
+              UI.toast(t('common.saved'));
+              route();
             },
           });
         } else if (action === 'assess-score') {
