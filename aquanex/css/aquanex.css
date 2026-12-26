@@ -913,7 +913,7 @@ body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-co
 .btn-xs{height:28px;min-height:28px;padding:0 6px;font-size:13px;line-height:1}
 .week-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .week-add{margin-inline-start:auto}
-.week-col.is-today{border-color:color-mix(in srgb,var(--ocean) 45%,transparent);background:color-mix(in srgb,var(--ocean) 6%,transparent)}
+.week-col.is-today{border:2px solid color-mix(in srgb,var(--aqua) 70%,transparent);background:color-mix(in srgb,var(--aqua) 8%,transparent)}
 .week-slot-wrap{position:relative}
 .slot-tools{position:absolute;top:4px;inset-inline-start:4px;display:flex;gap:2px;opacity:0;transition:opacity .12s}
 .week-slot-wrap:hover .slot-tools,.week-slot-wrap:focus-within .slot-tools{opacity:1}
