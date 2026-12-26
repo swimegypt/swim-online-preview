@@ -67,7 +67,8 @@
       "ops": "Operations",
       "money": "Money",
       "admin": "Administration"
-    }
+    },
+    "assess": "Assessment"
   },
   "common": {
     "noSessionsLeft": "No sessions left",
@@ -1153,5 +1154,26 @@
     "father": "Father",
     "mother": "Mother",
     "guardian": "Guardian"
+  },
+  "assess": {
+    "hint": "Every swimmer has a level, and every level has skills scored 1-5. Promotion is one rung; demotion needs a written reason.",
+    "pickSwimmer": "Pick a swimmer",
+    "noLevel": "No level",
+    "save": "Save assessment",
+    "history": "Assessment history",
+    "when": "Date",
+    "level": "Level",
+    "decisionLabel": "Decision",
+    "who": "Assessed by",
+    "note": "Note",
+    "noHistory": "No assessments yet.",
+    "notePlaceholder": "Note (required when moving a level down)",
+    "downRule": "A demotion must carry a written reason. A promotion moves one rung at most.",
+    "scoresNeeded": "Score at least one skill before saving.",
+    "decision": {
+      "stay": "Stay",
+      "up": "Promote",
+      "down": "Move down"
+    }
   }
 }
