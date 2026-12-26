@@ -32,6 +32,7 @@
     "point3": "Every protected action is checked on the server, not by hiding a button.",
     "langLabel": "Language",
     "signingIn": "Signing in…",
+    "slowNetwork": "The connection is slow — wait a moment and try again.",
     "creating": "Creating…",
     "demoNote": "Phase 1 preview. Payments are recorded manually — there is no online payment.",
     "signupNext": "After signing up you will create your organization (club name, link and language).",

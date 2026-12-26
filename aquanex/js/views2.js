@@ -511,8 +511,8 @@ const Views2 = (() => {
                   <span>${esc(t('invoice.field.' + f))}</span>
                 </span>
                 <span class="row" style="gap:4px">
-                  <button class="btn btn-sm btn-ghost" data-action="invoice-field-move" data-field="${f}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>^</button>
-                  <button class="btn btn-sm btn-ghost" data-action="invoice-field-move" data-field="${f}" data-dir="1" ${i === invoiceFields.length - 1 ? 'disabled' : ''}>v</button>
+                  <button class="btn btn-sm btn-ghost invoice-field-move" data-action="invoice-field-move" data-field="${f}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>^</button>
+                  <button class="btn btn-sm btn-ghost invoice-field-move" data-action="invoice-field-move" data-field="${f}" data-dir="1" ${i === invoiceFields.length - 1 ? 'disabled' : ''}>v</button>
                 </span>
               </div>`).join('')}
             </div>

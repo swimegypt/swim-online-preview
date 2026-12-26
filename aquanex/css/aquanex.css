@@ -868,3 +868,6 @@ body.theme-aqua { --axis-ink: #0B5F73; }
 .badge-finished { background: rgba(255,196,77,.16); color: #FFC44D; border: 1px solid rgba(255,196,77,.38); }
 body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-color: #F2D9AE; }
 @media (max-width: 620px) { .seg-btn { min-width: 44px; } }
+
+/* the invoice field order buttons must be a full 44px target, not a 38px sliver */
+.invoice-field-move { min-width: 44px; width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
