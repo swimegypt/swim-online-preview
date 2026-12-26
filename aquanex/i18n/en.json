@@ -255,7 +255,15 @@
     "tapPresent": "Tap to mark present",
     "markAllAbsent": "All absent",
     "exportHistory": "Export the last 30 days",
-    "noHistory": "No attendance recorded for this group yet."
+    "noHistory": "No attendance recorded for this group yet.",
+    "markRange": "Mark several days",
+    "markRangeHint": "The same status goes to every training day in the range for {group}. Days without a session are skipped.",
+    "from": "From",
+    "to": "To",
+    "rangeOrder": "The start date has to be before the end.",
+    "rangeNone": "No training days in that range.",
+    "rangeDone": "{n} days recorded for {s} swimmers.",
+    "reloadFirst": "The sheet is reloading — wait for the day to load before saving."
   },
   "swimmers": {
     "title": "Swimmers",
@@ -309,7 +317,11 @@
     "balance": "Balance",
     "allBalances": "All balances",
     "balanceLow": "2 or fewer left",
-    "balanceZero": "Out of sessions"
+    "balanceZero": "Out of sessions",
+    "bulkAdd": "Add several to a group",
+    "bulkPick": "Pick the swimmers",
+    "bulkNone": "Everyone is already in this group.",
+    "bulkDone": "{n} swimmers added."
   },
   "packages": {
     "title": "Packages",
@@ -332,7 +344,9 @@
     "days": "days",
     "empty": "No packages yet",
     "validFor": "Valid {n} days",
-    "revenue": "Revenue from this package"
+    "revenue": "Revenue from this package",
+    "tabLive": "Packages",
+    "noArchived": "No archived packages."
   },
   "payments": {
     "title": "Payments",

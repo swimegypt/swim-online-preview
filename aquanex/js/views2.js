@@ -56,6 +56,7 @@ const Views2 = (() => {
             <option value="age" ${sortKey === 'age' ? 'selected' : ''}>${esc(t('swimmers.sortAge'))}</option>
           </select>
           <button class="btn" data-action="export-swimmers">${esc(t('common.exportCsv'))}</button>
+          ${canManage ? `<button class="btn" data-action="bulk-add">${esc(t('swimmers.bulkAdd'))}</button>` : ''}
           ${canManage ? `<button class="btn btn-primary" data-action="new-swimmer">+ ${esc(t('swimmers.newSwimmer'))}</button>` : ''}
         </div>
       </div>
@@ -289,6 +290,7 @@ const Views2 = (() => {
       description: en && p.description_en ? p.description_en : p.description,
       features: en && (p.features_en || []).length ? p.features_en : (p.features || []),
     }));
+    const tab = API.state.pkgTab === 'archived' ? 'archived' : 'live';
     const live = shown.filter((p) => p.is_active !== false);
     const archived = shown.filter((p) => p.is_active === false);
     const card = (p) => `<div class="card card-pad stack pkg${p.is_featured ? ' pkg-featured' : ''}${p.is_active === false ? ' pkg-archived' : ''}">
@@ -318,9 +320,13 @@ const Views2 = (() => {
         <div class="section-title"><h1>${esc(t('packages.title'))}</h1><span class="muted">${esc(t('packages.subtitle'))}</span></div>
         ${canManage ? `<button class="btn btn-primary" data-action="new-package">+ ${esc(t('packages.newPackage'))}</button>` : ''}
       </div>
-      ${live.length ? `<div class="grid grid-3">${live.map(card).join('')}</div>` : `<div class="card card-pad"><div class="empty"><h3>${esc(t('packages.empty'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p></div></div>`}
-      ${archived.length ? `<div class="section-title" style="margin-top:26px"><h1 style="font-size:18px">${esc(t('common.archived'))}</h1></div>
-        <div class="grid grid-3">${archived.map(card).join('')}</div>` : ''}`;
+      <div class="seg" role="tablist" style="margin-bottom:12px">
+        <button class="seg-btn ${tab === 'live' ? 'on' : ''}" data-action="pkg-tab" data-tab="live">${esc(t('packages.tabLive'))} · ${esc(UI.num(live.length))}</button>
+        <button class="seg-btn ${tab === 'archived' ? 'on' : ''}" data-action="pkg-tab" data-tab="archived">${esc(t('groups.tabArchived'))} · ${esc(UI.num(archived.length))}</button>
+      </div>
+      ${tab === 'archived'
+        ? (archived.length ? `<div class="grid grid-3">${archived.map(card).join('')}</div>` : `<div class="card card-pad"><div class="empty"><h3>${esc(t('packages.noArchived'))}</h3></div></div>`)
+        : (live.length ? `<div class="grid grid-3">${live.map(card).join('')}</div>` : `<div class="card card-pad"><div class="empty"><h3>${esc(t('packages.empty'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p></div></div>`)}`;
   }
   function payments(d) {
     const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both

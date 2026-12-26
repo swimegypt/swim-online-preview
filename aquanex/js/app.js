@@ -246,10 +246,15 @@ const App = (() => {
       case 'passport': {
         // one swimmer, their own sessions, their coach: the whole roster and every
         // attendance row in the academy were being fetched to show a single card
-        const [swimmer, attendance, groups, marks, skills, coachName] = await Promise.all([
-          API.swimmerOne(param), API.attendanceFor(param), API.groups(), API.marks(param), API.skills(param), API.coachName(param),
-        ]);
-        const members = [];   // the coach name arrives on its own, so the whole team list is not fetched
+        // one request answers the whole card: six parallel round trips were ~700ms on a phone
+        const payload = await API.passportPayload(param);
+        const swimmer = payload.swimmer;
+        const attendance = payload.attendance;
+        const marks = payload.marks;
+        const skills = payload.skills;
+        const coachName = payload.coachName;
+        const groups = swimmer.groups || [];
+        const members = [];
         currentSwimmer = swimmer;
         const myAtt = attendance.filter((a) => a.swimmer_id === swimmer.id && a.status === 'present')
           .slice().sort((a, b) => String(a.session_date).localeCompare(String(b.session_date)));
@@ -769,14 +774,30 @@ const App = (() => {
     if (name === 'attendance') {
       const g = view.querySelector('[data-role="att-group"]');
       const d = view.querySelector('[data-role="att-date"]');
-      if (g) g.addEventListener('change', () => { attendanceState().group = g.value; route(); });
+      // one path only: the hash is the address of the sheet, and route() reads it. Setting the
+      // state and calling route() used to lose the change, because route() then overwrote the
+      // state from the old hash — the field showed a new day and the sheet kept the old one.
+      const goTo = (patch) => {
+        const st = attendanceState();
+        const groupId = patch.group !== undefined ? patch.group : st.group;
+        const date = patch.date !== undefined ? patch.date : st.date;
+        const next = `#/attendance?group=${groupId}&date=${date}`;
+        const jump = () => {
+          // marks typed for the day we are leaving must not travel to the day we open
+          pendingAttendance.clear();
+          if (location.hash === next) route();
+          else location.hash = next;
+        };
+        if (pendingAttendance.size) { askLeaveUnsaved(jump); return; }
+        jump();
+      };
+      if (g) g.addEventListener('change', () => goTo({ group: g.value }));
       if (d) d.addEventListener('change', () => {
         const iso = UI.parseDmy(d.value);
         if (!d.value.trim()) { d.classList.add('bad'); UI.toast(t('common.dateRequired'), 'error'); return; }
         if (!iso) { d.classList.add('bad'); UI.toast(t('common.badDate'), 'error'); return; }
         d.classList.remove('bad');
-        attendanceState().date = iso;
-        route();
+        goTo({ date: iso });
       });
     }
 
@@ -984,7 +1005,8 @@ const App = (() => {
           S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: fromIso || '',
             to: toIso || '', q: val('audit-q').trim(), actor: val('audit-actor'), page: 0, size: 25 };
           route();
-        } else if (action === 'grp-tab') { S.grpTab = el.dataset.tab === 'archived' ? 'archived' : 'active'; route(); }
+        } else if (action === 'pkg-tab') { API.state.pkgTab = el.dataset.tab === 'archived' ? 'archived' : 'live'; route(); }
+        else if (action === 'grp-tab') { API.state.grpTab = el.dataset.tab === 'archived' ? 'archived' : 'active'; route(); }
         else if (action === 'week-prev') { scheduleState().offset -= 1; route(); }
         else if (action === 'week-next') { scheduleState().offset += 1; route(); }
         else if (action === 'week-today') { scheduleState().offset = 0; route(); }
@@ -1119,6 +1141,8 @@ const App = (() => {
             const btn = tr.querySelector('[data-status="present"]');
             if (btn) btn.click();
           });
+        } else if (action === 'mark-range') {
+          openMarkRange(data);
         } else if (action === 'mark-all-absent') {
           view.querySelectorAll('tbody tr').forEach((tr) => {
             const btn = tr.querySelector('[data-status="absent"]');
@@ -1138,6 +1162,8 @@ const App = (() => {
           UI.toast(t('common.saved'));
         } else if (action === 'save-attendance') {
           await saveAttendance();
+        } else if (action === 'bulk-add') {
+          openBulkAdd(data);
         } else if (action === 'new-swimmer') { openNewSwimmer(data); }
         else if (action === 'new-group') { openNewGroup(data); }
         else if (action === 'new-branch') { openNewBranch(); }
@@ -1239,6 +1265,15 @@ const App = (() => {
   async function saveAttendance() {
     const st = attendanceState();
     if (!st.group) return;
+    // never write marks for a day that is not the one loaded on screen: the field could have
+    // been typed into while an older sheet was still showing
+    const view = document.getElementById('view');
+    const shownDate = (view.querySelector('[data-role="att-date"]') || {}).value || '';
+    if (UI.parseDmy(shownDate) !== st.date) {
+      UI.toast(t('attendance.reloadFirst'), 'error');
+      route();
+      return;
+    }
     const rows = [...pendingAttendance.entries()].map(([swimmerId, status]) => ({
       org_id: S.org.id, group_id: st.group, swimmer_id: swimmerId,
       session_date: st.date, status,
@@ -2245,6 +2280,107 @@ const App = (() => {
         }
       },
     });
+  }
+
+  // add several swimmers to a group in one go: the same move as the group card, for a whole list
+  // mark a whole stretch of sessions at once: the same status for every training day in the range
+  function openMarkRange(data) {
+    const st = attendanceState();
+    const group = (data.groups || []).find((g) => g.id === st.group);
+    if (!group) { UI.toast(t('attendance.pickGroup'), 'error'); return; }
+    const roster = (data.swimmers || []).filter((sw) => (sw.groups || []).some((g) => g.id === group.id));
+    if (!roster.length) { UI.toast(t('attendance.noRoster'), 'error'); return; }
+    const days = (group.slots || []).map((x) => Number(x.day_of_week));
+    const today = UI.localISO();
+    const monthAgo = (() => { const d = new Date(`${today}T12:00:00`); d.setDate(d.getDate() - 27); return UI.localISO(d); })();
+    UI.openModal({
+      title: t('attendance.markRange'),
+      confirmLabel: t('attendance.saveAll'),
+      body: `
+        <p class="small muted">${esc(t('attendance.markRangeHint', { group: group.name }))}</p>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('attendance.from'))}</label>${UI.dateInput({ name: 'range_from', value: monthAgo })}</div>
+          <div class="field"><label>${esc(t('attendance.to'))}</label>${UI.dateInput({ name: 'range_to', value: today })}</div>
+        </div>
+        <div class="field"><label>${esc(t('common.status'))}</label>
+          <select class="select" name="range_status">
+            <option value="present">${esc(t('attendance.present'))}</option>
+            <option value="absent">${esc(t('attendance.absent'))}</option>
+            <option value="excused">${esc(t('attendance.excused'))}</option>
+          </select></div>
+        <p class="small muted" data-role="range-count"></p>`,
+      onConfirm: async (modal) => {
+        const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
+        const from = UI.parseDmy(val('range_from'));
+        const to = UI.parseDmy(val('range_to'));
+        const status = val('range_status') || 'present';
+        if (!from || !to) { UI.toast(t('common.badDate'), 'error'); return; }
+        if (from > to) { UI.toast(t('attendance.rangeOrder'), 'error'); return; }
+        const dates = [];
+        const cur = new Date(`${from}T12:00:00`);
+        const end = new Date(`${to}T12:00:00`);
+        while (cur <= end) {
+          if (days.includes(cur.getDay())) dates.push(UI.localISO(cur));
+          cur.setDate(cur.getDate() + 1);
+        }
+        if (!dates.length) { UI.toast(t('attendance.rangeNone'), 'error'); return; }
+        const rows = [];
+        for (const d of dates) {
+          for (const sw of roster) rows.push({ org_id: undefined, group_id: group.id, swimmer_id: sw.id, session_date: d, status });
+        }
+        try {
+          await API.saveAttendance(rows.map(({ org_id, ...r }) => r));
+          UI.closeModal();
+          UI.toast(t('attendance.rangeDone', { n: UI.num(dates.length), s: UI.num(roster.length) }));
+          route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+      },
+    });
+  }
+
+  function openBulkAdd(data) {
+    const groups = (data.groups || []).filter((g) => g.is_active !== false);
+    if (!groups.length) { UI.toast(t('schedule.noGroups'), 'error'); return; }
+    const first = groups[0];
+    const inGroup = (gid) => new Set((data.swimmers || []).filter((s) => (s.groups || []).some((x) => x.id === gid)).map((s) => s.id));
+    const rowsFor = (gid) => (data.swimmers || []).filter((s) => s.is_active !== false && !inGroup(gid).has(s.id));
+    UI.openModal({
+      title: t('swimmers.bulkAdd'),
+      confirmLabel: t('common.add'),
+      body: `
+        <div class="field"><label>${esc(t('nav.groups'))}</label>
+          <select class="select" name="group_id">
+            ${groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}
+          </select></div>
+        <div class="field"><label>${esc(t('swimmers.bulkPick'))}</label>
+          <div class="stack" data-role="bulk-list" style="max-height:280px;overflow:auto;gap:6px">
+            ${rowsFor(first.id).map((s) => `<label class="check-row"><input type="checkbox" value="${s.id}"> ${esc(s.full_name)}</label>`).join('') || `<p class="small muted">${esc(t('swimmers.bulkNone'))}</p>`}
+          </div></div>`,
+      onConfirm: async (modal) => {
+        const gid = (modal.querySelector('[name=group_id]') || {}).value;
+        const ids = [...modal.querySelectorAll('[data-role=bulk-list] input:checked')].map((x) => x.value);
+        if (!gid || !ids.length) { UI.toast(t('swimmers.bulkPick'), 'error'); return; }
+        let added = 0;
+        for (const id of ids) {
+          await API.addToGroup({ groupId: gid, swimmerId: id });
+          added += 1;
+        }
+        UI.closeModal();
+        UI.toast(t('swimmers.bulkDone', { n: UI.num(added) }));
+        route();
+      },
+    });
+    // the list follows the chosen group
+    const sel = document.querySelector('.modal-back [name=group_id]');
+    const list = document.querySelector('.modal-back [data-role=bulk-list]');
+    if (sel && list) {
+      sel.addEventListener('change', () => {
+        const rows = rowsFor(sel.value);
+        list.innerHTML = rows.length
+          ? rows.map((s) => `<label class="check-row"><input type="checkbox" value="${s.id}"> ${esc(s.full_name)}</label>`).join('')
+          : `<p class="small muted">${esc(t('swimmers.bulkNone'))}</p>`;
+      });
+    }
   }
 
   function openInvite() {
