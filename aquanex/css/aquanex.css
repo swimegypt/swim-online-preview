@@ -1434,3 +1434,17 @@ body.att-sheet-open{overflow:hidden}
   .card table.table th, .card table.table td { white-space: nowrap; }
   .card table.table td .input-sm { width: 72px; }
 }
+
+/* payroll: a phone shows one card per coach, so the total is never off-screen */
+.pay-cards { display: none; }
+.pay-card { border-bottom: 1px solid rgba(255,255,255,.08); padding: 12px 14px; }
+.pay-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.pay-card-head strong { font-size: 15px; }
+.pay-card-head span { font-size: 16px; font-weight: 700; }
+.pay-card-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 13px; }
+.pay-card-row > span { color: var(--muted, #93a4b8); }
+.pay-card-total { display: flex; justify-content: space-between; padding: 14px; font-size: 15px; border-bottom: 0; }
+@media (max-width: 480px) {
+  .pay-cards { display: block; }
+  .pay-table { display: none; }
+}
