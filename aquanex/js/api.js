@@ -180,7 +180,21 @@ const API = (() => {
     `).eq('org_id', orgId()).eq('id', id).single();
     if (error) throw error;
     const s0 = data;
-    return {
+    async function exportRows(what, from, to) {
+    const { data, error } = await sb.rpc('export_rows', {
+      p_org: orgId(), p_what: what, p_from: from || null, p_to: to || null,
+    });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function backupOrganization() {
+    const { data, error } = await sb.rpc('backup_organization', { p_org: orgId() });
+    if (error) throw error;
+    return data || {};
+  }
+
+  return {
       ...s0,
       groups: (s0.group_members || []).filter((m) => !m.left_on).map((m) => m.groups).filter(Boolean),
       guardianList: (s0.guardians || []).map((g) => g.org_members).filter(Boolean),
@@ -947,6 +961,7 @@ const API = (() => {
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
     reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    exportRows, backupOrganization,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();
