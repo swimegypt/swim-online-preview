@@ -260,8 +260,9 @@ const App = (() => {
             level: s.level || '',
           };
         }
-        const balance = await API.balanceDiff().catch(() => []);
-        const data = { balance, range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups,
+        const balance = await API.balanceReport().catch(() => API.balanceDiff().catch(() => []));
+        const states = await API.subscriptionStates().catch(() => []);
+        const data = { balance, states, range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups,
           swimmerNames: Object.fromEntries(swimmers.map((s) => [s.id, s.full_name])), swimmerMeta,
           prev: { attendance: prevAtt, payments: prevPay } };
         currentReports = data;
@@ -290,12 +291,17 @@ const App = (() => {
         return { swimmers, attendance, payments, invoices, messages, states };
       }
       case 'inbox': {
-        const messages = await API.inbox();
+        // expiry is a date passing, so the box catches up on it once per visit
+        await API.catchUpNotices().catch(() => 0);
+        const [messages, notices] = await Promise.all([
+          API.inbox(),
+          API.subscriptionEvents(40).catch(() => []),
+        ]);
         currentMessages = messages;
         // the counter on the rail is the number of families still waiting for an answer
         S.inboxAwaiting = messages.filter((m) => !m.reply_body).length;
         renderShell();
-        return { messages, inboxFilter: inboxState() };
+        return { messages, notices, inboxFilter: inboxState() };
       }
       default:
         return {};
@@ -1522,6 +1528,13 @@ const App = (() => {
   }
 
   function printReceipt(paymentId) {
+    const p = (currentPayRows || []).find((x) => x.id === paymentId);
+    if (!p) return;
+    // one payment is one document: the staff receipt and the parent invoice are the same sheet
+    UI.printHtml(invoiceHtml(p), t('portal.invoice'));
+  }
+
+  function legacyReceipt(paymentId) {
     const p = (currentPayRows || []).find((x) => x.id === paymentId);
     if (!p) return;
     const org = S.org?.name || 'AQUANEX';

@@ -181,7 +181,7 @@ const API = (() => {
 
   async function payments(limit = 200) {
     const { data, error } = await sb.from('payments')
-      .select('id,swimmer_id,subscription_id,amount,method,paid_on,reference,note,recorded_by,created_at,swimmers(full_name)')
+      .select('id,swimmer_id,subscription_id,amount,method,paid_on,reference,note,invoice_no,recorded_by,created_at,swimmers(full_name)')
       .eq('org_id', orgId()).order('paid_on', { ascending: false }).limit(limit);
     if (error) throw error;
     return data || [];
@@ -194,6 +194,22 @@ const API = (() => {
       .order('paid_on', { ascending: false });
     if (error) throw error;
     return data || [];
+  }
+
+
+  // the subscription's life as the office sees it: freeze, resume, extend, exhaustion, expiry
+  async function subscriptionEvents(limit = 60) {
+    const { data, error } = await sb.from('subscription_events')
+      .select('id,subscription_id,swimmer_id,kind,text,at,swimmers(full_name)')
+      .eq('org_id', orgId()).order('at', { ascending: false }).limit(limit);
+    if (error) throw error;
+    return data || [];
+  }
+
+  // expiry is a date passing, so it is caught up once per load; the function is idempotent
+  async function catchUpNotices() {
+    const { error } = await sb.rpc('catch_up_subscription_notices', { p_org: orgId() });
+    return error ? 0 : 1;
   }
 
   // the signed-in person's own swimmer card (security-definer function: works without org membership)
@@ -447,6 +463,14 @@ const API = (() => {
     return data || {};
   }
 
+
+  // every package with its life state, so the report can show frozen and expired rows too
+  async function balanceReport() {
+    const { data, error } = await sb.rpc('subscription_balance_report');
+    if (error) throw error;
+    return data || [];
+  }
+
   async function subscriptionStates() {
     const { data, error } = await sb.rpc('subscription_states');
     if (error) throw error;
@@ -637,7 +661,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    balanceReport, subscriptionEvents, catchUpNotices, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();
