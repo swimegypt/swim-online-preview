@@ -124,7 +124,9 @@ const Views3 = (() => {
 
   function passport(d) {
     const { swimmer, marks, skills, groups, members, attendance } = d;
-    const myAtt = attendance.filter((a) => a.swimmer_id === swimmer.id);
+    // the payload no longer promises an order: sort it here so "first session" is really the first
+    const myAtt = attendance.filter((a) => a.swimmer_id === swimmer.id)
+      .sort((a, b) => String(a.session_date).localeCompare(String(b.session_date)));
     const present = myAtt.filter((a) => a.status === 'present').length;
     const rate = myAtt.length ? Math.round((present / myAtt.length) * 100) : 0;
     const group = (swimmer.groups || [])[0];
@@ -195,7 +197,7 @@ const Views3 = (() => {
 
         <div class="card">
           <div class="card-head"><h2>${esc(t('passport.timeline'))}</h2></div>
-          <div class="card-body">${timeline({ marks, present, sessions: myAtt.length, firstSession: myAtt.length ? myAtt[myAtt.length - 1].session_date : null, nthDate: d.nthDate })}</div>
+          <div class="card-body">${timeline({ marks, present, sessions: myAtt.length, firstSession: myAtt.length ? myAtt[0].session_date : null, nthDate: d.nthDate })}</div>
         </div>
       </div>
 
