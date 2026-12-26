@@ -18,6 +18,7 @@ const App = (() => {
   let currentImportPreview = null;
   let currentImportText = '';
   let currentImportRows = [];
+  const levelPicks = {};   // what the owner chose per level name, kept across re-renders
 
   const NAV = [
     { id: 'overview', icon: 'M3 12h4l2.5 6 3-12 2.5 6H21', staff: true },
@@ -351,7 +352,7 @@ const App = (() => {
         const payload = swimmer ? await API.assessmentPayload(swimmer.id) : null;
         const unknown = await API.unknownLevels().catch(() => []);
         const canAssess = API.roles().includes('owner') || API.roles().includes('manager');
-        return { swimmers, members, swimmer, payload, unknown, canAssess };
+        return { swimmers, members, swimmer, payload, unknown, canAssess, picks: levelPicks };
       }
       case 'hours': {
         const roles = API.roles();
@@ -938,6 +939,9 @@ const App = (() => {
     if (name === 'assess') {
       const sel = view.querySelector('[data-role="assess-swimmer"]');
       if (sel) sel.addEventListener('change', () => { location.hash = `#/assess/${sel.value}`; });
+      view.querySelectorAll('[data-role="lvl-for"]').forEach((s2) => {
+        s2.addEventListener('change', () => { levelPicks[s2.dataset.text] = s2.value; });
+      });
     }
 
     if (name === 'import') {
@@ -1511,9 +1515,12 @@ const App = (() => {
         } else if (action === 'assign-level') {
           const view = document.getElementById('view');
           const text = el.dataset.text || '';
+          // the value is read from the row itself at the moment of the click, and kept,
+          // so a second name applied right after the first one keeps its own rung
           const sel = [...view.querySelectorAll('[data-role=lvl-for]')].find((x) => x.dataset.text === text);
-          const levelId = sel ? sel.value : null;
+          const levelId = (sel && sel.value) || levelPicks[text] || null;
           if (!levelId) { UI.toast(t('assess.pickLevel'), 'error'); return; }
+          levelPicks[text] = levelId;
           try {
             const n = await API.assignLevelName(text, levelId);
             UI.toast(t('assess.assigned', { n }));
