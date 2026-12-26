@@ -13,7 +13,7 @@ const RenewalsAPI = (() => {
   }
 
   // the same rows the office would hunt for by hand: nothing left, or ending soon
-  function dueList(swimmers, withinDays) {
+  function dueList(swimmers, withinDays, prices) {
     const soon = iso(new Date(Date.now() + (Number(withinDays) || 7) * DAY));
     const today = iso(new Date());
     const rows = [];
@@ -26,6 +26,7 @@ const RenewalsAPI = (() => {
         const endingSoon = endsOn && endsOn <= soon;
         if (!finished && !endingSoon) continue;
         const pkg = sub.packages || {};
+        const price = (prices && prices[sub.package_id] != null) ? Number(prices[sub.package_id]) : Number(pkg.price || 0);
         rows.push({
           subscriptionId: sub.id,
           swimmerId: s.id,
@@ -33,7 +34,7 @@ const RenewalsAPI = (() => {
           guardian: ((s.guardianList || [])[0] || {}).full_name || '',
           packageId: sub.package_id,
           packageName: pkg.name || '',
-          price: Number(pkg.price || 0),
+          price,
           sessionsTotal: Number(sub.sessions_total || 0),
           left,
           endsOn,
