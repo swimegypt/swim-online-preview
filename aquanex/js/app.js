@@ -29,6 +29,7 @@ const App = (() => {
     { id: 'assess', icon: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z', staff: true },
     { id: 'hours', icon: 'M12 8v4l3 2M12 3a9 9 0 100 18 9 9 0 000-18z', staff: true },
     { id: 'payroll', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', staff: true, manage: true },
+    { id: 'close', icon: 'M5 11V7a7 7 0 0114 0v4M5 11h14v9H5zM12 15v2', staff: true, manage: true },
     { id: 'export', icon: 'M12 3v12m0 0l-4-4m4 4l4-4M4 19h16', staff: true, manage: true },
     { id: 'import', icon: 'M12 21V9m0 0l-4 4m4-4l4 4M4 5h16', staff: true, manage: true },
     { id: 'setup', icon: 'M4 6h16M4 12h10M4 18h7M17 15l2 2 3-3', staff: true, owner: true },
@@ -46,7 +47,7 @@ const App = (() => {
   // the rail and the phone menu read as three jobs: running the club, money, administration
   const NAV_GROUPS = [
     { id: 'ops', ids: ['overview', 'schedule', 'groups', 'attendance', 'swimmers'] },
-    { id: 'money', ids: ['packages', 'payments', 'reports'] },
+    { id: 'money', ids: ['packages', 'payments', 'reports', 'close'] },
     { id: 'admin', ids: ['inbox', 'audit', 'team', 'settings', 'children', 'me'] },
   ];
 
@@ -321,10 +322,16 @@ const App = (() => {
   async function loadFor(route, param) {
     switch (route) {
       case 'overview': {
-        const [swimmers, groups, attendance, payments, packages, members] = await Promise.all([
+        const [swimmers, groups, attendance, payments, packages, members, alerts] = await Promise.all([
           API.swimmers(), API.groups(), API.attendance(), API.payments(200), API.packages(), API.members(),
+          API.orgAlerts().catch(() => null),
         ]);
-        return { swimmers, groups, attendance, payments, packages, members };
+        return { swimmers, groups, attendance, payments, packages, members, alerts };
+      }
+      case 'close': {
+        const month = S._closeMonth || UI.localISO().slice(0, 7);
+        const summary = await API.periodSummary(month);
+        return { month, summary };
       }
       case 'groups': {
         const [groups, branches, members, swimmers] = await Promise.all([
@@ -357,12 +364,16 @@ const App = (() => {
       case 'hours': {
         const roles = API.roles();
         const month = S._hoursMonth || UI.localISO().slice(0, 7);
-        const [rows, membersAll] = await Promise.all([API.coachHours(month), API.members()]);
+        const { from: mFrom, to: mTo } = API.monthBounds ? API.monthBounds(month) : { from: null, to: null };
+        const [rows, membersAll, absences, groupsAll, report] = await Promise.all([
+          API.coachHours(month), API.members(), API.coachAbsences(mFrom, mTo).catch(() => []),
+          API.groups().catch(() => []), API.payrollReport(month).catch(() => null),
+        ]);
         const me = (API.state.session && API.state.session.user) || {};
         const boss = roles.includes('owner') || roles.includes('manager');
         const coaches = membersAll.filter((m) => m.is_active && ['owner', 'manager', 'coach'].includes(m.role));
         return {
-          rows, members: membersAll, month, today: UI.localISO(),
+          rows, members: membersAll, month, today: UI.localISO(), absences, groups: groupsAll, report,
           coaches: boss ? coaches : coaches.filter((m) => m.user_id === me.id),
           canApprove: roles.includes('owner'),
         };
@@ -499,7 +510,8 @@ const App = (() => {
         for (const m of members) names.coach_member_id[m.id] = m.full_name;
         currentPeople = people;
         currentAuditNames = names;
-        return { audit, people, facets, auditFilter: filter, swimmerNames: names.swimmer_id, names };
+        const whoSummary = await API.auditActorSummary(filter.from, filter.to).catch(() => []);
+        return { audit, people, facets, auditFilter: filter, swimmerNames: names.swimmer_id, names, whoSummary };
       }
       case 'reports': {
         const range = [1, 3, 12].includes(Number(S._repRange)) ? Number(S._repRange) : 1;
@@ -542,7 +554,8 @@ const App = (() => {
         }
         const balance = cur.balance || [];
         const states = cur.states || [];
-        const data = { balance, states, range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups,
+        const compare = await API.branchCompare(iso(fromD), iso(toD)).catch(() => ({ branches: [] }));
+        const data = { balance, states, range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups, compare,
           swimmerNames: Object.fromEntries(swimmers.map((s) => [s.id, s.full_name])), swimmerMeta,
           prev: { attendance: prevAtt, payments: prevPay } };
         currentReports = data;
@@ -724,11 +737,11 @@ const App = (() => {
 
   function paint(name, data) {
     const view = document.getElementById('view');
-    if (name === 'overview') view.innerHTML = Views1.dashboard(data);
+    if (name === 'overview') view.innerHTML = Views1.dashboard(data) + ViewsAdmin.alertsCard(data);
     else if (name === 'groups') view.innerHTML = Views1.groups(data);
     else if (name === 'attendance') view.innerHTML = Views1.attendance(data);
     else if (name === 'schedule') view.innerHTML = Views1.weekSchedule(data);
-    else if (name === 'assess') view.innerHTML = Views2.assessment(data);
+    else if (name === 'assess') view.innerHTML = Views2.assessment(data) + ViewsAdmin.skillEvidence(data);
     else if (name === 'swimmers') view.innerHTML = Views2.swimmers(data);
     else if (name === 'swimmer') {
       currentPayRows = (data.payments || []).filter((p) => p.swimmer_id === data.swimmer.id);
@@ -759,13 +772,14 @@ const App = (() => {
       }
     }
     else if (name === 'team') view.innerHTML = Views2.team(data) + Views2.invitesBlock(data);
-    else if (name === 'hours') view.innerHTML = Views2.coachHours(data);
+    else if (name === 'hours') view.innerHTML = Views2.coachHours(data) + ViewsAdmin.absenceSection(data);
     else if (name === 'payroll') view.innerHTML = Views2.payroll(data);
     else if (name === 'export') view.innerHTML = Views2.exportData(data);
     else if (name === 'import') view.innerHTML = Views2.importSheet(data);
     else if (name === 'setup') view.innerHTML = Views2.setup(data);
-    else if (name === 'audit') view.innerHTML = Views2.audit(data);
-    else if (name === 'reports') view.innerHTML = Views2.reports(data);
+    else if (name === 'audit') view.innerHTML = ViewsAdmin.auditWhoCard(data) + Views2.audit(data);
+    else if (name === 'reports') view.innerHTML = Views2.reports(data) + ViewsAdmin.branchCompareCard(data);
+    else if (name === 'close') view.innerHTML = ViewsAdmin.closeMonth(data);
     else if (name === 'me') view.innerHTML = Views2.me(data);
     else if (name === 'children') { currentInvoices = data.invoices || []; S.children = data.swimmers || []; view.innerHTML = Views2.portal(data); }
     else if (name === 'inbox') view.innerHTML = Views2.inbox(data);
@@ -968,6 +982,11 @@ const App = (() => {
     if (name === 'hours') {
       const m = view.querySelector('[data-role="hours-month"]');
       if (m) m.addEventListener('change', () => { S._hoursMonth = m.value; route(); });
+    }
+
+    if (name === 'close') {
+      const m = view.querySelector('[data-role="close-month"]');
+      if (m) m.addEventListener('change', () => { S._closeMonth = m.value; route(); });
     }
 
     if (name === 'payroll') {
@@ -1553,6 +1572,63 @@ const App = (() => {
             UI.toast(t('common.saved'));
             route();
           } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'close-period') {
+          const month = S._closeMonth || UI.localISO().slice(0, 7);
+          try {
+            await API.closePeriod(month);
+            UI.toast(t('close.closedDone'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'reopen-period') {
+          const month = S._closeMonth || UI.localISO().slice(0, 7);
+          const box = document.querySelector('[name=reopen-reason]');
+          const reason = ((box && box.value) || '').trim();
+          if (reason.length < 5) { UI.toast(t('close.reasonShort'), 'error'); return; }
+          try {
+            await API.reopenPeriod(month, reason);
+            UI.toast(t('close.reopenedDone'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'log-absence') {
+          const val = (n) => { const el2 = document.querySelector(`[name=${n}]`); return el2 ? el2.value : ''; };
+          const date = val('abs-date');
+          const absentId = val('abs-absent');
+          const hours = Number(val('abs-hours') || 0);
+          const reason = String(val('abs-reason') || '').trim();
+          if (!date || !absentId) { UI.toast(t('hours.needCoachDate'), 'error'); return; }
+          if (!(hours > 0)) { UI.toast(t('hours.needHours'), 'error'); return; }
+          if (reason.length < 3) { UI.toast(t('hours.needReason'), 'error'); return; }
+          try {
+            await API.logCoachAbsence({ groupId: val('abs-group') || null, date, absentId,
+              substituteId: val('abs-sub') || null, hours, reason });
+            UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'del-absence') {
+          try {
+            await API.deleteCoachAbsence(el.dataset.id);
+            UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'audit-by-actor') {
+          const st = auditState();
+          st.actor = el.dataset.actor || '';
+          st.page = 0;
+          route();
+        } else if (action === 'assess-use-evidence') {
+          // the coach's daily ratings become the starting scores, not a replacement for the decision
+          const ev = {};
+          view.querySelectorAll('[data-evidence]').forEach((r) => { ev[r.dataset.evidence] = Number(r.dataset.avg) || 0; });
+          let used = 0;
+          view.querySelectorAll('.skill-row[data-skill]').forEach((row) => {
+            const avg = ev[row.dataset.skill];
+            if (!avg) return;
+            const score = Math.max(1, Math.min(5, Math.round(avg)));
+            row.dataset.score = String(score);
+            row.querySelectorAll('.star').forEach((b) => b.classList.toggle('sel', Number(b.dataset.score) <= score));
+            used += 1;
+          });
+          UI.toast(t('assess.evidenceUsed', { n: used }));
         } else if (action === 'approve-hours') {
           const approve = el.dataset.ok === '1';
           const view = document.getElementById('view');

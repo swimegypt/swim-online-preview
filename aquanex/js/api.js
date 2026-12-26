@@ -984,8 +984,76 @@ const API = (() => {
     return data;
   }
 
+  // ---- month close: the month is shut after payout, and reopening it needs a reason ----
+  async function periodSummary(month) {
+    const { period } = monthBounds(month);
+    const { data, error } = await sb.rpc('period_summary', { p_org: orgId(), p_period: period });
+    if (error) throw error;
+    return data || { period, closed: false, coaches: [], log: [] };
+  }
+
+  async function closePeriod(month) {
+    const { period } = monthBounds(month);
+    const { data, error } = await sb.rpc('close_period', { p_org: orgId(), p_period: period });
+    if (error) throw error;
+    return data;
+  }
+
+  async function reopenPeriod(month, reason) {
+    const { period } = monthBounds(month);
+    const { data, error } = await sb.rpc('reopen_period', { p_org: orgId(), p_period: period, p_reason: reason });
+    if (error) throw error;
+    return data;
+  }
+
+  // ---- what needs attention today, computed by the database ----
+  async function orgAlerts() {
+    const { data, error } = await sb.rpc('org_alerts', { p_org: orgId() });
+    if (error) throw error;
+    return data || { expiring: [], unpaid: [], expiring_count: 0, unpaid_count: 0 };
+  }
+
+  // ---- branch against branch, one period ----
+  async function branchCompare(from, to) {
+    const { data, error } = await sb.rpc('branch_compare', { p_org: orgId(), p_from: from, p_to: to });
+    if (error) throw error;
+    return data || { branches: [] };
+  }
+
+  // ---- a coach missed a session: who covered it, and what it does to the money ----
+  async function coachAbsences(from, to) {
+    const { data, error } = await sb.rpc('coach_absences', { p_org: orgId(), p_from: from || null, p_to: to || null });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function logCoachAbsence({ groupId, date, absentId, substituteId, hours, reason }) {
+    const { data, error } = await sb.rpc('log_coach_absence', {
+      p_org: orgId(), p_group: groupId || null, p_date: date,
+      p_absent: absentId, p_sub: substituteId || null, p_hours: hours, p_reason: reason,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteCoachAbsence(id) {
+    const { error } = await sb.rpc('delete_coach_absence', { p_id: id });
+    if (error) throw error;
+  }
+
+  // ---- the audit trail by person: who did what ----
+  async function auditActorSummary(from, to) {
+    const fromTs = from ? `${from}T00:00:00` : new Date(Date.now() - 30 * 864e5).toISOString();
+    const toTs = to ? `${to}T23:59:59` : new Date().toISOString();
+    const { data, error } = await sb.rpc('audit_actor_summary', { p_org: orgId(), p_from: fromTs, p_to: toTs });
+    if (error) throw error;
+    return data || [];
+  }
+
   return {
     sb, state, roles, isStaff, canManage, isOwner, can,
+    monthBounds, periodSummary, closePeriod, reopenPeriod, orgAlerts, branchCompare,
+    coachAbsences, logCoachAbsence, deleteCoachAbsence, auditActorSummary,
     coachHours, saveCoachHours, approveCoachHours, payrollReport, setCoachRate, addPayrollAdjustment,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,

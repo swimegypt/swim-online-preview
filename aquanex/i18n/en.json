@@ -73,7 +73,8 @@
     "payroll": "Payroll",
     "export": "Export & backup",
     "import": "Import from a sheet",
-    "setup": "Quick setup"
+    "setup": "Quick setup",
+    "close": "Month close"
   },
   "common": {
     "noSessionsLeft": "No sessions left",
@@ -735,7 +736,12 @@
       "profiles": "account",
       "role_permissions": "permission",
       "audit_events": "event"
-    }
+    },
+    "whoTitle": "Who did what",
+    "whoHint": "Operations per person over the selected period",
+    "whoTotal": "Operations",
+    "whoTop": "Top actions",
+    "onlyThis": "Only theirs"
   },
   "demo": {
     "badge": "Demo data",
@@ -799,7 +805,15 @@
     "demoRow": "demo row",
     "custom": "Custom",
     "moreBy": "more by",
-    "lessBy": "less by"
+    "lessBy": "less by",
+    "branchTitle": "Branch against branch",
+    "branchHint": "Revenue and attendance per branch over the same period.",
+    "branch": "Branch",
+    "branchSwimmers": "Swimmers",
+    "branchSubs": "Active subs",
+    "branchAttendance": "Attendance",
+    "branchRate": "Attendance rate",
+    "branchRevenue": "Revenue"
   },
   "me": {
     "title": "My card",
@@ -1212,7 +1226,17 @@
     "mapAuto": "Map the obvious ones automatically (Level 1-5 and Elite)",
     "mapDone": "Moved {n} swimmers",
     "assigned": "Moved {n} swimmers",
-    "pickLevel": "Pick a rung"
+    "pickLevel": "Pick a rung",
+    "evidenceTitle": "The coach daily ratings",
+    "evidenceHint": "Average coach rating per skill over the last 120 days — the evidence behind the monthly decision.",
+    "evidenceEmpty": "No skill ratings for this swimmer in the last 120 days.",
+    "useEvidence": "Use the average as a start",
+    "evidenceUsed": "Filled {n} skills from the coach ratings.",
+    "skill": "Skill",
+    "evidenceAvg": "Average",
+    "evidenceCount": "Ratings",
+    "evidenceTrend": "Trend",
+    "evidenceLast": "Last rating"
   },
   "hours": {
     "hint": "A coach logs their day, the owner approves it. Hours that were not approved do not count in the pay.",
@@ -1241,7 +1265,21 @@
     "rejected": "Rejected",
     "none": "No hours logged this month",
     "needDate": "Pick a date",
-    "needHours": "Enter the hours"
+    "needHours": "Enter the hours",
+    "absenceTitle": "Coach absence and cover",
+    "absenceHint": "Log a missed session and who covered it — the deduction and the cover credit show up in the month payroll.",
+    "group": "Group",
+    "absent": "Absent coach",
+    "substitute": "Covering coach",
+    "noSubstitute": "No cover",
+    "absenceReason": "Reason",
+    "logAbsence": "Log absence",
+    "absenceNone": "No absences logged this month.",
+    "absentShort": "absent {h} h",
+    "coveredShort": "covered {h} h",
+    "moneyShort": "EGP {v}",
+    "needCoachDate": "Pick the date and the coach.",
+    "needReason": "Write the reason (at least 3 characters)."
   },
   "payroll": {
     "hint": "Each coach this month: approved days and hours x the hourly rate, plus bonuses, minus deductions.",
@@ -1369,5 +1407,47 @@
     "day4": "Thursday",
     "day5": "Friday",
     "day6": "Saturday"
+  },
+  "close": {
+    "hint": "Once the month is paid out, close it: coach hours, payroll and payments for that month stop changing unless you reopen it with a written reason.",
+    "month": "Month",
+    "state": "Month state",
+    "isClosed": "Closed",
+    "isOpen": "Open",
+    "payroll": "Payroll",
+    "payments": "Payments",
+    "paymentsCount": "{n} payments",
+    "pending": "Pending hours",
+    "closedNote": "Closed by {by} on {at}",
+    "reasonPlaceholder": "Why are you reopening it? (required)",
+    "reopen": "Reopen month",
+    "reopenRule": "Reopening records the reason and who did it, and edits stay allowed until you close it again.",
+    "closeBtn": "Close month",
+    "closeRule": "Closing blocks every insert, edit and delete on coach hours, payroll and payments in this month.",
+    "pendingBlock": "Some coach hours are still pending — approve or reject them before closing.",
+    "absenceEffect": "Absence effect",
+    "absentShort": "absent {h} h",
+    "coveredShort": "covered {h} h",
+    "log": "Close and reopen log",
+    "when": "When",
+    "what": "Action",
+    "noLog": "No actions on this month yet.",
+    "act": {
+      "close": "Close",
+      "reopen": "Reopen"
+    },
+    "closedDone": "Month closed — its numbers are frozen.",
+    "reopenedDone": "Month reopened and the reason was recorded.",
+    "reasonShort": "Write the reason (at least 5 characters)."
+  },
+  "alerts": {
+    "title": "Needs a decision today",
+    "hint": "Computed from subscriptions, attendance and payments — nothing to hunt for.",
+    "expiring": "Subscriptions running out",
+    "unpaid": "Swimmers with sessions and no payment",
+    "sessionsLeft": "{n} sessions left",
+    "daysLeft": "{n} days left",
+    "noPayment": "{n} sessions unpaid",
+    "none": "None"
   }
 }
