@@ -548,7 +548,8 @@
     "reason_required": "اكتب سبب الإجراء.",
     "subscription_not_found": "الاشتراك مش موجود.",
     "unknown_action": "الإجراء ده مش معروف.",
-    "noMatch": "مفيش صفحة بالاسم ده."
+    "noMatch": "مفيش صفحة بالاسم ده.",
+    "account_suspended": "الحساب موقوف — كلّم الأكاديمية."
   },
   "audit": {
     "title": "سجل التدقيق",

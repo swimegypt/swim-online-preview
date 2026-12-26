@@ -548,7 +548,8 @@
     "reason_required": "Write a reason for this action.",
     "subscription_not_found": "That subscription is not there.",
     "unknown_action": "That action is not known.",
-    "noMatch": "No screen by that name."
+    "noMatch": "No screen by that name.",
+    "account_suspended": "This account is suspended. Contact the academy."
   },
   "audit": {
     "title": "Audit trail",

@@ -257,6 +257,9 @@ const UI = (() => {
       'not_allowed_payments_delete', 'not_allowed_team', 'not_allowed_reports',
       'not_allowed', 'email_invalid', 'email_taken', 'group_full_or_closed'];
     for (const key of known) if (raw.includes(key)) return I18n.t(`errors.${key}`);
+    // a suspended account is not a wrong password: saying «wrong password» sends the person
+    // round the reset loop for an account the academy switched off
+    if (/user is banned|banned|suspended|account.*(disabled|blocked)|user_banned/i.test(raw)) return I18n.t('errors.account_suspended');
     if (/Invalid login credentials/i.test(raw)) return I18n.t('errors.auth_invalid');
     if (/already registered/i.test(raw)) return I18n.t('errors.email_taken');
     if (/Password should be at least/i.test(raw)) return I18n.t('errors.password_short');
