@@ -168,7 +168,7 @@ const Views1 = (() => {
       <div class="grid grid-4">
         ${kpi(t('dash.swimmers'), UI.num(swimmers.length), UI.count(new Set(swimmers.map((s) => s.branch_id).filter(Boolean)).size, 'branches'), undefined, t('dash.hintSwimmers'))}
         ${kpi(t('dash.groups'), UI.num(activeGroups.length), UI.count(coachCount, 'coaches'), undefined, t('dash.hintGroups'))}
-        ${kpi(t('dash.attendanceRate'), rate + '%', UI.count(monthAtt.length, 'sessions'), rate, t('dash.hintRate'), trendOf(rate, prevRate))}
+        ${kpi(t('dash.attendanceRate'), rate + '%', UI.count(monthAtt.length, 'attendanceRecords'), rate, t('dash.hintRate'), trendOf(rate, prevRate))}
         ${kpi(t('dash.revenue'), UI.money(revenue), UI.count(monthPay.length, 'payments'), seats ? fill : 0, t('dash.hintRevenue'), trendOf(revenue, prevRevenue), t('common.egp'))}
       </div>
 

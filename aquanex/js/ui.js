@@ -112,6 +112,8 @@ const UI = (() => {
     subs: { ar: ['اشتراك واحد', 'اشتراكان', '{n} اشتراكات', '{n} اشتراك'], en: ['1 subscription', '2 subscriptions', '{n} subscriptions', '{n} subscriptions'] },
     guardians: { ar: ['ولي أمر واحد', 'وليّان', '{n} أولياء أمر', '{n} ولي أمر'], en: ['1 guardian', '2 guardians', '{n} guardians', '{n} guardians'] },
     minutes: { ar: ['دقيقة واحدة', 'دقيقتان', '{n} دقائق', '{n} دقيقة'], en: ['1 minute', '2 minutes', '{n} minutes', '{n} minutes'] },
+    // a row in the attendance register — what a coach marked, not a session on a package
+    attendanceRecords: { ar: ['تسجيل حضور واحد', 'تسجيلا حضور', '{n} تسجيلات حضور', '{n} تسجيل حضور'], en: ['1 attendance record', '2 attendance records', '{n} attendance records', '{n} attendance records'] },
     drills: { ar: ['تمرين واحد', 'تمرينان', '{n} تمارين', '{n} تمرين'], en: ['1 session', '2 sessions', '{n} sessions', '{n} sessions'] },
   };
 

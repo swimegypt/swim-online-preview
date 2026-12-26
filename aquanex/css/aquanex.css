@@ -1205,7 +1205,8 @@ body.rail-open,html.rail-open{overflow:hidden;height:100%}
 
 /* the stat card on a phone: one edge for every line, and no decoration under the number */
 @media (max-width:620px){
-  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px}
+  .content{padding-inline:16px}
   .kpi{padding:12px;border-radius:12px;border:1px solid var(--line);min-height:108px;gap:4px}
   .kpi .label{font-size:13px;line-height:20px;font-weight:600;letter-spacing:0;text-transform:none}
   .kpi .value bdi{font-size:28px;line-height:36px;font-weight:700;color:#fff}
