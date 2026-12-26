@@ -657,7 +657,30 @@
     "deleted": "Deleted",
     "filters": "Filters",
     "allPeople": "Everyone",
-    "details": "Details"
+    "details": "Details",
+    "one": {
+      "swimmers": "swimmer",
+      "groups": "group",
+      "attendance": "attendance record",
+      "group_members": "membership",
+      "group_sessions": "session",
+      "payments": "payment",
+      "subscriptions": "subscription",
+      "packages": "package",
+      "branches": "branch",
+      "org": "setting",
+      "members": "member",
+      "org_members": "team member",
+      "invites": "invite",
+      "member_invites": "invite",
+      "skill_ratings": "rating",
+      "swim_marks": "mark",
+      "session_logs": "session log",
+      "video_requests": "video request",
+      "profiles": "account",
+      "role_permissions": "permission",
+      "audit_events": "event"
+    }
   },
   "demo": {
     "badge": "Demo data",

@@ -657,7 +657,30 @@
     "deleted": "محذوف",
     "filters": "فلتر",
     "allPeople": "كل المستخدمين",
-    "details": "التفاصيل"
+    "details": "التفاصيل",
+    "one": {
+      "swimmers": "سبّاح",
+      "groups": "مجموعة",
+      "attendance": "حضور",
+      "group_members": "عضوية",
+      "group_sessions": "موعد",
+      "payments": "دفعة",
+      "subscriptions": "اشتراك",
+      "packages": "باقة",
+      "branches": "فرع",
+      "org": "إعدادات",
+      "members": "عضو",
+      "org_members": "عضو فريق",
+      "invites": "دعوة",
+      "member_invites": "دعوة",
+      "skill_ratings": "تقييم",
+      "swim_marks": "علامة",
+      "session_logs": "تمرين",
+      "video_requests": "طلب فيديو",
+      "profiles": "حساب",
+      "role_permissions": "صلاحية",
+      "audit_events": "حدث"
+    }
   },
   "demo": {
     "badge": "بيانات تجريبية",

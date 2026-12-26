@@ -987,7 +987,7 @@ const Views2 = (() => {
   }
 
   // one readable line per event: what changed, in the product's own words
-  function auditLine(row, detail, swimmerNames) {
+  function auditLine(row, detail, swimmerNames, opts) {
     const b = (detail && detail.before) || {};
     const a = (detail && detail.after) || {};
     const pick = (k) => (a[k] !== undefined && a[k] !== null && a[k] !== '' ? a[k] : b[k]);
@@ -998,7 +998,9 @@ const Views2 = (() => {
     if (row.entity === 'swimmers') subject = pick('full_name');
     else if (['attendance', 'group_members', 'group_sessions', 'payments', 'subscriptions', 'swim_marks', 'skill_ratings', 'session_logs'].includes(row.entity)) subject = who(pick('swimmer_id'));
     else subject = pick('name') || pick('full_name') || pick('email') || null;
-    const bits = [`<b>${esc(act)} ${esc(ent)}</b>`];
+    const one = I18n.get('audit.one.' + row.entity) || ent;
+    const bits = [];
+    if (opts && opts.verb) bits.push(`<b>${esc(act)} ${esc(one)}</b>`);
     if (subject) bits.push(`<span>${esc(String(subject))}</span>`);
     if (row.entity === 'attendance') {
       const day = pick('session_date');
@@ -1111,11 +1113,7 @@ const Views2 = (() => {
           ${rows.length ? `
           ${narrow ? `<div class="mobile-list audit-cards">
             ${rows.map((r) => `<div class="ml-row audit-card">
-              <div class="between">
-                <span class="badge badge-neutral">${esc(t('audit.act.' + r.action) || r.action)}</span>
-                <span class="small muted">${esc(I18n.get('audit.ent.' + r.entity) || r.entity)}</span>
-              </div>
-              <div class="small audit-what">${auditLine(r, r.detail, d.swimmerNames || {})}${auditDetail(r.detail, r.action, d.names)}</div>
+              <div class="small audit-what">${auditLine(r, r.detail, d.swimmerNames || {}, { verb: true })}${auditDetail(r.detail, r.action, d.names)}</div>
               <div class="between small muted audit-meta">
                 <span>${esc((d.people || {})[r.actor] || t('audit.system'))}</span>
                 <span class="num">${esc(UI.date(r.at))} · ${esc(UI.time(UI.localClock(r.at)))}</span>
