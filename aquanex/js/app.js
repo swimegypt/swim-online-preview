@@ -1264,9 +1264,22 @@ const App = (() => {
         } else if (action === 'mark-range') {
           openMarkRange(data);
         } else if (action === 'mark-all-absent') {
-          view.querySelectorAll('tbody tr').forEach((tr) => {
-            const btn = tr.querySelector('[data-status="absent"]');
-            if (btn) btn.click();
+          // marking a whole group absent is one tap away from a saved wrong sheet:
+          // say how many and that nothing is stored until save
+          const st = attendanceState();
+          const group = (data.groups || []).find((g) => g.id === st.group);
+          const rows = [...view.querySelectorAll('tbody tr')].filter((tr) => tr.querySelector('[data-status="absent"]'));
+          if (!rows.length) return;
+          UI.openModal({
+            title: t('attendance.markAllAbsent'),
+            confirmLabel: t('attendance.markAllAbsent'),
+            body: `<p>${esc(t('attendance.absentConfirm', { n: UI.num(rows.length), group: group ? group.name : '', date: UI.date(st.date) }))}</p>`,
+            onConfirm: () => {
+              rows.forEach((tr) => {
+                const btn = tr.querySelector('[data-status="absent"]');
+                if (btn) btn.click();
+              });
+            },
           });
         } else if (action === 'export-att-history') {
           const st = attendanceState();

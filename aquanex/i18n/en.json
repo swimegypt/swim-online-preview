@@ -277,7 +277,8 @@
     "offDay": "This is not one of the group's days ({days}). Marking is allowed and counts as a make-up session.",
     "strayTitle": "Marks recorded for swimmers no longer in this group:",
     "clearRows": "{rows} will be removed from today and the sessions they counted return to the subscription. This cannot be undone.",
-    "sessionWord": "Session"
+    "sessionWord": "Session",
+    "absentConfirm": "This marks {n} swimmers absent in {group} on {date}. Nothing is saved until you press save."
   },
   "swimmers": {
     "title": "Swimmers",
