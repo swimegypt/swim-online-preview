@@ -63,6 +63,9 @@ const ViewsDesigns = (() => {
 
   const head = (d, active) => {
     const tabs = [['merged', t('pp.merged')], ['card', t('pp.card')], ['dossier', t('pp.dossier')], ['certificate', t('pp.cert')]];
+    // rating a skill is the coach's quick note on a swimmer: the passport redesign dropped the
+    // button the old view had. Same permission the rest of the swimmer screens use.
+    const canRate = typeof API !== 'undefined' && API.can('swimmers');
     return `
       <div class="between wrap pp-head no-print">
         <div class="row">
@@ -73,6 +76,7 @@ const ViewsDesigns = (() => {
           <div class="seg pp-switch">
             ${tabs.map(([id, label]) => `<button class="seg-btn ${active === id ? 'on' : ''}" data-action="pp-design" data-design="${id}">${esc(label)}</button>`).join('')}
           </div>
+          ${canRate ? `<button class="btn" data-action="rate-skill" data-id="${esc(d.swimmer.id)}">${esc(t('passport.rateSkill'))}</button>` : ''}
           <button class="btn" data-action="pp-share" data-id="${esc(d.swimmer.id)}">${esc(t('pp.share'))}</button>
           <button class="btn btn-primary" data-action="print-passport">${esc(t('passport.print'))}</button>
         </div>
