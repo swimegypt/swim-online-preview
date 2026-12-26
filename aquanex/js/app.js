@@ -25,6 +25,7 @@ const App = (() => {
     { id: 'assess', icon: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z', staff: true },
     { id: 'hours', icon: 'M12 8v4l3 2M12 3a9 9 0 100 18 9 9 0 000-18z', staff: true },
     { id: 'payroll', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', staff: true, manage: true },
+    { id: 'export', icon: 'M12 3v12m0 0l-4-4m4 4l4-4M4 19h16', staff: true, manage: true },
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true, manage: true },
     { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, cap: 'reports' },
@@ -358,6 +359,10 @@ const App = (() => {
           coaches: boss ? coaches : coaches.filter((m) => m.user_id === me.id),
           canApprove: roles.includes('owner'),
         };
+      }
+      case 'export': {
+        const roles = API.roles();
+        return { canExport: roles.includes('owner') || roles.includes('manager') };
       }
       case 'payroll': {
         const roles = API.roles();
@@ -734,6 +739,7 @@ const App = (() => {
     else if (name === 'team') view.innerHTML = Views2.team(data) + Views2.invitesBlock(data);
     else if (name === 'hours') view.innerHTML = Views2.coachHours(data);
     else if (name === 'payroll') view.innerHTML = Views2.payroll(data);
+    else if (name === 'export') view.innerHTML = Views2.exportData(data);
     else if (name === 'audit') view.innerHTML = Views2.audit(data);
     else if (name === 'reports') view.innerHTML = Views2.reports(data);
     else if (name === 'me') view.innerHTML = Views2.me(data);
@@ -823,6 +829,39 @@ const App = (() => {
       view.innerHTML = `<div class="card"><div class="empty"><h3>${esc(t('common.error'))}</h3><p class="muted">${esc(UI.errorText(err))}</p>
         <button class="btn" onclick="App.route()">${esc(t('common.retry'))}</button></div></div>`;
     }
+  }
+
+
+  // ---- export helpers: a CSV Excel opens without a fight (BOM + CRLF + quotes) ----
+  function downloadFile(name, text, mime) {
+    const blob = new Blob([text], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function csvCell(v) {
+    if (v === null || v === undefined) return '';
+    const s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function csvText(what, rows) {
+    const cols = {
+      swimmers: [['full_name', 'الاسم'], ['level', 'المستوى'], ['birth_date', 'تاريخ الميلاد'], ['gender', 'النوع'],
+                 ['branch_name', 'الفرع'], ['group_name', 'المجموعة'], ['guardian_name', 'وليّ الأمر'],
+                 ['guardian_phone', 'تليفون وليّ الأمر'], ['is_active', 'مفعّل']],
+      payments: [['paid_on', 'تاريخ الدفع'], ['swimmer_name', 'السبّاح'], ['amount', 'المبلغ'], ['method', 'طريقة الدفع'],
+                 ['package_name', 'الباقة'], ['reference', 'المرجع'], ['invoice_no', 'رقم الفاتورة'], ['note', 'ملاحظة']],
+      attendance: [['session_date', 'تاريخ التمرين'], ['swimmer_name', 'السبّاح'], ['group_name', 'المجموعة'], ['status', 'الحالة']],
+      subscriptions: [['swimmer_name', 'السبّاح'], ['package_name', 'الباقة'], ['sessions_total', 'إجمالي التمارين'],
+                      ['sessions_used', 'التمارين المستخدمة'], ['starts_on', 'يبدأ في'], ['ends_on', 'ينتهي في'], ['status', 'الحالة']],
+    }[what] || [];
+    const head = cols.map((c) => csvCell(c[1])).join(',');
+    const body = rows.map((r) => cols.map((c) => csvCell(r[c[0]])).join(',')).join('\r\n');
+    return '\ufeff' + head + '\r\n' + body + '\r\n';
   }
 
   function bindView(name, data) {
@@ -1421,6 +1460,23 @@ const App = (() => {
             await API.setCoachRate(el.dataset.id, rate, null);
             UI.toast(t('common.saved'));
             route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'export-csv') {
+          const view = document.getElementById('view');
+          const from = ((view.querySelector('[name=export-from]') || {}).value || '') || null;
+          const to = ((view.querySelector('[name=export-to]') || {}).value || '') || null;
+          try {
+            const rows = await API.exportRows(el.dataset.what, from, to);
+            if (!rows.length) { UI.toast(t('export.empty'), 'error'); return; }
+            downloadFile(`aquanex-${el.dataset.what}-${UI.localISO()}.csv`, csvText(el.dataset.what, rows), 'text/csv;charset=utf-8');
+            UI.toast(t('export.done'));
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'export-backup') {
+          try {
+            const data = await API.backupOrganization();
+            const org = data.organization || {};
+            downloadFile(`aquanex-backup-${org.slug || 'club'}-${UI.localISO()}.json`, JSON.stringify(data, null, 2), 'application/json');
+            UI.toast(t('export.done'));
           } catch (err) { UI.toast(UI.errorText(err), 'error'); }
         } else if (action === 'add-adjustment') {
           const view = document.getElementById('view');
