@@ -71,7 +71,8 @@
     "assess": "Assessment",
     "hours": "Coach hours",
     "payroll": "Payroll",
-    "export": "Export & backup"
+    "export": "Export & backup",
+    "import": "Import from a sheet"
   },
   "common": {
     "noSessionsLeft": "No sessions left",
@@ -1252,5 +1253,44 @@
     "done": "Downloaded",
     "empty": "No data in that range",
     "denied": "Export is for the owner and manager only."
+  },
+  "import": {
+    "hint": "Paste the sheet rows or upload a CSV. Every row is checked before anything is saved, and the file is saved whole or not at all.",
+    "paste": "Paste the data",
+    "columns": "Columns: child, guardian, phone, email (optional), birth date (optional), group, package, level.",
+    "preview": "Preview",
+    "clear": "Clear",
+    "result": "The check",
+    "ready": "Ready to save",
+    "blocked": "Some rows have problems",
+    "total": "Rows",
+    "errors": "Rows with problems",
+    "warnings": "Warnings",
+    "child": "Child",
+    "guardian": "Guardian",
+    "phone": "Phone",
+    "group": "Group",
+    "package": "Package",
+    "status": "Status",
+    "save": "Save all",
+    "saveHint": "Saved in one go: either every good row is saved, or nothing is.",
+    "done": "Imported {n} swimmers",
+    "noRows": "No rows in the text",
+    "denied": "Import is for the owner and manager only.",
+    "state": {
+      "ok": "OK",
+      "warn": "Warning",
+      "error": "Problem"
+    },
+    "reason": {
+      "missing_child": "The name is missing",
+      "missing_guardian": "The guardian name is missing",
+      "missing_contact": "No phone and no email",
+      "bad_date": "The birth date is not a date",
+      "group_missing": "That group is not in the club",
+      "package_missing": "That package does not exist",
+      "already_exists": "Already in the club — will be skipped",
+      "phone_repeated": "The same phone appears twice (siblings?)"
+    }
   }
 }
