@@ -747,6 +747,7 @@
     "daysRequired": "اكتب عدد أيام صحيح.",
     "resumeHint": "الاستئناف بينهي التجميد النهارده، والأيام اللي عدّت بس هي اللي بتتحسب.",
     "statusFrozen": "متجمد لحد {date}",
+    "paused": "متجمد",
     "statusExpired": "الباقة انتهت في {date}",
     "statusExhausted": "خلصت التمارين",
     "statusActive": "نشط لحد {date}",

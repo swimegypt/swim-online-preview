@@ -747,6 +747,7 @@
     "daysRequired": "Enter a valid number of days.",
     "resumeHint": "Resuming ends the freeze today; only the days that passed are counted.",
     "statusFrozen": "Frozen until {date}",
+    "paused": "Frozen",
     "statusExpired": "Package ended on {date}",
     "statusExhausted": "No sessions left",
     "statusActive": "Active until {date}",
