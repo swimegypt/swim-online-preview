@@ -2762,7 +2762,18 @@ const App = (() => {
       });
     });
     const out = document.getElementById('sign-out');
-    if (out) out.addEventListener('click', async () => { await API.signOut(); localStorage.removeItem('aquanex.hadSession'); location.replace('index.html?signedout=1'); });
+    if (out) out.addEventListener('click', async () => {
+      // a session the server already dropped must still leave this browser: the sign-out call
+      // throws in that case, and it used to take the cleanup and the redirect down with it
+      try {
+        await API.signOut();
+      } catch (e) {
+        Object.keys(localStorage).filter((k) => /^sb-.*-auth-token$/.test(k)).forEach((k) => localStorage.removeItem(k));
+      } finally {
+        localStorage.removeItem('aquanex.hadSession');
+        location.replace('index.html?signedout=1');
+      }
+    });
     const view0 = document.getElementById('view');
     if (view0 && !view0.dataset.nfBound) {
       view0.dataset.nfBound = '1';
