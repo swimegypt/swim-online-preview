@@ -230,7 +230,7 @@ const Views2 = (() => {
               ${!subsKnown ? `<span class="small muted">…</span>`
                 : (actives.length || (swimmer.subscription && ['cancelled', 'expired'].includes(swimmer.subscription.status))) ? (actives.length ? actives : [swimmer.subscription]).map((x) => `<div class="between small">
                 <span>${esc(x.packages?.name || t('swimmers.subscription'))} · ${esc(UI.dmy(x.starts_on))}${x.status === 'paused' ? ` <span class="badge badge-frozen">${esc(t('sub.paused'))}</span>` : ''}</span>
-                <span class="num">${esc(UI.num(x.sessions_used))} / ${esc(UI.num(x.sessions_total))}</span>
+                <span class="num">${esc(UI.num(x.sessions_used))} <span class="muted">${esc(t('common.ofN'))}</span> ${esc(UI.num(x.sessions_total))}</span>
               </div>`).join('') : `<span class="small muted">${esc(t('swimmers.noSub'))}</span>`}
             </div>
           </div>
@@ -1484,7 +1484,7 @@ const Views2 = (() => {
             <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${esc(UI.num(live.filter((x) => x.status === 'active' && !(Number(x.sessions_total) > 0 && Number(x.sessions_used) >= Number(x.sessions_total))).length))} ${esc(t('sub.activeWord'))}</span>
             ${(live.length || latest) ? (live.length ? live : [latest]).map((x) => `<div class="between small">
               <span>${esc(pkgName(x) || t('swimmers.subscription'))} · ${esc(UI.dmy(x.starts_on))}${x.ends_on ? ` · ${esc(t('swimmers.validUntil'))} ${esc(UI.dmy(x.ends_on))}` : ''}</span>
-              <span class="num">${esc(UI.num(x.sessions_used))} / ${esc(UI.num(x.sessions_total))}</span>
+              <span class="num">${esc(UI.num(x.sessions_used))} <span class="muted">${esc(t('common.ofN'))}</span> ${esc(UI.num(x.sessions_total))}</span>
             </div>`).join('') : `<span class="small muted">${esc(t('swimmers.noSub'))}</span>`}
           </div>
         </div>

@@ -114,7 +114,8 @@
     "send": "Send",
     "phone": "Phone",
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "ofN": "of"
   },
   "roles": {
     "owner": "Owner",

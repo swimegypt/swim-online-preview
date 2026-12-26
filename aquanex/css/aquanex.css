@@ -1215,3 +1215,7 @@ body.rail-open,html.rail-open{overflow:hidden;height:100%}
   .kpi .trend{font-size:12px;line-height:18px;margin-top:2px}
   .kpi .hint,.kpi .spark{display:none}
 }
+
+/* the theme paints trends green/red; inside a stat card the movement is a note, not an alarm */
+body.theme-performance .kpi .trend.up, body.theme-performance .kpi .trend.down, body.theme-performance .kpi .trend.flat{color:var(--muted)}
+.kpi .trend{color:var(--muted)}
