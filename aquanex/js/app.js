@@ -1649,6 +1649,14 @@ const App = (() => {
               route();
             },
           });
+        } else if (action === 'wa-guardian') {
+          // no paid API: the club's own WhatsApp opens with the message already written
+          const phone = String(el.dataset.phone || '').replace(/\D/g, '');
+          if (!phone) { UI.toast(t('whatsapp.noPhone'), 'error'); return; }
+          const name = el.dataset.name || '';
+          const swimmer = el.dataset.swimmer || '';
+          const text = t('whatsapp.template', { name: name || t('whatsapp.guardian'), swimmer });
+          window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         } else if (action === 'refund-payment') {
           const p = (currentPayRows || []).find((x) => x.id === el.dataset.id);
           if (!p) return;
@@ -2847,6 +2855,10 @@ const App = (() => {
       title: t('portal.newMessage'),
       confirmLabel: t('common.send'),
       body: `
+        <div class="field"><label>${esc(t('complaint.kind'))}</label>
+          <select class="select" name="kind">
+            ${['question', 'complaint', 'suggestion'].map((k) => `<option value="${k}">${esc(t('complaint.' + k))}</option>`).join('')}
+          </select></div>
         <div class="field"><label>${esc(t('portal.messageSubject'))}</label>
           <input class="input" name="subject" maxlength="160" required></div>
         <div class="field"><label>${esc(t('portal.messageBody'))}</label>
@@ -2861,7 +2873,8 @@ const App = (() => {
         const body = (box.querySelector('[name="body"]').value || '').trim();
         if (!subject || !body) { UI.toast(t('portal.messageRequired'), 'error'); return; }
         try {
-          await API.sendMessage({ subject, body, swimmer_id: box.querySelector('[name="swimmer_id"]').value || null });
+          const kindEl = box.querySelector('[name="kind"]');
+          await API.sendMessage({ subject, body, kind: kindEl ? kindEl.value : 'question', swimmer_id: box.querySelector('[name="swimmer_id"]').value || null });
           UI.closeModal(); UI.toast(t('portal.messageSent')); route();
         } catch (err) { UI.toast(UI.errorText(err), 'error'); }
       },
