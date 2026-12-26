@@ -877,8 +877,72 @@ const API = (() => {
     if (error) throw error;
   }
 
+  // ---------- coach hours and payroll ----------
+  function monthBounds(month) {
+    const base = month ? new Date(`${month}-01T00:00:00`) : new Date();
+    const y = base.getFullYear();
+    const m = base.getMonth();
+    const pad = (n) => String(n).padStart(2, '0');
+    const from = `${y}-${pad(m + 1)}-01`;
+    const next = new Date(y, m + 1, 1);
+    const to = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-01`;
+    return { from, to, period: from };
+  }
+
+  async function coachHours(month) {
+    const { from, to } = monthBounds(month);
+    const { data, error } = await sb.from('coach_hours')
+      .select('id,coach_id,work_date,hours,note,status,logged_by,approved_by,approved_at,edit_reason')
+      .eq('org_id', orgId())
+      .gte('work_date', from).lt('work_date', to)
+      .order('work_date', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function saveCoachHours({ coachId, date, hours, note, reason }) {
+    const { data, error } = await sb.rpc('save_coach_hours', {
+      p_org: orgId(), p_coach: coachId || null, p_date: date,
+      p_hours: hours, p_note: note || null, p_reason: reason || null,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function approveCoachHours(id, approve, reason) {
+    const { error } = await sb.rpc('approve_coach_hours', {
+      p_id: id, p_approve: !!approve, p_reason: reason || null,
+    });
+    if (error) throw error;
+  }
+
+  async function payrollReport(month) {
+    const { period } = monthBounds(month);
+    const { data, error } = await sb.rpc('payroll_report', { p_org: orgId(), p_period: period });
+    if (error) throw error;
+    return data || { period, coaches: [], grand_total: 0 };
+  }
+
+  async function setCoachRate(coachId, rate, from) {
+    const { error } = await sb.rpc('set_coach_rate', {
+      p_org: orgId(), p_coach: coachId, p_rate: rate, p_from: from || null,
+    });
+    if (error) throw error;
+  }
+
+  async function addPayrollAdjustment({ coachId, month, kind, amount, reason }) {
+    const { period } = monthBounds(month);
+    const { data, error } = await sb.rpc('add_payroll_adjustment', {
+      p_org: orgId(), p_coach: coachId, p_period: period, p_kind: kind,
+      p_amount: amount, p_reason: reason,
+    });
+    if (error) throw error;
+    return data;
+  }
+
   return {
     sb, state, roles, isStaff, canManage, isOwner, can,
+    coachHours, saveCoachHours, approveCoachHours, payrollReport, setCoachRate, addPayrollAdjustment,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
