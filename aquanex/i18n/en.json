@@ -399,7 +399,8 @@
     "countLabel": "Payments",
     "avgPayment": "Average payment",
     "inMonth": "in",
-    "sinceFirst": "From the first recorded payment to today"
+    "sinceFirst": "From the first recorded payment to today",
+    "lastPayment": "Last payment"
   },
   "team": {
     "title": "Team",

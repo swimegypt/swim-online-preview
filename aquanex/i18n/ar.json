@@ -399,7 +399,8 @@
     "countLabel": "عدد الدفعات",
     "avgPayment": "متوسط الدفعة",
     "inMonth": "في",
-    "sinceFirst": "من أول تسجيل لحد النهارده"
+    "sinceFirst": "من أول تسجيل لحد النهارده",
+    "lastPayment": "آخر دفعة"
   },
   "team": {
     "title": "الفريق",

@@ -367,9 +367,12 @@ const Views2 = (() => {
     const periodAvg = periodRows.length ? Math.round(periodTotal / periodRows.length) : 0;
     const monthName = UI.monthYear(month + '-01').replace(/[\u2066\u2069]/g, '').split(' ')[0];
     const days = periodRows.map((p) => String(p.paid_on).slice(0, 10)).sort();
+    // the whole phrase is one isolate: a range is read as a phrase, not as parts the bidi
+    // algorithm may reorder, which is what turned "1–4 ديسمبر 2026" into "ديسمبر 2026 1–4"
+    const lastPaid = days.length ? days[days.length - 1] : null;
     const periodRange = period === 'all'
       ? t('payments.sinceFirst')
-      : (days.length ? `${UI.num(Number(days[0].slice(8, 10)))}–${UI.num(Number(days[days.length - 1].slice(8, 10)))} ${monthName} ${days[days.length - 1].slice(0, 4)}` : t('payments.sinceFirst'));
+      : (lastPaid ? `\u2067${t('payments.lastPayment')}: ${UI.date(lastPaid)}\u2069` : t('payments.sinceFirst'));
     const periodNote = period === 'all' ? '' : `${t('payments.inMonth')} ${monthName}`;
     return `
       <div class="between wrap">
