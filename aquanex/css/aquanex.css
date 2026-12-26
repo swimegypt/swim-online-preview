@@ -1146,8 +1146,8 @@ body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-co
 .rail-backdrop{position:fixed;inset:0;background:rgba(4,14,26,.55);z-index:39;opacity:0;transition:opacity .18s ease}
 .rail-backdrop[hidden]{display:none}
 .rail-backdrop.on{opacity:1}
-body.rail-open{overflow:hidden}
-@media (min-width:981px){ .rail-backdrop{display:none !important} body.rail-open{overflow:visible} }
+body.rail-open,html.rail-open{overflow:hidden;height:100%}
+@media (min-width:981px){ .rail-backdrop{display:none !important} body.rail-open,html.rail-open{overflow:visible;height:auto} }
 
 /* a name column must not be squeezed into breaking its own words: on a phone the row gives it room */
 @media (max-width:620px){

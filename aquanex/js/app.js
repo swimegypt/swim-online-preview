@@ -2806,6 +2806,7 @@ const App = (() => {
       const sync = () => {
         const open = rail.classList.contains('open');
         document.body.classList.toggle('rail-open', open);
+        document.documentElement.classList.toggle('rail-open', open);
         if (open) {
           backdrop.hidden = false;
           requestAnimationFrame(() => backdrop.classList.add('on'));
