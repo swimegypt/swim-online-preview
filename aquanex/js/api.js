@@ -966,6 +966,24 @@ const API = (() => {
     return data || {};
   }
 
+  async function unknownLevels() {
+    const { data, error } = await sb.rpc('unknown_levels', { p_org: orgId() });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function mapLegacyLevels() {
+    const { data, error } = await sb.rpc('map_legacy_levels', { p_org: orgId() });
+    if (error) throw error;
+    return data || {};
+  }
+
+  async function assignLevelName(text, levelId) {
+    const { data, error } = await sb.rpc('assign_level_name', { p_org: orgId(), p_text: text, p_level_id: levelId });
+    if (error) throw error;
+    return data;
+  }
+
   return {
     sb, state, roles, isStaff, canManage, isOwner, can,
     coachHours, saveCoachHours, approveCoachHours, payrollReport, setCoachRate, addPayrollAdjustment,
@@ -973,7 +991,7 @@ const API = (() => {
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
     reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
-    exportRows, backupOrganization, importPreview, importFamilies,
+    exportRows, backupOrganization, importPreview, importFamilies, unknownLevels, mapLegacyLevels, assignLevelName,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();
