@@ -1325,6 +1325,7 @@ body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var
 .row-menu-sep{height:1px;background:var(--line);margin:4px 0}
 @media (max-width:620px){ .att-actions .btn{flex:1 1 auto} .att-actions .row-menu{flex:none} }
 
-/* the destructive item in a row menu reads red even though it is a ghost button */
-.row-menu-body .btn-danger{color:var(--danger)}
-.row-menu-body .btn-danger:hover{background:color-mix(in srgb,var(--danger) 14%,transparent);border-color:color-mix(in srgb,var(--danger) 40%,transparent)}
+/* the destructive item in a row menu reads red even though it is a ghost button
+   (the theme's body.theme-performance .btn outranks a two-class rule) */
+.row-menu-body .btn-danger, body.theme-performance .row-menu-body .btn-danger{color:var(--danger)}
+.row-menu-body .btn-danger:hover, body.theme-performance .row-menu-body .btn-danger:hover{background:color-mix(in srgb,var(--danger) 14%,transparent);border-color:color-mix(in srgb,var(--danger) 40%,transparent);color:var(--danger)}
