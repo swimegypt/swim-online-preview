@@ -107,7 +107,10 @@ button { font: inherit; color: inherit; }
   background: var(--surface);
   border-inline-end: 1px solid var(--line);
 }
-.rail nav { display: flex; flex-direction: column; gap: 4px; }
+.rail { overflow: hidden; }
+/* the links scroll inside the rail; the club card and the sign-out stay pinned at the bottom */
+.rail nav { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.rail-foot { flex: none; }
 .nav-item {
   display: flex; align-items: center; gap: 11px;
   padding: 10px 12px; border-radius: var(--r-sm);
