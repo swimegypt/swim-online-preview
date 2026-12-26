@@ -465,6 +465,14 @@ const API = (() => {
 
 
   // every package with its life state, so the report can show frozen and expired rows too
+
+  // the reports screen reads through one gated function: same rows, one permission check
+  async function reportPayload(from, to) {
+    const { data, error } = await sb.rpc('report_payload', { p_from: from, p_to: to });
+    if (error) throw error;
+    return data || { attendance: [], payments: [], balance: [], states: [] };
+  }
+
   async function balanceReport() {
     const { data, error } = await sb.rpc('subscription_balance_report');
     if (error) throw error;
@@ -661,7 +669,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    balanceReport, subscriptionEvents, catchUpNotices, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    reportPayload, balanceReport, subscriptionEvents, catchUpNotices, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();

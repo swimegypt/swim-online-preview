@@ -243,14 +243,17 @@ const App = (() => {
           const dd = new Date(now.getFullYear(), now.getMonth() - i, 1);
           months.push(`${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}`);
         }
-        const [attendance, payments, prevAtt, prevPay, groups, swimmers] = await Promise.all([
-          API.attendance({ from: iso(fromD), to: iso(toD) }),
-          API.paymentsInRange(iso(fromD), iso(toD)),
-          API.attendance({ from: iso(prevFromD), to: iso(prevToD) }),
-          API.paymentsInRange(iso(prevFromD), iso(prevToD)),
+        // one gated call per period: the screen no longer reads attendance/payments directly
+        const [cur, prevPayload, groups, swimmers] = await Promise.all([
+          API.reportPayload(iso(fromD), iso(toD)),
+          API.reportPayload(iso(prevFromD), iso(prevToD)).catch(() => ({ attendance: [], payments: [] })),
           API.groups(),
           API.swimmers(),
         ]);
+        const attendance = cur.attendance || [];
+        const payments = cur.payments || [];
+        const prevAtt = prevPayload.attendance || [];
+        const prevPay = prevPayload.payments || [];
         const swimmerMeta = {};
         for (const s of swimmers) {
           swimmerMeta[s.id] = {
@@ -260,8 +263,8 @@ const App = (() => {
             level: s.level || '',
           };
         }
-        const balance = await API.balanceReport().catch(() => API.balanceDiff().catch(() => []));
-        const states = await API.subscriptionStates().catch(() => []);
+        const balance = cur.balance || [];
+        const states = cur.states || [];
         const data = { balance, states, range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups,
           swimmerNames: Object.fromEntries(swimmers.map((s) => [s.id, s.full_name])), swimmerMeta,
           prev: { attendance: prevAtt, payments: prevPay } };

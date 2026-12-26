@@ -537,7 +537,7 @@ const Views2 = (() => {
             <thead><tr><th>${esc(t('settings.capability'))}</th>
               ${['owner', 'manager', 'coach'].map((r) => `<th class="num">${esc(t('roles.' + r))}</th>`).join('')}</tr></thead>
             <tbody>${['attendance', 'swimmers', 'subscriptions', 'payments_delete', 'reports', 'team', 'settings', 'messages'].map((cap) => `<tr>
-              <td>${esc(t('cap.' + cap))}${['reports', 'team', 'payments_delete'].includes(cap) ? ` <span class="small muted">(${esc(t('settings.uiOnly'))})</span>` : ''}</td>
+              <td>${esc(t('cap.' + cap))}</td>
               ${['owner', 'manager', 'coach'].map((role) => {
                 const row = (d.perms || []).find((x) => x.role === role && x.capability === cap);
                 const on = row ? row.allowed : (role === 'owner');
