@@ -39,7 +39,13 @@ const Views2 = (() => {
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('swimmers.title'))}</h1><span class="muted">${esc(t('swimmers.subtitle'))}</span></div>
         <div class="row wrap" style="min-width:0">
-          <input class="input" data-role="swimmer-search" placeholder="${esc(t('swimmers.searchPlaceholder'))}" style="width:200px;min-width:0;flex:1 1 160px" aria-label="${esc(t('swimmers.searchPlaceholder'))}">
+          <button class="btn" data-action="export-swimmers">${esc(t('common.exportCsv'))}</button>
+          ${canManage ? `<button class="btn" data-action="bulk-add">${esc(t('swimmers.bulkAdd'))}</button>` : ''}
+          ${canManage ? `<button class="btn btn-primary" data-action="new-swimmer">+ ${esc(t('swimmers.newSwimmer'))}</button>` : ''}
+        </div>
+      </div>
+      <div class="sw-filters">
+          <input class="input" data-role="swimmer-search" placeholder="${esc(t('swimmers.searchPlaceholder'))}" style="width:320px" aria-label="${esc(t('swimmers.searchPlaceholder'))}">
           <select class="select" style="min-width:0" data-role="sw-group" style="width:180px" aria-label="${esc(t('swimmers.group'))}">
             <option value="">${esc(t('swimmers.allGroups'))}</option>
             ${(groups || []).map((g) => `<option value="${g.id}" ${filterGroup && filterGroup.id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
@@ -55,10 +61,6 @@ const Views2 = (() => {
             <option value="left" ${sortKey === 'left' ? 'selected' : ''}>${esc(t('swimmers.sortLeft'))}</option>
             <option value="age" ${sortKey === 'age' ? 'selected' : ''}>${esc(t('swimmers.sortAge'))}</option>
           </select>
-          <button class="btn" data-action="export-swimmers">${esc(t('common.exportCsv'))}</button>
-          ${canManage ? `<button class="btn" data-action="bulk-add">${esc(t('swimmers.bulkAdd'))}</button>` : ''}
-          ${canManage ? `<button class="btn btn-primary" data-action="new-swimmer">+ ${esc(t('swimmers.newSwimmer'))}</button>` : ''}
-        </div>
       </div>
       ${filterGroup ? `<div class="row wrap"><span class="badge badge-violet">${esc(t('swimmers.filterOn'))}: ${esc(filterGroup.name)} · ${esc(UI.num(swimmers.length))}</span>
         <button class="btn btn-sm btn-ghost" data-action="go" data-route="swimmers">${esc(t('swimmers.allGroups'))}</button></div>` : ''}

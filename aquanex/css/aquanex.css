@@ -1243,3 +1243,13 @@ body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var
 
 /* a clock range is LTR by nature, and it is isolated from the Arabic around it */
 .tm{display:inline-block;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+
+/* one filter row, fixed widths: three full-width selects pushed the table down the page */
+.sw-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw-filters .select{width:180px;min-width:0}
+.sw-filters .input{min-width:0}
+@media (max-width:620px){
+  .sw-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .sw-filters .input{width:100%;flex:1 1 auto}
+  .sw-filters .select{width:150px;flex:0 0 150px}
+}
