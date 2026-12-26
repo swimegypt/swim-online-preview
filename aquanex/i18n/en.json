@@ -1449,5 +1449,13 @@
     "daysLeft": "{n} days left",
     "noPayment": "{n} sessions unpaid",
     "none": "None"
+  },
+  "boot": {
+    "failed": "Could not load the platform",
+    "failedHint": "The connection to the server dropped or is slow. Try again — nothing was changed.",
+    "retry": "Try again",
+    "signout": "Sign out",
+    "slow": "Loading is taking longer than usual.",
+    "noMembership": "This account is not linked to an organization — ask the organization owner."
   }
 }

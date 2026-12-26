@@ -735,6 +735,65 @@ const App = (() => {
   // they are, the guard has no role to judge, so it shows the loading sheet instead of a refusal
   let authReady = false;
 
+  // a signed-in person must never be left staring at an empty shell: a blip is retried,
+  // and a real failure says so on screen with a way out instead of a blank page
+  function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+  async function withRetry(fn, tries = 3) {
+    let last;
+    for (let i = 0; i < tries; i += 1) {
+      try { return await fn(); } catch (err) {
+        last = err;
+        if (isAuthErr(err)) throw err;          // a dead session is not a network problem
+        if (i < tries - 1) await sleep(500 * (i + 1));
+      }
+    }
+    throw last;
+  }
+
+  function bootFailed(err) {
+    const shell = document.getElementById('shell');
+    const onboard = document.getElementById('onboard');
+    const view = document.getElementById('view');
+    if (onboard) onboard.classList.add('hidden');
+    if (shell) shell.classList.remove('hidden');
+    if (!view) return;
+    const detail = (err && (err.message || err.error_description)) || '';
+    view.innerHTML = `<div class="card"><div class="empty">
+      <h3>${esc(t('boot.failed'))}</h3>
+      <p class="muted small">${esc(t('boot.failedHint'))}</p>
+      ${detail ? `<p class="small muted" style="opacity:.7">${esc(detail)}</p>` : ''}
+      <div class="row" style="gap:8px;justify-content:center;margin-top:12px">
+        <button class="btn btn-primary" data-action="boot-retry">${esc(t('boot.retry'))}</button>
+        <button class="btn" data-action="boot-signout">${esc(t('boot.signout'))}</button>
+      </div></div></div>`;
+    const retry = view.querySelector('[data-action="boot-retry"]');
+    if (retry) retry.addEventListener('click', () => { retry.disabled = true; start(); });
+    const out = view.querySelector('[data-action="boot-signout"]');
+    if (out) out.addEventListener('click', () => {
+      sessionStorage.removeItem('aquanex.bounced');
+      API.signOut().catch(() => {}).then(() => location.replace('index.html?signedout=1'));
+    });
+  }
+
+  // the one entry point: boot, and whatever happens, the screen ends up saying something
+  let starting = false;
+  async function start() {
+    if (starting) return;
+    starting = true;
+    // a hung request would otherwise leave the skeleton up forever
+    const watchdog = setTimeout(() => { if (!authReady) bootFailed(new Error(t('boot.slow'))); }, 20000);
+    try {
+      await boot();
+    } catch (err) {
+      if (isAuthErr(err)) goSignIn();
+      else bootFailed(err);
+    } finally {
+      clearTimeout(watchdog);
+      starting = false;
+    }
+  }
+
   function paint(name, data) {
     const view = document.getElementById('view');
     if (name === 'overview') view.innerHTML = Views1.dashboard(data) + ViewsAdmin.alertsCard(data);
@@ -3245,7 +3304,7 @@ const App = (() => {
     // a token still lying in storage counts the same way, even if the client already dropped it.
     const hadToken = Object.keys(localStorage).concat(Object.keys(sessionStorage))
       .some((k) => /-auth-token$/.test(k) && !!(localStorage.getItem(k) || sessionStorage.getItem(k)));
-    const session = await API.session();
+    const session = await API.session() || await sleep(700).then(() => API.session());
     if (!session) {
       const ended = hadToken || localStorage.getItem('aquanex.hadSession') === '1';
       localStorage.removeItem('aquanex.hadSession');
@@ -3256,7 +3315,7 @@ const App = (() => {
 
     try { await API.claimInvitations(); } catch (err) { if (isAuthErr(err)) { goSignIn(); return; } }
     let memberships;
-    try { memberships = await API.loadMemberships(); }
+    try { memberships = await withRetry(() => API.loadMemberships()); }
     catch (err) { if (isAuthErr(err)) { goSignIn(); return; } throw err; }
     sessionStorage.removeItem('aquanex.bounced');
     const selfSwimmer = await API.mySwimmer().catch(() => null);
@@ -3264,7 +3323,9 @@ const App = (() => {
     S.hasSwimmer = !!selfSwimmer;
 
     if (!memberships.length && !selfSwimmer) {
-      document.getElementById('onboard').classList.remove('hidden');
+      const onb = document.getElementById('onboard');
+      if (!onb) { bootFailed(new Error(t('boot.noMembership'))); return; }
+      onb.classList.remove('hidden');
       document.getElementById('shell').classList.add('hidden');
       bindOnboard();
       return;
@@ -3274,7 +3335,7 @@ const App = (() => {
     const orgId = memberships.find((m) => m.org_id === savedOrg)?.org_id
       || memberships[0]?.org_id
       || selfSwimmer.org_id;
-    await API.selectOrg(orgId, selfSwimmer?.org_name || '');
+    await withRetry(() => API.selectOrg(orgId, selfSwimmer?.org_name || ''));
     // selectOrg replaces the org with the organizations row, which a swimmer cannot
     // read at all: merge the invoice settings after it, so a swimmer's invoice keeps
     // the academy's note and field order instead of falling back to the defaults
@@ -3418,7 +3479,7 @@ const App = (() => {
     else if (mq.addListener) mq.addListener(onBreakpoint);
   }
 
-  return { boot, route, bindChrome };
+  return { boot, start, route, bindChrome };
 })();
 
 window.App = App;
