@@ -2222,11 +2222,19 @@ const App = (() => {
 
     guardUnsavedOnExit();
 
-    // a token left in storage that buys no session is an ended session, not a sign-out
+    // the app remembers that this device had a session: coming back without one means the
+    // session ended, not that someone signed out, and the sign-in page should say which.
+    // a token still lying in storage counts the same way, even if the client already dropped it.
     const hadToken = Object.keys(localStorage).concat(Object.keys(sessionStorage))
       .some((k) => /-auth-token$/.test(k) && !!(localStorage.getItem(k) || sessionStorage.getItem(k)));
     const session = await API.session();
-    if (!session) { location.replace(hadToken ? 'index.html?expired=1' : 'index.html?signedout=1'); return; }
+    if (!session) {
+      const ended = hadToken || localStorage.getItem('aquanex.hadSession') === '1';
+      localStorage.removeItem('aquanex.hadSession');
+      location.replace(ended ? 'index.html?expired=1' : 'index.html?signedout=1');
+      return;
+    }
+    localStorage.setItem('aquanex.hadSession', '1');
 
     try { await API.claimInvitations(); } catch (err) { if (isAuthErr(err)) { goSignIn(); return; } }
     let memberships;
@@ -2302,7 +2310,7 @@ const App = (() => {
       });
     });
     const out = document.getElementById('sign-out');
-    if (out) out.addEventListener('click', async () => { await API.signOut(); location.replace('index.html?signedout=1'); });
+    if (out) out.addEventListener('click', async () => { await API.signOut(); localStorage.removeItem('aquanex.hadSession'); location.replace('index.html?signedout=1'); });
     const burger = document.getElementById('burger');
     if (burger) burger.addEventListener('click', () => document.getElementById('rail').classList.toggle('open'));
     window.addEventListener('hashchange', route);
