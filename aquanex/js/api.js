@@ -202,13 +202,24 @@ const API = (() => {
     if (error) return null;
     if (!data || !data.swimmer) return null;
     const card = data;
+    const subs = (card.subscriptions || []).slice();
+    let sub = card.subscription || null;
+    if (!sub && !subs.length) {
+      // the card function only lists an active package, but a frozen one is still the swimmer's
+      // own: read it directly so the screen keeps the remaining sessions instead of "no package"
+      const { data: own } = await sb.from('subscriptions')
+        .select('id,sessions_total,sessions_used,status,starts_on,ends_on')
+        .eq('swimmer_id', card.swimmer.id).eq('status', 'paused')
+        .order('starts_on', { ascending: false }).limit(1);
+      if (own && own.length) { sub = own[0]; subs.push(own[0]); }
+    }
     return {
       ...card.swimmer,
       org_id: card.swimmer.org_id,
       org_name: card.org_name || '',
       groups: (card.groups || []).map((g) => ({ ...g, group_sessions: g.slots || [] })),
-      subscription: card.subscription || null,
-      subscriptions: card.subscriptions || [],
+      subscription: sub,
+      subscriptions: subs,
       attendance: card.attendance || [],
       payments: card.payments || [],
     };

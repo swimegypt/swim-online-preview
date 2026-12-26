@@ -751,7 +751,7 @@
     "statusExhausted": "خلصت التمارين",
     "statusActive": "نشط لحد {date}",
     "statusActiveOpen": "نشط بدون تاريخ انتهاء",
-    "noticeFrozen": "اشتراك {name} متجمد لحد {date}.",
+    "noticeFrozen": "الاشتراك متجمد لحد {date}.",
     "noticeExpired": "باقة {name} انتهت في {date}. الإدارة هتتواصل معاكم للتجديد.",
     "noticeExhausted": "تمارين {name} خلصت. الإدارة هتتواصل معاكم للتجديد."
   },

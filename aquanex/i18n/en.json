@@ -751,7 +751,7 @@
     "statusExhausted": "No sessions left",
     "statusActive": "Active until {date}",
     "statusActiveOpen": "Active, no end date",
-    "noticeFrozen": "{name}'s subscription is frozen until {date}.",
+    "noticeFrozen": "Subscription frozen until {date}.",
     "noticeExpired": "{name}'s package ended on {date}. The academy will contact you about renewal.",
     "noticeExhausted": "{name} has used every session. The academy will contact you about renewal."
   },

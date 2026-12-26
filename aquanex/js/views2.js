@@ -1105,7 +1105,7 @@ const Views2 = (() => {
     }
     // one subscription is the normal case; the list is here because a swimmer can hold
     // more than one active at a time and the card must show all of them, not just the newest
-    const active = (s.subscriptions || []).filter((x) => x.status === 'active');
+    const active = (s.subscriptions || []).filter((x) => x.status === 'active' || x.status === 'paused');
     const latest = s.subscription || active[0] || null;
     const totalSessions = latest ? Number(latest.sessions_total) : null;
     const used = latest ? Number(latest.sessions_used) : null;
@@ -1167,7 +1167,7 @@ const Views2 = (() => {
           <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
             <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || esc(t('me.noGroup'))}</div></div></div>
           <div class="spacer"></div>
-          <span class="badge ${left === null || left === 0 ? 'badge-excused' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(t('me.active'))}</span>
+          <span class="badge ${left === null || left === 0 || (s.subscription && s.subscription.status === 'paused') ? 'badge-excused' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : (s.subscription && s.subscription.status === 'paused') ? esc(t('sub.paused')) : esc(t('me.active'))}</span>
         </div>
       </div>
 
