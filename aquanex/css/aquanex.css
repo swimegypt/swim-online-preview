@@ -1,3 +1,4 @@
+:root{color-scheme:dark}
 /* AQUANEX — design system
    Palette: navy #071D35 · ocean #0879D9 · aqua #22D3EE · ice #F4F8FC · violet #8B5CF6 */
 
@@ -1157,3 +1158,13 @@ body.rail-open,html.rail-open{overflow:hidden;height:100%}
 
 /* right-to-left: an arrow that points back has to point the other way */
 [dir="rtl"] .btn-icon[data-action="back-swimmers"], [dir="rtl"] .audit-arrow, [dir="rtl"] .hours-arrow{transform:scaleX(-1);display:inline-block}
+
+/* on a phone a slot's tools get their own row: they used to sit on top of the time */
+@media (max-width:620px){
+  .slot-tools{position:static;opacity:1;display:flex;justify-content:flex-start;gap:6px;margin-top:4px}
+  .slot-tools .btn{min-width:40px;min-height:40px}
+  .week-time{display:block;white-space:nowrap}
+}
+
+/* an amount and its currency stay on one line */
+.num, .pp-num, .kpi .value, .money{white-space:nowrap}

@@ -455,7 +455,15 @@ const Views2 = (() => {
     const org = d.org || {};
     const DEFAULT_FIELDS = ['no', 'date', 'swimmer', 'period', 'method', 'amount'];
     const invoiceFields = Array.isArray(org.invoice_fields) && org.invoice_fields.length ? org.invoice_fields.slice() : DEFAULT_FIELDS.slice();
+    // the setting stores an IANA name, but a person reads a city
     const zones = ['Africa/Cairo', 'Africa/Riyadh', 'Asia/Dubai', 'Europe/London', 'UTC'];
+    const zoneLabel = (z) => ({
+      'Africa/Cairo': t('settings.zoneCairo'),
+      'Africa/Riyadh': t('settings.zoneRiyadh'),
+      'Asia/Dubai': t('settings.zoneDubai'),
+      'Europe/London': t('settings.zoneLondon'),
+      UTC: t('settings.zoneUtc'),
+    }[z] || z);
     const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
     const branchActions = (b) => `<div class="row" style="gap:6px">
       <button class="btn btn-sm btn-ghost" data-action="edit-branch" data-id="${b.id}">${esc(t('common.edit'))}</button>
@@ -512,7 +520,7 @@ const Views2 = (() => {
               </select></div>
             <div class="field"><label>${esc(t('settings.timezone'))}</label>
               <select class="select" name="timezone">
-                ${zones.map((z) => `<option value="${z}" ${org.timezone === z ? 'selected' : ''}>${z}</option>`).join('')}
+                ${zones.map((z) => `<option value="${z}" ${org.timezone === z ? 'selected' : ''}>${esc(zoneLabel(z))}</option>`).join('')}
               </select></div>
           </div>
           <div class="form-row">

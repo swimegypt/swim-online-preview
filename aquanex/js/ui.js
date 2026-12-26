@@ -61,7 +61,8 @@ const UI = (() => {
     const day = String(d.getDate()).padStart(2, '0');
     const month = String(d.getMonth() + 1).padStart(2, '0');
     // wrapped in Unicode isolates so the parts never reorder inside RTL text
-    if (I18n.locale() === 'ar') return `\u2066${day} ${AR_MONTHS[d.getMonth()]} \u200E${d.getFullYear()}\u2069`;
+    // an Arabic date is read right to left: an LTR isolate made the year come first
+    if (I18n.locale() === 'ar') return `\u2067${day} ${AR_MONTHS[d.getMonth()]} ${d.getFullYear()}\u2069`;
     const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return `\u2066${d.getDate()} ${enMonths[d.getMonth()]} ${d.getFullYear()}\u2069`;
   }
@@ -70,7 +71,7 @@ const UI = (() => {
   function monthYear(ym) {
     const [y, m] = String(ym).split('-').map(Number);
     if (!y || !m) return String(ym);
-    if (I18n.locale() === 'ar') return `\u2066${AR_MONTHS[m - 1]} ${y}\u2069`;
+    if (I18n.locale() === 'ar') return `\u2067${AR_MONTHS[m - 1]} ${y}\u2069`;
     return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   }
 
@@ -319,7 +320,7 @@ const UI = (() => {
   // dates read day/month/year everywhere in the product; the database keeps ISO
   function dmy(iso) {
     const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-    return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+    return m ? `\u2066${m[3]}/${m[2]}/${m[1]}\u2069` : '';
   }
 
   function parseDmy(text) {
