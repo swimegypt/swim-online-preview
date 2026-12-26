@@ -75,11 +75,33 @@
           <button data-lang="en">English</button>
         </div>
       </header>
-      <div class="content" id="view"></div>
+      <div class="content" id="view"><div class="sk-wrap">
+        <div class="sk sk-head"></div>
+        <div class="grid grid-4">
+          <div class="card sk-card"><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
+          <div class="card sk-card"><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
+          <div class="card sk-card"><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
+          <div class="card sk-card"><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card sk-card"><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
+          <div class="card sk-card"><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
+        </div>
+      </div></div>
     </main>
     <nav class="bottom-nav" id="bottom-nav" aria-label="nav"></nav>
   </div>
 
+  <script>
+    // the shell is not the data: a signed-in browser draws it at once and the rows land on
+    // top of it. Without a session nothing is shown here and boot() redirects to the sign-in.
+    (function () {
+      try {
+        var signedIn = Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); });
+        if (signedIn) document.getElementById('shell').classList.remove('hidden');
+      } catch (e) { /* private mode: boot() decides */ }
+    })();
+  </script>
   <script src="vendor/supabase.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/ui.js"></script>

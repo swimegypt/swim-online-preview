@@ -1987,6 +1987,22 @@ const App = (() => {
     const burger = document.getElementById('burger');
     if (burger) burger.addEventListener('click', () => document.getElementById('rail').classList.toggle('open'));
     window.addEventListener('hashchange', route);
+
+    // the layout is chosen at render time, so a window that crosses the breakpoint has to
+    // redraw. Never mid-typing and never under an open modal: the cursor and the half-filled
+    // form stay where they are, and the next route paints the right layout anyway.
+    const mq = window.matchMedia('(max-width:620px)');
+    let wasNarrow = mq.matches;
+    const onBreakpoint = (e) => {
+      if (e.matches === wasNarrow) return;
+      wasNarrow = e.matches;
+      const active = document.activeElement;
+      const typing = active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+      if (typing || document.querySelector('.modal, dialog[open]')) return;
+      route();
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onBreakpoint);
+    else if (mq.addListener) mq.addListener(onBreakpoint);
   }
 
   return { boot, route, bindChrome };
