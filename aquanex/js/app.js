@@ -23,6 +23,8 @@ const App = (() => {
     { id: 'schedule', icon: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15h2M14 15h2', staff: true },
     { id: 'swimmers', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', staff: true },
     { id: 'assess', icon: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z', staff: true },
+    { id: 'hours', icon: 'M12 8v4l3 2M12 3a9 9 0 100 18 9 9 0 000-18z', staff: true },
+    { id: 'payroll', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', staff: true, manage: true },
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true, manage: true },
     { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, cap: 'reports' },
@@ -343,6 +345,25 @@ const App = (() => {
         const payload = swimmer ? await API.assessmentPayload(swimmer.id) : null;
         const canAssess = API.roles().includes('owner') || API.roles().includes('manager');
         return { swimmers, members, swimmer, payload, canAssess };
+      }
+      case 'hours': {
+        const roles = API.roles();
+        const month = S._hoursMonth || UI.localISO().slice(0, 7);
+        const [rows, membersAll] = await Promise.all([API.coachHours(month), API.members()]);
+        const me = (API.state.session && API.state.session.user) || {};
+        const boss = roles.includes('owner') || roles.includes('manager');
+        const coaches = membersAll.filter((m) => m.is_active && ['owner', 'manager', 'coach'].includes(m.role));
+        return {
+          rows, members: membersAll, month, today: UI.localISO(),
+          coaches: boss ? coaches : coaches.filter((m) => m.user_id === me.id),
+          canApprove: roles.includes('owner'),
+        };
+      }
+      case 'payroll': {
+        const roles = API.roles();
+        const month = S._payMonth || UI.localISO().slice(0, 7);
+        const [report, membersAll] = await Promise.all([API.payrollReport(month), API.members()]);
+        return { report, members: membersAll, month, canEdit: roles.includes('owner') || roles.includes('manager') };
       }
       case 'swimmers': {
         const [swimmers, groups, members] = await Promise.all([API.swimmers(), API.groups(), API.members()]);
@@ -711,6 +732,8 @@ const App = (() => {
       }
     }
     else if (name === 'team') view.innerHTML = Views2.team(data) + Views2.invitesBlock(data);
+    else if (name === 'hours') view.innerHTML = Views2.coachHours(data);
+    else if (name === 'payroll') view.innerHTML = Views2.payroll(data);
     else if (name === 'audit') view.innerHTML = Views2.audit(data);
     else if (name === 'reports') view.innerHTML = Views2.reports(data);
     else if (name === 'me') view.innerHTML = Views2.me(data);
@@ -808,6 +831,16 @@ const App = (() => {
     if (name === 'assess') {
       const sel = view.querySelector('[data-role="assess-swimmer"]');
       if (sel) sel.addEventListener('change', () => { location.hash = `#/assess/${sel.value}`; });
+    }
+
+    if (name === 'hours') {
+      const m = view.querySelector('[data-role="hours-month"]');
+      if (m) m.addEventListener('change', () => { S._hoursMonth = m.value; route(); });
+    }
+
+    if (name === 'payroll') {
+      const m = view.querySelector('[data-role="payroll-month"]');
+      if (m) m.addEventListener('change', () => { S._payMonth = m.value; route(); });
     }
 
     if (name === 'schedule') {
@@ -1352,6 +1385,53 @@ const App = (() => {
           if (!rows.length) { UI.toast(t('assess.scoresNeeded'), 'error'); return; }
           try {
             await API.saveAssessment({ swimmerId, scores: rows, decision, note });
+            UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'log-hours') {
+          const view = document.getElementById('view');
+          const coachId = (view.querySelector('[name=hours-coach]') || {}).value || null;
+          const date = (view.querySelector('[name=hours-date]') || {}).value || '';
+          const hours = Number((view.querySelector('[name=hours-count]') || {}).value || 0);
+          const note = (view.querySelector('[name=hours-note]') || {}).value || '';
+          if (!date) { UI.toast(t('hours.needDate'), 'error'); return; }
+          if (!(hours > 0)) { UI.toast(t('hours.needHours'), 'error'); return; }
+          try {
+            await API.saveCoachHours({ coachId, date, hours, note });
+            UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'approve-hours') {
+          const approve = el.dataset.ok === '1';
+          const view = document.getElementById('view');
+          const reasonInput = view.querySelector(`[name="reason-${el.dataset.id}"]`);
+          const reason = reasonInput ? String(reasonInput.value || '').trim() : '';
+          if (!approve && reason.length < 5) { UI.toast(t('hours.reasonShort'), 'error'); return; }
+          try {
+            await API.approveCoachHours(el.dataset.id, approve, reason || null);
+            UI.toast(approve ? t('hours.approved') : t('hours.rejected'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'set-rate') {
+          const view = document.getElementById('view');
+          const input = view.querySelector(`[name="rate-${el.dataset.id}"]`);
+          const rate = Number(input ? input.value : NaN);
+          if (!input || !(rate >= 0)) { UI.toast(t('payroll.rateInvalid'), 'error'); return; }
+          try {
+            await API.setCoachRate(el.dataset.id, rate, null);
+            UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'add-adjustment') {
+          const view = document.getElementById('view');
+          const coachId = (view.querySelector('[name=adj-coach]') || {}).value;
+          const kind = (view.querySelector('[name=adj-kind]') || {}).value;
+          const amount = Number((view.querySelector('[name=adj-amount]') || {}).value || 0);
+          const reason = String((view.querySelector('[name=adj-reason]') || {}).value || '').trim();
+          if (!(amount > 0)) { UI.toast(t('payroll.amountInvalid'), 'error'); return; }
+          if (reason.length < 3) { UI.toast(t('payroll.reasonRule'), 'error'); return; }
+          try {
+            await API.addPayrollAdjustment({ coachId, month: S._payMonth || '', kind, amount, reason });
             UI.toast(t('common.saved'));
             route();
           } catch (err) { UI.toast(UI.errorText(err), 'error'); }
