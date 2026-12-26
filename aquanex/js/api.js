@@ -513,6 +513,21 @@ const API = (() => {
     return data;
   }
 
+  // ---- levels and assessment: a ladder, not a word in a text box ----
+  async function assessmentPayload(swimmerId) {
+    const { data, error } = await sb.rpc('assessment_payload', { p_swimmer: swimmerId });
+    if (error) throw error;
+    return data || { current: null, levels: [], history: [] };
+  }
+
+  async function saveAssessment({ swimmerId, scores, decision, note }) {
+    const { data, error } = await sb.rpc('save_assessment', {
+      p_swimmer: swimmerId, p_scores: scores || [], p_decision: decision, p_note: note || null,
+    });
+    if (error) throw error;
+    return data;
+  }
+
   async function coachName(swimmerId) {
     const { data, error } = await sb.rpc('coach_name_of_swimmer', { p_swimmer: swimmerId });
     if (error) return null;
@@ -866,7 +881,7 @@ const API = (() => {
     sb, state, roles, isStaff, canManage, isOwner, can,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
-    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
+    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
     reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
