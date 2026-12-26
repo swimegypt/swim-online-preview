@@ -1269,3 +1269,11 @@ body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var
 .range-custom summary::before{content:"+";font-weight:700}
 .range-custom[open] summary::before{content:"\2212"}
 .range-custom[open] summary{color:var(--ink)}
+
+/* the page has to clear the fixed bottom bar, or the last card is cut */
+@media (max-width:820px){ .content{padding-bottom:96px} }
+/* an empty month still gets a column, so the axis reads as six months and not one */
+.bars-chart .bar-zero{fill:var(--surface-2);stroke:var(--line);stroke-width:1}
+/* the two export buttons share one line */
+.rep-actions{display:flex;gap:8px;flex-wrap:nowrap}
+.rep-actions .btn{flex:1 1 0;white-space:nowrap;padding:0 10px;font-size:13px}

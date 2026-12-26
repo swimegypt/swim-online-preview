@@ -1273,8 +1273,10 @@ const Views2 = (() => {
           <div class="seg" role="group" aria-label="${esc(t('reports.range'))}">
             ${[1, 3, 12].map((r) => `<button class="seg-btn ${range === r ? 'on' : ''}" data-action="rep-range" data-range="${r}">${esc(r === 12 ? t('reports.range12') : r === 3 ? t('reports.range3') : t('reports.range1'))}</button>`).join('')}
           </div>
-          <button class="btn" data-action="rep-csv">${esc(t('common.exportCsv'))}</button>
-          <button class="btn" data-action="rep-pdf">${esc(t('reports.exportPdf'))}</button>
+          <div class="rep-actions">
+            <button class="btn" data-action="rep-csv">${esc(t('common.exportCsv'))}</button>
+            <button class="btn" data-action="rep-pdf">${esc(t('reports.exportPdf'))}</button>
+          </div>
         </div>
       </div>
 

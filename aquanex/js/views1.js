@@ -38,7 +38,7 @@ const Views1 = (() => {
     const bw = (w - pad * 2 - gap * (points.length - 1)) / points.length;
     const bars = points.map((p, i) => {
       const zero = !p.value;
-      const bh = zero ? 3 : Math.max(6, Math.round((p.value / max) * (h - pad - 18)));
+      const bh = zero ? 6 : Math.max(6, Math.round((p.value / max) * (h - pad - 18)));
       const x = pad + i * (bw + gap);
       const y = h - pad - bh;
       return `<g>
