@@ -267,7 +267,11 @@ const App = (() => {
       case 'me': {
         const me = await API.mySwimmer();
         if (!me) return { me: null, attendance: [], payments: [] };
-        return { me, attendance: me.attendance || [], payments: me.payments || [] };
+        // a payment row on this screen opens the same invoice the parent portal shows,
+        // so the invoice renderer needs the swimmer name and the period it covers
+        const pays = (me.payments || []).map((p) => ({ ...p, swimmers: { full_name: me.full_name } }));
+        currentInvoices = pays;
+        return { me, attendance: me.attendance || [], payments: pays };
       }
       case 'settings': {
         const [org, branches] = await Promise.all([API.currentOrg(), API.branches()]);

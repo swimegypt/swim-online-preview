@@ -598,7 +598,10 @@
     "noSub": "No active subscription",
     "noGroup": "Not in a group yet",
     "noRecords": "No records yet",
-    "group": "Group"
+    "group": "Group",
+    "attendedOf": "{present} attended of {total}",
+    "totalPaid": "Total paid",
+    "active": "Active subscription"
   },
   "onb": {
     "title": "Club setup",

@@ -206,6 +206,7 @@ const API = (() => {
       org_name: card.org_name || '',
       groups: (card.groups || []).map((g) => ({ ...g, group_sessions: g.slots || [] })),
       subscription: card.subscription || null,
+      subscriptions: card.subscriptions || [],
       attendance: card.attendance || [],
       payments: card.payments || [],
     };

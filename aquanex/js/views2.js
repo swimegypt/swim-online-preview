@@ -1031,41 +1031,142 @@ const Views2 = (() => {
       return `<div class="section-title"><h1>${esc(t('me.title'))}</h1></div>
         <div class="card"><div class="empty"><h3>${esc(t('me.noRecords'))}</h3></div></div>`;
     }
-    const left = s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : null;
-    const att = d.attendance || [];
+    // one subscription is the normal case; the list is here because a swimmer can hold
+    // more than one active at a time and the card must show all of them, not just the newest
+    const active = (s.subscriptions || []).filter((x) => x.status === 'active');
+    const latest = s.subscription || active[0] || null;
+    const totalSessions = latest ? Number(latest.sessions_total) : null;
+    const used = latest ? Number(latest.sessions_used) : null;
+    const left = totalSessions === null ? null : totalSessions - used;
+
+    const att = (d.attendance || []).slice()
+      .sort((a, b) => String(b.session_date).localeCompare(String(a.session_date)));
+    const present = att.filter((a) => a.status === 'present').length;
+    const rate = att.length ? Math.round((present / att.length) * 100) : 0;
     const pays = d.payments || [];
+    const total = pays.reduce((n, p) => n + Number(p.amount), 0);
+
+    const showAllAtt = !!API.state.showAllAtt;
+    const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
+    // package names are stored in both languages; the card speaks the one on screen
+    const pkgName = (x) => (I18n.locale() === 'en' && x.package_en ? x.package_en : x.package);
+
+    const slotsOf = (g) => (g.group_sessions || []).slice()
+      .sort((a, b) => a.day_of_week - b.day_of_week || String(a.starts_at).localeCompare(String(b.starts_at)));
+    const coaches = [...new Set((s.groups || []).map((g) => g.coach).filter(Boolean))];
+    const branches = [...new Set((s.groups || []).map((g) => g.branch).filter(Boolean))];
+    const now = new Date();
+    let next = null;
+    (s.groups || []).forEach((g) => slotsOf(g).forEach((slot) => {
+      const [h, mi] = String(slot.starts_at).split(':').map(Number);
+      const when = new Date(now);
+      when.setDate(when.getDate() + ((slot.day_of_week - when.getDay() + 7) % 7));
+      when.setHours(h, mi, 0, 0);
+      if (when <= now) when.setDate(when.getDate() + 7);
+      if (!next || when < next.at) next = { at: when, group: g.name, starts: slot.starts_at };
+    }));
+
+    const payTable = () => `<table class="table inv-table-only">
+      <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.amount'))}</th><th></th></tr></thead>
+      <tbody>${pays.map((p) => `<tr>
+        <td class="num">${esc(UI.date(p.paid_on))}</td>
+        <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
+        <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
+        <td style="text-align:end"><button class="btn btn-sm btn-ghost" data-action="open-invoice" data-id="${p.id}">${esc(t('payments.receipt'))}</button></td>
+      </tr>`).join('')}</tbody></table>`;
+    const payCards = () => `<div class="inv-cards">${pays.map((p) => `<div class="inv-card">
+      <div class="between">
+        <span class="num small muted">${esc(UI.dmy(p.paid_on))}</span>
+        <span class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</span>
+      </div>
+      <div class="between small muted">
+        <span>${esc(t('payments.method'))}: ${esc(t('payments.' + p.method))}</span>
+      </div>
+      <button class="btn inv-open" data-action="open-invoice" data-id="${p.id}">${esc(t('payments.receipt'))}</button>
+    </div>`).join('')}</div>`;
+    const paymentsBlock = pays.length ? (narrow ? payCards() : payTable())
+      : `<div class="empty"><h3>${esc(t('portal.noPayments'))}</h3></div>`;
+
     return `
       <div class="section-title"><h1>${esc(t('me.title'))}</h1><span class="muted">${esc(t('me.subtitle'))}</span></div>
+
       <div class="card" style="margin-bottom:18px">
         <div class="card-head">
           <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
             <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || esc(t('me.noGroup'))}</div></div></div>
           <div class="spacer"></div>
-          <span class="badge ${left === 0 ? 'badge-excused' : 'badge-present'}">${left === null ? esc(t('me.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(UI.count(left, 'sessions'))}</span>
+          <span class="badge ${left === null || left === 0 ? 'badge-excused' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(t('me.active'))}</span>
         </div>
       </div>
-      <div class="grid grid-3">
+
+      ${narrow ? `<div class="card"><div class="card-body stack" style="gap:14px">
+        <div class="between"><span class="muted">${esc(t('me.remaining'))}</span>
+          <span class="num"><b style="font-size:20px">${left === null ? '—' : esc(UI.num(left))}</b>
+            ${totalSessions === null ? '' : `<span class="small muted">${esc(t('swimmers.outOf', { total: UI.num(totalSessions) }))}</span>`}</span></div>
+        <div class="between"><span class="muted">${esc(t('attendance.rate'))}</span>
+          <span class="num"><b style="font-size:20px">${esc(UI.num(rate))}%</b>
+            <span class="small muted">${esc(t('me.attendedOf', { present: UI.num(present), total: UI.num(att.length) }))}</span></span></div>
+        <div class="between"><span class="muted">${esc(t('me.totalPaid'))}</span>
+          <span class="num"><b style="font-size:20px">${esc(UI.money(total))}</b>
+            <span class="small muted">${esc(t('common.egp'))} · ${esc(UI.count(pays.length, 'payments'))}</span></span></div>
+      </div></div>` : `<div class="grid grid-3">
+        ${Views1.kpi(t('me.remaining'), left === null ? '—' : UI.num(left),
+          totalSessions === null ? t('swimmers.noSub') : t('swimmers.outOf', { total: UI.num(totalSessions) }),
+          totalSessions ? Math.round((left / totalSessions) * 100) : undefined)}
+        ${Views1.kpi(t('attendance.rate'), rate + '%',
+          t('me.attendedOf', { present: UI.num(present), total: UI.num(att.length) }), rate)}
+        ${Views1.kpi(t('me.totalPaid'), UI.money(total) + ' ' + t('common.egp'), UI.count(pays.length, 'payments'))}
+      </div>`}
+
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('swimmers.coachBranch'))}</h2><div class="spacer"></div>
+          ${active.length > 1 ? `<span class="badge badge-excused">${esc(t('swimmers.overlapWarn'))}</span>` : ''}
+          <button class="btn btn-sm" data-action="go-passport" data-id="${s.id}">${esc(t('passport.title'))}</button></div>
+        <div class="card-body stack">
+          <div class="between"><span class="muted">${esc(t('groups.coach'))}</span><span>${coaches.length ? coaches.map(esc).join(' · ') : '—'}</span></div>
+          <div class="between"><span class="muted">${esc(t('groups.branch'))}</span><span>${branches.length ? branches.map(esc).join(' · ') : '—'}</span></div>
+          <div class="between"><span class="muted">${esc(t('swimmers.nextSession'))}</span><span>${next ? `${esc(t('groups.daysShort')[next.at.getDay()])} ${esc(UI.time(next.starts))} · ${esc(next.group)}` : esc(t('swimmers.noNext'))}</span></div>
+          <div class="stack" style="gap:6px">
+            <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${esc(UI.num(active.length))}</span>
+            ${active.length ? active.map((x) => `<div class="between small">
+              <span>${esc(pkgName(x) || t('swimmers.subscription'))} · ${esc(UI.dmy(x.starts_on))}${x.ends_on ? ` · ${esc(t('swimmers.validUntil'))} ${esc(UI.dmy(x.ends_on))}` : ''}</span>
+              <span class="num">${esc(UI.num(x.sessions_used))} / ${esc(UI.num(x.sessions_total))}</span>
+            </div>`).join('') : `<span class="small muted">${esc(t('swimmers.noSub'))}</span>`}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
         <div class="card">
           <div class="card-head"><h2>${esc(t('me.schedule'))}</h2></div>
           <div class="card-body stack">
             ${s.groups.length ? s.groups.map((g) => {
-              const slots = (g.group_sessions || []).slice().sort((a, b) => a.day_of_week - b.day_of_week || a.starts_at.localeCompare(b.starts_at));
+              const slots = slotsOf(g);
+              const when = slots.map((x) => `${esc(t('groups.daysShort')[x.day_of_week])} ${esc(UI.time(x.starts_at))}`).join(' · ');
               return `<div class="stack" style="gap:4px"><b>${esc(g.name)}</b>
-                <span class="small muted mono">${slots.map((x) => `${esc(t('groups.daysShort')[x.day_of_week])} ${esc(UI.time(x.starts_at))}`).join(' · ') || esc(t('groups.noSchedule'))}</span></div>`;
+                <span class="small muted mono">${when || esc(t('groups.noSchedule'))}</span></div>`;
             }).join('') : `<span class="muted small">${esc(t('me.noGroup'))}</span>`}
           </div>
         </div>
+
         <div class="card">
-          <div class="card-head"><h2>${esc(t('me.attendance'))}</h2></div>
-          <div class="card-body stack">
-            ${att.length ? att.slice(0, 10).map((a) => `<div class="between small"><span class="num">${esc(UI.date(a.session_date))}</span>${UI.badgeFor(a.status)}</div>`).join('') : `<span class="muted small">${esc(t('me.noRecords'))}</span>`}
+          <div class="card-head"><h2>${esc(t('me.attendance'))}</h2><div class="spacer"></div>
+            <span class="badge badge-neutral">${esc(UI.count(att.length, 'sessions'))}</span>
+            ${att.length > 12 ? `<button class="btn btn-sm btn-ghost" data-action="toggle-attendance">${esc(showAllAtt ? t('swimmers.showLess') : t('swimmers.allAttendance'))}</button>` : ''}</div>
+          <div class="card-body" style="padding:0;max-height:340px;overflow:auto">
+            ${att.length ? `<table class="table"><tbody>${att.slice(0, showAllAtt ? att.length : 12).map((a) => `<tr>
+              <td class="num">${esc(UI.date(a.session_date))}</td>
+              <td>${UI.badgeFor(a.status)}</td>
+            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('me.noRecords'))}</h3></div>`}
           </div>
         </div>
-        <div class="card">
-          <div class="card-head"><h2>${esc(t('me.payments'))}</h2></div>
-          <div class="card-body stack">
-            ${pays.length ? pays.map((p) => `<div class="between small"><span class="num">${esc(UI.date(p.paid_on))}</span><span><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))} · ${esc(t('payments.' + p.method))}</span></div>`).join('') : `<span class="muted small">${esc(t('me.noRecords'))}</span>`}
-          </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('me.payments'))}</h2><div class="spacer"></div>
+          <span class="badge badge-neutral">${esc(UI.money(total))} ${esc(t('common.egp'))} · ${esc(UI.count(pays.length, 'payments'))}</span></div>
+        <div class="card-body" style="padding:0">
+          ${paymentsBlock}
         </div>
       </div>`;
   }
