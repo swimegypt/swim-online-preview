@@ -35,6 +35,7 @@ const App = (() => {
     { id: 'setup', icon: 'M4 6h16M4 12h10M4 18h7M17 15l2 2 3-3', staff: true, owner: true },
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true, manage: true },
+    { id: 'expenses', icon: 'M3 6h18M3 12h12M3 18h7M18 15v6M15 18h6', staff: true, manage: true },
     { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, cap: 'reports' },
     { id: 'inbox', icon: 'M4 6h16v12H4zM4 7l8 6 8-6', staff: true, cap: 'messages' },
     { id: 'audit', icon: 'M4 5h16M4 11h16M4 17h9M17 15l2 2 3-3', staff: true, owner: true },
@@ -47,7 +48,7 @@ const App = (() => {
   // the rail and the phone menu read as three jobs: running the club, money, administration
   const NAV_GROUPS = [
     { id: 'ops', ids: ['overview', 'schedule', 'groups', 'attendance', 'swimmers'] },
-    { id: 'money', ids: ['packages', 'payments', 'reports', 'close'] },
+    { id: 'money', ids: ['packages', 'payments', 'expenses', 'reports', 'close'] },
     { id: 'admin', ids: ['inbox', 'audit', 'team', 'settings', 'children', 'me'] },
   ];
 
@@ -513,6 +514,10 @@ const App = (() => {
         const whoSummary = await API.auditActorSummary(filter.from, filter.to).catch(() => []);
         return { audit, people, facets, auditFilter: filter, swimmerNames: names.swimmer_id, names, whoSummary };
       }
+      case 'expenses': {
+        const rows = await API.expenses().catch(() => []);
+        return { expenses: rows, month: S._expMonth || UI.localISO().slice(0, 7) };
+      }
       case 'reports': {
         const range = [1, 3, 12].includes(Number(S._repRange)) ? Number(S._repRange) : 1;
         const now = new Date();
@@ -534,12 +539,13 @@ const App = (() => {
         }
         // one gated call per period: the screen no longer reads attendance/payments directly
         // the six-month chart is context, not the range: it needs the months around the range too
-        const [cur, prevPayload, groups, swimmers, monthAtt] = await Promise.all([
+        const [cur, prevPayload, groups, swimmers, monthAtt, allExpenses] = await Promise.all([
           API.reportPayload(iso(fromD), iso(toD)),
           API.reportPayload(iso(prevFromD), iso(prevToD)).catch(() => ({ attendance: [], payments: [] })),
           API.groups(),
           API.swimmers(),
           API.attendance().catch(() => []),
+          API.expenses().catch(() => []),
         ]);
         const attendance = cur.attendance || [];
         const payments = cur.payments || [];
@@ -557,7 +563,8 @@ const App = (() => {
         const balance = cur.balance || [];
         const states = cur.states || [];
         const compare = await API.branchCompare(iso(fromD), iso(toD)).catch(() => ({ branches: [] }));
-        const data = { balance, states, range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups, compare, monthAtt,
+        const rangeExpenses = (allExpenses || []).filter((e) => String(e.spent_on) >= iso(fromD) && String(e.spent_on) <= iso(toD));
+        const data = { balance, states, range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups, compare, monthAtt, expenses: rangeExpenses,
           swimmerNames: Object.fromEntries(swimmers.map((s) => [s.id, s.full_name])), swimmerMeta,
           prev: { attendance: prevAtt, payments: prevPay } };
         currentReports = data;
@@ -839,6 +846,7 @@ const App = (() => {
     else if (name === 'import') view.innerHTML = Views2.importSheet(data);
     else if (name === 'setup') view.innerHTML = Views2.setup(data);
     else if (name === 'audit') view.innerHTML = ViewsAdmin.auditWhoCard(data) + Views2.audit(data);
+    else if (name === 'expenses') view.innerHTML = ViewsAdmin.expenses(data);
     else if (name === 'reports') view.innerHTML = Views2.reports(data) + ViewsAdmin.branchCompareCard(data);
     else if (name === 'close') view.innerHTML = ViewsAdmin.closeMonth(data);
     else if (name === 'me') view.innerHTML = Views2.me(data);
@@ -1589,6 +1597,46 @@ const App = (() => {
               await API.setRolePermission(el.dataset.role, el.dataset.capability, allowed);
               UI.closeModal();
               UI.toast(t('settings.permSaved', { role: roleName, cap: capName, state: t(allowed ? 'settings.permOn' : 'settings.permOff') }));
+              route();
+            },
+          });
+        } else if (action === 'new-expense') {
+          const cats = ['rent', 'salaries', 'equipment', 'maintenance', 'marketing', 'other'];
+          UI.openModal({
+            title: t('expense.add'),
+            body: `<div class="stack">
+              <div class="field"><label>${esc(t('expense.date'))}</label>${UI.dateInput({ role: 'exp-date', value: UI.localISO() })}</div>
+              <div class="field"><label>${esc(t('expense.category'))}</label><select class="input" name="category">${cats.map((c) => `<option value="${c}">${esc(t('expense.cat.' + c))}</option>`).join('')}</select></div>
+              <div class="field"><label>${esc(t('expense.amount'))}</label><input class="input" name="amount" type="number" min="0" step="0.01" dir="ltr"></div>
+              <div class="field"><label>${esc(t('expense.note'))}</label><input class="input" name="note" dir="auto"></div>
+            </div>`,
+            confirmLabel: t('common.save'),
+            onConfirm: async (root) => {
+              const dateIso = UI.parseDmy((root.querySelector('[data-role="exp-date"]') || {}).value || '');
+              const amount = Number((root.querySelector('[name=amount]') || {}).value || 0);
+              if (!dateIso) { UI.toast(t('common.badDate'), 'error'); return; }
+              if (!(amount > 0)) { UI.toast(t('expense.needAmount'), 'error'); return; }
+              await API.addExpense({
+                spent_on: dateIso,
+                category: (root.querySelector('[name=category]') || {}).value || 'other',
+                amount,
+                note: ((root.querySelector('[name=note]') || {}).value || '').trim() || null,
+              });
+              UI.closeModal();
+              UI.toast(t('common.saved'));
+              route();
+            },
+          });
+        } else if (action === 'delete-expense') {
+          UI.openModal({
+            title: t('expense.deleteTitle'),
+            danger: true,
+            body: `<p class="small muted" style="margin:0">${esc(t('expense.deleteHint'))}</p>`,
+            confirmLabel: t('common.delete'),
+            onConfirm: async () => {
+              await API.deleteExpense(el.dataset.id);
+              UI.closeModal();
+              UI.toast(t('common.saved'));
               route();
             },
           });
