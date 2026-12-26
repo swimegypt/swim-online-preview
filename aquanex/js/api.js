@@ -409,6 +409,44 @@ const API = (() => {
   }
 
   // the lifecycle: one reading of a subscription, and the three moves that change it
+  // settings the academy runs on: opening hours, capacity, and what each role may do
+  async function branchHours() {
+    const { data, error } = await sb.from('branch_hours')
+      .select('id,branch_id,weekday,opens_at,closes_at').eq('org_id', orgId());
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function saveBranchHours(branchId, rows) {
+    const { error: delErr } = await sb.from('branch_hours').delete().eq('branch_id', branchId).eq('org_id', orgId());
+    if (delErr) throw delErr;
+    if (!rows.length) return;
+    const { error } = await sb.from('branch_hours').insert(rows.map((r) => ({
+      org_id: orgId(), branch_id: branchId, weekday: r.weekday, opens_at: r.opens_at, closes_at: r.closes_at,
+    })));
+    if (error) throw error;
+  }
+
+  async function rolePermissions() {
+    const { data, error } = await sb.from('role_permissions')
+      .select('role,capability,allowed').eq('org_id', orgId());
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function setRolePermission(role, capability, allowed) {
+    const { error } = await sb.rpc('set_role_permission', {
+      p_org: orgId(), p_role: role, p_capability: capability, p_allowed: allowed,
+    });
+    if (error) throw error;
+  }
+
+  async function myPermissions() {
+    const { data, error } = await sb.rpc('my_permissions', { p_org: orgId() });
+    if (error) return {};
+    return data || {};
+  }
+
   async function subscriptionStates() {
     const { data, error } = await sb.rpc('subscription_states');
     if (error) throw error;
@@ -599,7 +637,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();

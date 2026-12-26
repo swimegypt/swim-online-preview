@@ -501,6 +501,51 @@ const Views2 = (() => {
         </div>
       </div>
       <div class="card">
+        <div class="card-head"><h2>${esc(t('settings.hours'))}</h2><div class="spacer"></div>
+          <span class="small muted">${esc(t('settings.hoursHint'))}</span></div>
+        <div class="card-body stack">
+          ${(d.branches || []).map((b) => {
+            const mine = (d.hours || []).filter((h) => h.branch_id === b.id);
+            const day = (w) => mine.find((h) => Number(h.weekday) === w);
+            return `<div class="hours-card stack" style="gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px">
+              <div class="between"><b>${esc(b.name)}</b>
+                <button class="btn btn-sm btn-primary" data-action="save-hours" data-id="${b.id}">${esc(t('common.save'))}</button></div>
+              ${[6, 0, 1, 2, 3, 4, 5].map((w) => {
+                const row = day(w);
+                return `<div class="row" style="gap:8px;align-items:center" data-day="${w}">
+                  <span class="small" style="min-width:64px">${esc(t('days.' + w))}</span>
+                  <input class="input" type="time" name="open" value="${row ? String(row.opens_at).slice(0, 5) : ''}" style="max-width:120px">
+                  <span class="muted small">→</span>
+                  <input class="input" type="time" name="close" value="${row ? String(row.closes_at).slice(0, 5) : ''}" style="max-width:120px">
+                </div>`;
+              }).join('')}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('settings.permissions'))}</h2><div class="spacer"></div>
+          <span class="small muted">${esc(t('settings.permissionsHint'))}</span></div>
+        <div class="card-body" style="padding:0">
+          <table class="table">
+            <thead><tr><th>${esc(t('settings.capability'))}</th>
+              ${['owner', 'manager', 'coach'].map((r) => `<th class="num">${esc(t('roles.' + r))}</th>`).join('')}</tr></thead>
+            <tbody>${['attendance', 'swimmers', 'subscriptions', 'payments_delete', 'reports', 'team', 'settings', 'messages'].map((cap) => `<tr>
+              <td>${esc(t('cap.' + cap))}${['reports', 'team', 'payments_delete'].includes(cap) ? ` <span class="small muted">(${esc(t('settings.uiOnly'))})</span>` : ''}</td>
+              ${['owner', 'manager', 'coach'].map((role) => {
+                const row = (d.perms || []).find((x) => x.role === role && x.capability === cap);
+                const on = row ? row.allowed : (role === 'owner');
+                return `<td class="num">${role === 'owner'
+                  ? `<span class="badge badge-present">${esc(t('common.yes'))}</span>`
+                  : `<button class="btn btn-sm ${on ? 'btn-primary' : 'btn-ghost'}" data-action="toggle-permission" data-role="${role}" data-capability="${cap}" data-allowed="${on ? 'true' : 'false'}">${esc(on ? t('common.yes') : t('common.no'))}</button>`}</td>`;
+              }).join('')}
+            </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card-head"><h2>${esc(t('settings.account'))}</h2></div>
         <div class="card-body stack">
           <div class="between"><span class="muted">${esc(t('settings.yourRole'))}</span><span>${esc(API.roles().map((r) => t('roles.' + r)).join(' · '))}</span></div>

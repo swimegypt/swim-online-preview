@@ -277,8 +277,10 @@ const App = (() => {
         return { me, attendance: me.attendance || [], payments: pays };
       }
       case 'settings': {
-        const [org, branches] = await Promise.all([API.currentOrg(), API.branches()]);
-        return { org, branches };
+        const [org, branches, hours, perms] = await Promise.all([
+          API.currentOrg(), API.branches(), API.branchHours().catch(() => []), API.rolePermissions().catch(() => []),
+        ]);
+        return { org, branches, hours, perms };
       }
       case 'children': {
         const [swimmers, attendance, payments, invoices, messages, states] = await Promise.all([
@@ -883,6 +885,25 @@ const App = (() => {
           const st = auditState();
           st.page = Math.max(0, Number(el.dataset.page) || 0);
           route();
+        } else if (action === 'save-hours') {
+          const box = el.closest('.hours-card');
+          const rows = [...box.querySelectorAll('[data-day]')].map((row) => {
+            const day = Number(row.dataset.day);
+            const open = row.querySelector('[name=open]').value;
+            const close = row.querySelector('[name=close]').value;
+            return open && close ? { weekday: day, opens_at: open, closes_at: close } : null;
+          }).filter(Boolean);
+          try {
+            await API.saveBranchHours(el.dataset.id, rows);
+            UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'toggle-permission') {
+          const allowed = el.dataset.allowed !== 'true';
+          try {
+            await API.setRolePermission(el.dataset.role, el.dataset.capability, allowed);
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
         } else if (action === 'save-settings') {
           await saveSettings(el);
         } else if (action === 'go-passport') {

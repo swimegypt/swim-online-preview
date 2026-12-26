@@ -723,7 +723,15 @@
     "status": "Status",
     "slugFree": "This link is available",
     "slugTaken": "This link is taken, try another",
-    "editBranch": "Edit branch"
+    "editBranch": "Edit branch",
+    "hours": "Opening hours",
+    "hoursHint": "Leave both times empty for a day the branch is closed",
+    "permissions": "Role permissions",
+    "permissionsHint": "A change is saved on the server and blocks the action itself, not just the button",
+    "capability": "Capability",
+    "uiOnly": "interface only for now",
+    "capacity": "Branch capacity",
+    "sessionMinutes": "Default session length (minutes)"
   },
   "archive": {
     "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",
@@ -796,5 +804,24 @@
       "renew": "The subscription can be renewed at the front desk. The team will contact you to agree the package and the date.",
       "schedule": "Your group's times are in the portal under the weekly schedule, and any change appears there straight away."
     }
+  },
+  "cap": {
+    "attendance": "Take attendance",
+    "swimmers": "Add and edit swimmers",
+    "subscriptions": "Edit subscriptions",
+    "payments_delete": "Delete a payment",
+    "reports": "See reports",
+    "team": "Manage the team",
+    "settings": "Edit settings",
+    "messages": "Send messages"
+  },
+  "days": {
+    "0": "Sunday",
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday"
   }
 }
