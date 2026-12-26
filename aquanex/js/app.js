@@ -349,8 +349,9 @@ const App = (() => {
         const wanted = param || (swimmers[0] && swimmers[0].id) || null;
         const swimmer = swimmers.find((x) => x.id === wanted) || null;
         const payload = swimmer ? await API.assessmentPayload(swimmer.id) : null;
+        const unknown = await API.unknownLevels().catch(() => []);
         const canAssess = API.roles().includes('owner') || API.roles().includes('manager');
-        return { swimmers, members, swimmer, payload, canAssess };
+        return { swimmers, members, swimmer, payload, unknown, canAssess };
       }
       case 'hours': {
         const roles = API.roles();
@@ -1494,6 +1495,23 @@ const App = (() => {
             row.dataset.score = el.dataset.score;
             row.querySelectorAll('.star').forEach((b) => b.classList.toggle('sel', Number(b.dataset.score) <= Number(el.dataset.score)));
           }
+        } else if (action === 'map-levels') {
+          try {
+            const res = await API.mapLegacyLevels();
+            UI.toast(t('assess.mapDone', { n: res.moved || 0 }));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'assign-level') {
+          const view = document.getElementById('view');
+          const text = el.dataset.text || '';
+          const sel = [...view.querySelectorAll('[data-role=lvl-for]')].find((x) => x.dataset.text === text);
+          const levelId = sel ? sel.value : null;
+          if (!levelId) { UI.toast(t('assess.pickLevel'), 'error'); return; }
+          try {
+            const n = await API.assignLevelName(text, levelId);
+            UI.toast(t('assess.assigned', { n }));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
         } else if (action === 'save-assessment') {
           const view = document.getElementById('view');
           const rows = [...view.querySelectorAll('.skill-row')]
