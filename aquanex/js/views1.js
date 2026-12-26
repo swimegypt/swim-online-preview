@@ -611,7 +611,7 @@ const Views1 = (() => {
           </div>
         </div>
         ${archivedGroup ? `<div class="card-body" style="padding:12px 16px 0"><p class="small muted" style="margin:0">${esc(t('attendance.archivedGroup'))}</p></div>` : ''}
-        ${offDay ? `<div class="card-body" style="padding:12px 16px 0"><p class="small muted" style="margin:0">${esc(t('attendance.offDay', { days: slotDays.map((n) => t('days.' + n)).join('، ') }))}</p></div>` : ''}
+        ${offDay ? `<div class="card-body" style="padding:12px 16px 0"><p class="small muted" style="margin:0">${esc(t('attendance.offDay', { days: slotDays.map((n) => t('days.' + n)).join(UI.listSep()) }))}</p></div>` : ''}
         <div class="card-body" style="padding:0">
           ${group && roster.length ? `<div class="lane">
             <div class="lane-summary">${esc(t('attendance.laneSummary', { done: UI.num(done), total: UI.num(roster.length), present: UI.num(presentCount) }))}</div>
