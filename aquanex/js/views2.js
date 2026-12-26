@@ -733,26 +733,43 @@ const Views2 = (() => {
   function inbox(d) {
     const { messages } = d;
     const rows = messages || [];
+    const f = d.inboxFilter || { q: '', status: '' };
+    const q = String(f.q || '').trim().toLowerCase();
     const nameOf = (m) => (m.org_members && m.org_members.full_name) || '';
+    const waiting = rows.filter((m) => !m.reply_body);
+    const shown = rows
+      .filter((m) => (f.status === 'waiting' ? !m.reply_body : f.status === 'replied' ? !!m.reply_body : true))
+      .filter((m) => !q || [m.subject, m.body, nameOf(m), m.swimmers?.full_name].join(' ').toLowerCase().includes(q));
     return `
       <div class="section-title"><h1>${esc(t('inbox.title'))}</h1><span class="muted">${esc(t('inbox.subtitle'))}</span></div>
       <div class="card">
         <div class="card-head"><h2>${esc(t('inbox.box'))}</h2><div class="spacer"></div>
+          ${waiting.length ? `<span class="badge badge-excused">${esc(t('inbox.waitingCount', { n: UI.num(waiting.length) }))}</span>` : `<span class="badge badge-present">${esc(t('inbox.allAnswered'))}</span>`}
           <span class="badge badge-neutral">${esc(UI.count(rows.length, 'messages'))}</span></div>
         <div class="card-body stack">
-          ${rows.length ? rows.map((m) => `<div class="msg">
+          <div class="row wrap" style="gap:8px">
+            <input class="input" data-role="inbox-q" value="${esc(f.q || '')}" placeholder="${esc(t('inbox.search'))}" aria-label="${esc(t('inbox.search'))}" style="max-width:260px">
+            <button class="btn btn-primary" data-action="inbox-apply">${esc(t('inbox.apply'))}</button>
+            <div class="seg" role="tablist" style="margin:0">
+              <button class="seg-btn ${!f.status ? 'on' : ''}" data-action="inbox-status" data-status="">${esc(t('common.all'))}</button>
+              <button class="seg-btn ${f.status === 'waiting' ? 'on' : ''}" data-action="inbox-status" data-status="waiting">${esc(t('portal.awaitingReply'))}</button>
+              <button class="seg-btn ${f.status === 'replied' ? 'on' : ''}" data-action="inbox-status" data-status="replied">${esc(t('portal.replied'))}</button>
+            </div>
+            ${(f.q || f.status) ? `<button class="btn btn-ghost" data-action="inbox-clear">${esc(t('common.clearFilters'))}</button>` : ''}
+          </div>
+          ${shown.length ? shown.map((m) => `<div class="msg">
             <div class="between wrap">
               <b>${esc(m.subject)}</b>
               <span class="row" style="gap:8px">
                 ${m.status === 'replied' ? `<span class="badge badge-present">${esc(t('portal.replied'))}</span>` : `<span class="badge badge-excused">${esc(t('portal.awaitingReply'))}</span>`}
-                <span class="small muted num">${esc(UI.dmy(UI.localISO(new Date(m.created_at))))}</span>
+                <span class="small muted num">${esc(UI.date(UI.localISO(new Date(m.created_at))))}</span>
               </span>
             </div>
             <div class="small muted">${esc(t('inbox.from'))}: ${esc(nameOf(m) || '—')}${m.swimmers?.full_name ? ` · ${esc(t('inbox.about'))}: ${esc(m.swimmers.full_name)}` : ''}</div>
             <p class="msg-body">${esc(m.body)}</p>
-            ${m.reply_body ? `<div class="msg-reply"><div class="small muted">${esc(t('portal.academyReply'))}</div><p class="msg-body">${esc(m.reply_body)}</p></div>` : ''}
+            ${m.reply_body ? `<div class="msg-reply"><div class="small muted">${esc(t('portal.academyReply'))}${m.replied_at ? ` · <span class="num">${esc(UI.date(String(m.replied_at).slice(0, 10)))}</span>` : ''}</div><p class="msg-body">${esc(m.reply_body)}</p></div>` : ''}
             <div class="row msg-foot">
-              <button class="btn btn-sm ${m.reply_body ? '' : 'btn-primary'}" data-action="reply-message" data-id="${m.id}">${esc(t('inbox.reply'))}</button>
+              <button class="btn btn-sm ${m.reply_body ? '' : 'btn-primary'}" data-action="reply-message" data-id="${m.id}">${esc(m.reply_body ? t('inbox.editReply') : t('inbox.reply'))}</button>
             </div>
           </div>`).join('') : `<div class="empty"><h3>${esc(t('inbox.empty'))}</h3><p class="muted">${esc(t('inbox.emptyHint'))}</p></div>`}
         </div>

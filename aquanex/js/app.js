@@ -52,8 +52,10 @@ const App = (() => {
   function renderShell() {
     const items = navItems();
     const orgName = S.org?.name || 'AQUANEX';
-    document.getElementById('rail-nav').innerHTML = items.map((n) => `
-      <button class="nav-item" data-route="${n.id}">${svg(n.icon)}<span>${esc(t('nav.' + n.id))}</span></button>`).join('');
+    document.getElementById('rail-nav').innerHTML = items.map((n) => {
+      const waiting = n.id === 'inbox' && S.inboxAwaiting ? `<span class="nav-badge">${esc(UI.num(S.inboxAwaiting))}</span>` : '';
+      return `<button class="nav-item" data-route="${n.id}">${svg(n.icon)}<span>${esc(t('nav.' + n.id))}</span>${waiting}</button>`;
+    }).join('');
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = `#/${btn.dataset.route}`;
@@ -288,7 +290,10 @@ const App = (() => {
       case 'inbox': {
         const messages = await API.inbox();
         currentMessages = messages;
-        return { messages };
+        // the counter on the rail is the number of families still waiting for an answer
+        S.inboxAwaiting = messages.filter((m) => !m.reply_body).length;
+        renderShell();
+        return { messages, inboxFilter: inboxState() };
       }
       default:
         return {};
@@ -298,6 +303,11 @@ const App = (() => {
   function payState() {
     if (!S._pay) S._pay = { q: '', method: '', month: '' };
     return S._pay;
+  }
+
+  function inboxState() {
+    if (!S._inbox) S._inbox = { q: '', status: '' };
+    return S._inbox;
   }
 
   function auditState() {
@@ -745,6 +755,16 @@ const App = (() => {
           openInvoice(el.dataset.id);
         } else if (action === 'new-message') {
           openNewMessage();
+        } else if (action === 'inbox-apply') {
+          const val = (r) => (view.querySelector(`[data-role="${r}"]`) || {}).value || '';
+          S._inbox = { q: val('inbox-q'), status: S._inbox?.status || '' };
+          route();
+        } else if (action === 'inbox-status') {
+          S._inbox = { q: S._inbox?.q || '', status: el.dataset.status || '' };
+          route();
+        } else if (action === 'inbox-clear') {
+          S._inbox = { q: '', status: '' };
+          route();
         } else if (action === 'reply-message') {
           openReplyMessage(el.dataset.id);
         } else if (action === 'cancel-invite') {
@@ -1539,6 +1559,9 @@ const App = (() => {
       confirmLabel: t('common.send'),
       body: `
         <p class="muted small">${esc(m.subject)}</p>
+        <div class="row wrap" style="gap:6px;margin:2px 0 8px">
+          ${['thanks', 'seen', 'renew', 'schedule'].map((k) => `<button class="btn btn-sm btn-ghost" type="button" data-template="${k}">${esc(t('inbox.tpl.' + k))}</button>`).join('')}
+        </div>
         <div class="field"><label>${esc(t('inbox.replyBody'))}</label>
           <textarea class="input" name="reply" rows="5" maxlength="4000">${esc(m.reply_body || '')}</textarea></div>`,
       onConfirm: async (box) => {
@@ -1549,6 +1572,16 @@ const App = (() => {
           UI.closeModal(); UI.toast(t('inbox.replied')); route();
         } catch (err) { UI.toast(UI.errorText(err), 'error'); }
       },
+    });
+    // a template fills the box so the answer starts from a sentence, not from a blank page
+    document.querySelectorAll('[data-template]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const box = document.querySelector('.modal [name="reply"]');
+        if (!box) return;
+        const text = t('inbox.tplBody.' + b.dataset.template);
+        box.value = box.value.trim() ? `${box.value.trim()}\n${text}` : text;
+        box.focus();
+      });
     });
   }
 

@@ -778,6 +778,23 @@
     "reply": "Reply",
     "replyTitle": "Reply to the message",
     "replyBody": "Reply",
-    "replied": "Reply sent"
+    "replied": "Reply sent",
+    "search": "Search messages",
+    "apply": "Search",
+    "waitingCount": "{n} waiting for a reply",
+    "allAnswered": "Everything answered",
+    "editReply": "Edit reply",
+    "tpl": {
+      "thanks": "Thanks",
+      "seen": "Received",
+      "renew": "Renewal",
+      "schedule": "Schedule"
+    },
+    "tplBody": {
+      "thanks": "Thanks for getting in touch. We have your message and will reply in detail within one working day.",
+      "seen": "Your message is with the team and recorded. We will get back to you shortly.",
+      "renew": "The subscription can be renewed at the front desk. The team will contact you to agree the package and the date.",
+      "schedule": "Your group's times are in the portal under the weekly schedule, and any change appears there straight away."
+    }
   }
 }
