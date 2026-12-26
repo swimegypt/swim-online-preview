@@ -185,9 +185,6 @@ const Views2 = (() => {
     const subState = subStateOf(d.states, swimmer.id);
 
     const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
-    const rfOf = (p) => ((d.refundsByPayment || {})[p.id] || []);
-    const rfLine = (p) => rfOf(p).map((r) => `<div class="small muted" style="display:flex;gap:6px;align-items:center">${esc(t('refund.row'))} ${esc(UI.money(r.amount))} · ${esc(r.reason || '')}<button class="btn btn-sm btn-ghost" data-action="delete-refund" data-id="${esc(r.id)}" aria-label="${esc(t('common.remove'))}">✕</button></div>`).join('');
-    const rfBadge = (p) => rfOf(p).length ? ` <span class="badge badge-excused">${esc(t('refund.row'))}</span>` : '';
     const payTable = () => `<table class="table inv-table-only">
       <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.reference'))}</th><th>${esc(t('payments.amount'))}</th><th></th></tr></thead>
       <tbody>${myPay.map((p) => `<tr>
@@ -363,6 +360,9 @@ const Views2 = (() => {
         : (live.length ? `<div class="grid grid-3">${live.map(card).join('')}</div>` : `<div class="card card-pad"><div class="empty"><h3>${esc(t('packages.empty'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p></div></div>`)}`;
   }
   function payments(d) {
+    const rfOf = (p) => ((d.refundsByPayment || {})[p.id] || []);
+    const rfLine = (p) => rfOf(p).map((r) => `<div class="small muted" style="display:flex;gap:6px;align-items:center">${esc(t('refund.row'))} ${esc(UI.money(r.amount))} · ${esc(r.reason || '')}<button class="btn btn-sm btn-ghost" data-action="delete-refund" data-id="${esc(r.id)}" aria-label="${esc(t('common.remove'))}">✕</button></div>`).join('');
+    const rfBadge = (p) => rfOf(p).length ? ` <span class="badge badge-excused">${esc(t('refund.row'))}</span>` : '';
     const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
 
     const { swimmers } = d;
