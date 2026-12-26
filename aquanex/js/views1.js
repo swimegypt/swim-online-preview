@@ -555,9 +555,10 @@ const Views1 = (() => {
       };
       const [ta, ma] = split(a);
       const [tb, mb] = split(b);
-      // the whole range is one isolated phrase: numbers, dash and the Arabic suffix read as a unit
-      if (ma && ma === mb) return `\u2067${esc(ta)} – ${esc(tb)} ${esc(ma)}\u2069`;
-      return `\u2067${esc(a)} – ${esc(b)}\u2069`;
+      // a time range runs left to right: the earlier time on the left, the later on the right,
+      // and the Arabic suffix on their left. An RTL isolate put the start at the end.
+      if (ma && ma === mb) return `<span class="tm" dir="ltr">${esc(ma)} <bdi>${esc(ta)} – ${esc(tb)}</bdi></span>`;
+      return `<span class="tm" dir="ltr"><bdi>${esc(a)} – ${esc(b)}</bdi></span>`;
     };
     const total = byDay.reduce((n, x) => n + x.items.length, 0);
     const busiest = byDay.slice().sort((a, b) => b.items.length - a.items.length)[0];
