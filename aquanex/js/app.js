@@ -35,6 +35,7 @@ const App = (() => {
     { id: 'setup', icon: 'M4 6h16M4 12h10M4 18h7M17 15l2 2 3-3', staff: true, owner: true },
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true, manage: true },
+    { id: 'store', icon: 'M5 8h14l-1.2 12H6.2L5 8zM9 8V6.5a3 3 0 016 0V8', staff: true, parent: true },
     { id: 'expenses', icon: 'M3 6h18M3 12h12M3 18h7M18 15v6M15 18h6', staff: true, manage: true },
     { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, cap: 'reports' },
     { id: 'inbox', icon: 'M4 6h16v12H4zM4 7l8 6 8-6', staff: true, cap: 'messages' },
@@ -48,7 +49,7 @@ const App = (() => {
   // the rail and the phone menu read as three jobs: running the club, money, administration
   const NAV_GROUPS = [
     { id: 'ops', ids: ['overview', 'schedule', 'groups', 'attendance', 'swimmers'] },
-    { id: 'money', ids: ['packages', 'payments', 'expenses', 'reports', 'close'] },
+    { id: 'money', ids: ['packages', 'payments', 'expenses', 'store', 'reports', 'close'] },
     { id: 'admin', ids: ['inbox', 'audit', 'team', 'settings', 'children', 'me'] },
   ];
 
@@ -527,6 +528,19 @@ const App = (() => {
         const rows = await API.expenses().catch(() => []);
         return { expenses: rows, month: S._expMonth || UI.localISO().slice(0, 7) };
       }
+
+      case 'store': {
+        // a family reads the shelf and its prices; the office also reads the two logs
+        const products = await StoreAPI.products();
+        if (!API.canManage()) return { products };
+        const [sales, moves, swimmers, members] = await Promise.all([
+          StoreAPI.sales(100), StoreAPI.moves(100),
+          API.swimmers().catch(() => []), API.members().catch(() => []),
+        ]);
+        const people = {};
+        for (const m of members) people[m.user_id] = m.full_name || m.role;
+        return { products, sales, moves, swimmers, members, people };
+      }
       case 'reports': {
         const range = [1, 3, 12].includes(Number(S._repRange)) ? Number(S._repRange) : 1;
         const now = new Date();
@@ -856,6 +870,7 @@ const App = (() => {
     else if (name === 'setup') view.innerHTML = Views2.setup(data);
     else if (name === 'audit') view.innerHTML = ViewsAdmin.auditWhoCard(data) + Views2.audit(data);
     else if (name === 'expenses') view.innerHTML = ViewsAdmin.expenses(data);
+    else if (name === 'store') { view.innerHTML = ViewsStore.page(data); ViewsStore.bind(view, data); }
     else if (name === 'reports') view.innerHTML = Views2.reports(data) + ViewsAdmin.branchCompareCard(data);
     else if (name === 'close') view.innerHTML = ViewsAdmin.closeMonth(data);
     else if (name === 'me') view.innerHTML = Views2.me(data);
