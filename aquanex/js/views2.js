@@ -1263,7 +1263,8 @@ const Views2 = (() => {
       return { method: m, count: rows.length, amount: rows.reduce((sum, p) => sum + Number(p.amount || 0), 0) };
     });
 
-    const periodText = `${UI.date(d.from)} — ${UI.date(d.to)}`;
+    // a range is one phrase in the reading direction, not two dates joined by a dash
+    const periodText = UI.dateRange(d.from, d.to);
 
     return `
       <div class="between wrap">
