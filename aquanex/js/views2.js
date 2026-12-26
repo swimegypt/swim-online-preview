@@ -4,6 +4,17 @@ const Views2 = (() => {
   const t = I18n.t;
   const esc = UI.esc;
 
+  // who is linked as this swimmer's guardian. A coach may not be allowed to read the member row
+  // behind the link (the club roster stays with owners and managers), so when only the link comes
+  // back the row still says a guardian exists — the relation — instead of «no guardian linked».
+  function guardianLabel(sw) {
+    const named = (sw.guardianList || []).filter((g) => g && g.full_name);
+    if (named.length) return named.map((g) => g.full_name).join(', ');
+    const rel = (sw.guardians || []).map((g) => g && g.relation).filter(Boolean);
+    if (rel.length) return rel.map((r) => t('relations.' + r)).join(', ');
+    return '';
+  }
+
   // click a column title to sort; click again to flip the arrow
   function sortTh(label, key, table, current, dir, extra = '') {
     const on = current === key;
@@ -123,7 +134,7 @@ const Views2 = (() => {
                   <td class="num">${esc(UI.age(s.birth_date))}</td>
                   <td>${left === null ? `<span class="badge badge-neutral">${esc(t('swimmers.noSub'))}</span>`
                     : `<span class="badge ${left === 0 ? 'badge-absent' : left <= 2 ? 'badge-excused' : 'badge-present'}">${UI.ratio(left, s.subscription.sessions_total)}</span>`}</td>
-                  <td>${s.guardianList.length ? esc(s.guardianList.map((g) => g.full_name || '—').join(', ')) : `<span class="muted small">${esc(t('swimmers.noGuardian'))}</span>`}</td>
+                  <td>${guardianLabel(s) ? esc(guardianLabel(s)) : `<span class="muted small">${esc(t('swimmers.noGuardian'))}</span>`}</td>
                   <td style="text-align:end"><div class="row" style="justify-content:flex-end;gap:6px">
                     <button class="btn btn-sm" data-action="go-passport" data-id="${s.id}">${esc(t('passport.title'))}</button>
                     <button class="btn btn-sm" data-action="open-swimmer" data-id="${s.id}">${esc(t('swimmers.openProfile'))}</button>
@@ -274,7 +285,7 @@ const Views2 = (() => {
             <div class="between"><span class="muted">${esc(t('swimmers.total'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_total) : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.used'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_used) : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.remaining'))}</span><span class="num"><b>${left === null ? '—' : UI.num(left)}</b></span></div>
-            <div class="between"><span class="muted">${esc(t('swimmers.guardian'))}</span><span>${swimmer.guardianList.length ? swimmer.guardianList.map((g) => esc(g.full_name || '')).join(', ') : esc(t('swimmers.noGuardian'))}</span></div>
+            <div class="between"><span class="muted">${esc(t('swimmers.guardian'))}</span><span>${esc(guardianLabel(swimmer) || t('swimmers.noGuardian'))}</span></div>
             ${swimmer.medical_notes ? `<div class="between"><span class="muted">${esc(t('swimmers.medical'))}</span><span>${esc(swimmer.medical_notes)}</span></div>` : ''}
           </div>
         </div>
