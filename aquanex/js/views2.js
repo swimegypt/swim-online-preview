@@ -12,6 +12,8 @@ const Views2 = (() => {
   }
 
   function swimmers(d) {
+    const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
+
     const { groups, members } = d;
     const canManage = API.canManage();
     const filterGroup = d.filterGroup ? (groups || []).find((g) => g.id === d.filterGroup) : null;
@@ -51,7 +53,7 @@ const Views2 = (() => {
         <button class="btn btn-sm btn-ghost" data-action="go" data-route="swimmers">${esc(t('swimmers.allGroups'))}</button></div>` : ''}
       <div class="card">
         <div class="card-body" style="padding:0">
-          <div class="mobile-list sw-cards">
+          ${narrow ? `<div class="mobile-list sw-cards">
             ${swimmers.map((s) => {
               const l = s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : null;
               return `<div class="pay-card">
@@ -71,8 +73,8 @@ const Views2 = (() => {
                 </div>
               </div>`;
             }).join('')}
-          </div>
-          <table class="table sw-table" id="swimmer-table">
+          </div>` : ''}
+          ${narrow ? '' : `<table class="table sw-table" id="swimmer-table">
             <thead><tr>
               ${sortTh(t('swimmers.fullName'), 'name', 'sw', sortKey, sortDir)}
               ${sortTh(t('swimmers.group'), 'group', 'sw', sortKey, sortDir)}
@@ -99,7 +101,7 @@ const Views2 = (() => {
                 </tr>`;
               }).join('')}
             </tbody>
-          </table>
+          </table>`}
           ${swimmers.length ? '' : `<div class="empty"><h3>${esc(t('common.empty'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p><button class="btn btn-sm" data-action="new-swimmer">${esc(t('swimmers.addFirst'))}</button></div>`}
         </div>
       </div>`;
@@ -274,6 +276,8 @@ const Views2 = (() => {
         <div class="grid grid-3">${archived.map(card).join('')}</div>` : ''}`;
   }
   function payments(d) {
+    const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
+
     const { swimmers } = d;
     const canManage = API.canManage();
     const month = UI.localMonth();
@@ -351,7 +355,7 @@ const Views2 = (() => {
             <button class="btn btn-sm" data-action="sort" data-table="pay" data-key="${esc(pSort)}" aria-label="${esc(t('swimmers.sort'))}">${pDir === 'asc' ? '↑' : '↓'}</button>
           </div>
         </div>
-        <div class="mobile-list pay-cards">
+        ${narrow ? `<div class="mobile-list pay-cards">
             ${rows.map((p) => `<div class="pay-card">
               <div class="between">
                 <b>${esc(p.swimmers?.full_name || '—')}</b>
@@ -367,8 +371,8 @@ const Views2 = (() => {
                 ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}
               </div>
             </div>`).join('')}
-          </div>
-          <table class="table pay-table">
+          </div>` : ''}
+          ${narrow ? '' : `<table class="table pay-table">
             <thead><tr>
               ${sortTh(t('common.date'), 'date', 'pay', pSort, pDir)}
               ${sortTh(t('payments.swimmer'), 'swimmer', 'pay', pSort, pDir)}
@@ -386,7 +390,7 @@ const Views2 = (() => {
                 <button class="btn btn-sm" data-action="print-receipt" data-id="${p.id}">${esc(t('payments.receipt'))}</button>
                 ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="delete-payment" data-id="${p.id}">${esc(t('common.delete'))}</button>` : ''}
               </div></td>
-            </tr>`).join('')}</tbody></table>`
+            </tr>`).join('')}</tbody></table>`}`
             : `<div class="empty"><h3>${esc(t('payments.noMatch'))}</h3><p class="muted">${esc(t('payments.noMatchHint'))}</p>
                <button class="btn btn-sm" data-action="pay-clear">${esc(t('audit.clear'))}</button></div>`}
         </div>
@@ -500,6 +504,8 @@ const Views2 = (() => {
   }
 
   function team(d) {
+    const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
+
     const { members } = d;
     const canManage = API.canManage();
     const me = API.state.session?.user?.id;
@@ -520,7 +526,7 @@ const Views2 = (() => {
       <p class="small muted" style="margin:-6px 0 12px">${esc(t(tab === 'staff' ? 'team.staffHint' : 'team.parentsHint'))}</p>
       <div class="card">
         <div class="card-body" style="padding:0">
-          <table class="table inv-table-only">
+          ${narrow ? '' : `<table class="table inv-table-only">
             <thead><tr><th>${esc(t('common.name'))}</th><th>${esc(t('team.role'))}</th><th>${esc(t('common.status'))}</th><th></th></tr></thead>
             <tbody>${rows.length ? rows.map((m) => `<tr>
               <td><div class="row"><div class="avatar">${esc(UI.initials(m.full_name || '?'))}</div>
@@ -529,8 +535,8 @@ const Views2 = (() => {
               <td>${m.is_active ? `<span class="badge badge-present">${esc(t('team.active'))}</span>` : `<span class="badge badge-neutral">${esc(t('team.inactive'))}</span>`}</td>
               <td style="text-align:end">${m.user_id === me ? '' : `<button class="btn btn-sm btn-ghost" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}</td>
             </tr>`).join('') : `<tr><td colspan="4"><div class="empty"><h3>${esc(t('common.empty'))}</h3></div></td></tr>`}</tbody>
-          </table>
-          <div class="inv-cards">${rows.length ? rows.map((m) => `<div class="inv-card">
+          </table>`}
+          ${narrow ? `<div class="inv-cards">${rows.length ? rows.map((m) => `<div class="inv-card">
             <div class="between">
               <span class="row" style="gap:8px"><span class="avatar">${esc(UI.initials(m.full_name || '?'))}</span>
                 <b>${esc(m.full_name || '—')}</b>${m.user_id === me ? `<span class="small muted">(${esc(t('team.you'))})</span>` : ''}</span>
@@ -540,7 +546,7 @@ const Views2 = (() => {
               <span>${m.is_active ? `<span class="badge badge-present">${esc(t('team.active'))}</span>` : `<span class="badge badge-neutral">${esc(t('team.inactive'))}</span>`}</span>
               ${m.user_id === me ? '' : `<button class="btn inv-open" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}
             </div>
-          </div>`).join('') : `<div class="empty"><h3>${esc(t('common.empty'))}</h3></div>`}</div>
+          </div>`).join('') : `<div class="empty"><h3>${esc(t('common.empty'))}</h3></div>`}</div>` : ''}
         </div>
       </div>`;
   }
@@ -769,6 +775,8 @@ const Views2 = (() => {
   }
 
   function audit(d) {
+    const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
+
     const rows = d.audit?.rows || d.audit || [];
     const total = d.audit?.total ?? rows.length;
     const page = d.audit?.page || 0;
@@ -806,7 +814,7 @@ const Views2 = (() => {
         </div>
         <div class="card-body" style="padding:0">
           ${rows.length ? `
-          <div class="mobile-list audit-cards">
+          ${narrow ? `<div class="mobile-list audit-cards">
             ${rows.map((r) => `<div class="ml-row audit-card">
               <div class="between">
                 <span class="badge badge-neutral">${esc(t('audit.act.' + r.action) || r.action)}</span>
@@ -818,8 +826,8 @@ const Views2 = (() => {
                 <span class="num">${esc(UI.date(r.at))} · ${esc(UI.time(UI.localClock(r.at)))}</span>
               </div>
             </div>`).join('')}
-          </div>
-          <table class="table audit-table">
+          </div>` : ''}
+          ${narrow ? '' : `<table class="table audit-table">
             <thead><tr><th>${esc(t('audit.when'))}</th><th>${esc(t('audit.action'))}</th><th>${esc(t('audit.entity'))}</th><th>${esc(t('audit.what'))}</th><th>${esc(t('audit.who'))}</th></tr></thead>
             <tbody>${rows.map((r) => `<tr>
               <td class="num" style="white-space:nowrap"><span>${esc(UI.date(r.at))}</span> <span class="small muted">${esc(UI.time(UI.localClock(r.at)))}</span></td>
@@ -827,7 +835,7 @@ const Views2 = (() => {
               <td class="small">${esc(I18n.get('audit.ent.' + r.entity) || r.entity)}</td>
               <td class="small">${auditSummary(r, r.detail, d.swimmerNames || {}) || auditChange(r.detail, r.action, d.names)}</td>
               <td class="small">${esc((d.people || {})[r.actor] || t('audit.system'))}</td>
-            </tr>`).join('')}</tbody></table>` : `<div class="empty"><h3>${esc(t('audit.empty'))}</h3><p class="muted">${esc(t('audit.emptyHint'))}</p></div>`}
+            </tr>`).join('')}</tbody></table>`}` : `<div class="empty"><h3>${esc(t('audit.empty'))}</h3><p class="muted">${esc(t('audit.emptyHint'))}</p></div>`}
         </div>
         ${total > size ? `<div class="card-body row" style="justify-content:space-between;align-items:center">
           <span class="small muted">${esc(t('audit.range').replace('{from}', UI.num(from)).replace('{to}', UI.num(to)).replace('{total}', UI.num(total)))}</span>
@@ -852,6 +860,8 @@ const Views2 = (() => {
   }
 
   function reports(d) {
+    const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
+
     const att = d.attendance || [];
     const pays = d.payments || [];
     const groups = d.groups || [];
@@ -955,7 +965,7 @@ const Views2 = (() => {
         <div class="card">
           <div class="card-head"><h2>${esc(t('reports.byGroup'))}</h2></div>
           <div class="card-body" style="padding:0">
-            ${byGroup.length ? `<div class="table-wrap"><table class="table">
+            ${byGroup.length ? `${narrow ? '' : `<div class="table-wrap"><table class="table">
               <thead><tr><th>${esc(t('reports.group'))}</th><th>${esc(t('reports.count'))}</th><th>${esc(t('reports.present'))}</th><th>${esc(t('reports.absent'))}</th><th>${esc(t('reports.excused'))}</th><th class="num">${esc(t('reports.rateShort'))}</th></tr></thead>
               <tbody>${byGroup.map((g) => `<tr>
                 <td>${esc(g.name)}</td>
@@ -964,28 +974,28 @@ const Views2 = (() => {
                 <td class="num">${esc(UI.num(g.absent))}</td>
                 <td class="num">${esc(UI.num(g.excused))}</td>
                 <td class="num">${g.rate === null ? '—' : esc(UI.num(g.rate)) + '%'}</td>
-              </tr>`).join('')}</tbody></table></div>
-              <div class="mobile-list">${byGroup.map((g) => `<div class="ml-row">
+              </tr>`).join('')}</tbody></table></div>`}
+              ${narrow ? `<div class="mobile-list">${byGroup.map((g) => `<div class="ml-row">
                 <div class="between"><b>${esc(g.name)}</b><span class="num">${g.rate === null ? '—' : esc(UI.num(g.rate)) + '%'}</span></div>
                 <div class="small muted">${esc(t('reports.present'))} ${esc(UI.num(g.present))} · ${esc(t('reports.absent'))} ${esc(UI.num(g.absent))} · ${esc(t('reports.excused'))} ${esc(UI.num(g.excused))}</div>
-              </div>`).join('')}</div>` : `<div class="empty"><h3>${esc(t('reports.empty'))}</h3></div>`}
+              </div>`).join('')}</div>` : ''}` : `<div class="empty"><h3>${esc(t('reports.empty'))}</h3></div>`}
           </div>
         </div>
 
         <div class="card">
           <div class="card-head"><h2>${esc(t('reports.byMethod'))}</h2></div>
           <div class="card-body" style="padding:0">
-            <div class="table-wrap"><table class="table">
+            ${narrow ? '' : `<div class="table-wrap"><table class="table">
               <thead><tr><th>${esc(t('reports.method'))}</th><th>${esc(t('reports.count'))}</th><th>${esc(t('reports.total'))}</th></tr></thead>
               <tbody>
                 ${methods.map((m) => `<tr><td>${esc(t('payments.' + m.method))}</td><td class="num">${esc(UI.num(m.count))}</td><td class="num">${esc(UI.money(m.amount))} ${esc(t('common.egp'))}</td></tr>`).join('')}
                 <tr><td><b>${esc(t('reports.total'))}</b></td><td class="num"><b>${esc(UI.num(pays.length))}</b></td><td class="num"><b>${esc(UI.money(revenue))} ${esc(t('common.egp'))}</b></td></tr>
               </tbody>
-            </table></div>
-            <div class="mobile-list">${methods.map((m) => `<div class="ml-row">
+            </table></div>`}
+            ${narrow ? `<div class="mobile-list">${methods.map((m) => `<div class="ml-row">
               <div class="between"><b>${esc(t('payments.' + m.method))}</b><span class="num">${esc(UI.money(m.amount))} ${esc(t('common.egp'))}</span></div>
               <div class="small muted">${esc(t('reports.count'))} ${esc(UI.num(m.count))}</div>
-            </div>`).join('')}<div class="ml-row"><div class="between"><b>${esc(t('reports.total'))}</b><span class="num"><b>${esc(UI.money(revenue))} ${esc(t('common.egp'))}</b></span></div></div></div>
+            </div>`).join('')}<div class="ml-row"><div class="between"><b>${esc(t('reports.total'))}</b><span class="num"><b>${esc(UI.money(revenue))} ${esc(t('common.egp'))}</b></span></div></div></div>` : ''}
             <p class="auth-note" style="padding:12px 16px">${esc(t('reports.note'))}</p>
           </div>
         </div>
@@ -995,7 +1005,7 @@ const Views2 = (() => {
         <div class="card-head"><h2>${esc(t('reports.bySwimmer'))}</h2><div class="spacer"></div>
           <span class="small muted">${esc(t('reports.bySwimmerHint'))}</span></div>
         <div class="card-body" style="padding:0">
-          ${bySwimmer.length ? `<div class="table-wrap"><table class="table">
+          ${bySwimmer.length ? `${narrow ? '' : `<div class="table-wrap"><table class="table">
             <thead><tr><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('reports.group'))}</th><th>${esc(t('swimmers.birthDate'))}</th><th>${esc(t('swimmers.age'))}</th><th>${esc(t('reports.count'))}</th><th>${esc(t('reports.present'))}</th><th>${esc(t('reports.absent'))}</th><th>${esc(t('reports.excused'))}</th><th class="num">${esc(t('reports.rateShort'))}</th></tr></thead>
             <tbody>${bySwimmer.map((s) => `<tr>
               <td>${esc(s.name)}</td>
@@ -1007,18 +1017,18 @@ const Views2 = (() => {
               <td class="num">${esc(UI.num(s.absent))}</td>
               <td class="num">${esc(UI.num(s.excused))}</td>
               <td class="num">${s.rate === null ? '—' : esc(UI.num(s.rate)) + '%'}</td>
-            </tr>`).join('')}</tbody></table></div>
-            <div class="mobile-list">${bySwimmer.map((s) => `<div class="ml-row">
+            </tr>`).join('')}</tbody></table></div>`}
+            ${narrow ? `<div class="mobile-list">${bySwimmer.map((s) => `<div class="ml-row">
               <div class="between"><b>${esc(s.name)}</b><span class="num">${s.rate === null ? '—' : esc(UI.num(s.rate)) + '%'}</span></div>
               <div class="small muted">${esc(s.group || '—')}${s.birth ? ` · ${esc(UI.date(s.birth))}` : ''}${s.age ? ` · ${esc(UI.num(s.age))} ${esc(t('swimmers.years'))}` : ''}</div>
               <div class="small muted">${esc(t('reports.present'))} ${esc(UI.num(s.present))} · ${esc(t('reports.absent'))} ${esc(UI.num(s.absent))} · ${esc(t('reports.excused'))} ${esc(UI.num(s.excused))}</div>
-            </div>`).join('')}</div>` : `<div class="empty"><h3>${esc(t('reports.empty'))}</h3></div>`}
+            </div>`).join('')}</div>` : ''}` : `<div class="empty"><h3>${esc(t('reports.empty'))}</h3></div>`}
         </div>
       </div>      <div class="card">
         <div class="card-head"><h2>${esc(t('reports.balanceTitle'))}</h2><div class="spacer"></div>
           <span class="badge ${(d.balance || []).some((r) => Number(r.difference) !== 0) ? 'badge-excused' : 'badge-present'}">${(d.balance || []).some((r) => Number(r.difference) !== 0) ? esc(t('reports.balanceOff')) : esc(t('reports.balanceOk'))}</span></div>
         <div class="card-body" style="padding:0">
-          ${(d.balance || []).length ? `<table class="table inv-table-only">
+          ${(d.balance || []).length ? `${narrow ? '' : `<table class="table inv-table-only">
             <thead><tr><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('reports.period'))}</th><th>${esc(t('swimmers.total'))}</th><th>${esc(t('swimmers.used'))}</th><th>${esc(t('reports.presentInWindow'))}</th><th>${esc(t('reports.difference'))}</th></tr></thead>
             <tbody>${(d.balance || []).map((r) => `<tr>
               <td>${esc(r.swimmer_name)}</td>
@@ -1027,13 +1037,13 @@ const Views2 = (() => {
               <td class="num">${esc(UI.num(r.sessions_used))}</td>
               <td class="num">${esc(UI.num(r.present_in_window))}</td>
               <td class="num">${Number(r.difference) === 0 ? '0' : `<b>${esc(UI.num(r.difference))}</b>`}</td>
-            </tr>`).join('')}</tbody></table>
-          <div class="inv-cards">${(d.balance || []).map((r) => `<div class="inv-card">
+            </tr>`).join('')}</tbody></table>`}
+          ${narrow ? `<div class="inv-cards">${(d.balance || []).map((r) => `<div class="inv-card">
             <div class="between"><b>${esc(r.swimmer_name)}</b><span class="num small muted">${esc(UI.dmy(r.starts_on))}</span></div>
             <div class="between small"><span>${esc(t('swimmers.total'))} ${esc(UI.num(r.sessions_total))} · ${esc(t('swimmers.used'))} ${esc(UI.num(r.sessions_used))}</span>
               <span>${esc(t('reports.presentInWindow'))} ${esc(UI.num(r.present_in_window))}</span></div>
             <div class="between small"><span class="muted">${esc(t('reports.difference'))}</span><b class="num">${esc(UI.num(r.difference))}</b></div>
-          </div>`).join('')}</div>`
+          </div>`).join('')}</div>` : ''}`
             : `<div class="empty"><h3>${esc(t('common.empty'))}</h3></div>`}
         </div>
         <p class="muted small" style="padding:0 18px 14px">${esc(t('reports.balanceHint'))}</p>
