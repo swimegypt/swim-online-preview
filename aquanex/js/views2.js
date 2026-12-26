@@ -388,7 +388,7 @@ const Views2 = (() => {
         <div class="value"><bdi dir="ltr">${esc(UI.money(periodTotal))}</bdi><span class="unit">${esc(t('common.egp'))}</span></div>
         <div class="meta num">${esc(periodRange)}</div>
       </div>
-      <div class="grid grid-2">
+      <div class="pay-split">
         <div class="card pay-sum">
           <div class="label">${esc(t('payments.countLabel'))}</div>
           <div class="value"><bdi dir="ltr">${esc(UI.num(periodRows.length))}</bdi></div>

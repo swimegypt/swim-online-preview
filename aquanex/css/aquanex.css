@@ -1230,3 +1230,6 @@ body.theme-performance .kpi .trend.up, body.theme-performance .kpi .trend.down, 
 .pay-sum .value bdi{font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .pay-sum .unit{font-size:14px;font-weight:600;color:var(--muted)}
 .pay-sum .meta{font-size:12px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.pay-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:620px){ .pay-split{gap:8px} .pay-sum .value bdi{font-size:26px} }
