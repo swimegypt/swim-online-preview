@@ -47,6 +47,7 @@
     "sessionExpired": "Your session ended — sign in again."
   },
   "nav": {
+    "expenses": "Expenses",
     "overview": "Overview",
     "groups": "Groups",
     "attendance": "Attendance",
@@ -758,7 +759,26 @@
     "manager": "Sign in as manager",
     "swimmer": "Sign in as swimmer"
   },
+  "expense": {
+    "title": "Expenses",
+    "subtitle": "What the club spent, so the month can show a net figure",
+    "add": "+ Add an expense",
+    "date": "Date",
+    "category": "Type",
+    "note": "Note",
+    "amount": "Amount",
+    "monthTotal": "This month: {n} EGP",
+    "allTotal": "All time: {n} EGP",
+    "empty": "No expenses this month",
+    "emptyHint": "Add rent, salaries, equipment or maintenance and the reports subtract them from the revenue.",
+    "needAmount": "Write the amount",
+    "deleteTitle": "Delete the expense?",
+    "deleteHint": "The row is removed from the list and from the reports.",
+    "cat": { "rent": "Rent", "salaries": "Salaries", "equipment": "Equipment", "maintenance": "Maintenance", "marketing": "Marketing", "other": "Other" }
+  },
   "reports": {
+    "expenses": "Expenses",
+    "net": "Net profit",
     "title": "Reports",
     "subtitle": "Attendance and payments for one month",
     "month": "Month",
