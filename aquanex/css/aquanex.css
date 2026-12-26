@@ -1289,7 +1289,7 @@ body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var
 }
 .sw-sheet-head{font-weight:750;font-size:15px}
 .sw-field{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600}
-.sw-field .select{height:48px}
+.sw-field .select{height:48px;min-height:48px;flex:none;padding:0 12px}
 .sw-sheet-go{height:48px}
 /* the count line under the filters, with a chip per active filter */
 .sw-count{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;min-height:32px;font-size:13px;color:var(--muted)}
