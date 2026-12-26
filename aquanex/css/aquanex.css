@@ -1384,6 +1384,7 @@ body.more-open{overflow:hidden}
 /* the phone's filter control lives inside the search field, at its reading corner */
 @media (max-width:620px){
   .sw-filters{position:relative}
+  .sw-sheet{position:static}
   .sw-filters .input[data-role="swimmer-search"]{padding-inline-start:52px}
   .sw-sheet-btn{position:absolute;inset-inline-start:4px;top:50%;transform:translateY(-50%);z-index:3;border-color:transparent;background:transparent;width:40px;height:40px}
   .sw-sheet-btn .sw-badge{top:0;inset-inline-start:auto;inset-inline-end:0}
