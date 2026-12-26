@@ -109,10 +109,13 @@ const Views2 = (() => {
 
   // one sentence for a subscription's life, shared by the staff profile and the parent portal
   function subStateOf(states, swimmerId) {
-    return (states || []).find((x) => x.swimmer_id === swimmerId) || null;
+    if (!Array.isArray(states)) return undefined;   // not loaded yet
+    return states.find((x) => x.swimmer_id === swimmerId) || null;
   }
 
   function subStatusLine(st, sub) {
+    // nothing read yet is not the same as nothing there: say so instead of «no subscription»
+    if (st === undefined) return '…';
     if (st && st.status === 'paused' && st.frozen_until) return t('sub.statusFrozen', { date: UI.dmy(st.frozen_until) });
     if (st && st.exhausted) return t('sub.statusExhausted');
     if (st && (st.status === 'expired' || (st.ends_on_effective && st.ends_on_effective < UI.localISO()))) {
@@ -198,6 +201,7 @@ const Views2 = (() => {
           if (!next || d < next.at) next = { at: d, group: g.name, at2: slot.starts_at };
         }));
         // a frozen package is still the swimmer's current one, so it is listed here too
+        const subsKnown = Array.isArray(swimmer.subscriptions);
         const actives = (swimmer.subscriptions || []).filter((x) => x.status === 'active' || x.status === 'paused');
         return `<div class="card">
           <div class="card-head"><h2>${esc(t('swimmers.coachBranch'))}</h2><div class="spacer"></div>
@@ -207,8 +211,9 @@ const Views2 = (() => {
             <div class="between"><span class="muted">${esc(t('groups.branch'))}</span><span>${branches.length ? branches.map(esc).join(' · ') : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.nextSession'))}</span><span>${next ? `${esc(t('groups.daysShort')[next.at.getDay()])} ${esc(UI.time(next.at2))} · ${esc(next.group)}` : esc(t('swimmers.noNext'))}</span></div>
             <div class="stack" style="gap:6px">
-              <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${esc(UI.num(actives.length))}</span>
-              ${actives.length ? actives.map((x) => `<div class="between small">
+              <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${subsKnown ? esc(UI.num(actives.length)) : '…'}</span>
+              ${!subsKnown ? `<span class="small muted">…</span>`
+                : actives.length ? actives.map((x) => `<div class="between small">
                 <span>${esc(x.packages?.name || t('swimmers.subscription'))} · ${esc(UI.dmy(x.starts_on))}</span>
                 <span class="num">${esc(UI.num(x.sessions_used))} / ${esc(UI.num(x.sessions_total))}</span>
               </div>`).join('') : `<span class="small muted">${esc(t('swimmers.noSub'))}</span>`}
@@ -785,6 +790,14 @@ const Views2 = (() => {
     return null;
   }
 
+  // old rows were written with the word we renamed (حصة → تمرين). The record keeps its
+  // snapshot; the screen shows it in the wording the rest of the product uses today.
+  function plainAuditValue(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'object') return JSON.stringify(v);
+    return String(v).replace(/حصص/g, 'تمارين').replace(/حصة/g, 'تمرين');
+  }
+
   function auditChange(detail, action, names) {
     const before = (detail && detail.before) || null;
     const after = (detail && detail.after) || null;
@@ -804,7 +817,7 @@ const Views2 = (() => {
     const show = (k, val) => {
       const map = names && names[k];
       if (map && val && map[val]) return map[val];
-      return auditValue(val, k);
+      return plainAuditValue(auditValue(val, k));
     };
     if (action === 'delete' && !after) {
       // what was removed: the snapshot is all that is left of the row
@@ -1105,6 +1118,7 @@ const Views2 = (() => {
     }
     // one subscription is the normal case; the list is here because a swimmer can hold
     // more than one active at a time and the card must show all of them, not just the newest
+    const known = Array.isArray(s.subscriptions);
     const active = (s.subscriptions || []).filter((x) => x.status === 'active' || x.status === 'paused');
     const latest = s.subscription || active[0] || null;
     const totalSessions = latest ? Number(latest.sessions_total) : null;
@@ -1167,13 +1181,13 @@ const Views2 = (() => {
           <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
             <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || esc(t('me.noGroup'))}</div></div></div>
           <div class="spacer"></div>
-          <span class="badge ${left === null || left === 0 || (s.subscription && s.subscription.status === 'paused') ? 'badge-excused' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : (s.subscription && s.subscription.status === 'paused') ? esc(t('sub.paused')) : esc(t('me.active'))}</span>
+          <span class="badge ${left === null || left === 0 || (s.subscription && s.subscription.status === 'paused') ? 'badge-excused' : 'badge-present'}">${!known ? '…' : left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : (s.subscription && s.subscription.status === 'paused') ? esc(t('sub.paused')) : esc(t('me.active'))}</span>
         </div>
       </div>
 
       ${narrow ? `<div class="card"><div class="card-body stack" style="gap:14px">
         <div class="between"><span class="muted">${esc(t('me.remaining'))}</span>
-          <span class="num"><b style="font-size:20px">${left === null ? '—' : esc(UI.num(left))}</b>
+          <span class="num"><b style="font-size:20px">${!known ? '…' : left === null ? '—' : esc(UI.num(left))}</b>
             ${totalSessions === null ? '' : `<span class="small muted">${esc(t('swimmers.outOf', { total: UI.num(totalSessions) }))}</span>`}</span></div>
         <div class="between"><span class="muted">${esc(t('attendance.rate'))}</span>
           <span class="num"><b style="font-size:20px">${esc(UI.num(rate))}%</b>
@@ -1182,7 +1196,7 @@ const Views2 = (() => {
           <span class="num"><b style="font-size:20px">${esc(UI.money(total))}</b>
             <span class="small muted">${esc(t('common.egp'))} · ${esc(UI.count(pays.length, 'payments'))}</span></span></div>
       </div></div>` : `<div class="grid grid-3">
-        ${Views1.kpi(t('me.remaining'), left === null ? '—' : UI.num(left),
+        ${Views1.kpi(t('me.remaining'), !known ? '…' : left === null ? '—' : UI.num(left),
           totalSessions === null ? t('swimmers.noSub') : t('swimmers.outOf', { total: UI.num(totalSessions) }),
           totalSessions ? Math.round((left / totalSessions) * 100) : undefined)}
         ${Views1.kpi(t('attendance.rate'), rate + '%',

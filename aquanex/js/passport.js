@@ -81,7 +81,7 @@ const Views3 = (() => {
     };
     const labels = tickIdx.map((i) => {
       const anchor = i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle';
-      return `<text x="${(pad + stepX * i).toFixed(1)}" y="${h - 2}" text-anchor="${anchor}" style="font-size:${narrow ? 24 : 11}px">${esc(monthLabel(points[i].k))}</text>`;
+      return `<text x="${(pad + stepX * i).toFixed(1)}" y="${h - 2}" text-anchor="${anchor}" style="font-size:${narrow ? 24 : 14}px">${esc(monthLabel(points[i].k))}</text>`;
     }).join('');
     // the axis is inverted on purpose: a faster time (fewer seconds) sits higher.
     const topY = pad;
