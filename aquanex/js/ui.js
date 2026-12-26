@@ -244,9 +244,36 @@ const UI = (() => {
     if (back && document.contains(back) && typeof back.focus === 'function') back.focus();
   }
 
+  // A few sentences are a promise, not a translation: if a key is renamed or a
+  // dictionary fails to load, the person still has to read what happened. These
+  // live beside the codes they answer and never depend on i18n/.
+  const FIXED_ERRORS = {
+    not_allowed_settings: {
+      ar: 'الإعدادات دي للمالك بس. اطلب من المالك يعدّلها، أو خلّيه يفتح «تعديل الإعدادات» للمدير من صلاحيات الأدوار.',
+      en: 'Settings belong to the owner. Ask the owner to change them, or to open "edit settings" for managers in the role permissions.',
+    },
+    group_full_or_closed: {
+      ar: 'المجموعة دي مكتملة أو مقفولة. سجّل السبّاح في مجموعة تانية.',
+      en: 'This group is full or closed. Put the swimmer in another group.',
+    },
+    group_full: {
+      ar: 'المجموعة دي مكتملة — كبّر سعتها أو سجّل السبّاح في مجموعة تانية.',
+      en: 'This group is full — raise its capacity or put the swimmer in another group.',
+    },
+  };
+
+  function fixedError(code) {
+    const entry = FIXED_ERRORS[code];
+    if (!entry) return null;
+    return entry[I18n.locale()] || entry.ar;
+  }
+
   function errorText(err) {
     const raw = String(err?.message || err || '');
     const code = String(err?.code || '');
+    // codes whose sentence must survive a dictionary change come first, and the
+    // longer code wins: 'not_allowed_settings' must not be read as 'not_allowed'
+    for (const key of Object.keys(FIXED_ERRORS)) if (raw.includes(key)) return fixedError(key);
     const known = ['org_slug_taken', 'org_slug_invalid', 'org_name_invalid', 'group_full',
       'capacity_below_enrolled', 'last_owner', 'owner_only', 'role_invalid', 'member_not_found',
       'bad_invoice_prefix', 'bad_invoice_next', 'group_not_found', 'org_not_found', 'confirm_mismatch',
