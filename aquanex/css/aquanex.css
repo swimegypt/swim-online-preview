@@ -109,7 +109,10 @@ button { font: inherit; color: inherit; }
 }
 .rail { overflow: hidden; }
 /* the links scroll inside the rail; the club card and the sign-out stay pinned at the bottom */
-.rail nav { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.rail nav { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  /* an item cut by the scroll edge read as a stray «- - -»: it fades out instead */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent 100%); }
 .rail-foot { flex: none; }
 .nav-item {
   display: flex; align-items: center; gap: 11px;
@@ -1345,3 +1348,14 @@ body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var
 .more-signout{margin-top:12px;width:100%;justify-content:flex-start}
 /* one door: the burger only exists where the bottom bar does not */
 @media (max-width:980px){ #burger{display:none} }
+
+/* a certificate carries a sentence and a signature, not a table of numbers */
+.pp-c-line{margin:18px auto 4px;max-width:560px;font-size:15px;line-height:1.9;color:var(--ink)}
+.pp-c-sign{display:flex;align-items:flex-end;justify-content:center;gap:32px;margin-top:26px;padding-top:8px}
+.pp-c-sig{display:grid;justify-items:center;gap:6px;min-width:130px}
+.pp-c-rule{display:block;width:130px;height:1px;background:color-mix(in srgb,var(--ocean) 45%,transparent)}
+.pp-c-sig em{font-style:normal;font-weight:700;font-size:13.5px}
+.pp-c-sig small{font-size:11px;color:var(--muted)}
+.pp-c-seal{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;
+  border:2px solid color-mix(in srgb,var(--aqua) 60%,transparent);color:var(--ocean);
+  background:radial-gradient(circle,color-mix(in srgb,var(--aqua) 18%,transparent),transparent 70%)}

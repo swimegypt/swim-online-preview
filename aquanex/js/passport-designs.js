@@ -334,33 +334,27 @@ const ViewsDesigns = (() => {
           <h2 class="pp-c-name">${esc(f.sw.full_name)}</h2>
           <div class="pp-c-sub"><bdi dir="${document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'}">${esc(t('passport.coach'))}: <bdi>${esc(d.coachName || '—')}</bdi></bdi>${f.sw.level ? ` · ${esc(f.sw.level)}` : ''}${f.group ? ` · ${esc(f.group.name)}` : ''}</div>
 
-          <div class="pp-c-ribbon">
-            <div><span>${esc(t('passport.best100'))}</span><b class="pp-num">${esc(f.b100 ? clock(f.b100.seconds) : '—')}</b></div>
-            <div><span>${esc(t('passport.sessions'))}</span><b class="pp-num">${UI.num(f.present)}</b></div>
-            <div><span>${esc(t('attendance.rate'))}</span><b class="pp-num">${UI.num(f.rate)}%</b></div>
-            <div><span>${esc(t('passport.waterTime'))}</span><b class="pp-num">${f.distance === null ? '—' : UI.num(f.distance)}</b></div>
-          </div>
+          <p class="pp-c-line">${esc(t('pp.certLine', {
+            n: UI.num(f.present),
+            coach: d.coachName || '—',
+            org: d.orgName || 'AQUANEX',
+            rate: UI.num(f.rate),
+          }))}</p>
 
           <div class="pp-c-medals">
             ${milestones(d, f).map((m) => `<div class="pp-c-medal"><span class="pp-c-disc pp-num">${UI.num(m.n)}</span><em>${esc(t('pp.sessionsDone'))}</em><span class="small muted pp-num">${esc(m.at ? UI.date(m.at) : '')}</span></div>`).join('') || `<div class="small muted">${esc(t('passport.noTimeline'))}</div>`}
           </div>
 
-          <div class="pp-c-track" aria-hidden="true">
-            ${STROKES.map((s) => {
-    const r = f.latest[s];
-    const v = r ? Math.max(0, Math.min(5, Number(r.stars) || 0)) : 0;
-    return `<div class="pp-c-lane"><span>${esc(t('passport.stroke.' + s))}</span><div class="pp-c-rail"><i style="width:${v * 20}%"></i></div></div>`;
-  }).join('')}
+          <div class="pp-c-sign">
+            <div class="pp-c-sig"><span class="pp-c-rule"></span><em>${esc(d.coachName || '—')}</em><small>${esc(t('passport.coach'))}</small></div>
+            <div class="pp-c-seal" aria-hidden="true"><span>${esc((d.orgName || 'AQUANEX').slice(0, 2).toUpperCase())}</span></div>
+            <div class="pp-c-sig"><span class="pp-c-rule"></span><em class="pp-num">${esc(UI.date(UI.localISO(new Date())))}</em><small>${esc(t('common.date'))}</small></div>
           </div>
 
           <div class="pp-c-foot">
             <div>${subLine(f, d)}</div>
             <div>${guardianList(f)}</div>
           </div>
-        </div>
-        <div class="pp-c-extra pp-c-under">
-          <section class="pp-a-panel"><h3>${esc(t('pp.payments'))}</h3>${payBlock(f, false, false)}</section>
-          <section class="pp-a-panel"><h3>${esc(t('passport.chartTitle'))}</h3><div class="pp-b-track">${laneTrack(d)}</div></section>
         </div>
       </div>`;
   }

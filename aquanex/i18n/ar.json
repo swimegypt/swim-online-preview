@@ -1121,7 +1121,8 @@
     "lastAssess": "آخر تقييم من المدرب",
     "numbersOnly": "تقييم المدرب بالأرقام",
     "share": "مشاركة",
-    "notYetLong": "لسه ماوصلناش"
+    "notYetLong": "لسه ماوصلناش",
+    "certLine": "أتمّ {n} حصة تدريبية مع {coach} في {org}، بنسبة التزام {rate}٪."
   },
   "relations": {
     "father": "الأب",
