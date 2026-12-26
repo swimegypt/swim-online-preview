@@ -272,7 +272,8 @@
     "archivedGroup": "This group is archived: read-only, no new marks.",
     "offDay": "This is not one of the group's days ({days}). Marking is allowed and counts as a make-up session.",
     "strayTitle": "Marks recorded for swimmers no longer in this group:",
-    "clearRows": "Rows on this day: {rows}."
+    "clearRows": "Rows on this day: {rows}.",
+    "sessionWord": "Session"
   },
   "swimmers": {
     "title": "Swimmers",

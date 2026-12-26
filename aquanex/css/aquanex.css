@@ -1182,3 +1182,10 @@ body.rail-open,html.rail-open{overflow:hidden;height:100%}
 .audit-more summary::before{content:"+";margin-inline-end:5px;font-weight:700}
 .audit-more[open] summary::before{content:"\2212"}
 .audit-more .audit-diff{margin-top:4px;padding-inline-start:14px}
+
+/* on a phone the page title takes the line it needs and the subtitle sits under it */
+@media (max-width:620px){
+  .section-title{flex-direction:column;align-items:flex-start;gap:4px}
+  .section-title h1{font-size:24px;line-height:1.3}
+  .section-title .muted{font-size:13px;line-height:1.5}
+}

@@ -1005,7 +1005,7 @@ const Views2 = (() => {
     if (row.entity === 'attendance') {
       const day = pick('session_date');
       const st = pick('status');
-      if (day) bits.push(`<span class="muted num">${esc(UI.date(String(day).slice(0, 10)))}</span>`);
+      if (day) bits.push(`<span class="muted num">${esc(t('attendance.sessionWord'))} ${esc(UI.date(String(day).slice(0, 10)))}</span>`);
       if (st) bits.push(`<span class="muted">${esc(t('attendance.' + st) || st)}</span>`);
     }
     if (row.entity === 'payments') {
