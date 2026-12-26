@@ -381,7 +381,8 @@ const UI = (() => {
   }
 
   function parseDmy(text) {
-    const s = String(text || '').trim();
+    // a field filled by dmy() carries the RTL isolates; they are invisible, not part of the date
+    const s = String(text || '').replace(/[\u2066-\u2069\u200e\u200f]/g, '').trim();
     if (!s) return null;
     const ok = (y, mo, d) => {
       const dt = new Date(y, mo - 1, d, 12);
@@ -409,6 +410,13 @@ const UI = (() => {
   }
 
   // a text field that takes dd/mm/yyyy on every browser, in every locale
+  // the value inside an input is read back by parseDmy, so it goes in plain: the isolates dmy()
+  // adds for display made every prefilled field unparseable (attendance could not be saved)
+  function dmyPlain(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+  }
+
   function dateInput({ name = '', role = '', value = '', style = '' } = {}) {
     const attrs = [
       'class="input"',
@@ -418,7 +426,7 @@ const UI = (() => {
       'inputmode="numeric"',
       'autocomplete="off"',
       `placeholder="${esc(I18n.t('common.dateHint'))}"`,
-      `value="${esc(value ? dmy(value) : '')}"`,
+      `value="${esc(value ? dmyPlain(value) : '')}"`,
       style ? `style="${style}"` : '',
     ].filter(Boolean).join(' ');
     return `<input ${attrs}>`;
