@@ -952,6 +952,14 @@
     "tlMilestone": "{n} completed"
   },
   "settings": {
+    "permConfirmTitle": "Change a permission?",
+    "permConfirmOn": "You are turning on “{cap}” for the {role} role.",
+    "permConfirmOff": "You are turning off “{cap}” for the {role} role — they cannot use it until you turn it back on.",
+    "permAllow": "Turn it on",
+    "permBlock": "Turn it off",
+    "permOn": "on",
+    "permOff": "off",
+    "permSaved": "{cap} for {role}: {state}",
     "title": "Settings",
     "subtitle": "Organization name, logo, language and link",
     "org": "Organization",
