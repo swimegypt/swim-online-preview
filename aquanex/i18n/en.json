@@ -1625,7 +1625,7 @@
   },
   "renew":   {
     "title": "Renewals",
-    "subtitle": "{n} subscriptions need renewing",
+    "subtitle": "Subscriptions to renew: {n}",
     "listTitle": "Subscriptions to renew",
     "selectAll": "Select all",
     "selectNone": "Clear",
