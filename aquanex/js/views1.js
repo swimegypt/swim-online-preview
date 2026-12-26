@@ -570,9 +570,9 @@ const Views1 = (() => {
       </div>
       <div class="between wrap sch-bar">
         <div class="row wrap" style="gap:6px">
-          <button class="btn btn-sm" data-action="week-prev" aria-label="${esc(t('schedule.prevWeek'))}">‹</button>
+          <button class="btn btn-sm" data-action="week-prev" aria-label="${esc(t('schedule.prevWeek'))}">${I18n.locale() === 'ar' ? '›' : '‹'}</button>
           <button class="btn btn-sm ${offset === 0 ? 'btn-primary' : ''}" data-action="week-today">${esc(t('schedule.thisWeek'))}</button>
-          <button class="btn btn-sm" data-action="week-next" aria-label="${esc(t('schedule.nextWeek'))}">›</button>
+          <button class="btn btn-sm" data-action="week-next" aria-label="${esc(t('schedule.nextWeek'))}">${I18n.locale() === 'ar' ? '‹' : '›'}</button>
           <span class="small muted mono" dir="ltr">${esc(UI.dmy(UI.localISO(sunday)))} – ${esc(UI.dmy(weekDate(6)))}</span>
           ${offset === 0 ? `<span class="badge badge-present">${esc(t('schedule.weekCurrent'))}</span>` : `<span class="badge badge-neutral">${esc(offset > 0 ? t('schedule.weekAhead', { n: UI.count(offset, 'weeks') }) : t('schedule.weekBack', { n: UI.count(Math.abs(offset), 'weeks') }))}</span>`}
         </div>
@@ -604,7 +604,7 @@ const Views1 = (() => {
             <button type="button" class="week-slot" style="border-inline-start-color:${UI.groupColor(g.id)}" data-action="slot-attendance" data-group="${g.id}" data-date="${date}" data-past="${date < todayISO ? '1' : '0'}" title="${esc(t('schedule.openAttendance'))}">
               <span class="mono week-time">${range(s)}</span>
               <span class="week-group">${esc(g.name)}</span>
-              <span class="small muted">${esc(coachName(g.coach_member_id))}${g.branches?.name ? ` · ${esc(g.branches.name)}` : ''}</span>
+              <span class="small muted">${esc(coachName(g.coach_member_id))}${g.branches?.name ? `<br>${esc(g.branches.name)}` : ''}</span>
             </button>
             ${canManage ? `<span class="slot-tools">
               <button type="button" class="btn btn-xs btn-ghost" data-action="slot-edit" data-slot="${s.id}" data-group="${g.id}" aria-label="${esc(t('schedule.editSession'))}">✎</button>
