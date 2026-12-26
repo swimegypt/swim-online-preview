@@ -287,6 +287,12 @@ const UI = (() => {
       const dt = new Date(y, mo - 1, d, 12);
       return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
     };
+    // both orders are accepted: the field shows dd/mm/yyyy, but a pasted 2026-12-01 works too
+    const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (iso) {
+      const y = Number(iso[1]); const mo = Number(iso[2]); const d = Number(iso[3]);
+      return ok(y, mo, d) ? `${iso[1]}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}` : null;
+    }
     const m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
     if (m) {
       const d = Number(m[1]);
