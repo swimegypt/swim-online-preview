@@ -151,7 +151,7 @@ const API = (() => {
     const { data, error } = await sb.from('swimmers').select(`
       id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,medical_flag,created_at,
       group_members(id,left_on,groups(id,name,coach_member_id,group_sessions(day_of_week,starts_at,ends_at))),
-      guardians(relation,is_primary,org_members(id,full_name,user_id)),
+      guardians(relation,is_primary,org_members(id,full_name,user_id,phone)),
       subscriptions(id,package_id,sessions_total,sessions_used,status,starts_on,packages(name))
     `).eq('org_id', orgId()).order('full_name');
     if (error) throw error;
@@ -900,13 +900,14 @@ const API = (() => {
       org_id: orgId(), member_id: state.memberId,
       swimmer_id: payload.swimmer_id || null,
       subject: payload.subject, body: payload.body,
+      kind: payload.kind || 'question',
     });
     if (error) throw error;
   }
 
   async function inbox() {
     const { data, error } = await sb.from('parent_messages')
-      .select('id,subject,body,status,reply_body,replied_at,created_at,swimmer_id,org_members(full_name),swimmers(full_name)')
+      .select('id,subject,body,kind,status,reply_body,replied_at,created_at,swimmer_id,org_members(full_name),swimmers(full_name)')
       .eq('org_id', orgId()).order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
     return data || [];
