@@ -1044,7 +1044,11 @@ body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-co
 .pp-c{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;min-width:0;max-width:900px;margin:0 auto}
 .pp-c-frame{position:relative;min-width:0;max-width:100%;background:
   linear-gradient(180deg,#FFFFFF, #F7FBFF);border:1px solid var(--line-strong);border-radius:6px;
-  padding:38px 34px;text-align:center;box-shadow:0 30px 70px -40px rgba(7,29,53,.5)}
+  padding:38px 34px;text-align:center;box-shadow:0 30px 70px -40px rgba(7,29,53,.5);
+  /* the sheet is paper whatever the app's direction is: it carries its own light palette,
+     or the dark theme's ink leaves the name and the sentence nearly invisible on white */
+  --ink:#0A1A2A; --muted:#526477; --line:#DCE6F0; --line-strong:#C6D5E4; --ocean:#0B3E77; --surface-2:#EAF2F9;
+  color:#0A1A2A}
 .pp-c-frame::before{content:"";position:absolute;inset:12px;border:1px solid color-mix(in srgb,var(--ocean) 35%,transparent);border-radius:3px;pointer-events:none}
 .pp-c-crest{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-weight:800;
   background:linear-gradient(150deg,var(--aqua),var(--ocean));color:#04121F;letter-spacing:.06em}
