@@ -764,7 +764,16 @@ button.week-slot:focus-visible{outline:3px solid var(--ocean);outline-offset:2px
 
 /* parent portal: the absence notice and the message box */
 .notice-card{padding:14px 18px;display:flex;flex-direction:column;gap:8px;border-inline-start:4px solid var(--warn)}
-.notice-row{display:flex;align-items:center;gap:10px;font-size:14px}
+/* a notice is a normal row with full contrast, a small coloured state dot, and the whole row tappable */
+.notice-row{display:flex;align-items:baseline;gap:10px;font-size:14px;width:100%;border:0;border-bottom:1px solid var(--line);padding:12px 0;background:transparent;color:var(--ink);font-family:inherit;text-align:start;cursor:pointer;appearance:none;-webkit-appearance:none}
+.notice-row:last-child{border-bottom:0}
+.notice-row:hover{background:var(--surface-2)}
+.notice-row:disabled{cursor:default}
+.notice-dot{flex:none;width:8px;height:8px;border-radius:999px;background:var(--muted);transform:translateY(-1px)}
+.notice-expired .notice-dot,.notice-exhausted .notice-dot{background:var(--danger)}
+.notice-frozen .notice-dot{background:var(--warn)}
+.notice-extended .notice-dot,.notice-resumed .notice-dot{background:var(--ok)}
+.notice-text{flex:1 1 auto;min-width:0}
 .notice-dot{width:8px;height:8px;border-radius:999px;background:var(--warn);flex:0 0 auto}
 .msg{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
 .msg:last-child{border-bottom:none;padding-bottom:0}
