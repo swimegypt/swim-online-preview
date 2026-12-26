@@ -572,7 +572,7 @@ const Views1 = (() => {
       const tap = canRecord && !status;
       return `<tr data-row="${s.id}"${tap ? ` class="row-tap" data-action="row-present" data-swimmer="${s.id}"` : ''}>
         <td><div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
-          <div><div style="font-weight:650">${esc(s.full_name)}</div><div class="small muted">${s.level ? `${esc(t('swimmers.level'))} · ${esc(s.level)}` : ''}</div></div></div></td>
+          <div><div style="font-weight:650">${esc(s.full_name)}${s.medical_flag ? ` <span class="badge badge-absent">${esc(t('medical.' + s.medical_flag))}</span>` : ''}</div><div class="small muted">${s.level ? `${esc(t('swimmers.level'))} · ${esc(s.level)}` : ''}</div></div></div></td>
         <td><div class="row" style="gap:6px">${btn('present')}${btn('absent')}${btn('excused')}</div>
           ${tap ? `<div class="tap-hint">${esc(t('attendance.tapPresent'))}</div>` : ''}</td>
         <td class="small muted">${rec ? esc(UI.time(UI.localClock(rec.recorded_at))) : '—'}</td>
