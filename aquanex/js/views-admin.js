@@ -233,5 +233,42 @@ const ViewsAdmin = (() => {
     </div>`;
   }
 
-  return { alertsCard, skillEvidence, closeMonth, branchCompareCard, absenceSection, auditWhoCard };
+  // ---------- expenses: what went out, so the month can show a net figure ----------
+  function expenses(d) {
+    const rows = d.expenses || [];
+    const month = d.month || UI.localISO().slice(0, 7);
+    const inMonth = rows.filter((r) => String(r.spent_on).startsWith(month));
+    const total = inMonth.reduce((s, r) => s + Number(r.amount || 0), 0);
+    const all = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
+    return `
+      <div class="section-title"><h1>${esc(t('expense.title'))}</h1><span class="muted">${esc(t('expense.subtitle'))}</span></div>
+      <div class="row wrap" style="gap:10px;margin-bottom:10px;align-items:center">
+        <button class="btn btn-primary" data-action="new-expense">${esc(t('expense.add'))}</button>
+        <div class="spacer"></div>
+        <span class="badge badge-neutral">${esc(t('expense.monthTotal', { n: UI.money(total) }))}</span>
+        <span class="badge">${esc(t('expense.allTotal', { n: UI.money(all) }))}</span>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>${esc(UI.monthYear(month + '-01'))}</h2><div class="spacer"></div>
+          <span class="badge">${esc(UI.count(inMonth.length, 'payments'))}</span></div>
+        <div class="card-body">
+          ${inMonth.length ? `<div class="table-wrap"><table class="table"><thead><tr>
+            <th>${esc(t('expense.date'))}</th>
+            <th>${esc(t('expense.category'))}</th>
+            <th>${esc(t('expense.note'))}</th>
+            <th class="num">${esc(t('expense.amount'))}</th>
+            <th></th></tr></thead><tbody>
+            ${inMonth.map((r) => `<tr>
+              <td class="num">${esc(UI.date(r.spent_on))}</td>
+              <td>${esc(t('expense.cat.' + (r.category || 'other')))}</td>
+              <td>${esc(r.note || '—')}</td>
+              <td class="num">${esc(UI.money(r.amount))} ${esc(t('common.egp'))}</td>
+              <td class="num"><button class="btn btn-sm btn-ghost" data-action="delete-expense" data-id="${esc(r.id)}" aria-label="${esc(t('common.remove'))}">✕</button></td>
+            </tr>`).join('')}</tbody></table></div>`
+            : `<div class="empty"><h3>${esc(t('expense.empty'))}</h3><p class="muted">${esc(t('expense.emptyHint'))}</p></div>`}
+        </div>
+      </div>`;
+  }
+
+  return { alertsCard, skillEvidence, closeMonth, branchCompareCard, absenceSection, auditWhoCard, expenses };
 })();
