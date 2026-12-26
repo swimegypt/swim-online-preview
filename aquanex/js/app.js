@@ -30,6 +30,7 @@ const App = (() => {
     { id: 'payroll', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', staff: true, manage: true },
     { id: 'export', icon: 'M12 3v12m0 0l-4-4m4 4l4-4M4 19h16', staff: true, manage: true },
     { id: 'import', icon: 'M12 21V9m0 0l-4 4m4-4l4 4M4 5h16', staff: true, manage: true },
+    { id: 'setup', icon: 'M4 6h16M4 12h10M4 18h7M17 15l2 2 3-3', staff: true, owner: true },
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true, manage: true },
     { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, cap: 'reports' },
@@ -363,6 +364,13 @@ const App = (() => {
           coaches: boss ? coaches : coaches.filter((m) => m.user_id === me.id),
           canApprove: roles.includes('owner'),
         };
+      }
+      case 'setup': {
+        const [branches, packages, groups, membersAll] = await Promise.all([
+          API.branches(), API.packages(), API.groups(), API.members(),
+        ]);
+        return { step: S._setupStep || 1, org: S.org || {}, branches, packages, groups,
+                 members: membersAll.filter((m) => m.is_active) };
       }
       case 'import': {
         const roles = API.roles();
@@ -753,6 +761,7 @@ const App = (() => {
     else if (name === 'payroll') view.innerHTML = Views2.payroll(data);
     else if (name === 'export') view.innerHTML = Views2.exportData(data);
     else if (name === 'import') view.innerHTML = Views2.importSheet(data);
+    else if (name === 'setup') view.innerHTML = Views2.setup(data);
     else if (name === 'audit') view.innerHTML = Views2.audit(data);
     else if (name === 'reports') view.innerHTML = Views2.reports(data);
     else if (name === 'me') view.innerHTML = Views2.me(data);
@@ -1531,6 +1540,59 @@ const App = (() => {
           try {
             await API.setCoachRate(el.dataset.id, rate, null);
             UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'setup-step') {
+          const step = Number(el.dataset.step || 1);
+          if (!step) { S._setupStep = 1; location.hash = '#/overview'; return; }
+          S._setupStep = step;
+          route();
+        } else if (action === 'setup-branch') {
+          const view = document.getElementById('view');
+          const name = String((view.querySelector('[name=branch-name]') || {}).value || '').trim();
+          const phone = String((view.querySelector('[name=branch-phone]') || {}).value || '').trim();
+          if (name.length < 2) { UI.toast(t('setup.needName'), 'error'); return; }
+          try {
+            await API.addBranch({ name, phone: phone || null });
+            UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'setup-package') {
+          const view = document.getElementById('view');
+          const name = String((view.querySelector('[name=pkg-name]') || {}).value || '').trim();
+          const sessions = Number((view.querySelector('[name=pkg-sessions]') || {}).value || 0);
+          const price = Number((view.querySelector('[name=pkg-price]') || {}).value || 0);
+          if (name.length < 2) { UI.toast(t('setup.needName'), 'error'); return; }
+          if (!(sessions > 0)) { UI.toast(t('setup.needSessions'), 'error'); return; }
+          try {
+            await API.addPackage({ name, sessions_count: sessions, price, validity_days: 30, is_active: true });
+            UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'setup-group') {
+          const view = document.getElementById('view');
+          const name = String((view.querySelector('[name=grp-name]') || {}).value || '').trim();
+          const branchId = (view.querySelector('[name=grp-branch]') || {}).value || null;
+          const cap = Number((view.querySelector('[name=grp-cap]') || {}).value || 0);
+          const day = Number((view.querySelector('[name=grp-day]') || {}).value || 0);
+          const start = String((view.querySelector('[name=grp-start]') || {}).value || '');
+          const end = String((view.querySelector('[name=grp-end]') || {}).value || '');
+          if (name.length < 2) { UI.toast(t('setup.needName'), 'error'); return; }
+          if (!start || !end || end <= start) { UI.toast(t('setup.needTime'), 'error'); return; }
+          try {
+            const g = await API.addGroup({ name, branch_id: branchId, capacity: cap || null, is_active: true });
+            await API.addSlots(g.id, [{ day_of_week: day, starts_at: start, ends_at: end }]);
+            UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'setup-invite') {
+          const view = document.getElementById('view');
+          const email = String((view.querySelector('[name=invite-email]') || {}).value || '').trim();
+          const role = (view.querySelector('[name=invite-role]') || {}).value || 'coach';
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { UI.toast(t('setup.needEmail'), 'error'); return; }
+          try {
+            await API.inviteMember(email, role);
+            UI.toast(t('setup.invited'));
             route();
           } catch (err) { UI.toast(UI.errorText(err), 'error'); }
         } else if (action === 'import-preview') {
