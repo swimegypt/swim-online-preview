@@ -1423,3 +1423,14 @@ body.att-sheet-open{overflow:hidden}
 .cap-lock-mark{font-size:18px;line-height:1}
 .btn-locked{opacity:.5}
 @media (max-width:620px){.star{width:44px;height:44px}.skill-row{flex-wrap:wrap}}
+
+/* ---- coach hours & payroll (0055) ---- */
+.input-sm { padding: 6px 8px; font-size: 13px; min-height: 34px; }
+.nowrap { white-space: nowrap; }
+@media (max-width: 480px) {
+  .page-head { flex-wrap: wrap; gap: 8px; }
+  .page-head input[type="month"] { width: 100%; }
+  .card table.table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .card table.table th, .card table.table td { white-space: nowrap; }
+  .card table.table td .input-sm { width: 72px; }
+}
