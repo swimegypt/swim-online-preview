@@ -254,6 +254,11 @@ const API = (() => {
     if (error) throw error;
   }
 
+  async function saveInvoiceFields(fields) {
+    const { error } = await sb.rpc('save_invoice_fields', { p_org: orgId(), p_fields: fields });
+    if (error) throw error;
+  }
+
   async function deleteBranch(id) {
     const { error } = await sb.rpc('delete_branch', { p_id: id });
     if (error) throw error;
@@ -261,7 +266,7 @@ const API = (() => {
 
   async function currentOrg() {
     const { data, error } = await sb.from('organizations')
-      .select('id,name,slug,locale,timezone,logo_url,session_minutes,invoice_note,invoice_show_logo').eq('id', orgId()).single();
+      .select('id,name,slug,locale,timezone,logo_url,session_minutes,invoice_note,invoice_show_logo,invoice_fields').eq('id', orgId()).single();
     if (error) throw error;
     return data;
   }
@@ -491,6 +496,13 @@ const API = (() => {
     return data || { attendance: [], payments: [], balance: [], states: [] };
   }
 
+  // the swimmer's own package state, including why it is frozen and until when
+  async function mySubscriptionStates() {
+    const { data, error } = await sb.rpc('my_subscription_states');
+    if (error) return [];
+    return data || [];
+  }
+
   async function balanceReport() {
     const { data, error } = await sb.rpc('subscription_balance_report');
     if (error) throw error;
@@ -687,7 +699,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    reportPayload, balanceReport, subscriptionEvents, catchUpNotices, saveOrgSettings, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, saveOrgSettings, saveInvoiceFields, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();

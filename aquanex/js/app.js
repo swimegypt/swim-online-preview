@@ -272,13 +272,13 @@ const App = (() => {
         return data;
       }
       case 'me': {
-        const me = await API.mySwimmer();
-        if (!me) return { me: null, attendance: [], payments: [] };
+        const [me, myStates] = await Promise.all([API.mySwimmer(), API.mySubscriptionStates().catch(() => [])]);
+        if (!me) return { me: null, attendance: [], payments: [], myStates: [] };
         // a payment row on this screen opens the same invoice the parent portal shows,
         // so the invoice renderer needs the swimmer name and the period it covers
         const pays = (me.payments || []).map((p) => ({ ...p, swimmers: { full_name: me.full_name } }));
         currentInvoices = pays;
-        return { me, attendance: me.attendance || [], payments: pays };
+        return { me, attendance: me.attendance || [], payments: pays, myStates };
       }
       case 'settings': {
         const [org, branches, hours, perms] = await Promise.all([
@@ -935,6 +935,27 @@ const App = (() => {
         else if (action === 'new-branch') { openNewBranch(); }
         else if (action === 'edit-branch') { openBranchForm((data.branches || []).find((b) => b.id === el.dataset.id) || null); }
         else if (action === 'delete-branch') { openDeleteBranch(el.dataset.id, el.dataset.name || ''); }
+        else if (action === 'invoice-field-move') {
+          const list = (S._invoiceFields && S._invoiceFields.slice()) || ((S.org && S.org.invoice_fields) || []).slice();
+          const i = list.indexOf(el.dataset.field);
+          const j = i + Number(el.dataset.dir);
+          if (i >= 0 && j >= 0 && j < list.length) { const tmp = list[i]; list[i] = list[j]; list[j] = tmp; }
+          S._invoiceFields = list;
+          S.org = { ...(S.org || {}), invoice_fields: list };
+          route();
+        }
+        else if (action === 'save-invoice-fields') {
+          const boxes = Array.from(view.querySelectorAll('[data-invoice-field]'));
+          const order = (S.org && S.org.invoice_fields) || boxes.map((b) => b.dataset.invoiceField);
+          const picked = order.filter((f) => { const b = boxes.find((x) => x.dataset.invoiceField === f); return !!(b && b.checked); });
+          if (!picked.length) { UI.toast(t('settings.invoiceFieldsEmpty'), 'error'); return; }
+          try {
+            await API.saveInvoiceFields(picked);
+            S.org = { ...(S.org || {}), invoice_fields: picked };
+            UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        }
         else if (action === 'edit-group') { openEditGroup(data, el.dataset.id); }
         else if (action === 'new-package') { openPackageForm(null); }
         else if (action === 'edit-package') {
@@ -1515,6 +1536,25 @@ const App = (() => {
       </div>`, t('reports.exportPdf'));
   }
 
+  // the invoice lines the academy chose, in its own order
+  function invoiceRows(p, sub, period) {
+    const chosen = Array.isArray(S.org && S.org.invoice_fields) && S.org.invoice_fields.length
+      ? S.org.invoice_fields
+      : ['no', 'date', 'swimmer', 'period', 'method', 'amount'];
+    const R = (label, value, cls) => '<tr><th>' + esc(label) + '</th><td' + (cls ? ' class="' + cls + '"' : '') + '>' + value + '</td></tr>';
+    const line = {
+      no: () => R(t('portal.invoiceNo'), '<span class="mono">' + esc(p.invoice_no || '—') + '</span>'),
+      date: () => R(t('common.date'), esc(UI.dmy(p.paid_on)), 'num'),
+      swimmer: () => R(t('payments.swimmer'), esc(p.swimmers && p.swimmers.full_name ? p.swimmers.full_name : '')),
+      period: () => R(t('portal.invoicePeriod'), period),
+      method: () => R(t('payments.method'), esc(t('payments.' + p.method))),
+      amount: () => R(t('payments.amount'), '<b>' + esc(UI.money(p.amount)) + ' ' + esc(t('common.egp')) + '</b>'),
+      reference: () => R(t('payments.reference'), esc(p.reference || '—')),
+      note: () => R(t('payments.note'), esc(p.note || '—')),
+    };
+    return chosen.filter((k) => line[k]).map((k) => line[k]());
+  }
+
   function invoiceHtml(p) {
     const org = S.org?.name || 'AQUANEX';
     // the staff queries embed subscriptions, the swimmer card returns subscription: accept both
@@ -1528,14 +1568,10 @@ const App = (() => {
         </div>
         <table class="table">
           <tbody>
-            <tr><th>${esc(t('portal.invoiceNo'))}</th><td class="mono">${esc(p.invoice_no || '—')}</td></tr>
-            <tr><th>${esc(t('common.date'))}</th><td class="num">${esc(UI.dmy(p.paid_on))}</td></tr>
-            <tr><th>${esc(t('payments.swimmer'))}</th><td>${esc(p.swimmers?.full_name || '')}</td></tr>
-            <tr><th>${esc(t('portal.invoicePeriod'))}</th><td>${period}</td></tr>
-            <tr><th>${esc(t('payments.method'))}</th><td>${esc(t('payments.' + p.method))}</td></tr>
-            <tr><th>${esc(t('payments.amount'))}</th><td><b>${esc(UI.money(p.amount))} ${esc(t('common.egp'))}</b></td></tr>
+            ${invoiceRows(p, sub, period).join('')}
           </tbody>
         </table>
+        ${S.org && S.org.invoice_note ? `<p class="small">${esc(S.org.invoice_note)}</p>` : ''}
         <p class="muted small">${esc(t('portal.invoiceNote'))}</p>
         <p class="muted small">${esc(t('payments.receiptIssued'))} ${esc(UI.date(UI.localISO()))}</p>
       </div>`;

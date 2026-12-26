@@ -432,6 +432,8 @@ const Views2 = (() => {
 
   function settings(d) {
     const org = d.org || {};
+    const DEFAULT_FIELDS = ['no', 'date', 'swimmer', 'period', 'method', 'amount'];
+    const invoiceFields = Array.isArray(org.invoice_fields) && org.invoice_fields.length ? org.invoice_fields.slice() : DEFAULT_FIELDS.slice();
     const zones = ['Africa/Cairo', 'Africa/Riyadh', 'Asia/Dubai', 'Europe/London', 'UTC'];
     const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
     const branchActions = (b) => `<div class="row" style="gap:6px">
@@ -499,6 +501,24 @@ const Views2 = (() => {
             <div class="field"><label>${esc(t('settings.invoiceNote'))}</label>
               <input class="input" name="invoice_note" maxlength="200" value="${esc(org.invoice_note || '')}" placeholder="${esc(t('settings.invoiceNoteHint'))}"></div>
           </div>
+          <div class="field">
+            <label>${esc(t('settings.invoiceFields'))}</label>
+            <p class="field-help">${esc(t('settings.invoiceFieldsHint'))}</p>
+            <div class="stack" style="gap:6px">
+              ${invoiceFields.map((f, i) => `<div class="between" style="gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px">
+                <span class="row" style="gap:8px">
+                  <input type="checkbox" data-invoice-field="${f}" ${org.invoice_fields && org.invoice_fields.includes(f) ? 'checked' : ''}>
+                  <span>${esc(t('invoice.field.' + f))}</span>
+                </span>
+                <span class="row" style="gap:4px">
+                  <button class="btn btn-sm btn-ghost" data-action="invoice-field-move" data-field="${f}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>^</button>
+                  <button class="btn btn-sm btn-ghost" data-action="invoice-field-move" data-field="${f}" data-dir="1" ${i === invoiceFields.length - 1 ? 'disabled' : ''}>v</button>
+                </span>
+              </div>`).join('')}
+            </div>
+            <button class="btn btn-sm btn-primary" data-action="save-invoice-fields" style="margin-top:8px">${esc(t('common.save'))}</button>
+          </div>
+          <p class="field-help" style="margin-top:10px">${esc(t('settings.dataRegion'))}</p>
           <div class="row" style="justify-content:flex-end">
             <button class="btn btn-primary" data-action="save-settings">${esc(t('common.save'))}</button>
           </div>
@@ -1298,6 +1318,14 @@ const Views2 = (() => {
           <div class="spacer"></div>
           <span class="badge ${!latestStatus || latestStatus === 'finished' ? 'badge-finished' : latestStatus === 'paused' ? 'badge-frozen' : latestStatus === 'active' ? 'badge-present' : 'badge-neutral'}">${!known ? '…' : !latest ? esc(t('swimmers.noSub')) : latestStatus === 'finished' ? esc(t('sub.finished')) : latestStatus === 'paused' ? esc(t('sub.paused')) : latestStatus === 'cancelled' ? esc(t('sub.cancelled')) : latestStatus === 'expired' ? esc(t('sub.expired')) : esc(t('me.active'))}</span>
         </div>
+        ${(() => {
+          // the swimmer reads the same sentence the office reads: why it stopped and until when
+          const st = (d.myStates || []).find((x) => x.swimmer_id === s.id && x.status === 'paused');
+          if (!st || !st.frozen_until) return '';
+          return `<div class="small muted" style="padding:0 20px 14px">${esc(st.frozen_reason
+            ? t('sub.statusFrozenReason', { date: UI.dmy(st.frozen_until), reason: st.frozen_reason })
+            : t('sub.statusFrozen', { date: UI.dmy(st.frozen_until) }))}</div>`;
+        })()}
       </div>
 
       ${narrow ? `<div class="card"><div class="card-body stack" style="gap:14px">

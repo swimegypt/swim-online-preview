@@ -744,7 +744,11 @@
     "sessionMinutesHint": "The number the group schedule is built on.",
     "invoiceNote": "Invoice footer note",
     "invoiceNoteHint": "e.g. Fees do not include the school uniform.",
-    "deleteBranchAsk": "Delete the branch \"{name}\"? This cannot be undone."
+    "deleteBranchAsk": "Delete the branch \"{name}\"? This cannot be undone.",
+    "invoiceFields": "Invoice lines",
+    "invoiceFieldsHint": "Choose what the invoice prints, and in what order.",
+    "invoiceFieldsEmpty": "Pick at least one line.",
+    "dataRegion": "Data region: Europe (London) · eu-west-2 — all academy data is stored there."
   },
   "archive": {
     "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",
@@ -862,6 +866,18 @@
       "exhausted": "{name}: no sessions left on the package",
       "cancelled": "{name}: package cancelled",
       "expired": "{name}: package ended on {date}"
+    }
+  },
+  "invoice": {
+    "field": {
+      "no": "Invoice number",
+      "date": "Date",
+      "swimmer": "Swimmer",
+      "period": "Period",
+      "method": "Method",
+      "amount": "Amount",
+      "reference": "Reference",
+      "note": "Note"
     }
   }
 }
