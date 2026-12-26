@@ -1244,6 +1244,7 @@ const Views2 = (() => {
     const rate = total ? Math.round((present / total) * 100) : 0;
     const revenue = pays.reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
+    const spent = (d.expenses || []).reduce((sum, e) => sum + Number(e.amount || 0), 0);
     const pAtt = prev.attendance || [];
     const pPays = prev.payments || [];
     const pPresent = pAtt.filter((a) => a.status === 'present').length;
@@ -1328,6 +1329,8 @@ const Views2 = (() => {
         <div class="card kpi"><div class="label">${esc(t('reports.rate'))}</div><div class="value num">${esc(UI.num(rate))}%</div>${delta(rate, pRate)}</div>
         <div class="card kpi"><div class="label">${esc(t('reports.revenue'))}</div><div class="value num">${esc(UI.money(revenue))}</div><div class="small muted">${esc(t('common.egp'))}</div>${delta(revenue, pRevenue, { money: true })}</div>
         <div class="card kpi"><div class="label">${esc(t('reports.paymentsCount'))}</div><div class="value num">${esc(UI.num(pays.length))}</div>${delta(pays.length, pPays.length)}</div>
+        <div class="card kpi"><div class="label">${esc(t('reports.expenses'))}</div><div class="value num">${esc(UI.money(spent))}</div><div class="small muted">${esc(t('common.egp'))}</div></div>
+        <div class="card kpi"><div class="label">${esc(t('reports.net'))}</div><div class="value num">${esc(UI.money(revenue - spent))}</div><div class="small muted">${esc(t('common.egp'))}</div></div>
       </div>
 
       <div class="card" style="margin-bottom:18px">
