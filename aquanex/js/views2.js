@@ -1772,5 +1772,47 @@ const Views2 = (() => {
     </div>` : ''}`;
   }
 
-  return { invitesBlock, settings, assessment, coachHours, payroll, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
+  function exportData(d) {
+    const canExport = !!d.canExport;
+    const sets = [
+      { what: 'swimmers', title: t('export.swimmers'), hint: t('export.swimmersHint') },
+      { what: 'payments', title: t('export.payments'), hint: t('export.paymentsHint'), dated: true },
+      { what: 'attendance', title: t('export.attendance'), hint: t('export.attendanceHint'), dated: true },
+      { what: 'subscriptions', title: t('export.subscriptions'), hint: t('export.subscriptionsHint'), dated: true },
+    ];
+    if (!canExport) {
+      return `<div class="page-head"><div><h1>${esc(t('nav.export'))}</h1></div></div>
+        <div class="card"><div class="empty"><p class="muted">${esc(t('export.denied'))}</p></div></div>`;
+    }
+    return `<div class="page-head">
+      <div><h1>${esc(t('nav.export'))}</h1>
+        <p class="muted small">${esc(t('export.hint'))}</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>${esc(t('export.sheets'))}</h2></div>
+      <div class="card-body stack">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <input class="input" type="date" name="export-from" aria-label="${esc(t('export.from'))}" placeholder="${esc(t('export.from'))}">
+          <input class="input" type="date" name="export-to" aria-label="${esc(t('export.to'))}" placeholder="${esc(t('export.to'))}">
+          <span class="small muted">${esc(t('export.rangeHint'))}</span>
+        </div>
+        ${sets.map((s) => `<div class="export-row">
+          <div><strong>${esc(s.title)}</strong><div class="small muted">${esc(s.hint)}</div></div>
+          <div class="spacer"></div>
+          <button class="btn" data-action="export-csv" data-what="${esc(s.what)}">${esc(t('export.download'))}</button>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>${esc(t('export.backup'))}</h2></div>
+      <div class="card-body stack">
+        <p class="small muted">${esc(t('export.backupHint'))}</p>
+        <button class="btn btn-primary" data-action="export-backup">${esc(t('export.backupBtn'))}</button>
+      </div>
+    </div>`;
+  }
+
+  return { invitesBlock, settings, assessment, coachHours, payroll, exportData, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
 })();
