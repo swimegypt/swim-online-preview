@@ -369,6 +369,25 @@ const API = (() => {
     if (error) throw error;
   }
 
+  // ---- expenses: what went out, so a month can show a net figure ----
+  async function expenses() {
+    const { data, error } = await sb.from('expenses').select('*').eq('org_id', orgId())
+      .order('spent_on', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function addExpense(payload) {
+    const { data, error } = await sb.from('expenses').insert({ ...payload, org_id: orgId() }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteExpense(id) {
+    const { error } = await sb.from('expenses').delete().eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
   async function orgInvoiceSettings() {
     const { data, error } = await sb.rpc('org_invoice_settings');
     if (error) return null;
@@ -1058,7 +1077,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, expenses, addExpense, deleteExpense, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     exportRows, backupOrganization, importPreview, importFamilies, unknownLevels, mapLegacyLevels, assignLevelName,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
