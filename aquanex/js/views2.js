@@ -1258,8 +1258,11 @@ const Views2 = (() => {
       const dd = new Date(end.getFullYear(), end.getMonth() - i, 1);
       months.push(UI.localMonth(dd));
     }
+    // the bars are the six months around the range, so they count every session in those
+    // months — counting only the selected range drew zeros for every other month
+    const series = (d.monthAtt && d.monthAtt.length) ? d.monthAtt : att;
     const points = months.map((m) => {
-      const n = att.filter((a) => String(a.session_date).startsWith(m)).length;
+      const n = series.filter((a) => String(a.session_date).startsWith(m)).length;
       return { label: UI.monthYear(m).split(' ')[0], label2: UI.num(n), value: n };
     });
 
@@ -1930,7 +1933,7 @@ const Views2 = (() => {
           <input class="input" name="branch-phone" placeholder="${esc(t('setup.branchPhone'))}">
           <button class="btn btn-primary" data-action="setup-branch">${esc(t('setup.add'))}</button>
         </div>
-        <div class="small muted">${esc(t('setup.branches'))}: ${branches.length ? esc(branches.map((b) => b.name).join('، ')) : esc(t('setup.none'))}</div>
+        <div class="small muted">${esc(t('setup.branches'))}: ${branches.length ? esc(branches.map((b) => b.name).join(UI.listSep())) : esc(t('setup.none'))}</div>
         <button class="btn" data-action="setup-step" data-step="2">${esc(t('setup.next'))}</button>
       </div>
     </div>` : ''}
@@ -1944,7 +1947,7 @@ const Views2 = (() => {
           <input class="input" type="number" min="0" name="pkg-price" placeholder="${esc(t('setup.pkgPrice'))}">
           <button class="btn btn-primary" data-action="setup-package">${esc(t('setup.add'))}</button>
         </div>
-        <div class="small muted">${esc(t('setup.currentPackages'))}: ${packages.length ? esc(packages.map((p) => p.name).join('، ')) : esc(t('setup.none'))}</div>
+        <div class="small muted">${esc(t('setup.currentPackages'))}: ${packages.length ? esc(packages.map((p) => p.name).join(UI.listSep())) : esc(t('setup.none'))}</div>
         <div class="row" style="gap:8px">
           <button class="btn" data-action="setup-step" data-step="1">${esc(t('setup.back'))}</button>
           <button class="btn btn-primary" data-action="setup-step" data-step="3">${esc(t('setup.next'))}</button>
@@ -1966,7 +1969,7 @@ const Views2 = (() => {
           <input class="input" type="time" name="grp-end" value="17:00">
           <button class="btn btn-primary" data-action="setup-group">${esc(t('setup.add'))}</button>
         </div>
-        <div class="small muted">${esc(t('setup.currentGroups'))}: ${groups.length ? esc(groups.map((g) => g.name).join('، ')) : esc(t('setup.none'))}</div>
+        <div class="small muted">${esc(t('setup.currentGroups'))}: ${groups.length ? esc(groups.map((g) => g.name).join(UI.listSep())) : esc(t('setup.none'))}</div>
         <div class="row" style="gap:8px">
           <button class="btn" data-action="setup-step" data-step="2">${esc(t('setup.back'))}</button>
           <button class="btn btn-primary" data-action="setup-step" data-step="4">${esc(t('setup.next'))}</button>
@@ -1985,7 +1988,7 @@ const Views2 = (() => {
           </select>
           <button class="btn btn-primary" data-action="setup-invite">${esc(t('setup.invite'))}</button>
         </div>
-        <div class="small muted">${esc(t('setup.currentTeam'))}: ${members.length ? esc(members.map((m) => m.full_name || m.role).join('، ')) : esc(t('setup.none'))}</div>
+        <div class="small muted">${esc(t('setup.currentTeam'))}: ${members.length ? esc(members.map((m) => m.full_name || m.role).join(UI.listSep())) : esc(t('setup.none'))}</div>
         <div class="row" style="gap:8px">
           <button class="btn" data-action="setup-step" data-step="3">${esc(t('setup.back'))}</button>
           <button class="btn btn-primary" data-action="setup-step" data-step="0">${esc(t('setup.finish'))}</button>
