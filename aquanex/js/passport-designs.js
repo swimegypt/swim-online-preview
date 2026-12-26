@@ -332,7 +332,7 @@ const ViewsDesigns = (() => {
           <div class="pp-c-club">${esc(d.orgName || 'AQUANEX')}</div>
           <div class="pp-c-kicker">${esc(t('pp.certKicker'))}</div>
           <h2 class="pp-c-name">${esc(f.sw.full_name)}</h2>
-          <div class="pp-c-sub">${esc(f.group ? f.group.name : '')}${f.sw.level ? ` · ${esc(f.sw.level)}` : ''} · ${esc(t('passport.coach'))} ${esc(d.coachName || '—')}</div>
+          <div class="pp-c-sub">${esc(f.group ? f.group.name : '')}${f.sw.level ? ` · ${esc(f.sw.level)}` : ''} · <bdi dir="rtl">${esc(t('passport.coach'))}: <bdi>${esc(d.coachName || '—')}</bdi></bdi></div>
 
           <div class="pp-c-ribbon">
             <div><span>${esc(t('passport.best100'))}</span><b class="pp-num">${esc(f.b100 ? clock(f.b100.seconds) : '—')}</b></div>
@@ -380,7 +380,7 @@ const ViewsDesigns = (() => {
             <div class="pp-a-id">
               <div class="pp-a-club">${esc(d.orgName || 'AQUANEX')}</div>
               <h2>${esc(f.sw.full_name)}</h2>
-              <div class="pp-a-meta">${esc(f.group ? f.group.name : '—')}${f.sw.level ? ` · ${esc(f.sw.level)}` : ''} · ${esc(t('passport.coach'))} ${esc(d.coachName || '—')}</div>
+              <div class="pp-a-meta">${esc(f.group ? f.group.name : '—')}${f.sw.level ? ` · ${esc(f.sw.level)}` : ''} · <bdi dir="rtl">${esc(t('passport.coach'))}: <bdi>${esc(d.coachName || '—')}</bdi></bdi></div>
             </div>
           </div>
           <div class="pp-m-herofoot">
