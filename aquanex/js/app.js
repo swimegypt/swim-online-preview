@@ -544,11 +544,13 @@ const App = (() => {
       }
 
       case 'renewals': {
-        const [swimmers, history] = await Promise.all([
-          API.swimmers(), RenewalsAPI.history(60).catch(() => []),
+        const [swimmers, history, packages] = await Promise.all([
+          API.swimmers(), RenewalsAPI.history(60).catch(() => []), API.packages().catch(() => []),
         ]);
         const within = Number(S.renewWithin) === 30 ? 30 : 7;
-        return { swimmers, history, within, rows: RenewalsAPI.dueList(swimmers, within) };
+        const prices = {};
+        for (const pkg of packages) prices[pkg.id] = pkg.price;
+        return { swimmers, history, within, prices, rows: RenewalsAPI.dueList(swimmers, within, prices) };
       }
       case 'reports': {
         const range = [1, 3, 12].includes(Number(S._repRange)) ? Number(S._repRange) : 1;
