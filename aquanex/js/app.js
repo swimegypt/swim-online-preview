@@ -164,7 +164,8 @@ const App = (() => {
         const swimmer = swimmers.find((s) => s.id === param);
         if (!swimmer) throw new Error('swimmer_not_found');
         currentSwimmer = swimmer;
-        return { swimmer, attendance, payments, groups, members };
+        const states = await API.subscriptionStates().catch(() => []);
+        return { swimmer, attendance, payments, groups, members, states };
       }
       case 'passport': {
         const [swimmers, attendance, groups, members, marks, skills] = await Promise.all([
@@ -278,10 +279,11 @@ const App = (() => {
         return { org, branches };
       }
       case 'children': {
-        const [swimmers, attendance, payments, invoices, messages] = await Promise.all([
+        const [swimmers, attendance, payments, invoices, messages, states] = await Promise.all([
           API.swimmers(), API.attendance(), API.payments(), API.myPayments(), API.myMessages(),
+          API.subscriptionStates().catch(() => []),
         ]);
-        return { swimmers, attendance, payments, invoices, messages };
+        return { swimmers, attendance, payments, invoices, messages, states };
       }
       case 'inbox': {
         const messages = await API.inbox();
@@ -833,7 +835,10 @@ const App = (() => {
           S[sortKey] = key;
           S[dirKey] = nextDir;
           route();
-        } else if (action === 'edit-subscription') {
+        } else if (action === 'freeze-subscription') { openSubscriptionMove('freeze', el.dataset.id); }
+        else if (action === 'extend-subscription') { openSubscriptionMove('extend', el.dataset.id); }
+        else if (action === 'resume-subscription') { openSubscriptionMove('resume', el.dataset.id); }
+        else if (action === 'edit-subscription') {
           openEditSubscription(el.dataset.id, el.dataset.swimmer);
         } else if (action === 'pay-for-swimmer') {
           openNewPayment({ swimmers: [currentSwimmer].filter(Boolean), presetSwimmer: el.dataset.id });
@@ -1046,6 +1051,38 @@ const App = (() => {
 
   // a branch that was typed wrong used to be stuck: archive and start over.
   // one form now covers both, so fixing an address is an edit, not a new branch.
+  // freeze / extend / resume: each carries a reason and goes through the one RPC that writes
+  // the pause row, the adjustment row and the audit line together.
+  function openSubscriptionMove(kind, id) {
+    const titles = { freeze: 'sub.freeze', extend: 'sub.extend', resume: 'sub.resume' };
+    const body = kind === 'resume'
+      ? `<p class="muted">${esc(t('sub.resumeHint'))}</p>
+         <div class="field"><label>${esc(t('sub.reason'))}</label><textarea class="input" name="reason" rows="2"></textarea>
+           <p class="field-help">${esc(t('sub.reasonHint'))}</p></div>`
+      : `<div class="field"><label>${esc(t(kind === 'freeze' ? 'sub.freezeDays' : 'sub.extendDays'))}</label>
+           <input class="input num" name="days" inputmode="numeric" value="7"></div>
+         <div class="field"><label>${esc(t('sub.reason'))}</label><textarea class="input" name="reason" rows="2"></textarea>
+           <p class="field-help">${esc(t('sub.reasonHint'))}</p></div>`;
+    UI.openModal({
+      title: t(titles[kind]),
+      confirmLabel: t('common.save'),
+      body,
+      onConfirm: async (modal) => {
+        const reason = (modal.querySelector('[name="reason"]').value || '').trim();
+        const daysEl = modal.querySelector('[name="days"]');
+        const days = daysEl ? Number(daysEl.value) : null;
+        if (reason.length < 3) { UI.toast(t('sub.reasonRequired'), 'error'); return; }
+        if (daysEl && (!Number.isFinite(days) || days <= 0)) { UI.toast(t('sub.daysRequired'), 'error'); return; }
+        try {
+          await API.subscriptionAction(id, kind, { days: daysEl ? days : null, reason });
+          UI.closeModal();
+          UI.toast(t('common.saved'));
+          route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+      },
+    });
+  }
+
   function openBranchForm(branch) {
     const b = branch || null;
     UI.openModal({
@@ -1943,6 +1980,10 @@ const App = (() => {
     document.getElementById('shell').classList.remove('hidden');
     document.getElementById('onboard').classList.add('hidden');
     renderShell();
+
+    // a package whose end passed, or a freeze that is over, moves on its own.
+    // it writes nothing when nothing crossed, and two tabs opening together just agree.
+    API.sweepSubscriptions().catch(() => {});
 
     const first = navItems()[0]?.id || 'overview';
     if (!location.hash) location.hash = `#/${first}`;

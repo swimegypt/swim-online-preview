@@ -735,9 +735,25 @@
       "expired": "Ended",
       "cancelled": "Cancelled"
     },
-    "reason": "Reason for the change",
-    "reasonHint": "For example: gifted sessions, rolled over from the previous pack, correcting a mistake",
-    "reasonRequired": "Say why the subscription changes (total, used, status or dates)"
+    "reason": "Reason",
+    "reasonHint": "A reason is required and is written to the audit trail with the change.",
+    "reasonRequired": "Write a reason (at least 3 characters).",
+    "state": "Subscription status",
+    "freeze": "Freeze",
+    "extend": "Extend",
+    "resume": "Resume",
+    "freezeDays": "Days to freeze",
+    "extendDays": "Days to extend",
+    "daysRequired": "Enter a valid number of days.",
+    "resumeHint": "Resuming ends the freeze today; only the days that passed are counted.",
+    "statusFrozen": "Frozen until {date}",
+    "statusExpired": "Package ended on {date}",
+    "statusExhausted": "No sessions left",
+    "statusActive": "Active until {date}",
+    "statusActiveOpen": "Active, no end date",
+    "noticeFrozen": "{name}'s subscription is frozen until {date}.",
+    "noticeExpired": "{name}'s package ended on {date}. The academy will contact you about renewal.",
+    "noticeExhausted": "{name} has used every session. The academy will contact you about renewal."
   },
   "schedule": {
     "title": "Weekly schedule",

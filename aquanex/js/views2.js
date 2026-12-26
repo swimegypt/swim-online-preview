@@ -107,6 +107,22 @@ const Views2 = (() => {
       </div>`;
   }
 
+  // one sentence for a subscription's life, shared by the staff profile and the parent portal
+  function subStateOf(states, swimmerId) {
+    return (states || []).find((x) => x.swimmer_id === swimmerId) || null;
+  }
+
+  function subStatusLine(st, sub) {
+    if (st && st.status === 'paused' && st.frozen_until) return t('sub.statusFrozen', { date: UI.dmy(st.frozen_until) });
+    if (st && st.exhausted) return t('sub.statusExhausted');
+    if (st && (st.status === 'expired' || (st.ends_on_effective && st.ends_on_effective < UI.localISO()))) {
+      return t('sub.statusExpired', { date: UI.dmy(st.ends_on_effective || st.ends_on) });
+    }
+    if (st && st.ends_on_effective) return t('sub.statusActive', { date: UI.dmy(st.ends_on_effective) });
+    if (sub && sub.ends_on) return t('sub.statusActive', { date: UI.dmy(sub.ends_on) });
+    return t('sub.statusActiveOpen');
+  }
+
   function swimmerProfile(d) {
     const { swimmer, attendance, payments, groups, members } = d;
     const left = swimmer.subscription ? swimmer.subscription.sessions_total - swimmer.subscription.sessions_used : null;
@@ -118,6 +134,7 @@ const Views2 = (() => {
     const total = myPay.reduce((s, p) => s + Number(p.amount), 0);
     const canManage = API.canManage();
     const parents = members.filter((m) => m.role === 'parent');
+    const subState = subStateOf(d.states, swimmer.id);
 
     const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
     const payTable = () => `<table class="table inv-table-only">
@@ -180,7 +197,8 @@ const Views2 = (() => {
           if (d <= now) d.setDate(d.getDate() + 7);
           if (!next || d < next.at) next = { at: d, group: g.name, at2: slot.starts_at };
         }));
-        const actives = (swimmer.subscriptions || []).filter((x) => x.status === 'active');
+        // a frozen package is still the swimmer's current one, so it is listed here too
+        const actives = (swimmer.subscriptions || []).filter((x) => x.status === 'active' || x.status === 'paused');
         return `<div class="card">
           <div class="card-head"><h2>${esc(t('swimmers.coachBranch'))}</h2><div class="spacer"></div>
             ${actives.length > 1 ? `<span class="badge badge-excused">${esc(t('swimmers.overlapWarn'))}</span>` : ''}</div>
@@ -202,11 +220,16 @@ const Views2 = (() => {
       <div class="grid grid-2">
         <div class="card">
           <div class="card-head"><h2>${esc(t('swimmers.subscription'))}</h2>
-            ${canManage ? `<div class="spacer"></div><div class="row" style="gap:6px">
-              ${swimmer.subscription ? `<button class="btn btn-sm" data-action="edit-subscription" data-id="${swimmer.subscription.id}" data-swimmer="${swimmer.id}">${esc(t('swimmers.editSub'))}</button>` : ''}
+            ${canManage ? `<div class="spacer"></div><div class="row wrap" style="gap:6px">
+              ${swimmer.subscription ? `<button class="btn btn-sm" data-action="freeze-subscription" data-id="${swimmer.subscription.id}">${esc(t('sub.freeze'))}</button>
+              <button class="btn btn-sm" data-action="extend-subscription" data-id="${swimmer.subscription.id}">${esc(t('sub.extend'))}</button>
+              ${subState && subState.status === 'paused' ? `<button class="btn btn-sm" data-action="resume-subscription" data-id="${swimmer.subscription.id}">${esc(t('sub.resume'))}</button>` : ''}
+              <button class="btn btn-sm" data-action="edit-subscription" data-id="${swimmer.subscription.id}" data-swimmer="${swimmer.id}">${esc(t('swimmers.editSub'))}</button>` : ''}
               <button class="btn btn-sm" data-action="pay-for-swimmer" data-id="${swimmer.id}">${esc(t('payments.record'))}</button>
             </div>` : ''}</div>
           <div class="card-body stack">
+            <div class="between"><span class="muted">${esc(t('sub.state'))}</span>
+              <span class="badge ${subState && (subState.status === 'paused' || subState.exhausted) ? 'badge-excused' : 'badge-present'}">${esc(subStatusLine(subState, swimmer.subscription))}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.group'))}</span><span>${swimmer.groups.length ? swimmer.groups.map((g) => esc(g.name)).join(' · ') : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.total'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_total) : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.used'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_used) : '—'}</span></div>
@@ -578,6 +601,7 @@ const Views2 = (() => {
         .sort((a, b) => String(b.session_date).localeCompare(String(a.session_date)))
         .slice(0, 6);
     const invoiceRows = (invoices || []).filter((p) => swimmers.some((s) => s.id === p.swimmer_id));
+    const states = d.states || [];
     const myMsgs = messages || [];
     const invoiceTable = `<table class="table invoice-table inv-table-only">
       <thead><tr><th>${esc(t('portal.invoiceNo'))}</th><th>${esc(t('common.date'))}</th><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('payments.amount'))}</th><th>${esc(t('payments.method'))}</th><th></th></tr></thead>
@@ -602,7 +626,7 @@ const Views2 = (() => {
           <span>${esc(t('payments.method'))}: ${esc(t('payments.' + p.method))}</span>
           <span>${(p.subscriptions || p.subscription) ? esc(t('portal.periodFrom')) + ' ' + esc(UI.dmy((p.subscriptions || p.subscription).starts_on)) : ''}</span>
         </div>
-        <button class="btn inv-open" data-action="open-invoice" data-id="${p.id}">${esc(t('portal.openInvoice'))}</button>
+        <button class="btn inv-open" data-action="open-invoice" data-id="${p.id}">${esc(t('payments.receipt'))}</button>
       </div>`).join('')}</div>`;
     const invoicesBlock = invoiceRows.length
       ? (narrow ? invoiceCards : invoiceTable)
@@ -618,8 +642,28 @@ const Views2 = (() => {
         </div>`).join('')}
       </div>` : ''}
 
+      ${(() => {
+        // informational only: the academy calls the family, the portal never asks for money
+        const notes = swimmers.map((s) => {
+          const st = subStateOf(states, s.id);
+          if (!st) return null;
+          if (st.status === 'paused' && st.frozen_until) return { name: s.full_name, text: t('sub.noticeFrozen', { date: UI.dmy(st.frozen_until) }) };
+          if (st.exhausted) return { name: s.full_name, text: t('sub.noticeExhausted') };
+          if (st.status === 'expired' || (st.ends_on_effective && st.ends_on_effective < UI.localISO())) {
+            return { name: s.full_name, text: t('sub.noticeExpired', { date: UI.dmy(st.ends_on_effective || st.ends_on) }) };
+          }
+          return null;
+        }).filter(Boolean);
+        if (!notes.length) return '';
+        return `<div class="card notice-card">
+          ${notes.map((n) => `<div class="notice-row"><span class="notice-dot"></span>
+            <div><b>${esc(n.name)}</b> — ${esc(n.text)}</div></div>`).join('')}
+        </div>`;
+      })()}
+
       ${swimmers.map((s) => {
         const left = s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : null;
+        const st = subStateOf(states, s.id);
         const myAtt = attendance.filter((a) => a.swimmer_id === s.id);
         const myPay = payments.filter((p) => p.swimmer_id === s.id);
         return `<div class="card">
@@ -628,7 +672,8 @@ const Views2 = (() => {
               <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || '—'}</div></div></div>
             <div class="spacer"></div>
             <button class="btn btn-sm" data-action="go-passport" data-id="${s.id}">${esc(t('passport.title'))}</button>
-            <span class="badge ${left === 0 ? 'badge-excused' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : esc(UI.count(left, 'sessions'))}</span>
+            <span class="badge ${left === 0 ? 'badge-excused' : 'badge-present'}">${left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : `${esc(UI.num(left))} ${esc(t('common.of'))} ${esc(UI.num(s.subscription.sessions_total))}`}</span>
+            <span class="small muted">${esc(subStatusLine(st, s.subscription))}</span>
           </div>
           <div class="grid grid-3 portal-cols" style="padding:20px">
             <div class="stack">
@@ -641,12 +686,14 @@ const Views2 = (() => {
             </div>
             <div class="stack portal-col">
               <h3>${esc(t('portal.attendance'))}</h3>
-              <div class="small muted">${esc(t('portal.lastAbsence'))}: ${lastAbsence(s.id) ? `<span class="num">${esc(UI.dmy(lastAbsence(s.id)))}</span>` : esc(t('portal.noAbsence'))}</div>
+              <div class="small muted">${esc(t('portal.lastAbsence'))}: ${lastAbsence(s.id) ? `<span class="num">${esc(UI.date(lastAbsence(s.id)))}</span>` : esc(t('portal.noAbsence'))}</div>
               ${myAtt.length ? myAtt.slice(0, 6).map((a) => `<div class="between small portal-line"><span class="num">${esc(UI.date(a.session_date))}</span>${UI.badgeFor(a.status)}</div>`).join('') : `<span class="muted small">—</span>`}
             </div>
             <div class="stack portal-col">
-              <h3>${esc(t('portal.paid'))}</h3>
-              ${myPay.length ? myPay.map((p) => `<div class="between small"><span class="num">${esc(UI.date(p.paid_on))}</span><span><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))} · ${esc(t('payments.' + p.method))}</span></div>`).join('') : `<span class="muted small">${esc(t('portal.noPayments'))}</span>`}
+              <h3>${esc(t('portal.paid'))}${myPay.length ? ` · ${esc(UI.money(myPay.reduce((n, p) => n + Number(p.amount), 0)))} ${esc(t('common.egp'))}` : ''}</h3>
+              ${myPay.length ? myPay.slice(0, 4).map((p) => `<div class="between small"><span class="num">${esc(UI.date(p.paid_on))}</span><span><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))} · ${esc(t('payments.' + p.method))}</span></div>`).join('')
+                + `<button class="btn btn-sm btn-ghost" data-action="open-invoice" data-id="${myPay[0].id}">${esc(t('payments.receipt'))}</button>`
+                + `<span class="small muted">${esc(UI.count(myPay.length, 'payments'))}</span>` : `<span class="muted small">${esc(t('portal.noPayments'))}</span>`}
             </div>
           </div>
         </div>`;

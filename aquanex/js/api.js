@@ -144,9 +144,11 @@ const API = (() => {
       ...s,
       groups: (s.group_members || []).filter((m) => !m.left_on).map((m) => m.groups).filter(Boolean),
       guardianList: (s.guardians || []).map((g) => g.org_members).filter(Boolean),
+      // a frozen package is still the swimmer's current one: it keeps its card and can be resumed
       subscription: (s.subscriptions || [])
-        .filter((x) => x.status === 'active')
-        .sort((a, b) => String(b.starts_on || '').localeCompare(String(a.starts_on || '')))[0] || null,
+        .filter((x) => x.status === 'active' || x.status === 'paused')
+        .sort((a, b) => (a.status === 'paused') - (b.status === 'paused')
+          || String(b.starts_on || '').localeCompare(String(a.starts_on || '')))[0] || null,
       subscriptions: s.subscriptions || [],
     }));
   }
@@ -395,6 +397,26 @@ const API = (() => {
     if (error) throw error;
   }
 
+  // the lifecycle: one reading of a subscription, and the three moves that change it
+  async function subscriptionStates() {
+    const { data, error } = await sb.rpc('subscription_states');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function subscriptionAction(id, action, { days = null, endsOn = null, reason } = {}) {
+    const { data, error } = await sb.rpc('subscription_action', {
+      p_id: id, p_action: action, p_days: days, p_ends_on: endsOn, p_reason: reason,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function sweepSubscriptions() {
+    const { error } = await sb.rpc('sweep_subscriptions');
+    if (error) throw error;
+  }
+
   async function audit(opts = {}) {
     const { entity, action, from, to, q, actor, actorIds, page = 0, size = 25 } = opts;
     let query = sb.from('audit_events')
@@ -566,7 +588,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();
