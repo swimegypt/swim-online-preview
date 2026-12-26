@@ -817,6 +817,9 @@
     "suggestion": "Suggestion"
   },
   "whatsapp": {
+    "phone": "WhatsApp number",
+    "message": "Message",
+    "open": "Open WhatsApp",
     "action": "WhatsApp",
     "guardian": "there",
     "noPhone": "No phone number saved for this guardian",
