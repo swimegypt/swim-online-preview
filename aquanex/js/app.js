@@ -577,7 +577,10 @@ const App = (() => {
   function setDirection(routeName) {
     // the family side stays «مائي»: every page a non-staff user can reach,
     // plus the swimmer card they open from it. Staff work stays «أداء».
-    const family = routeName === 'children' || routeName === 'me' || routeName === 'passport';
+    // a passport opened by staff is a document they print, not a family page: switching the
+    // whole app to the light direction for it made every screen behind it flash light
+    const family = routeName === 'children' || routeName === 'me'
+      || (routeName === 'passport' && !API.isStaff());
     const aqua = family || !API.isStaff();
     document.body.classList.toggle('theme-aqua', aqua);
     document.body.classList.toggle('theme-performance', !aqua);
