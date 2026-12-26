@@ -518,6 +518,34 @@ const Views2 = (() => {
             </div>
             <button class="btn btn-sm btn-primary" data-action="save-invoice-fields" style="margin-top:8px">${esc(t('common.save'))}</button>
           </div>
+          <div class="form-row">
+            <div class="field"><label>${esc(t('settings.invoicePrefix'))}</label>
+              <input class="input" name="invoice_prefix" maxlength="14" dir="ltr" value="${esc(org.invoice_prefix || 'INV-')}">
+              <p class="field-help">${esc(t('settings.invoicePrefixHint'))}</p></div>
+            <div class="field"><label>${esc(t('settings.invoiceNext'))}</label>
+              <input class="input" type="number" name="invoice_next_no" min="1" max="999999" dir="ltr" value="${esc(String(org.invoice_next_no || 1))}"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>${esc(t('settings.taxRate'))}</label>
+              <input class="input" type="number" name="tax_rate" min="0" max="50" step="0.5" dir="ltr" value="${esc(String(org.tax_rate === null || org.tax_rate === undefined ? 0 : org.tax_rate))}">
+              <p class="field-help">${esc(t('settings.taxRateHint'))}</p></div>
+            <div class="field"><label>${esc(t('settings.taxLabel'))}</label>
+              <input class="input" name="tax_label" maxlength="24" value="${esc(org.tax_label || '')}" placeholder="VAT"></div>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <div class="card-head"><h2>${esc(t('settings.security'))}</h2></div>
+            <div class="card-body stack">
+              <div class="form-row">
+                <div class="field"><label>${esc(t('settings.newPassword'))}</label>
+                  <input class="input" type="password" name="new_password" autocomplete="new-password" minlength="8" dir="ltr"></div>
+                <div class="field"><label>${esc(t('settings.newPassword2'))}</label>
+                  <input class="input" type="password" name="new_password2" autocomplete="new-password" minlength="8" dir="ltr"></div>
+              </div>
+              <div class="row" style="justify-content:flex-end">
+                <button class="btn btn-primary" data-action="change-password">${esc(t('settings.changePassword'))}</button>
+              </div>
+            </div>
+          </div>
           <p class="field-help" style="margin-top:10px">${esc(t('settings.dataRegion'))}</p>
           <div class="row" style="justify-content:flex-end">
             <button class="btn btn-primary" data-action="save-settings">${esc(t('common.save'))}</button>
@@ -586,7 +614,17 @@ const Views2 = (() => {
           <div class="between"><span class="muted">${esc(t('settings.yourRole'))}</span><span>${esc(API.roles().map((r) => t('roles.' + r)).join(' · '))}</span></div>
           <div class="between"><span class="muted">${esc(t('settings.plan'))}</span><span>${esc(t('settings.planValue'))}</span></div>
         </div>
-      </div>`;
+      </div>
+      ${API.roles().includes('owner') ? `<div class="card" style="margin-top:14px">
+        <div class="card-head"><h2>${esc(t('settings.dangerZone'))}</h2></div>
+        <div class="card-body stack">
+          <p class="field-help">${esc(t('settings.retentionHint'))}</p>
+          <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-sm" data-action="export-org">${esc(t('settings.exportOrg'))}</button>
+            <button class="btn btn-sm btn-danger" data-action="delete-org">${esc(t('settings.deleteOrg'))}</button>
+          </div>
+        </div>
+      </div>` : ''}`;
   }
 
   function invitesBlock(d) {
@@ -622,27 +660,42 @@ const Views2 = (() => {
     const parents = members.filter((m) => m.role === 'parent');
     const tab = API.state.teamTab === 'parents' ? 'parents' : 'staff';
     const rows = tab === 'parents' ? parents : staff;
+    // a parent row says who they are here for; that is the thing the team screen was missing
+    const kidsOf = (m) => (d.swimmers || [])
+      .filter((s) => (s.guardianList || []).some((g) => g.id === m.id || g.user_id === m.user_id))
+      .map((s) => s.full_name);
+    const emptyBlock = (kind) => `<div class="empty">
+      <h3>${esc(t('common.empty'))}</h3>
+      <p class="muted">${esc(t(kind === 'parents' ? 'team.emptyParentsHint' : 'team.emptyStaffHint'))}</p>
+      ${canManage ? `<button class="btn btn-sm btn-primary" data-action="invite-member">+ ${esc(t('team.invite'))}</button>` : ''}
+    </div>`;
     return `
       <div class="between wrap">
         <div class="section-title"><h1>${esc(t('team.title'))}</h1><span class="muted">${esc(t('team.subtitle'))}</span></div>
         ${canManage ? `<button class="btn btn-primary" data-action="invite-member">+ ${esc(t('team.invite'))}</button>` : ''}
       </div>
-      <div class="seg" role="tablist">
-        <button class="seg-btn ${tab === 'staff' ? 'on' : ''}" data-action="team-tab" data-tab="staff">${esc(t('team.filterStaff'))} · ${esc(UI.num(staff.length))}</button>
-        <button class="seg-btn ${tab === 'parents' ? 'on' : ''}" data-action="team-tab" data-tab="parents">${esc(t('team.filterParents'))} · ${esc(UI.num(parents.length))}</button>
+      <div class="between wrap" style="margin-bottom:12px;gap:10px">
+        <div class="seg" role="tablist" style="margin:0">
+          <button class="seg-btn ${tab === 'staff' ? 'on' : ''}" data-action="team-tab" data-tab="staff">${esc(t('team.filterStaff'))} · ${esc(UI.num(staff.length))}</button>
+          <button class="seg-btn ${tab === 'parents' ? 'on' : ''}" data-action="team-tab" data-tab="parents">${esc(t('team.filterParents'))} · ${esc(UI.num(parents.length))}</button>
+        </div>
+        <p class="small muted" style="margin:0">${esc(t(tab === 'staff' ? 'team.staffHint' : 'team.parentsHint'))}</p>
       </div>
-      <p class="small muted" style="margin:-6px 0 12px">${esc(t(tab === 'staff' ? 'team.staffHint' : 'team.parentsHint'))}</p>
       <div class="card">
         <div class="card-body" style="padding:0">
           ${narrow ? '' : `<table class="table inv-table-only">
-            <thead><tr><th>${esc(t('common.name'))}</th><th>${esc(t('team.role'))}</th><th>${esc(t('common.status'))}</th><th></th></tr></thead>
+            <thead><tr><th>${esc(t('common.name'))}</th><th>${esc(t('team.role'))}</th><th>${esc(t('common.status'))}</th><th class="num"></th></tr></thead>
             <tbody>${rows.length ? rows.map((m) => `<tr>
               <td><div class="row"><div class="avatar">${esc(UI.initials(m.full_name || '?'))}</div>
-                <div>${esc(m.full_name || '—')} ${m.user_id === me ? `<span class="small muted">(${esc(t('team.you'))})</span>` : ''}</div></div></td>
+                <div>${esc(m.full_name || '—')} ${m.user_id === me ? `<span class="small muted">(${esc(t('team.you'))})</span>` : ''}
+                  ${m.role === 'parent' ? `<div class="small muted">${(() => {
+                    const kids = kidsOf(m);
+                    return kids.length ? `${esc(t('team.children'))}: ${esc(kids.join(' · '))}` : esc(t('team.noChildren'));
+                  })()}</div>` : ''}</div></div></td>
               <td><span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span></td>
               <td>${m.is_active ? `<span class="badge badge-present">${esc(t('team.active'))}</span>` : `<span class="badge badge-neutral">${esc(t('team.inactive'))}</span>`}</td>
               <td style="text-align:end">${m.user_id === me ? '' : `<button class="btn btn-sm btn-ghost" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}</td>
-            </tr>`).join('') : `<tr><td colspan="4"><div class="empty"><h3>${esc(t('common.empty'))}</h3></div></td></tr>`}</tbody>
+            </tr>`).join('') : `<tr><td colspan="4">${emptyBlock(tab)}</td></tr>`}</tbody>
           </table>`}
           ${narrow ? `<div class="inv-cards">${rows.length ? rows.map((m) => `<div class="inv-card">
             <div class="between">
@@ -650,11 +703,15 @@ const Views2 = (() => {
                 <b>${esc(m.full_name || '—')}</b>${m.user_id === me ? `<span class="small muted">(${esc(t('team.you'))})</span>` : ''}</span>
               <span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span>
             </div>
+            ${m.role === 'parent' ? `<div class="small muted">${(() => {
+              const kids = kidsOf(m);
+              return kids.length ? `${esc(t('team.children'))}: ${esc(kids.join(' · '))}` : esc(t('team.noChildren'));
+            })()}</div>` : ''}
             <div class="between">
               <span>${m.is_active ? `<span class="badge badge-present">${esc(t('team.active'))}</span>` : `<span class="badge badge-neutral">${esc(t('team.inactive'))}</span>`}</span>
               ${m.user_id === me ? '' : `<button class="btn inv-open" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}
             </div>
-          </div>`).join('') : `<div class="empty"><h3>${esc(t('common.empty'))}</h3></div>`}</div>` : ''}
+          </div>`).join('') : emptyBlock(tab)}</div>` : ''}
         </div>
       </div>`;
   }

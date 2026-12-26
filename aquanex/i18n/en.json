@@ -42,7 +42,8 @@
     "remember": "Remember me on this device",
     "pwWeak": "Weak password",
     "pwFair": "Fair password",
-    "pwStrong": "Strong password"
+    "pwStrong": "Strong password",
+    "tryAgain": "Something went wrong. Try again."
   },
   "nav": {
     "overview": "Overview",
@@ -110,7 +111,9 @@
     "clearFilters": "Clear filters",
     "dateRequired": "A date is required",
     "send": "Send",
-    "phone": "Phone"
+    "phone": "Phone",
+    "moveUp": "Move up",
+    "moveDown": "Move down"
   },
   "roles": {
     "owner": "Owner",
@@ -208,7 +211,9 @@
     "removeKeepsAttendance": "This swimmer has {n} saved attendance records in this group. They stay in the swimmer history but leave the group sheets.",
     "allEnrolled": "Every swimmer is already in this group.",
     "noMembers": "No swimmers in this group yet.",
-    "members": "Swimmers in the group"
+    "members": "Swimmers in the group",
+    "nextSession": "Next session",
+    "nextToday": "Today"
   },
   "attendance": {
     "title": "Attendance",
@@ -370,7 +375,11 @@
     "deactivateConfirm": "The member cannot sign in until you reactivate them; their data stays as it is.",
     "reactivateConfirm": "The member can sign in again.",
     "resend": "Resend",
-    "inviteResent": "Invite recorded again"
+    "inviteResent": "Invite recorded again",
+    "children": "Swimmers",
+    "noChildren": "No swimmers linked",
+    "emptyStaffHint": "No team yet. Invite your first coach or manager.",
+    "emptyParentsHint": "No parents on the platform yet. Invites are sent from this screen."
   },
   "portal": {
     "title": "My children",
@@ -439,7 +448,8 @@
     "not_allowed_payments_delete": "You cannot delete a payment. Ask the academy owner for this permission.",
     "not_allowed_team": "You cannot manage the team. This change needs the owner.",
     "not_allowed_reports": "You cannot see the reports. Ask the academy owner.",
-    "branch_in_use": "This branch still has groups or swimmers. Move them first."
+    "branch_in_use": "This branch still has groups or swimmers. Move them first.",
+    "notFoundPath": "The link you opened"
   },
   "audit": {
     "title": "Audit trail",
@@ -749,7 +759,28 @@
     "invoiceFields": "Invoice lines",
     "invoiceFieldsHint": "Choose what the invoice prints, and in what order.",
     "invoiceFieldsEmpty": "Pick at least one line.",
-    "dataRegion": "Data region: Europe (London) · eu-west-2 — all academy data is stored there."
+    "dataRegion": "Data region: Europe (London) · eu-west-2 — all academy data is stored there.",
+    "invoicePrefix": "Invoice number prefix",
+    "invoicePrefixHint": "e.g. INV- or AQX-2027- (a year inside it is not repeated).",
+    "invoiceNext": "Starting number",
+    "taxRate": "Tax rate %",
+    "taxRateHint": "0 means no tax line on the invoice.",
+    "taxLabel": "Tax name",
+    "security": "Security",
+    "newPassword": "New password",
+    "newPassword2": "Confirm password",
+    "changePassword": "Change password",
+    "passwordMismatch": "The two passwords do not match.",
+    "passwordShort": "Use at least 8 characters.",
+    "passwordChanged": "Password changed.",
+    "dangerZone": "Academy data",
+    "retentionHint": "You can download everything in your academy as one JSON file at any time. If you delete the academy, the data is gone for good, so download a copy first.",
+    "exportOrg": "Download a copy of the data",
+    "deleteOrg": "Delete the academy permanently",
+    "deleteOrgTitle": "Delete the academy",
+    "deleteOrgHint": "Type the academy name exactly to confirm. This removes the team, swimmers, groups, attendance, payments and messages.",
+    "deleteOrgDone": "The academy was deleted.",
+    "exportDone": "The file was downloaded."
   },
   "archive": {
     "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",
@@ -879,6 +910,9 @@
       "amount": "Amount",
       "reference": "Reference",
       "note": "Note"
-    }
+    },
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "total": "Total"
   }
 }

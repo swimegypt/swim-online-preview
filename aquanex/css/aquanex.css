@@ -163,6 +163,11 @@ button { font: inherit; color: inherit; }
 .btn-ghost:hover { background: var(--surface-2); color: var(--ink); }
 .btn-sm { height: 32px; padding: 0 11px; font-size: 13px; border-radius: 9px; }
 .btn-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+/* an irreversible action is a solid red button, not a quiet outline */
+body .btn-danger[data-action="delete-org"], body .modal-foot .btn-danger { color: #fff; background: var(--danger); border-color: var(--danger); }
+body.theme-performance .btn-danger[data-action="delete-org"], body.theme-performance .modal-foot .btn-danger { color: #05080F; }
+body .btn-danger[data-action="delete-org"]:hover, body .modal-foot .btn-danger:hover { background: color-mix(in srgb, var(--danger) 86%, #000); border-color: transparent; color: #fff; }
+body.theme-performance .btn-danger[data-action="delete-org"]:hover, body.theme-performance .modal-foot .btn-danger:hover { color: #05080F; background: color-mix(in srgb, var(--danger) 80%, #fff); }
 .btn-icon { width: 36px; height: 36px; padding: 0; }
 
 .card {
@@ -440,7 +445,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 }
 
 /* segmented filter */
-.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ocean) 7%,transparent);margin-bottom:10px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ocean) 7%,transparent);margin-bottom:10px;align-self:flex-start;width:fit-content;max-width:100%}
 .seg-btn{border:0;background:transparent;padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 .seg-btn.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(7,29,53,.12)}
 .seg-btn:hover{color:var(--ink)}
@@ -871,3 +876,20 @@ body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-co
 
 /* the invoice field order buttons must be a full 44px target, not a 38px sliver */
 .invoice-field-move { min-width: 44px; width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+/* a wrong link deserves a real page, not a small card in the corner */
+.nf-page{max-width:560px;margin:6vh auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.nf-mark{font-size:96px;font-weight:800;line-height:1;letter-spacing:-4px;color:transparent;
+  background:linear-gradient(135deg,var(--ocean),var(--aqua));-webkit-background-clip:text;background-clip:text;opacity:.9}
+.nf-page h1{font-size:26px;margin:2px 0 0}
+.nf-text{color:var(--muted);margin:0;max-width:42ch;line-height:1.7}
+.nf-path{margin:2px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.nf-path code{background:var(--surface-2,#f4f6f9);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:13px}
+.nf-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+@media (max-width:620px){.nf-mark{font-size:72px}.nf-page{margin-top:3vh}}
+
+/* a group card ends in four equal actions, never three and a stray */
+.grp-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grp-actions .btn{width:100%;min-height:38px}
+@media (max-width:620px){.grp-actions .btn{min-height:44px}}
+/* the last table column holds one button: it should not stretch the row */
+.inv-table-only th:last-child,.inv-table-only td:last-child{width:1%;white-space:nowrap}

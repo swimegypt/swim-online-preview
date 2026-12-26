@@ -259,6 +259,32 @@ const API = (() => {
     if (error) throw error;
   }
 
+  async function saveInvoiceNumbering(prefix, next) {
+    const { error } = await sb.rpc('save_invoice_numbering', { p_org: orgId(), p_prefix: prefix, p_next: Number(next) || 1 });
+    if (error) throw error;
+  }
+
+  async function saveTax(rate, label) {
+    const { error } = await sb.rpc('save_tax', { p_org: orgId(), p_rate: Number(rate) || 0, p_label: label || null });
+    if (error) throw error;
+  }
+
+  async function exportOrganization() {
+    const { data, error } = await sb.rpc('export_organization', { p_org: orgId() });
+    if (error) throw error;
+    return data || {};
+  }
+
+  async function deleteOrganization(name) {
+    const { error } = await sb.rpc('delete_organization', { p_org: orgId(), p_confirm: String(name || '') });
+    if (error) throw error;
+  }
+
+  async function changePassword(next) {
+    const { error } = await sb.auth.updateUser({ password: next });
+    if (error) throw error;
+  }
+
   async function deleteBranch(id) {
     const { error } = await sb.rpc('delete_branch', { p_id: id });
     if (error) throw error;
@@ -272,7 +298,7 @@ const API = (() => {
 
   async function currentOrg() {
     const { data, error } = await sb.from('organizations')
-      .select('id,name,slug,locale,timezone,logo_url,session_minutes,invoice_note,invoice_show_logo,invoice_fields').eq('id', orgId()).single();
+      .select('id,name,slug,locale,timezone,logo_url,session_minutes,invoice_note,invoice_show_logo,invoice_fields,invoice_prefix,invoice_next_no,tax_rate,tax_label').eq('id', orgId()).single();
     if (error) throw error;
     return data;
   }
@@ -705,7 +731,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();

@@ -281,6 +281,22 @@ const Views1 = (() => {
     const sortDir = d.grpDir || 'asc';
     const sign = sortDir === 'desc' ? -1 : 1;
     const fill = (g) => (g.capacity ? g.enrolled / g.capacity : 0);
+    // when is this group next in the water: the soonest slot still ahead of now
+    const nextSlot = (g) => {
+      const slots = (g.slots || []).filter((x) => x.starts_at);
+      const now = new Date();
+      let best = null;
+      slots.forEach((x) => {
+        const [hh, mm] = String(x.starts_at).split(':').map(Number);
+        for (let add = 0; add < 8; add += 1) {
+          const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + add, hh || 0, mm || 0, 0, 0);
+          if (at.getDay() !== Number(x.day_of_week) || at.getTime() <= now.getTime()) continue;
+          if (!best || at < best.at) best = { at, slot: x, today: add === 0 };
+          break;
+        }
+      });
+      return best;
+    };
     const groups = (d.groups || []).slice().sort((a, b) => {
       let cmp;
       if (sortKey === 'fill') cmp = fill(a) - fill(b);
@@ -323,6 +339,15 @@ const Views1 = (() => {
               <div class="between"><span class="muted">${esc(t('groups.schedule'))}</span>
                 <span class="mono">${g.slots.length ? g.slots.map((s) => `${esc(t('groups.daysShort')[s.day_of_week])} ${esc(UI.time(s.starts_at))}`).join(' · ') : esc(t('groups.noSchedule'))}</span>
               </div>
+              <div class="between"><span class="muted">${esc(t('groups.nextSession'))}</span>
+                ${(() => {
+                  const nx = nextSlot(g);
+                  if (!nx) return `<span class="muted">${esc(t('groups.noSchedule'))}</span>`;
+                  return `<span class="row" style="gap:6px">
+                    ${nx.today ? `<span class="badge badge-present">${esc(t('groups.nextToday'))}</span>` : ''}
+                    <span class="mono">${esc(t('groups.daysShort')[nx.slot.day_of_week])} ${esc(UI.time(nx.slot.starts_at))}</span></span>`;
+                })()}
+              </div>
             </div>
             ${(() => {
               const inGroup = (d.swimmers || []).filter((s) => (s.groups || []).some((x) => x.id === g.id));
@@ -337,7 +362,7 @@ const Views1 = (() => {
                 </div>
               </details>`;
             })()}
-            <div class="row wrap">
+            <div class="grp-actions">
               <button class="btn btn-sm" data-action="group-attendance" data-id="${g.id}">${esc(t('nav.attendance'))}</button>
               <button class="btn btn-sm btn-ghost" data-action="group-swimmers" data-id="${g.id}">${esc(t('swimmers.title'))}</button>
               ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="edit-group" data-id="${g.id}">${esc(t('common.edit'))}</button>

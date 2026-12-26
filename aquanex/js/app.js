@@ -110,6 +110,8 @@ const App = (() => {
     });
   }
 
+  let lastRender = null;   // the route and the data currently on screen, for repaint on resize
+
   function skeleton() {
     const card = (h) => `<div class="card sk-card"><div class="sk sk-title"></div>${Array.from({ length: h })
       .map(() => '<div class="sk sk-line"></div>').join('')}</div>`;
@@ -197,8 +199,8 @@ const App = (() => {
       case 'payments':
         return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState(), paySort: S._paySort || 'date', payDir: S._payDir || 'desc' };
       case 'team': {
-        const [members, invites] = await Promise.all([API.members(), API.invites()]);
-        return { members, invites };
+        const [members, invites, swimmers] = await Promise.all([API.members(), API.invites(), API.swimmers()]);
+        return { members, invites, swimmers };
       }
       case 'audit': {
         const filter = auditState();
@@ -405,11 +407,19 @@ const App = (() => {
 
   function notFoundCard() {
     const home = homeRoute();
-    return `<div class="card"><div class="empty">
-      <h3>${esc(t('errors.notFound'))}</h3>
-      <p class="muted">${esc(t('errors.notFoundHint'))}</p>
-      <button class="btn btn-primary" onclick="location.hash='#/${home}'">${esc(t('errors.backHome'))}</button>
-    </div></div>`;
+    const path = (location.hash || '').replace(/^#\/?/, '');
+    const links = [home, 'swimmers', 'groups', 'payments', 'team', 'settings']
+      .filter((r, i, arr) => arr.indexOf(r) === i && isKnownRoute(r) && canRoute(r))
+      .slice(0, 4);
+    return `<div class="nf-page">
+      <div class="nf-mark" aria-hidden="true">404</div>
+      <h1>${esc(t('errors.notFound'))}</h1>
+      <p class="nf-text">${esc(t('errors.notFoundHint'))}</p>
+      ${path ? `<p class="nf-path"><span class="muted small">${esc(t('errors.notFoundPath'))}</span> <code dir="ltr">#/${esc(path)}</code></p>` : ''}
+      <div class="nf-links">
+        ${links.map((r) => `<a class="btn ${r === home ? 'btn-primary' : ''}" href="#/${r}">${esc(t('nav.' + r))}</a>`).join('')}
+      </div>
+    </div>`;
   }
 
   function noAccessCard() {
@@ -422,6 +432,46 @@ const App = (() => {
   }
 
   let routeSeq = 0;
+
+  function paint(name, data) {
+    const view = document.getElementById('view');
+    if (name === 'overview') view.innerHTML = Views1.dashboard(data);
+    else if (name === 'groups') view.innerHTML = Views1.groups(data);
+    else if (name === 'attendance') view.innerHTML = Views1.attendance(data);
+    else if (name === 'schedule') view.innerHTML = Views1.weekSchedule(data);
+    else if (name === 'swimmers') view.innerHTML = Views2.swimmers(data);
+    else if (name === 'swimmer') {
+      currentPayRows = (data.payments || []).filter((p) => p.swimmer_id === data.swimmer.id);
+      view.innerHTML = Views2.swimmerProfile(data);
+    }
+    else if (name === 'packages') view.innerHTML = Views2.packages(data);
+    else if (name === 'payments') {
+      const f = data.payFilter || {};
+      const q = (f.q || '').trim().toLowerCase();
+      currentPayRows = (data.payments || []).filter((p) => {
+        if (f.method && p.method !== f.method) return false;
+        if (f.month && !String(p.paid_on).startsWith(f.month)) return false;
+        if (!q) return true;
+        const name2 = (p.swimmers?.full_name || '').toLowerCase();
+        return name2.includes(q) || String(p.reference || '').toLowerCase().includes(q);
+      });
+      view.innerHTML = Views2.payments(data);
+    }
+    else if (name === 'passport') view.innerHTML = Views3.passport(data);
+    else if (name === 'team') view.innerHTML = Views2.team(data) + Views2.invitesBlock(data);
+    else if (name === 'audit') view.innerHTML = Views2.audit(data);
+    else if (name === 'reports') view.innerHTML = Views2.reports(data);
+    else if (name === 'me') view.innerHTML = Views2.me(data);
+    else if (name === 'children') { currentInvoices = data.invoices || []; S.children = data.swimmers || []; view.innerHTML = Views2.portal(data); }
+    else if (name === 'inbox') view.innerHTML = Views2.inbox(data);
+    else if (name === 'settings') view.innerHTML = Views2.settings(data);
+    else {
+      // unknown route: say so instead of silently pretending it is the overview
+      view.innerHTML = `<div class="card"><div class="empty"><h3>${esc(t('errors.route_unknown'))}</h3>
+        <p class="muted">${esc(t('errors.route_unknown_hint'))}</p>
+        <button class="btn btn-primary" data-action="go" data-route="${homeRoute()}">${esc(t('nav.' + homeRoute()))}</button></div></div>`;
+    }
+  }
 
   async function route() {
     const current = (location.hash.replace(/^#\/?/, '') || 'overview').split('/')[0];
@@ -454,12 +504,14 @@ const App = (() => {
       setActive('');
       document.getElementById('rail').classList.remove('open');
       view.innerHTML = notFoundCard();
+      lastRender = null;
       return;
     }
     if (!canRoute(name)) {                         // typed URL, not a nav click
       setActive('');
       document.getElementById('rail').classList.remove('open');
       view.innerHTML = noAccessCard();
+      lastRender = null;
       return;
     }
     setActive(name);
@@ -468,43 +520,8 @@ const App = (() => {
     try {
       const data = await loadFor(name, param);
       if (seq !== routeSeq) return;
-      if (name === 'overview') view.innerHTML = Views1.dashboard(data);
-      else if (name === 'groups') view.innerHTML = Views1.groups(data);
-      else if (name === 'attendance') view.innerHTML = Views1.attendance(data);
-      else if (name === 'schedule') view.innerHTML = Views1.weekSchedule(data);
-      else if (name === 'swimmers') view.innerHTML = Views2.swimmers(data);
-      else if (name === 'swimmer') {
-        currentPayRows = (data.payments || []).filter((p) => p.swimmer_id === data.swimmer.id);
-        view.innerHTML = Views2.swimmerProfile(data);
-      }
-      else if (name === 'packages') view.innerHTML = Views2.packages(data);
-      else if (name === 'payments') {
-        const f = data.payFilter || {};
-        const q = (f.q || '').trim().toLowerCase();
-        currentPayRows = (data.payments || []).filter((p) => {
-          if (f.method && p.method !== f.method) return false;
-          if (f.month && !String(p.paid_on).startsWith(f.month)) return false;
-          if (!q) return true;
-          const name2 = (p.swimmers?.full_name || '').toLowerCase();
-          return name2.includes(q) || String(p.reference || '').toLowerCase().includes(q);
-        });
-        view.innerHTML = Views2.payments(data);
-      }
-      else if (name === 'passport') view.innerHTML = Views3.passport(data);
-      else if (name === 'team') view.innerHTML = Views2.team(data) + Views2.invitesBlock(data);
-      else if (name === 'audit') view.innerHTML = Views2.audit(data);
-      else if (name === 'reports') view.innerHTML = Views2.reports(data);
-      else if (name === 'me') view.innerHTML = Views2.me(data);
-      else if (name === 'children') { currentInvoices = data.invoices || []; S.children = data.swimmers || []; view.innerHTML = Views2.portal(data); }
-      else if (name === 'inbox') view.innerHTML = Views2.inbox(data);
-      else if (name === 'settings') view.innerHTML = Views2.settings(data);
-      else {
-        // unknown route: say so instead of silently pretending it is the overview
-        view.innerHTML = `<div class="card"><div class="empty"><h3>${esc(t('errors.route_unknown'))}</h3>
-          <p class="muted">${esc(t('errors.route_unknown_hint'))}</p>
-          <button class="btn btn-primary" data-action="go" data-route="${homeRoute()}">${esc(t('nav.' + homeRoute()))}</button></div></div>`;
-        return;
-      }
+      paint(name, data);
+      lastRender = { name, param, data };
       bindView(name, data);
     } catch (err) {
       if (seq !== routeSeq) return;
@@ -935,6 +952,55 @@ const App = (() => {
         else if (action === 'new-branch') { openNewBranch(); }
         else if (action === 'edit-branch') { openBranchForm((data.branches || []).find((b) => b.id === el.dataset.id) || null); }
         else if (action === 'delete-branch') { openDeleteBranch(el.dataset.id, el.dataset.name || ''); }
+        else if (action === 'export-org') {
+          try {
+            const data = await API.exportOrganization();
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const org = data.organization || {};
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `aquanex-${org.slug || 'export'}-${UI.localISO()}.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            UI.toast(t('settings.exportDone'));
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        }
+        else if (action === 'delete-org') {
+          const org = (S.org || {});
+          const back = UI.openModal({
+            title: t('settings.deleteOrgTitle'),
+            danger: true,
+            body: `<div class="stack">
+              <p class="small muted">${esc(t('settings.deleteOrgHint'))}</p>
+              <div class="field"><label>${esc(org.name || '')}</label>
+                <input class="input" name="delete_confirm" dir="auto" autocomplete="off"></div>
+            </div>`,
+            confirmLabel: t('settings.deleteOrg'),
+            onConfirm: async (root) => {
+              const typed = (root.querySelector('[name=delete_confirm]') || {}).value || '';
+              if (typed.trim() !== String(org.name || '')) { UI.toast(t('settings.deleteOrgHint'), 'error'); return; }
+              try {
+                await API.deleteOrganization(typed.trim());
+                UI.closeModal();
+                UI.toast(t('settings.deleteOrgDone'));
+                setTimeout(() => window.location.reload(), 900);
+              } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+            },
+          });
+          void back;
+        }
+        else if (action === 'change-password') {
+          const a = (view.querySelector('[name=new_password]') || {}).value || '';
+          const b = (view.querySelector('[name=new_password2]') || {}).value || '';
+          if (a.length < 8) { UI.toast(t('settings.passwordShort'), 'error'); return; }
+          if (a !== b) { UI.toast(t('settings.passwordMismatch'), 'error'); return; }
+          try {
+            await API.changePassword(a);
+            view.querySelectorAll('[name=new_password],[name=new_password2]').forEach((x) => { x.value = ''; });
+            UI.toast(t('settings.passwordChanged'));
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        }
         else if (action === 'invoice-field-move') {
           const list = (S._invoiceFields && S._invoiceFields.slice()) || ((S.org && S.org.invoice_fields) || []).slice();
           const i = list.indexOf(el.dataset.field);
@@ -1394,6 +1460,12 @@ const App = (() => {
       if (file) patch.logo_url = await API.uploadLogo(file);
       const org = await API.updateOrg(patch);
       await API.saveOrgSettings({ session_minutes: (view.querySelector("[name=session_minutes]") ? Number(view.querySelector("[name=session_minutes]").value) : null) || null, invoice_note: (view.querySelector("[name=invoice_note]") || {}).value || null }).catch(() => {});
+      const prefEl = view.querySelector('[name=invoice_prefix]');
+      const nextEl = view.querySelector('[name=invoice_next_no]');
+      if (prefEl && nextEl) await API.saveInvoiceNumbering(prefEl.value.trim(), Number(nextEl.value) || 1).catch(() => {});
+      const rateEl = view.querySelector('[name=tax_rate]');
+      const labelEl = view.querySelector('[name=tax_label]');
+      if (rateEl) await API.saveTax(Number(rateEl.value) || 0, labelEl ? labelEl.value : null).catch(() => {});
       S.org = { ...(S.org || {}), ...org };
       if (org.locale && org.locale !== I18n.locale()) {
         localStorage.setItem('aquanex.locale', org.locale);
@@ -1552,7 +1624,18 @@ const App = (() => {
       reference: () => R(t('payments.reference'), esc(p.reference || '—')),
       note: () => R(t('payments.note'), esc(p.note || '—')),
     };
-    return chosen.filter((k) => line[k]).map((k) => line[k]());
+    const rate = Number(S.org && S.org.tax_rate) || 0;
+    const keep = rate > 0 ? chosen.filter((k) => k !== 'amount') : chosen;
+    const rows = keep.filter((k) => line[k]).map((k) => line[k]());
+    if (rate > 0) {
+      const base = Number(p.amount) || 0;
+      const tax = Math.round(base * rate) / 100;
+      const label = (S.org && S.org.tax_label) || t('invoice.tax');
+      rows.push(R(t('invoice.subtotal'), esc(UI.money(base)) + ' ' + esc(t('common.egp'))));
+      rows.push(R(label + ' ' + UI.num(rate) + '%', esc(UI.money(tax)) + ' ' + esc(t('common.egp'))));
+      rows.push(R(t('invoice.total'), '<b>' + esc(UI.money(base + tax)) + ' ' + esc(t('common.egp')) + '</b>'));
+    }
+    return rows;
   }
 
   function invoiceHtml(p) {
@@ -2085,7 +2168,7 @@ const App = (() => {
     guardUnsavedOnExit();
 
     const session = await API.session();
-    if (!session) { location.replace('index.html'); return; }
+    if (!session) { location.replace('index.html?signedout=1'); return; }
 
     await API.claimInvitations();
     const memberships = await API.loadMemberships();
@@ -2158,7 +2241,7 @@ const App = (() => {
       });
     });
     const out = document.getElementById('sign-out');
-    if (out) out.addEventListener('click', async () => { await API.signOut(); location.replace('index.html'); });
+    if (out) out.addEventListener('click', async () => { await API.signOut(); location.replace('index.html?signedout=1'); });
     const burger = document.getElementById('burger');
     if (burger) burger.addEventListener('click', () => document.getElementById('rail').classList.toggle('open'));
     window.addEventListener('hashchange', route);
@@ -2174,7 +2257,16 @@ const App = (() => {
       const active = document.activeElement;
       const typing = active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
       if (typing || document.querySelector('.modal, dialog[open]')) return;
-      S._keepWhileLoading = true;
+      const current = (location.hash.replace(/^#\/?/, '') || 'overview').split('/')[0];
+      if (lastRender && lastRender.name === current) {
+        // repaint what is already on screen from the data we hold: no skeleton, no refetch
+        try {
+          paint(lastRender.name, lastRender.data);
+          bindView(lastRender.name, lastRender.data);
+          setActive(lastRender.name);
+          return;
+        } catch (err) { if (window.console) console.warn('repaint failed', err && err.message); }
+      }
       route();
     };
     if (mq.addEventListener) mq.addEventListener('change', onBreakpoint);
