@@ -1626,13 +1626,14 @@ const App = (() => {
       const file = fileInput && fileInput.files && fileInput.files[0];
       if (file) patch.logo_url = await API.uploadLogo(file);
       const org = await API.updateOrg(patch);
-      await API.saveOrgSettings({ session_minutes: (view.querySelector("[name=session_minutes]") ? Number(view.querySelector("[name=session_minutes]").value) : null) || null, invoice_note: (view.querySelector("[name=invoice_note]") || {}).value || null }).catch(() => {});
+      // no .catch here: a refusal is the answer, and "saved" would be a lie
+      await API.saveOrgSettings({ session_minutes: (view.querySelector("[name=session_minutes]") ? Number(view.querySelector("[name=session_minutes]").value) : null) || null, invoice_note: (view.querySelector("[name=invoice_note]") || {}).value || null });
       const prefEl = view.querySelector('[name=invoice_prefix]');
       const nextEl = view.querySelector('[name=invoice_next_no]');
-      if (prefEl && nextEl) await API.saveInvoiceNumbering(prefEl.value.trim(), Number(nextEl.value) || 1).catch(() => {});
+      if (prefEl && nextEl) await API.saveInvoiceNumbering(prefEl.value.trim(), Number(nextEl.value) || 1);
       const rateEl = view.querySelector('[name=tax_rate]');
       const labelEl = view.querySelector('[name=tax_label]');
-      if (rateEl) await API.saveTax(Number(rateEl.value) || 0, labelEl ? labelEl.value : null).catch(() => {});
+      if (rateEl) await API.saveTax(Number(rateEl.value) || 0, labelEl ? labelEl.value : null);
       S.org = { ...(S.org || {}), ...org };
       if (org.locale && org.locale !== I18n.locale()) {
         localStorage.setItem('aquanex.locale', org.locale);
