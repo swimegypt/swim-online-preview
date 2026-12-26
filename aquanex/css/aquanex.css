@@ -1311,3 +1311,16 @@ body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var
 /* the swimmer row is the target; the passport stays a separate button */
 .sw-card{cursor:pointer}
 .sw-card:active{background:var(--surface-2)}
+
+/* the sheet says how to leave it: a grip on top and a close button in its head */
+.sw-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sw-sheet-x{width:44px;height:44px;border:none;background:none;color:var(--ink-2);font-size:18px;line-height:1;cursor:pointer;border-radius:10px}
+.sw-sheet-grip{display:none}
+@media (max-width:620px){
+  .sw-sheet-grip{display:block;width:44px;height:4px;border-radius:999px;background:var(--line-strong);margin:0 auto 4px}
+}
+/* one primary action stays in sight; the rest live behind the row menu */
+.att-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.att-mark-all{border:1px solid color-mix(in srgb,var(--aqua) 60%,transparent);color:var(--aqua);background:transparent}
+.row-menu-sep{height:1px;background:var(--line);margin:4px 0}
+@media (max-width:620px){ .att-actions .btn{flex:1 1 auto} .att-actions .row-menu{flex:none} }

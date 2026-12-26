@@ -468,14 +468,16 @@ const Views1 = (() => {
           <h2>${group ? `<span class="group-dot" style="background:${UI.groupColor(group.id)}"></span>${esc(group.name)}` : esc(t('attendance.pickGroup'))}</h2>
           <div class="spacer"></div>
           <div class="att-actions">
-          ${roster.length ? `<button class="btn btn-sm btn-ghost" data-action="export-attendance">${esc(t('attendance.exportSheet'))}</button>
-          <button class="btn btn-sm btn-ghost" data-action="print-attendance">${esc(t('attendance.printSheet'))}</button>` : ''}
-          ${roster.length ? `<button class="btn btn-sm btn-ghost" data-action="export-att-history">${esc(t('attendance.exportHistory'))}</button>` : ''}
-          ${canClear && roster.length ? `<button class="btn btn-sm btn-ghost" data-action="clear-day">${esc(t('attendance.clearDay'))}</button>` : ''}
-          ${canRecord && roster.length ? `<button class="btn btn-sm btn-ghost" data-action="mark-range">${esc(t('attendance.markRange'))}</button>
-          <button class="btn btn-sm btn-ghost" data-action="mark-all">${esc(t('attendance.markAll'))}</button>
-          <button class="btn btn-sm btn-ghost" data-action="mark-all-absent">${esc(t('attendance.markAllAbsent'))}</button>
+          ${canRecord && roster.length ? `<button class="btn btn-sm att-mark-all" data-action="mark-all">${esc(t('attendance.markAll'))}</button>
           <button class="btn btn-sm btn-primary" data-action="save-attendance">${esc(t('attendance.saveAll'))}</button>` : ''}
+          ${roster.length ? `<details class="row-menu att-more"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body">
+            ${canRecord ? `<button class="btn btn-sm btn-ghost" data-action="mark-range">${esc(t('attendance.markRange'))}</button>` : ''}
+            <button class="btn btn-sm btn-ghost" data-action="print-attendance">${esc(t('attendance.printSheet'))}</button>
+            <button class="btn btn-sm btn-ghost" data-action="export-attendance">${esc(t('attendance.exportSheet'))}</button>
+            <button class="btn btn-sm btn-ghost" data-action="export-att-history">${esc(t('attendance.exportHistory'))}</button>
+            ${canRecord ? `<div class="row-menu-sep"></div><button class="btn btn-sm btn-ghost" data-action="mark-all-absent">${esc(t('attendance.markAllAbsent'))}</button>` : ''}
+            ${canClear ? `<button class="btn btn-sm btn-ghost btn-danger" data-action="clear-day">${esc(t('attendance.clearDay'))}</button>` : ''}
+          </div></details>` : ''}
           </div>
         </div>
         ${archivedGroup ? `<div class="card-body" style="padding:12px 16px 0"><p class="small muted" style="margin:0">${esc(t('attendance.archivedGroup'))}</p></div>` : ''}

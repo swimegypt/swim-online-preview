@@ -268,14 +268,14 @@
     "rangeDone": "Marked {n} for {s}.",
     "reloadFirst": "The sheet is reloading — wait for the day to load before saving.",
     "clearDay": "Clear this day",
-    "clearConfirm": "Every attendance row for {group} on {date} will be deleted. This cannot be undone. The sessions it counted go back to the subscription: {n}.",
-    "clearPending": "Some marks are not saved yet. Clearing removes only what is saved.",
+    "clearConfirm": "This clears {n} in {group} on {date}. Other days are not affected.",
+    "clearPending": "Unsaved changes will be lost.",
     "cleared": "Cleared: {n}.",
     "clearedNone": "Nothing was cleared: the day was already empty.",
     "archivedGroup": "This group is archived: read-only, no new marks.",
     "offDay": "This is not one of the group's days ({days}). Marking is allowed and counts as a make-up session.",
     "strayTitle": "Marks recorded for swimmers no longer in this group:",
-    "clearRows": "Rows on this day: {rows}.",
+    "clearRows": "{rows} will be removed from today and the sessions they counted return to the subscription. This cannot be undone.",
     "sessionWord": "Session"
   },
   "swimmers": {

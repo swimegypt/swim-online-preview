@@ -48,9 +48,11 @@ const Views2 = (() => {
       <div class="sw-filters">
         <input class="input" data-role="swimmer-search" placeholder="${esc(t('swimmers.searchPlaceholder'))}" style="width:320px" aria-label="${esc(t('swimmers.searchPlaceholder'))}">
         <div class="sw-sheet">
-          <button type="button" class="sw-sheet-btn" data-action="sw-sheet-toggle" aria-label="${esc(t('swimmers.filters'))}"><span aria-hidden="true">⚙</span>${activeCount ? `<span class="sw-badge">${esc(UI.num(activeCount))}</span>` : ''}</button>
+          <button type="button" class="sw-sheet-btn" data-action="sw-sheet-toggle" aria-label="${esc(t('swimmers.filters'))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${activeCount ? `<span class="sw-badge">${esc(UI.num(activeCount))}</span>` : ''}</button>
           <div class="sw-sheet-panel">
-            <div class="sw-sheet-head">${esc(t('swimmers.filters'))}</div>
+            <div class="sw-sheet-grip" aria-hidden="true"></div>
+            <div class="sw-sheet-head"><span>${esc(t('swimmers.filters'))}</span>
+              <button type="button" class="sw-sheet-x" data-action="sw-sheet-close" aria-label="${esc(t('common.close'))}">✕</button></div>
             <label class="sw-field"><span>${esc(t('swimmers.group'))}</span>
               <select class="select" data-role="sw-group" aria-label="${esc(t('swimmers.group'))}">
                 <option value="">${esc(t('swimmers.allGroups'))}</option>
