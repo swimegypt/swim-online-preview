@@ -121,7 +121,7 @@ const API = (() => {
     const { data, error } = await sb.from('groups').select(`
       id,name,level,capacity,branch_id,coach_member_id,is_active,
       branches(name),
-      group_sessions(day_of_week,starts_at,ends_at),
+      group_sessions(id,day_of_week,starts_at,ends_at),
       group_members(id,left_on)
     `).eq('org_id', orgId()).order('name');
     if (error) throw error;
