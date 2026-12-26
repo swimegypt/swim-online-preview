@@ -913,3 +913,8 @@ body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-co
   .btn-xs{height:44px;min-height:44px;min-width:44px}
   .sch-filter{height:44px;min-height:44px;max-width:none;flex:1 1 45%}
 }
+
+/* a refused save leaves a readable line inside the modal, not just a fading toast */
+.modal-error{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.6;
+  color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--danger) 34%,transparent)}

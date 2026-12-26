@@ -393,7 +393,11 @@
     "emptyParentsHint": "No parents on the platform yet. Invites are sent from this screen.",
     "changeRole": "Change role",
     "changeRoleConfirm": "{name} becomes «{role}». Their session, attendance and links stay as they are.",
-    "ownerHint": "A co-owner can do everything the first owner can."
+    "ownerHint": "A co-owner can do everything the first owner can.",
+    "resetPassword": "Reset password",
+    "resetAsk": "A reset link goes to {name} at {email}. They choose the new password themselves.",
+    "sendReset": "Send the link",
+    "resetSent": "The reset link was sent."
   },
   "portal": {
     "title": "My children",
@@ -466,9 +470,16 @@
     "notFoundPath": "The link you opened",
     "last_owner": "At least one active owner has to stay.",
     "owner_only": "Only an owner can add another owner.",
-    "capacity_below_enrolled": "The new capacity is below the number already enrolled.",
+    "capacity_below_enrolled": "The capacity is below the number enrolled — remove a swimmer or raise it.",
     "backToLast": "Back to {page}",
-    "searchPlace": "Search for a screen…"
+    "searchPlace": "Search for a screen…",
+    "role_invalid": "That role does not exist.",
+    "member_not_found": "That member is gone — reload the page.",
+    "bad_invoice_prefix": "That invoice prefix is not valid.",
+    "bad_invoice_next": "The start number has to be 1 or more.",
+    "group_not_found": "That group is not there.",
+    "org_not_found": "That academy is not there.",
+    "confirm_mismatch": "The academy name does not match."
   },
   "audit": {
     "title": "Audit trail",

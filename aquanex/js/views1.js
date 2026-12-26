@@ -575,8 +575,8 @@ const Views1 = (() => {
               <span class="small muted">${esc(coachName(g.coach_member_id))}${g.branches?.name ? ` · ${esc(g.branches.name)}` : ''}</span>
             </button>
             ${canManage ? `<span class="slot-tools">
-              <button type="button" class="btn btn-xs btn-ghost" data-action="slot-edit" data-group="${g.id}" data-day="${s.day_of_week}" data-start="${esc(String(s.starts_at).slice(0, 5))}" aria-label="${esc(t('schedule.editSession'))}">✎</button>
-              <button type="button" class="btn btn-xs btn-ghost" data-action="slot-delete" data-group="${g.id}" data-day="${s.day_of_week}" data-start="${esc(String(s.starts_at).slice(0, 5))}" aria-label="${esc(t('schedule.deleteSession'))}">✕</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-action="slot-edit" data-slot="${s.id}" data-group="${g.id}" aria-label="${esc(t('schedule.editSession'))}">✎</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-action="slot-delete" data-slot="${s.id}" data-group="${g.id}" aria-label="${esc(t('schedule.deleteSession'))}">✕</button>
             </span>` : ''}
           </div>`).join('') || `<div class="small muted week-empty">${esc(t('schedule.free'))}</div>`}
         </div>`).join('')}

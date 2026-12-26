@@ -155,15 +155,9 @@ const App = (() => {
         const targetId = editing ? group.id : val('group_id');
         const target = groups.find((g) => g.id === targetId);
         if (!target) return;
-        const rows = (target.slots || []).map((x) => slotRow(x.day_of_week, String(x.starts_at).slice(0, 5), String(x.ends_at || '').slice(0, 5)));
-        let next;
-        if (editing) {
-          next = rows.map((r) => (Number(r.day_of_week) === Number(slot.day_of_week) && r.starts_at === String(slot.starts_at).slice(0, 5) ? slotRow(day, startT, endT) : r));
-        } else {
-          next = rows.concat([slotRow(day, startT, endT)]);
-        }
         try {
-          await API.replaceSlots(target.id, next);
+          if (editing) await API.updateSlot(slot.id, slotRow(day, startT, endT));
+          else await API.addSlots(target.id, [slotRow(day, startT, endT)]);
           UI.closeModal();
           UI.toast(t('common.saved'));
           route();
@@ -179,11 +173,8 @@ const App = (() => {
       danger: true,
       body: `<p>${esc(t('schedule.deleteAsk', { group: group.name, day: t('groups.days')[Number(slot.day_of_week)], time: UI.time(String(slot.starts_at).slice(0, 5)) }))}</p>`,
       onConfirm: async () => {
-        const rows = (group.slots || [])
-          .filter((x) => !(Number(x.day_of_week) === Number(slot.day_of_week) && String(x.starts_at).slice(0, 5) === String(slot.starts_at).slice(0, 5)))
-          .map((x) => slotRow(x.day_of_week, String(x.starts_at).slice(0, 5), String(x.ends_at || '').slice(0, 5)));
         try {
-          await API.replaceSlots(group.id, rows);
+          await API.deleteSlot(slot.id);
           UI.closeModal();
           UI.toast(t('common.saved'));
           route();
@@ -281,7 +272,8 @@ const App = (() => {
         return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState(), paySort: S._paySort || 'date', payDir: S._payDir || 'desc' };
       case 'team': {
         const [members, invites, swimmers] = await Promise.all([API.members(), API.invites(), API.swimmers()]);
-        return { members, invites, swimmers };
+        const contacts = API.canManage() ? await API.memberContacts().catch(() => ({})) : {};
+        return { members, invites, swimmers, contacts };
       }
       case 'audit': {
         const filter = auditState();
@@ -871,6 +863,21 @@ const App = (() => {
           UI.toast(t('common.saved'));
         } else if (action === 'group-full') {
           UI.toast(t('groups.fullBlocked'), 'error');
+        } else if (action === 'reset-member-pw') {
+          const email = el.dataset.email || '';
+          const who = el.dataset.name || email;
+          UI.openModal({
+            title: t('team.resetPassword'),
+            confirmLabel: t('team.sendReset'),
+            body: `<p>${esc(t('team.resetAsk', { name: who, email }))}</p>`,
+            onConfirm: async () => {
+              try {
+                await API.resetMemberPassword(email);
+                UI.closeModal();
+                UI.toast(t('team.resetSent'));
+              } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+            },
+          });
         } else if (action === 'toggle-member') {
           const isActive = el.dataset.active !== 'false';
           UI.openModal({
@@ -971,12 +978,12 @@ const App = (() => {
         else if (action === 'slot-add') { openSlotForm(null, null, Number(el.dataset.day)); }
         else if (action === 'slot-edit') {
           const g = (currentScheduleGroups || []).find((x) => x.id === el.dataset.group);
-          const sl = g && (g.slots || []).find((x) => Number(x.day_of_week) === Number(el.dataset.day) && String(x.starts_at).slice(0, 5) === el.dataset.start);
-          if (g && sl) openSlotForm(g, sl, Number(el.dataset.day));
+          const sl = g && (g.slots || []).find((x) => x.id === el.dataset.slot);
+          if (g && sl) openSlotForm(g, sl, Number(sl.day_of_week));
         }
         else if (action === 'slot-delete') {
           const g = (currentScheduleGroups || []).find((x) => x.id === el.dataset.group);
-          const sl = g && (g.slots || []).find((x) => Number(x.day_of_week) === Number(el.dataset.day) && String(x.starts_at).slice(0, 5) === el.dataset.start);
+          const sl = g && (g.slots || []).find((x) => x.id === el.dataset.slot);
           if (g && sl) removeSlot(g, sl);
         }
         else if (action === 'slot-attendance') {
@@ -1551,7 +1558,8 @@ const App = (() => {
           branch_id: val('branch_id') || group.branch_id,
           coach_member_id: val('coach_member_id') || null,
         });
-        await API.replaceSlots(group.id, slotList.map((x) => ({ day_of_week: x.day, starts_at: x.start, ends_at: x.end })));
+        // keep the rows that stayed (their ids stay too), touch only what changed
+        await API.syncSlots(group.id, group.slots || [], slotList.map((x) => ({ day_of_week: x.day, starts_at: x.start, ends_at: x.end })));
         UI.closeModal();
         UI.toast(t('common.saved'));
         route();

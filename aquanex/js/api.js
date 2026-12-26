@@ -352,10 +352,49 @@ const API = (() => {
     return data;
   }
 
+  // one slot at a time: an edit or a delete must never rewrite the whole group's week
+  async function updateSlot(id, patch) {
+    const { data, error } = await sb.from('group_sessions').update(patch).eq('id', id).eq('org_id', orgId()).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteSlot(id) {
+    const { error } = await sb.from('group_sessions').delete().eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
+  async function memberContacts() {
+    const { data, error } = await sb.from('member_contacts').select('member_id,email').eq('org_id', orgId());
+    if (error) return {};                       // a coach or a parent simply has no access
+    return Object.fromEntries((data || []).map((r) => [r.member_id, r.email]));
+  }
+
+  async function resetMemberPassword(email) {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.replace(/app\.html.*$/, 'index.html') });
+    if (error) throw error;
+  }
+
   async function replaceSlots(groupId, slots) {
     const { error: delErr } = await sb.from('group_sessions').delete().eq('group_id', groupId).eq('org_id', orgId());
     if (delErr) throw delErr;
     return addSlots(groupId, slots);
+  }
+
+  // reconcile a group's week: keep what stayed (same row, same id), add what is new,
+  // remove only what the user actually removed
+  async function syncSlots(groupId, current, next) {
+    const key = (x) => `${Number(x.day_of_week)}|${String(x.starts_at).slice(0, 5)}|${String(x.ends_at || '').slice(0, 5)}`;
+    const before = current || [];
+    const after = next || [];
+    const beforeKeys = new Set(before.map(key));
+    const afterKeys = new Set(after.map(key));
+    const keep = before.filter((x) => afterKeys.has(key(x)));
+    const drop = before.filter((x) => !afterKeys.has(key(x)));
+    const add = after.filter((x) => !beforeKeys.has(key(x)));
+    for (const row of drop) await deleteSlot(row.id);
+    for (const row of add) await addSlots(groupId, [{ day_of_week: Number(row.day_of_week), starts_at: row.starts_at, ends_at: row.ends_at }]);
+    return { kept: keep.length, added: add.length, removed: drop.length };
   }
 
   async function marks(swimmerId) {
@@ -618,6 +657,12 @@ const API = (() => {
   async function inviteMember(email, role) {
     const { data, error } = await sb.rpc('invite_member', { p_org: orgId(), p_email: email, p_role: role });
     if (error) throw error;
+    if (data === 'added') {
+      // the person is on the team now: keep their address beside the member, not on the roster
+      const { data: m } = await sb.from('org_members').select('id').eq('org_id', orgId()).eq('role', role).order('created_at', { ascending: false }).limit(1);
+      const memberId = (m && m[0] && m[0].id) || null;
+      if (memberId) await sb.from('member_contacts').upsert({ member_id: memberId, org_id: orgId(), email }, { onConflict: 'member_id' }).then(() => {}).catch(() => {});
+    }
     return data;
   }
 
@@ -736,7 +781,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();

@@ -144,7 +144,19 @@ const UI = (() => {
     if (confirm && onConfirm) {
       confirm.addEventListener('click', async () => {
         confirm.disabled = true;
-        try { await onConfirm(back); } finally { confirm.disabled = false; }
+        try { await onConfirm(back); }
+        catch (err) {
+          // a server refusal is not a dead button: say what it refused, inside the modal
+          const text = errorText(err);
+          const foot = back.querySelector('.modal-error');
+          if (foot) foot.remove();
+          const box = document.createElement('div');
+          box.className = 'modal-error';
+          box.setAttribute('role', 'alert');
+          box.textContent = text;
+          back.querySelector('.modal-body').appendChild(box);
+          toast(text, 'error');
+        } finally { confirm.disabled = false; }
       });
     }
     return back;
@@ -158,6 +170,8 @@ const UI = (() => {
     const raw = String(err?.message || err || '');
     const code = String(err?.code || '');
     const known = ['org_slug_taken', 'org_slug_invalid', 'org_name_invalid', 'group_full',
+      'capacity_below_enrolled', 'last_owner', 'owner_only', 'role_invalid', 'member_not_found',
+      'bad_invoice_prefix', 'bad_invoice_next', 'group_not_found', 'org_not_found', 'confirm_mismatch',
       // capability codes first: they are more specific than the bare 'not_allowed'
       'not_allowed_payments_delete', 'not_allowed_team', 'not_allowed_reports',
       'not_allowed', 'email_invalid', 'email_taken', 'group_full_or_closed'];
