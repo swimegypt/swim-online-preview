@@ -588,6 +588,11 @@ const API = (() => {
     return { entities, actions };
   }
 
+  async function setMemberRole(id, role) {
+    const { error } = await sb.rpc('set_member_role', { p_member: id, p_role: role });
+    if (error) throw error;
+  }
+
   async function setMemberActive(id, active) {
     const { error } = await sb.from('org_members').update({ is_active: active }).eq('id', id).eq('org_id', orgId());
     if (error) throw error;
@@ -731,7 +736,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();

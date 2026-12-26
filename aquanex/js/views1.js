@@ -358,7 +358,9 @@ const Views1 = (() => {
                     <span>${esc(s.full_name)}${s.level ? ` · <span class="muted">${esc(s.level)}</span>` : ''}</span>
                     ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="group-remove-swimmer" data-group="${g.id}" data-swimmer="${s.id}">${esc(t('groups.remove'))}</button>` : ''}
                   </div>`).join('') : `<span class="muted">${esc(t('groups.noMembers'))}</span>`}
-                  ${canManage ? `<button class="btn btn-sm" data-action="group-add-swimmer" data-id="${g.id}">+ ${esc(t('groups.addSwimmer'))}</button>` : ''}
+                  ${canManage ? (inGroup.length >= (g.capacity || 0)
+                    ? `<button class="btn btn-sm" data-action="group-full" data-id="${g.id}" aria-disabled="true">${esc(t('groups.full'))}</button>`
+                    : `<button class="btn btn-sm" data-action="group-add-swimmer" data-id="${g.id}">+ ${esc(t('groups.addSwimmer'))}</button>`) : ''}
                 </div>
               </details>`;
             })()}

@@ -7,7 +7,7 @@
   <meta name="description" content="AQUANEX — multi-organization swimming operations: groups, attendance, subscriptions and a parent portal.">
   <link href="css/fonts.css?v=cde6a748a7" rel="stylesheet">
   <link href="css/theme-a-performance.css?v=b676eee478" rel="stylesheet">
-  <link rel="stylesheet" href="css/aquanex.css?v=70e473289d">
+  <link rel="stylesheet" href="css/aquanex.css?v=7133c6db7e">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 </head>
 <body class="theme-performance">
@@ -94,7 +94,7 @@
   <script src="vendor/supabase.js?v=57ae09c690"></script>
   <script src="js/i18n.js?v=ef9f97f06e"></script>
   <script src="js/ui.js?v=82a1b615e9"></script>
-  <script src="js/api.js?v=d4827ee165"></script>
+  <script src="js/api.js?v=e958e1461c"></script>
   <script>
     (async () => {
       let locale = localStorage.getItem('aquanex.locale') || 'ar';
@@ -256,7 +256,9 @@
       // a stored session belongs in the app, not on this form. The check sits after the
       // submit handler so a slow or failing session read can never leave a dead button,
       // and ?signedout keeps a session/app disagreement from bouncing between the two pages.
-      if (!new URLSearchParams(location.search).has('signedout')) {
+      const qs = new URLSearchParams(location.search);
+      if (qs.has('expired')) { msg.textContent = I18n.t('auth.sessionExpired'); msg.style.color = 'var(--danger)'; }
+      if (!qs.has('signedout') && !qs.has('expired')) {
         try {
           const existing = await API.session();
           if (existing) location.replace('app.html');

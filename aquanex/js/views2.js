@@ -692,7 +692,9 @@ const Views2 = (() => {
                     const kids = kidsOf(m);
                     return kids.length ? `${esc(t('team.children'))}: ${esc(kids.join(' · '))}` : esc(t('team.noChildren'));
                   })()}</div>` : ''}</div></div></td>
-              <td><span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span></td>
+              <td>${canManage && m.user_id !== me ? `<select class="select role-select" data-action="member-role" data-id="${m.id}" data-name="${esc(m.full_name || '')}" data-prev="${esc(m.role)}" aria-label="${esc(t('team.changeRole'))}">
+                  ${['owner', 'manager', 'coach', 'parent'].map((r) => `<option value="${r}" ${m.role === r ? 'selected' : ''}>${esc(t('roles.' + r))}</option>`).join('')}
+                </select>` : `<span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span>`}</td>
               <td>${m.is_active ? `<span class="badge badge-present">${esc(t('team.active'))}</span>` : `<span class="badge badge-neutral">${esc(t('team.inactive'))}</span>`}</td>
               <td style="text-align:end">${m.user_id === me ? '' : `<button class="btn btn-sm btn-ghost" data-action="toggle-member" data-id="${m.id}" data-active="${m.is_active ? 'true' : 'false'}">${esc(m.is_active ? t('team.deactivate') : t('team.reactivate'))}</button>`}</td>
             </tr>`).join('') : `<tr><td colspan="4">${emptyBlock(tab)}</td></tr>`}</tbody>
@@ -701,7 +703,9 @@ const Views2 = (() => {
             <div class="between">
               <span class="row" style="gap:8px"><span class="avatar">${esc(UI.initials(m.full_name || '?'))}</span>
                 <b>${esc(m.full_name || '—')}</b>${m.user_id === me ? `<span class="small muted">(${esc(t('team.you'))})</span>` : ''}</span>
-              <span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span>
+              ${canManage && m.user_id !== me ? `<select class="select role-select" data-action="member-role" data-id="${m.id}" data-name="${esc(m.full_name || '')}" data-prev="${esc(m.role)}" aria-label="${esc(t('team.changeRole'))}">
+                ${['owner', 'manager', 'coach', 'parent'].map((r) => `<option value="${r}" ${m.role === r ? 'selected' : ''}>${esc(t('roles.' + r))}</option>`).join('')}
+              </select>` : `<span class="badge badge-violet pill-role">${esc(t('roles.' + m.role))}</span>`}
             </div>
             ${m.role === 'parent' ? `<div class="small muted">${(() => {
               const kids = kidsOf(m);

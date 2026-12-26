@@ -43,7 +43,8 @@
     "pwWeak": "Weak password",
     "pwFair": "Fair password",
     "pwStrong": "Strong password",
-    "tryAgain": "Something went wrong. Try again."
+    "tryAgain": "Something went wrong. Try again.",
+    "sessionExpired": "Your session ended — sign in again."
   },
   "nav": {
     "overview": "Overview",
@@ -213,7 +214,8 @@
     "noMembers": "No swimmers in this group yet.",
     "members": "Swimmers in the group",
     "nextSession": "Next session",
-    "nextToday": "Today"
+    "nextToday": "Today",
+    "fullBlocked": "This group is full — raise the capacity or remove a swimmer first."
   },
   "attendance": {
     "title": "Attendance",
@@ -379,7 +381,10 @@
     "children": "Swimmers",
     "noChildren": "No swimmers linked",
     "emptyStaffHint": "No team yet. Invite your first coach or manager.",
-    "emptyParentsHint": "No parents on the platform yet. Invites are sent from this screen."
+    "emptyParentsHint": "No parents on the platform yet. Invites are sent from this screen.",
+    "changeRole": "Change role",
+    "changeRoleConfirm": "{name} becomes «{role}». Their session, attendance and links stay as they are.",
+    "ownerHint": "A co-owner can do everything the first owner can."
   },
   "portal": {
     "title": "My children",
@@ -449,7 +454,10 @@
     "not_allowed_team": "You cannot manage the team. This change needs the owner.",
     "not_allowed_reports": "You cannot see the reports. Ask the academy owner.",
     "branch_in_use": "This branch still has groups or swimmers. Move them first.",
-    "notFoundPath": "The link you opened"
+    "notFoundPath": "The link you opened",
+    "last_owner": "At least one active owner has to stay.",
+    "owner_only": "Only an owner can add another owner.",
+    "capacity_below_enrolled": "The new capacity is below the number already enrolled."
   },
   "audit": {
     "title": "Audit trail",

@@ -473,6 +473,18 @@ const App = (() => {
     }
   }
 
+  // an expired or broken token is not a page error: it is a reason to sign in again
+  const isAuthErr = (err) => {
+    const code = String((err && err.code) || '');
+    const msg = String((err && err.message) || err || '');
+    return code === 'PGRST301' || code === '401' || /JWT expired|invalid claim|invalid jwt|Invalid login credentials/i.test(msg);
+  };
+  function goSignIn() {
+    if (sessionStorage.getItem('aquanex.bounced') === '1') return;   // one bounce, never a loop
+    sessionStorage.setItem('aquanex.bounced', '1');
+    location.replace('index.html?expired=1');
+  }
+
   async function route() {
     const current = (location.hash.replace(/^#\/?/, '') || 'overview').split('/')[0];
     if (pendingAttendance.size && lastRoute === 'attendance' && current !== 'attendance') {
@@ -525,6 +537,7 @@ const App = (() => {
       bindView(name, data);
     } catch (err) {
       if (seq !== routeSeq) return;
+      if (isAuthErr(err)) { goSignIn(); return; }
       view.innerHTML = `<div class="card"><div class="empty"><h3>${esc(t('common.error'))}</h3><p class="muted">${esc(UI.errorText(err))}</p>
         <button class="btn" onclick="App.route()">${esc(t('common.retry'))}</button></div></div>`;
     }
@@ -532,6 +545,12 @@ const App = (() => {
 
   function bindView(name, data) {
     const view = document.getElementById('view');
+
+    if (name === 'team') {
+      view.querySelectorAll('.role-select').forEach((sel) => {
+        sel.addEventListener('change', () => askRoleChange(sel));
+      });
+    }
 
     if (name === 'swimmers') {
       const clearBtn = view.querySelector('[data-action="sw-clear"]');
@@ -751,6 +770,8 @@ const App = (() => {
           ]));
           UI.downloadCSV(`aquanex-swimmers-${UI.localISO()}.csv`, rows);
           UI.toast(t('common.saved'));
+        } else if (action === 'group-full') {
+          UI.toast(t('groups.fullBlocked'), 'error');
         } else if (action === 'toggle-member') {
           const isActive = el.dataset.active !== 'false';
           UI.openModal({
@@ -1366,6 +1387,10 @@ const App = (() => {
         </div>
         <div class="form-row">
           <div class="field"><label>${esc(t('groups.capacity'))}</label><input class="input" type="number" min="1" max="500" name="capacity" value="${group.capacity}"><p class="field-help">${esc(t('help.capacity'))}</p></div>
+          <div class="field"><label>${esc(t('groups.branch'))}</label>
+            <select class="select" name="branch_id">
+              ${(data.branches || []).map((b) => `<option value="${b.id}" ${b.id === group.branch_id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}
+            </select></div>
           <div class="field"><label>${esc(t('groups.coach'))}</label>
             <select class="select" name="coach_member_id"><option value="">—</option>
               ${coaches.map((m) => `<option value="${m.id}" ${m.id === group.coach_member_id ? 'selected' : ''}>${esc(m.full_name || m.role)}</option>`).join('')}
@@ -1390,6 +1415,7 @@ const App = (() => {
         await API.updateGroup(group.id, {
           name: val('name'), level: val('level') || null,
           capacity: Number(val('capacity')) || group.capacity,
+          branch_id: val('branch_id') || group.branch_id,
           coach_member_id: val('coach_member_id') || null,
         });
         await API.replaceSlots(group.id, slotList.map((x) => ({ day_of_week: x.day, starts_at: x.start, ends_at: x.end })));
@@ -1498,7 +1524,10 @@ const App = (() => {
         const parts = Object.entries(d.after || d.before || {}).slice(0, 6).map(([k, v]) => {
           const map = (currentAuditNames || {})[k];
           const empty = v === null || v === undefined || v === '';
-          const shown = empty ? '—' : (map && map[v] ? map[v] : (I18n.get('audit.val.' + v) || v));
+          // an internal id is not information for whoever opens the file: keep a short tag
+          const raw = String(v);
+          const short = /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(raw) ? `#${raw.slice(0, 8)}` : raw;
+          const shown = empty ? '—' : (map && map[v] ? map[v] : (I18n.get('audit.val.' + v) || short));
           return `${I18n.get('audit.field.' + k) || k}: ${shown}`;
         });
         return [String(r.at).slice(0, 19).replace('T', ' '), (currentPeople || {})[r.actor] || t('audit.system'),
@@ -2021,6 +2050,30 @@ const App = (() => {
     });
   }
 
+  // a role is a change, not a delete and re-add: the member keeps their session and history
+  function askRoleChange(sel) {
+    const role = sel.value;
+    const prev = sel.dataset.prev || '';
+    const who = sel.dataset.name || '';
+    UI.openModal({
+      title: t('team.changeRole'),
+      confirmLabel: t('common.save'),
+      body: `<p>${esc(t('team.changeRoleConfirm', { name: who, role: t('roles.' + role) }))}</p>`,
+      onConfirm: async () => {
+        try {
+          await API.setMemberRole(sel.dataset.id, role);
+          UI.closeModal();
+          UI.toast(t('common.saved'));
+          route();
+        } catch (err) {
+          sel.value = prev;
+          UI.closeModal();
+          UI.toast(UI.errorText(err), 'error');
+        }
+      },
+    });
+  }
+
   function openInvite() {
     UI.openModal({
       title: t('team.invite'),
@@ -2032,7 +2085,9 @@ const App = (() => {
             <option value="manager">${esc(t('roles.manager'))}</option>
             <option value="coach">${esc(t('roles.coach'))}</option>
             <option value="parent">${esc(t('roles.parent'))}</option>
-          </select></div>`,
+            <option value="owner">${esc(t('roles.owner'))}</option>
+          </select>
+          <p class="field-help">${esc(t('team.ownerHint'))}</p></div>`,
       onConfirm: async (modal) => {
         const email = modal.querySelector('[name="email"]').value.trim();
         const role = modal.querySelector('[name="role"]').value;
@@ -2170,8 +2225,11 @@ const App = (() => {
     const session = await API.session();
     if (!session) { location.replace('index.html?signedout=1'); return; }
 
-    await API.claimInvitations();
-    const memberships = await API.loadMemberships();
+    try { await API.claimInvitations(); } catch (err) { if (isAuthErr(err)) { goSignIn(); return; } }
+    let memberships;
+    try { memberships = await API.loadMemberships(); }
+    catch (err) { if (isAuthErr(err)) { goSignIn(); return; } throw err; }
+    sessionStorage.removeItem('aquanex.bounced');
     const selfSwimmer = await API.mySwimmer().catch(() => null);
     // the invoice settings are merged after selectOrg, which replaces the org row
     S.hasSwimmer = !!selfSwimmer;

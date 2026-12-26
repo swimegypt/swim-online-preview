@@ -893,3 +893,7 @@ body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-co
 @media (max-width:620px){.grp-actions .btn{min-height:44px}}
 /* the last table column holds one button: it should not stretch the row */
 .inv-table-only th:last-child,.inv-table-only td:last-child{width:1%;white-space:nowrap}
+
+/* the role is a control in the row, small enough to sit in a table cell */
+.role-select{height:36px;min-height:36px;padding:0 8px;font-size:13px;width:auto;min-width:110px;max-width:170px}
+@media (max-width:620px){.role-select{height:44px;min-height:44px}}
