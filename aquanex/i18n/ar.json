@@ -952,6 +952,14 @@
     "tlMilestone": "اكتمال {n}"
   },
   "settings": {
+    "permConfirmTitle": "تغيير صلاحية؟",
+    "permConfirmOn": "هتفتح «{cap}» لدور «{role}».",
+    "permConfirmOff": "هتقفل «{cap}» لدور «{role}» — مش هيقدر يستخدمه لحد ما ترجّعها.",
+    "permAllow": "افتح الصلاحية",
+    "permBlock": "اقفل الصلاحية",
+    "permOn": "مفتوحة",
+    "permOff": "مقفولة",
+    "permSaved": "{cap} لدور {role}: {state}",
     "title": "الإعدادات",
     "subtitle": "اسم المؤسسة واللوجو واللغة والرابط",
     "org": "المؤسسة",
