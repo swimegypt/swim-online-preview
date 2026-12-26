@@ -2326,10 +2326,11 @@ const App = (() => {
         if (!dates.length) { UI.toast(t('attendance.rangeNone'), 'error'); return; }
         const rows = [];
         for (const d of dates) {
-          for (const sw of roster) rows.push({ org_id: undefined, group_id: group.id, swimmer_id: sw.id, session_date: d, status });
+          // org_id is not optional: the row policy checks it, and a missing one is refused
+          for (const sw of roster) rows.push({ org_id: S.org.id, group_id: group.id, swimmer_id: sw.id, session_date: d, status });
         }
         try {
-          await API.saveAttendance(rows.map(({ org_id, ...r }) => r));
+          await API.saveAttendance(rows);
           UI.closeModal();
           UI.toast(t('attendance.rangeDone', { n: UI.num(dates.length), s: UI.num(roster.length) }));
           route();
