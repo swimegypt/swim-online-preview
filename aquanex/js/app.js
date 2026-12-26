@@ -1041,11 +1041,15 @@ const App = (() => {
             },
           });
         } else if (action === 'delete-payment') {
+          // money: the dialog names the swimmer and the amount, so a mis-tap is visible before it lands
+          const row = (currentPayRows || []).find((p) => p.id === el.dataset.id) || {};
+          const who = (row.swimmers && row.swimmers.full_name) || '';
+          const amount = row.amount === undefined || row.amount === null ? '' : `${UI.money(row.amount)} ${t('common.egp')}`;
           UI.openModal({
             title: t('payments.delete'),
             confirmLabel: t('common.delete'),
             danger: true,
-            body: `<p>${esc(t('payments.deleteConfirm'))}</p>`,
+            body: `<p>${esc(t('payments.deleteConfirm'))}</p>${who || amount ? `<p class="small muted">${esc(who)}${who && amount ? ' · ' : ''}${amount ? `<span class="num">${esc(amount)}</span>` : ''}</p>` : ''}`,
             onConfirm: async () => {
               try { await API.deletePayment(el.dataset.id); UI.closeModal(); UI.toast(t('common.saved')); route(); }
               catch (err) { UI.toast(UI.errorText(err), 'error'); }
