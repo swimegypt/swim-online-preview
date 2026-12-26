@@ -1125,7 +1125,10 @@
     "numbersOnly": "A rating in numbers",
     "share": "Share",
     "notYetLong": "not reached yet",
-    "certLine": "Completed {n} training sessions with {coach} at {org}, with {rate}% attendance."
+    "certLine": "Completed a total of {n} training sessions with {coach} at {org}, with {rate}% attendance.",
+    "milestones": "Milestones",
+    "milestoneDone": "sessions done",
+    "subLeft": "{n} left of a {total} package"
   },
   "relations": {
     "father": "Father",

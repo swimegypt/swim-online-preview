@@ -80,11 +80,14 @@ const ViewsDesigns = (() => {
   };
 
   // d comes in as an argument: the helper sits outside card/certificate, so it cannot see their payload
-  const subLine = (f, d) => (f.sub
+  // the certificate spells the package out: a bare «6 من 12» next to a lifetime total reads as a contradiction
+  const subLine = (f, d, verbose = false) => (f.sub
     ? `<div class="pp-subrow">
         <span class="pp-subname">${esc(pkgName(d, f.sub) || t('swimmers.subscription'))}</span>
         <span class="pp-badge pp-badge-${esc(f.sub.status)}">${esc(t('sub.' + f.sub.status))}</span>
-        <span class="pp-num">${UI.num(f.left)} ${esc(t('common.ofN'))} ${UI.num(f.sub.sessions_total)}</span>
+        <span class="pp-num">${verbose
+          ? t('pp.subLeft', { n: `<bdi dir="ltr" class="pp-num">${UI.num(f.left)}</bdi>`, total: `<bdi dir="ltr" class="pp-num">${UI.num(f.sub.sessions_total)}</bdi>` })
+          : `${UI.num(f.left)} ${esc(t('common.ofN'))} ${UI.num(f.sub.sessions_total)}`}</span>
         ${f.sub.ends_on ? `<span class="small muted">${esc(t('pp.endsOn'))} <span class="pp-num">${esc(UI.date(f.sub.ends_on))}</span></span>` : ''}
       </div>`
     : `<div class="small muted">${esc(t('swimmers.noSub'))}</div>`);
@@ -341,8 +344,9 @@ const ViewsDesigns = (() => {
             rate: `<bdi dir="ltr" class="pp-num">${UI.num(f.rate)}</bdi>`,
           })}</p>
 
+          <div class="pp-c-mileslabel small muted">${esc(t('pp.milestones'))}</div>
           <div class="pp-c-medals">
-            ${milestones(d, f).map((m) => `<div class="pp-c-medal"><span class="pp-c-disc pp-num">${UI.num(m.n)}</span><em>${esc(t('pp.sessionsDone'))}</em><span class="small muted pp-num">${esc(m.at ? UI.date(m.at) : '')}</span></div>`).join('') || `<div class="small muted">${esc(t('passport.noTimeline'))}</div>`}
+            ${milestones(d, f).map((m) => `<div class="pp-c-medal"><span class="pp-c-disc pp-num">${UI.num(m.n)}</span><em>${esc(t('pp.milestoneDone'))}</em><span class="small muted pp-num">${esc(m.at ? UI.date(m.at) : '')}</span></div>`).join('') || `<div class="small muted">${esc(t('passport.noTimeline'))}</div>`}
           </div>
 
           <div class="pp-c-sign">
@@ -352,7 +356,7 @@ const ViewsDesigns = (() => {
           </div>
 
           <div class="pp-c-foot">
-            <div>${subLine(f, d)}</div>
+            <div>${subLine(f, d, true)}</div>
             <div>${guardianList(f)}</div>
           </div>
         </div>

@@ -1377,3 +1377,6 @@ body.more-open{overflow:hidden}
 @media (min-width:621px){
   .sw-sheet .sw-sheet-head,.sw-sheet .sw-sheet-btn,.sw-sheet .sw-sheet-go{display:none !important}
 }
+
+/* the certificate's medals are milestones, not a second total: say so above them */
+.pp-c-mileslabel{margin:14px 0 -6px;text-align:center;font-size:11.5px;letter-spacing:.06em;font-weight:700;text-transform:uppercase}
