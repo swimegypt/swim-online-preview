@@ -1,0 +1,102 @@
+// AQUANEX — the store's data layer. Products, sales and stock movements.
+//
+// A sale is not written here row by row: the database function store_sell writes the
+// sale, the payment and the stock move in one transaction, so a half-sale cannot
+// exist. Reading is plain table reads, and the policies decide who sees what.
+
+const StoreAPI = (() => {
+  const orgId = () => API.state.org && API.state.org.id;
+
+  async function products() {
+    const { data, error } = await API.sb.from('products')
+      .select('id,org_id,name,name_en,image_url,price,stock,low_stock_at,is_active,archived_at,created_at,updated_at')
+      .eq('org_id', orgId())
+      .order('is_active', { ascending: false })
+      .order('name');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function addProduct(payload) {
+    const { data, error } = await API.sb.from('products').insert({
+      org_id: orgId(),
+      name: payload.name,
+      name_en: payload.name_en || null,
+      image_url: payload.image_url || null,
+      price: payload.price,
+      stock: payload.stock || 0,
+      low_stock_at: payload.low_stock_at == null ? 3 : payload.low_stock_at,
+      created_by: API.state.session ? API.state.session.user.id : null,
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function updateProduct(id, patch) {
+    const { data, error } = await API.sb.from('products')
+      .update({ ...patch, updated_at: new Date().toISOString() })
+      .eq('id', id).eq('org_id', orgId()).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  // archived, not deleted: the sales that mention it keep their product
+  async function setProductActive(id, active) {
+    const { error } = await API.sb.from('products')
+      .update({ is_active: !!active, archived_at: active ? null : new Date().toISOString(), updated_at: new Date().toISOString() })
+      .eq('id', id).eq('org_id', orgId());
+    if (error) throw error;
+  }
+
+  // the sale: one row in store_sales, one payment, one stock move
+  async function sell({ productId, qty, method, soldOn, swimmerId, memberId, note }) {
+    const { data, error } = await API.sb.rpc('store_sell', {
+      p_org: orgId(),
+      p_product: productId,
+      p_qty: Number(qty) || 1,
+      p_method: method || 'cash',
+      p_sold_on: soldOn || null,
+      p_swimmer: swimmerId || null,
+      p_member: memberId || null,
+      p_note: note || null,
+    });
+    if (error) throw error;
+    return data || {};
+  }
+
+  // adding stock or correcting the count: the reason is kept, the number is explained
+  async function stockMove({ productId, qty, kind, note }) {
+    const { data, error } = await API.sb.rpc('store_stock_move', {
+      p_org: orgId(),
+      p_product: productId,
+      p_qty: Number(qty) || 0,
+      p_kind: kind || 'in',
+      p_note: note || null,
+    });
+    if (error) throw error;
+    return data || {};
+  }
+
+  async function sales(limit = 100) {
+    const { data, error } = await API.sb.from('store_sales')
+      .select('id,product_id,product_name,qty,unit_price,total,method,sold_on,swimmer_id,member_id,payment_id,note,created_at,sold_by,swimmers(full_name),org_members(full_name),payments(invoice_no)')
+      .eq('org_id', orgId())
+      .order('sold_on', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function moves(limit = 100) {
+    const { data, error } = await API.sb.from('stock_moves')
+      .select('id,product_id,kind,qty,stock_after,note,at,actor,products(name,name_en)')
+      .eq('org_id', orgId())
+      .order('at', { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return data || [];
+  }
+
+  return { products, addProduct, updateProduct, setProductActive, sell, stockMove, sales, moves };
+})();
