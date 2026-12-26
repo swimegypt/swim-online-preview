@@ -776,6 +776,23 @@
     "deleteHint": "The row is removed from the list and from the reports.",
     "cat": { "rent": "Rent", "salaries": "Salaries", "equipment": "Equipment", "maintenance": "Maintenance", "marketing": "Marketing", "other": "Other" }
   },
+  "refund": {
+    "action": "Refund",
+    "title": "Refund a payment",
+    "hint": "{swimmer}: paid {amount} EGP, {left} EGP still refundable.",
+    "date": "Refund date",
+    "amount": "Amount to refund",
+    "reason": "Why (required)",
+    "confirm": "Refund",
+    "needAmount": "Write the amount",
+    "needReason": "Write the reason (at least 3 characters)",
+    "tooMuch": "The refund cannot be more than what is still paid",
+    "saved": "Refund recorded",
+    "row": "Refund",
+    "netPaid": "Net paid",
+    "deleteTitle": "Delete the refund?",
+    "deleteHint": "The refund row is removed and the payment counts as fully paid again."
+  },
   "reports": {
     "expenses": "Expenses",
     "net": "Net profit",
