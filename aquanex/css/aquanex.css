@@ -1380,3 +1380,11 @@ body.more-open{overflow:hidden}
 
 /* the certificate's medals are milestones, not a second total: say so above them */
 .pp-c-mileslabel{margin:14px 0 -6px;text-align:center;font-size:11.5px;letter-spacing:.06em;font-weight:700;text-transform:uppercase}
+
+/* the phone's filter control lives inside the search field, at its reading corner */
+@media (max-width:620px){
+  .sw-filters{position:relative}
+  .sw-filters .input[data-role="swimmer-search"]{padding-inline-start:52px}
+  .sw-sheet-btn{position:absolute;inset-inline-start:4px;top:50%;transform:translateY(-50%);z-index:3;border-color:transparent;background:transparent;width:40px;height:40px}
+  .sw-sheet-btn .sw-badge{top:0;inset-inline-start:auto;inset-inline-end:0}
+}
