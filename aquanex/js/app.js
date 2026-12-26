@@ -15,6 +15,9 @@ const App = (() => {
   let lastRoute = '';
   let currentPeople = {};
   let currentAuditNames = {};
+  let currentImportPreview = null;
+  let currentImportText = '';
+  let currentImportRows = [];
 
   const NAV = [
     { id: 'overview', icon: 'M3 12h4l2.5 6 3-12 2.5 6H21', staff: true },
@@ -26,6 +29,7 @@ const App = (() => {
     { id: 'hours', icon: 'M12 8v4l3 2M12 3a9 9 0 100 18 9 9 0 000-18z', staff: true },
     { id: 'payroll', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', staff: true, manage: true },
     { id: 'export', icon: 'M12 3v12m0 0l-4-4m4 4l4-4M4 19h16', staff: true, manage: true },
+    { id: 'import', icon: 'M12 21V9m0 0l-4 4m4-4l4 4M4 5h16', staff: true, manage: true },
     { id: 'packages', icon: 'M3 8l9-5 9 5-9 5-9-5zM3 8v8l9 5 9-5V8', staff: true },
     { id: 'payments', icon: 'M3 7h18v10H3zM3 11h18', staff: true, manage: true },
     { id: 'reports', icon: 'M4 19V5M4 19h16M8 15l3-4 3 3 4-6', staff: true, cap: 'reports' },
@@ -358,6 +362,14 @@ const App = (() => {
           rows, members: membersAll, month, today: UI.localISO(),
           coaches: boss ? coaches : coaches.filter((m) => m.user_id === me.id),
           canApprove: roles.includes('owner'),
+        };
+      }
+      case 'import': {
+        const roles = API.roles();
+        return {
+          canImport: roles.includes('owner') || roles.includes('manager'),
+          preview: currentImportPreview,
+          text: currentImportText,
         };
       }
       case 'export': {
@@ -740,6 +752,7 @@ const App = (() => {
     else if (name === 'hours') view.innerHTML = Views2.coachHours(data);
     else if (name === 'payroll') view.innerHTML = Views2.payroll(data);
     else if (name === 'export') view.innerHTML = Views2.exportData(data);
+    else if (name === 'import') view.innerHTML = Views2.importSheet(data);
     else if (name === 'audit') view.innerHTML = Views2.audit(data);
     else if (name === 'reports') view.innerHTML = Views2.reports(data);
     else if (name === 'me') view.innerHTML = Views2.me(data);
@@ -832,6 +845,51 @@ const App = (() => {
   }
 
 
+  // ---- import: a CSV pasted from Excel, header row in Arabic or English ----
+  const IMPORT_ALIASES = {
+    child: ['child', 'name', 'الاسم', 'اسم الطفل', 'اسم السباح', 'اسم السبّاح', 'السباح', 'السبّاح'],
+    guardian: ['guardian', 'parent', 'ولي الامر', 'ولي الأمر', 'اسم ولي الامر', 'اسم ولي الأمر'],
+    phone: ['phone', 'mobile', 'tel', 'التليفون', 'الهاتف', 'الموبايل', 'رقم الموبايل', 'رقم الهاتف'],
+    email: ['email', 'mail', 'الايميل', 'البريد', 'البريد الالكتروني', 'البريد الإلكتروني'],
+    birth_date: ['birth_date', 'birth', 'dob', 'تاريخ الميلاد'],
+    group: ['group', 'المجموعة'],
+    package: ['package', 'الباقة'],
+    level: ['level', 'المستوى'],
+    gender: ['gender', 'النوع'],
+  };
+
+  function importSplit(line) {
+    const out = []; let cur = ''; let q = false;
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (q) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i += 1; }
+        else if (ch === '"') q = false;
+        else cur += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out.map((x) => x.trim());
+  }
+
+  function parseImportCsv(text) {
+    const lines = String(text || '').split(/\r?\n/).filter((l) => l.trim().length);
+    if (lines.length < 2) return [];
+    const head = importSplit(lines[0]).map((h) => {
+      const low = h.toLowerCase().trim();
+      const key = Object.keys(IMPORT_ALIASES).find((k) => IMPORT_ALIASES[k].includes(low) || IMPORT_ALIASES[k].includes(h.trim()));
+      return key || low;
+    });
+    return lines.slice(1).map((line) => {
+      const cells = importSplit(line);
+      const row = {};
+      head.forEach((k, i) => { if (k) row[k] = cells[i] || ''; });
+      return row;
+    }).filter((r) => Object.values(r).some((v) => String(v).trim()));
+  }
+
   // ---- export helpers: a CSV Excel opens without a fight (BOM + CRLF + quotes) ----
   function downloadFile(name, text, mime) {
     const blob = new Blob([text], { type: mime });
@@ -870,6 +928,20 @@ const App = (() => {
     if (name === 'assess') {
       const sel = view.querySelector('[data-role="assess-swimmer"]');
       if (sel) sel.addEventListener('change', () => { location.hash = `#/assess/${sel.value}`; });
+    }
+
+    if (name === 'import') {
+      const f = view.querySelector('[data-role="import-file"]');
+      if (f) f.addEventListener('change', () => {
+        const file = f.files && f.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const ta = view.querySelector('[name=import-text]');
+          if (ta) ta.value = String(reader.result || '');
+        };
+        reader.readAsText(file);
+      });
     }
 
     if (name === 'hours') {
@@ -1459,6 +1531,28 @@ const App = (() => {
           try {
             await API.setCoachRate(el.dataset.id, rate, null);
             UI.toast(t('common.saved'));
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'import-preview') {
+          const view = document.getElementById('view');
+          const text = ((view.querySelector('[name=import-text]') || {}).value || '');
+          currentImportText = text;
+          const parsed = parseImportCsv(text);
+          if (!parsed.length) { UI.toast(t('import.noRows'), 'error'); return; }
+          try {
+            currentImportRows = parsed;
+            currentImportPreview = await API.importPreview(parsed);
+            route();
+          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+        } else if (action === 'import-clear') {
+          currentImportPreview = null; currentImportText = ''; currentImportRows = [];
+          route();
+        } else if (action === 'import-commit') {
+          if (!currentImportPreview || !currentImportPreview.ok) { UI.toast(t('import.blocked'), 'error'); return; }
+          try {
+            const res = await API.importFamilies(currentImportRows);
+            currentImportPreview = null; currentImportText = ''; currentImportRows = [];
+            UI.toast(t('import.done', { n: res.swimmers || 0 }));
             route();
           } catch (err) { UI.toast(UI.errorText(err), 'error'); }
         } else if (action === 'export-csv') {
