@@ -1262,3 +1262,10 @@ body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var
   .sw-filters .input{width:100%;flex:1 1 auto}
   .sw-filters .select{width:150px;flex:0 0 150px}
 }
+
+/* the date fields belong to a custom range, not to every visit */
+.range-custom summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--muted);padding:6px 0}
+.range-custom summary::-webkit-details-marker{display:none}
+.range-custom summary::before{content:"+";font-weight:700}
+.range-custom[open] summary::before{content:"\2212"}
+.range-custom[open] summary{color:var(--ink)}

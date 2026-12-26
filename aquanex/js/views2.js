@@ -1277,12 +1277,15 @@ const Views2 = (() => {
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:16px"><div class="card-body row wrap" style="gap:12px;align-items:flex-end">
-        <div class="field" style="margin:0;min-width:160px"><label>${esc(t('reports.from'))}</label>${UI.dateInput({ role: 'rep-from', value: d.from })}</div>
-        <div class="field" style="margin:0;min-width:160px"><label>${esc(t('reports.to'))}</label>${UI.dateInput({ role: 'rep-to', value: d.to })}</div>
-        <button class="btn" data-action="rep-custom">${esc(t('reports.applyRange'))}</button>
-        ${d.custom ? `<button class="btn btn-ghost" data-action="rep-range" data-range="${range}">${esc(t('reports.resetRange'))}</button>` : ''}
-      </div></div>
+      <details class="range-custom" ${d.custom ? 'open' : ''}>
+        <summary>${esc(t('reports.custom'))}</summary>
+        <div class="card" style="margin:8px 0 16px"><div class="card-body row wrap" style="gap:12px;align-items:flex-end">
+          <div class="field" style="margin:0;min-width:160px"><label>${esc(t('reports.from'))}</label>${UI.dateInput({ role: 'rep-from', value: d.from })}</div>
+          <div class="field" style="margin:0;min-width:160px"><label>${esc(t('reports.to'))}</label>${UI.dateInput({ role: 'rep-to', value: d.to })}</div>
+          <button class="btn" data-action="rep-custom">${esc(t('reports.applyRange'))}</button>
+          ${d.custom ? `<button class="btn btn-ghost" data-action="rep-range" data-range="${range}">${esc(t('reports.resetRange'))}</button>` : ''}
+        </div></div>
+      </details>
 
       <div class="grid grid-4" style="margin-bottom:18px">
         <div class="card kpi"><div class="label">${esc(t('reports.sessions'))}</div><div class="value num">${esc(UI.num(total))}</div>${delta(total, pAtt.length)}</div>

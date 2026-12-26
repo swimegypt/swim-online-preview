@@ -369,8 +369,10 @@ const App = (() => {
         const custom = !!(customFrom && customTo);
         const fromD = custom ? new Date(`${customFrom}T12:00:00`) : firstOf(range - 1);
         const toD = custom ? new Date(`${customTo}T12:00:00`) : new Date(now.getFullYear(), now.getMonth() + 1, 0, 12);
-        const prevFromD = firstOf(range * 2 - 1);
-        const prevToD = new Date(fromD.getFullYear(), fromD.getMonth(), 0, 12);
+        // the comparison period is the same span one month back: 1–26 against 1–26,
+        // not a 26-day month against a full 30-day one
+        const prevFromD = new Date(fromD.getFullYear(), fromD.getMonth() - 1, fromD.getDate(), 12);
+        const prevToD = new Date(toD.getFullYear(), toD.getMonth() - 1, toD.getDate(), 12);
         const months = [];
         for (let i = 0; i < 12; i += 1) {
           const dd = new Date(now.getFullYear(), now.getMonth() - i, 1);

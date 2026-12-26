@@ -752,7 +752,8 @@
     "stateFinished": "باقة خلصت تمارينها",
     "stateEnding": "قرب يخلص",
     "stateEndingHint": "فاضل تمرين أو اتنين",
-    "demoRow": "صف ديمو"
+    "demoRow": "صف ديمو",
+    "custom": "مخصص"
   },
   "me": {
     "title": "بطاقتي",

@@ -752,7 +752,8 @@
     "stateFinished": "Sessions used up",
     "stateEnding": "Ending soon",
     "stateEndingHint": "One or two sessions left",
-    "demoRow": "demo row"
+    "demoRow": "demo row",
+    "custom": "Custom"
   },
   "me": {
     "title": "My card",
