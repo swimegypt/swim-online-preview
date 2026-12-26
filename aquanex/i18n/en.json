@@ -68,7 +68,9 @@
       "money": "Money",
       "admin": "Administration"
     },
-    "assess": "Assessment"
+    "assess": "Assessment",
+    "hours": "Coach hours",
+    "payroll": "Payroll"
   },
   "common": {
     "noSessionsLeft": "No sessions left",
@@ -1175,5 +1177,55 @@
       "up": "Promote",
       "down": "Move down"
     }
+  },
+  "hours": {
+    "hint": "A coach logs their day, the owner approves it. Hours that were not approved do not count in the pay.",
+    "month": "Month",
+    "logDay": "Log a day",
+    "coach": "Coach",
+    "date": "Date",
+    "hours": "Hours",
+    "note": "Note (optional)",
+    "save": "Log the day",
+    "approveRule": "Only the owner approves. Editing an approved day needs a written reason and sends it back to waiting.",
+    "days": "Days this month",
+    "pendingCount": "Waiting:",
+    "loggedBy": "Logged by",
+    "statusLabel": "Status",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectReason": "Reason for rejection",
+    "reasonShort": "Write a reason (at least 5 characters)",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "none": "No hours logged this month",
+    "needDate": "Pick a date",
+    "needHours": "Enter the hours"
+  },
+  "payroll": {
+    "hint": "Each coach this month: approved days and hours x the hourly rate, plus bonuses, minus deductions.",
+    "month": "Pay month",
+    "days": "Days",
+    "rate": "Hourly rate",
+    "base": "Base",
+    "bonus": "Bonus",
+    "deduction": "Deduction",
+    "total": "Total",
+    "grandTotal": "Month total",
+    "none": "No coaches",
+    "addAdjustment": "Add a bonus or deduction",
+    "amount": "Amount",
+    "reason": "Reason",
+    "add": "Add",
+    "reasonRule": "A written reason is required — a bonus or deduction without one is refused",
+    "saveRate": "Save",
+    "rateInvalid": "The rate must be zero or more",
+    "amountInvalid": "The amount must be more than zero",
+    "pending": "Waiting:"
   }
 }
