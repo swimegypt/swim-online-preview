@@ -2222,8 +2222,11 @@ const App = (() => {
 
     guardUnsavedOnExit();
 
+    // a token left in storage that buys no session is an ended session, not a sign-out
+    const hadToken = Object.keys(localStorage).concat(Object.keys(sessionStorage))
+      .some((k) => /-auth-token$/.test(k) && !!(localStorage.getItem(k) || sessionStorage.getItem(k)));
     const session = await API.session();
-    if (!session) { location.replace('index.html?signedout=1'); return; }
+    if (!session) { location.replace(hadToken ? 'index.html?expired=1' : 'index.html?signedout=1'); return; }
 
     try { await API.claimInvitations(); } catch (err) { if (isAuthErr(err)) { goSignIn(); return; } }
     let memberships;
