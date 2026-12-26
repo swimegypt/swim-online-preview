@@ -979,6 +979,8 @@ const Views2 = (() => {
     let s = String(v);
     if (key === 'amount' || key === 'price') return `${UI.money(Number(s))} ${I18n.t('common.egp')}`;
     if (/^\d{4}-\d{2}-\d{2}([T ]|$)/.test(s)) return UI.date(s.slice(0, 10));
+    // an identifier is not a fact a person reads: eight characters tell rows apart
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return s.slice(0, 8) + '…';
     const label = I18n.get('audit.val.' + s);
     if (typeof label === 'string' && label) s = label;
     return s.length > 40 ? s.slice(0, 40) + '…' : s;

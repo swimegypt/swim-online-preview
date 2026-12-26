@@ -630,7 +630,9 @@
       "paid": "Paid",
       "unpaid": "Unpaid",
       "deleted": "Deleted",
-      "archived": "Archived"
+      "archived": "Archived",
+      "male": "male",
+      "female": "female"
     },
     "deleteOld": "Deleted before details were recorded",
     "deleted": "Deleted",
