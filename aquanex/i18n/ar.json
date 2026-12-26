@@ -773,7 +773,9 @@
     "afterFreeze": "يبدأ بعد التجميد {date}",
     "expired": "منتهي",
     "finished": "خلصت التمارين",
-    "cancelled": "ملغي"
+    "cancelled": "ملغي",
+    "activeWord": "نشط",
+    "frozenWord": "متجمد"
   },
   "schedule": {
     "title": "الجدول الأسبوعي",

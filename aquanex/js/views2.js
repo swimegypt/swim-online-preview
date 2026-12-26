@@ -216,7 +216,7 @@ const Views2 = (() => {
             <div class="between"><span class="muted">${esc(t('groups.branch'))}</span><span>${branches.length ? branches.map(esc).join(' · ') : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.nextSession'))}</span><span>${next ? `${esc(t('groups.daysShort')[next.at.getDay()])} ${esc(UI.time(next.at2))} · ${esc(next.group)}` : esc(t('swimmers.noNext'))}${subState && subState.status === 'paused' && subState.frozen_until ? ` <span class="small muted">(${esc(t('sub.afterFreeze', { date: UI.dmy(subState.frozen_until) }))})</span>` : ''}</span></div>
             <div class="stack" style="gap:6px">
-              <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${subsKnown ? esc(UI.num(actives.filter((x) => x.status === 'active').length)) : '…'}${subsKnown && actives.some((x) => x.status === 'paused') ? ` · ${esc(t('sub.frozenCount', { n: UI.num(actives.filter((x) => x.status === 'paused').length) }))}` : ''}</span>
+              <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${subsKnown ? `${esc(UI.num(actives.filter((x) => x.status === 'active').length))} ${esc(t('sub.activeWord'))}` : '…'}${subsKnown && actives.some((x) => x.status === 'paused') ? ` · ${esc(UI.num(actives.filter((x) => x.status === 'paused').length))} ${esc(t('sub.frozenWord'))}` : ''}</span>
               ${!subsKnown ? `<span class="small muted">…</span>`
                 : actives.length ? actives.map((x) => `<div class="between small">
                 <span>${esc(x.packages?.name || t('swimmers.subscription'))} · ${esc(UI.dmy(x.starts_on))}${x.status === 'paused' ? ` <span class="badge badge-frozen">${esc(t('sub.paused'))}</span>` : ''}</span>

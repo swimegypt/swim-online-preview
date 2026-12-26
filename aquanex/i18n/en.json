@@ -773,7 +773,9 @@
     "afterFreeze": "starts after the freeze on {date}",
     "expired": "Expired",
     "finished": "Sessions used up",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "activeWord": "active",
+    "frozenWord": "frozen"
   },
   "schedule": {
     "title": "Weekly schedule",
