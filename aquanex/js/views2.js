@@ -239,7 +239,7 @@ const Views2 = (() => {
           <div class="card-body stack">
             <div class="between"><span class="muted">${esc(t('sub.state'))}</span>
               <span class="badge ${subState && subState.status === 'paused' ? 'badge-frozen' : subState && subState.exhausted ? 'badge-finished' : 'badge-present'}">${esc(subStatusLine(subState, swimmer.subscription))}</span></div>
-            ${subState && subState.status === 'paused' && subState.frozen_reason ? `<div class="small muted" style="margin-top:-4px">${esc(t('sub.freezeReason', { reason: subState.frozen_reason }))}</div>` : ''}
+            ${subState && subState.status === 'paused' && subState.frozen_reason ? `<div style="margin-top:-2px;font-size:13.5px;color:var(--ink-2)">${esc(t('sub.freezeReason', { reason: subState.frozen_reason }))}</div>` : ''}
             <div class="between"><span class="muted">${esc(t('swimmers.group'))}</span><span>${swimmer.groups.length ? swimmer.groups.map((g) => esc(g.name)).join(' · ') : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.total'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_total) : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.used'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_used) : '—'}</span></div>
@@ -1322,7 +1322,7 @@ const Views2 = (() => {
           // the swimmer reads the same sentence the office reads: why it stopped and until when
           const st = (d.myStates || []).find((x) => x.swimmer_id === s.id && x.status === 'paused');
           if (!st || !st.frozen_until) return '';
-          return `<div class="small muted" style="padding:0 20px 14px">${esc(st.frozen_reason
+          return `<div style="padding:0 20px 14px;font-size:14px;color:var(--ink-2)">${esc(st.frozen_reason
             ? t('sub.statusFrozenReason', { date: UI.dmy(st.frozen_until), reason: st.frozen_reason })
             : t('sub.statusFrozen', { date: UI.dmy(st.frozen_until) }))}</div>`;
         })()}

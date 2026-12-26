@@ -2090,6 +2090,8 @@ const App = (() => {
     await API.claimInvitations();
     const memberships = await API.loadMemberships();
     const selfSwimmer = await API.mySwimmer().catch(() => null);
+    const invSettings = await API.orgInvoiceSettings().catch(() => null);
+    if (invSettings) S.org = { ...(S.org || {}), ...invSettings };
     S.hasSwimmer = !!selfSwimmer;
 
     if (!memberships.length && !selfSwimmer) {
@@ -2168,6 +2170,7 @@ const App = (() => {
       const active = document.activeElement;
       const typing = active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
       if (typing || document.querySelector('.modal, dialog[open]')) return;
+      S._keepWhileLoading = true;
       route();
     };
     if (mq.addEventListener) mq.addEventListener('change', onBreakpoint);
