@@ -655,7 +655,9 @@
       "stroke": "Stroke",
       "seconds": "Time",
       "stars": "Rating",
-      "skill": "Skill"
+      "skill": "Skill",
+      "capability": "Capability",
+      "allowed": "Allowed"
     },
     "val": {
       "active": "Active",
