@@ -79,7 +79,8 @@ const ViewsDesigns = (() => {
       </div>`;
   };
 
-  const subLine = (f) => (f.sub
+  // d comes in as an argument: the helper sits outside card/certificate, so it cannot see their payload
+  const subLine = (f, d) => (f.sub
     ? `<div class="pp-subrow">
         <span class="pp-subname">${esc(pkgName(d, f.sub) || t('swimmers.subscription'))}</span>
         <span class="pp-badge pp-badge-${esc(f.sub.status)}">${esc(t('sub.' + f.sub.status))}</span>
@@ -208,7 +209,7 @@ const ViewsDesigns = (() => {
         <section class="pp-a-side pp-a-three">
           <div class="pp-a-panel">
             <h3>${esc(t('pp.subscription'))}</h3>
-            ${subLine(f)}
+            ${subLine(f, d)}
           </div>
           <div class="pp-a-panel">
             <h3>${esc(t('pp.guardians'))}</h3>
@@ -353,7 +354,7 @@ const ViewsDesigns = (() => {
           </div>
 
           <div class="pp-c-foot">
-            <div>${subLine(f)}</div>
+            <div>${subLine(f, d)}</div>
             <div>${guardianList(f)}</div>
           </div>
         </div>
