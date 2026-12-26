@@ -76,7 +76,8 @@
     "import": "Import from a sheet",
     "setup": "Quick setup",
     "close": "Month close",
-    "store": "Store"
+    "store": "Store",
+    "renewals": "Renewals"
   },
   "common": {
     "remove": "Remove",
@@ -1540,7 +1541,7 @@
     "slow": "Loading is taking longer than usual.",
     "noMembership": "This account is not linked to an organization — ask the organization owner."
   },
-  "store":   {
+  "store": {
     "title": "Store",
     "subtitle": "Cash sales from the office, stock, and a movement log.",
     "subtitleReadOnly": "Products and prices. Sales are recorded by the office.",
@@ -1620,5 +1621,53 @@
     "restoreAsk": "Put \"{name}\" back on sale?",
     "archiveNote": "Its history stays as it is — archiving is not deleting.",
     "stockAfter": "After"
+  },
+  "renew":   {
+    "title": "Renewals",
+    "subtitle": "{n} subscriptions need renewing",
+    "listTitle": "Subscriptions to renew",
+    "selectAll": "Select all",
+    "selectNone": "Clear",
+    "picked": "{n} picked",
+    "total": "Total {v}",
+    "go": "Renew selected",
+    "hint": "The amount starts at the package price; you can change any row before confirming.",
+    "swimmer": "Swimmer",
+    "package": "Package",
+    "endsOn": "Ends",
+    "left": "Left",
+    "state": "State",
+    "amount": "Amount",
+    "pick": "Pick",
+    "leftShort": "{n} left",
+    "out": "Finished",
+    "overdue": "Overdue",
+    "soon": "Ending soon",
+    "none": "Nothing to renew",
+    "noneHint": "Every subscription still has sessions left or ends later.",
+    "window": "Window",
+    "win7": "Ending in 7 days",
+    "win30": "Ending in 30 days",
+    "history": "Recent renewals",
+    "why": "Why",
+    "ok": "Renewed",
+    "failed": "Failed",
+    "resultTitle": "Renewal result",
+    "okCount": "{n} renewed",
+    "failCount": "{n} failed",
+    "confirmTitle": "Confirm the renewal",
+    "confirmBody": "{n} subscriptions will be renewed for {v} in total, each with its own payment.",
+    "confirmNote": "A row that fails is recorded with its reason; the rest still go through.",
+    "confirm": "Renew",
+    "done": "Renewed {ok}, failed {fail}",
+    "reason": {
+      "renew_subscription_missing": "That subscription no longer exists",
+      "renew_package_missing": "Its package no longer exists",
+      "renew_bad_amount": "The amount is not valid",
+      "renew_nothing_selected": "Nothing was selected",
+      "renew_too_many": "Too many rows in one batch",
+      "not_allowed": "Not allowed",
+      "not_authenticated": "Not signed in"
+    }
   }
 }
