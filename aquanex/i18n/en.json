@@ -466,7 +466,7 @@
     "not_allowed_payments_delete": "You cannot delete a payment. Ask the academy owner for this permission.",
     "not_allowed_team": "You cannot manage the team. This change needs the owner.",
     "not_allowed_reports": "You cannot see the reports. Ask the academy owner.",
-    "branch_in_use": "This branch still has groups or swimmers. Move them first.",
+    "branch_in_use": "This branch still has groups — move them first.",
     "notFoundPath": "The link you opened",
     "last_owner": "At least one active owner has to stay.",
     "owner_only": "Only an owner can add another owner.",
@@ -479,7 +479,17 @@
     "bad_invoice_next": "The start number has to be 1 or more.",
     "group_not_found": "That group is not there.",
     "org_not_found": "That academy is not there.",
-    "confirm_mismatch": "The academy name does not match."
+    "confirm_mismatch": "The academy name does not match.",
+    "bad_invoice_fields": "That choice of invoice fields is not valid.",
+    "bad_session_minutes": "A session has to be between 15 and 180 minutes.",
+    "bad_tax_rate": "The tax rate has to be between 0 and 50.",
+    "branch_not_found": "That branch is not there.",
+    "days_required": "Pick a day for the session.",
+    "not_authenticated": "Sign in again to continue.",
+    "org_locale_invalid": "That language is not supported.",
+    "reason_required": "Write a reason for this action.",
+    "subscription_not_found": "That subscription is not there.",
+    "unknown_action": "That action is not known."
   },
   "audit": {
     "title": "Audit trail",

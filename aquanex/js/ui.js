@@ -172,6 +172,9 @@ const UI = (() => {
     const known = ['org_slug_taken', 'org_slug_invalid', 'org_name_invalid', 'group_full',
       'capacity_below_enrolled', 'last_owner', 'owner_only', 'role_invalid', 'member_not_found',
       'bad_invoice_prefix', 'bad_invoice_next', 'group_not_found', 'org_not_found', 'confirm_mismatch',
+      'bad_invoice_fields', 'bad_session_minutes', 'bad_tax_rate', 'branch_in_use', 'branch_not_found',
+      'days_required', 'not_authenticated', 'org_locale_invalid', 'reason_required',
+      'subscription_not_found', 'unknown_action',
       // capability codes first: they are more specific than the bare 'not_allowed'
       'not_allowed_payments_delete', 'not_allowed_team', 'not_allowed_reports',
       'not_allowed', 'email_invalid', 'email_taken', 'group_full_or_closed'];
