@@ -117,7 +117,8 @@
     "moveDown": "Move down",
     "ofN": "of",
     "fromDay": "from",
-    "toDay": "to"
+    "toDay": "to",
+    "more": "More"
   },
   "roles": {
     "owner": "Owner",
@@ -231,7 +232,7 @@
   },
   "attendance": {
     "title": "Attendance",
-    "subtitle": "The coach records it, saved the moment it is sent",
+    "subtitle": "The coach records it; the save button keeps it",
     "group": "Group",
     "date": "Session date",
     "present": "Present",
