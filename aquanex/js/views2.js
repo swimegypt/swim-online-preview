@@ -1639,7 +1639,7 @@ const Views2 = (() => {
           <strong>${esc(u.level)}</strong><span class="badge">${esc(String(u.count))}</span>
           <div class="spacer"></div>
           <select class="select" data-role="lvl-for" data-text="${esc(u.level)}">
-            ${levels.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('')}
+            ${levels.map((l) => `<option value="${esc(l.id)}" ${(d.picks || {})[u.level] === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}
           </select>
           <button class="btn btn-sm btn-primary" data-action="assign-level" data-text="${esc(u.level)}" ${canAssess ? '' : 'disabled'}>${esc(t('assess.assign'))}</button>
         </div>`).join('')}
