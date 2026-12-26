@@ -945,9 +945,16 @@ const App = (() => {
       if (f) f.addEventListener('change', () => {
         const file = f.files && f.files[0];
         if (!file) return;
+        const ta = view.querySelector('[name=import-text]');
+        if (/\.xlsx$/i.test(file.name)) {
+          // an xlsx is a zip of XML: read it here, no library and no server
+          Xlsx.read(file).then((rows) => {
+            if (ta) ta.value = Xlsx.toCsv(rows);
+          }).catch(() => UI.toast(t('import.xlsxFailed'), 'error'));
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
-          const ta = view.querySelector('[name=import-text]');
           if (ta) ta.value = String(reader.result || '');
         };
         reader.readAsText(file);
