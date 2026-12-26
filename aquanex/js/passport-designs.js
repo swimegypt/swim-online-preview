@@ -346,7 +346,7 @@ const ViewsDesigns = (() => {
 
           <div class="pp-c-mileslabel small muted">${esc(t('pp.milestones'))}</div>
           <div class="pp-c-medals">
-            ${milestones(d, f).map((m) => `<div class="pp-c-medal"><span class="pp-c-disc pp-num">${UI.num(m.n)}</span><em>${esc(t('pp.milestoneDone'))}</em><span class="small muted pp-num">${esc(m.at ? UI.date(m.at) : '')}</span></div>`).join('') || `<div class="small muted">${esc(t('passport.noTimeline'))}</div>`}
+            ${milestones(d, f).map((m) => `<div class="pp-c-medal"><span class="pp-c-disc pp-num">${UI.num(m.n)}</span><em>${esc(t('pp.milestoneNth'))}</em><span class="small muted pp-num">${esc(m.at ? UI.date(m.at) : '')}</span></div>`).join('') || `<div class="small muted">${esc(t('passport.noTimeline'))}</div>`}
           </div>
 
           <div class="pp-c-sign">

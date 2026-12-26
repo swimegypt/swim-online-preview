@@ -1128,7 +1128,8 @@
     "certLine": "أتمّ إجمالي {n} حصة تدريبية مع {coach} في {org}، بنسبة التزام {rate}٪.",
     "milestones": "محطات الإنجاز",
     "milestoneDone": "حصة مكتملة",
-    "subLeft": "متبقي {n} من باقة {total}"
+    "subLeft": "متبقي {n}",
+    "milestoneNth": "الحصة رقم"
   },
   "relations": {
     "father": "الأب",

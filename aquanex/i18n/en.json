@@ -1128,7 +1128,8 @@
     "certLine": "Completed a total of {n} training sessions with {coach} at {org}, with {rate}% attendance.",
     "milestones": "Milestones",
     "milestoneDone": "sessions done",
-    "subLeft": "{n} left of a {total} package"
+    "subLeft": "{n} left",
+    "milestoneNth": "session no."
   },
   "relations": {
     "father": "Father",
