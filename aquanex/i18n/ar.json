@@ -1067,12 +1067,12 @@
     "cancelled": "إلغاء",
     "expired": "انتهاء",
     "line": {
-      "frozen": "تم تجميد اشتراك {name} لحد {date}",
-      "resumed": "تم استئناف اشتراك {name}",
-      "extended": "تم تمديد اشتراك {name} لحد {date}",
-      "exhausted": "اشتراك {name} خلص تمارينه",
-      "cancelled": "تم إلغاء اشتراك {name}",
-      "expired": "اشتراك {name} انتهى بتاريخ {date}"
+      "frozen": "{name}: متجمد لحد {date}",
+      "resumed": "{name}: رجع نشط",
+      "extended": "{name}: اتمدد لحد {date}",
+      "exhausted": "{name}: خلص تمارينه",
+      "cancelled": "{name}: اتلغى",
+      "expired": "{name}: انتهى بتاريخ {date}"
     }
   },
   "invoice": {

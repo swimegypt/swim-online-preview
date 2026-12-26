@@ -437,7 +437,7 @@ const App = (() => {
         // the counter on the rail is the number of families still waiting for an answer
         S.inboxAwaiting = messages.filter((m) => !m.reply_body).length;
         renderShell();
-        return { messages, notices, inboxFilter: inboxState() };
+        return { messages, notices, inboxFilter: inboxState(), inboxTab: S._inboxTab || 'messages' };
       }
       default:
         return {};
@@ -1023,6 +1023,9 @@ const App = (() => {
         } else if (action === 'inbox-apply') {
           const val = (r) => (view.querySelector(`[data-role="${r}"]`) || {}).value || '';
           S._inbox = { q: val('inbox-q'), status: S._inbox?.status || '' };
+          route();
+        } else if (action === 'inbox-tab') {
+          S._inboxTab = el.dataset.tab === 'notices' ? 'notices' : 'messages';
           route();
         } else if (action === 'inbox-status') {
           S._inbox = { q: S._inbox?.q || '', status: el.dataset.status || '' };

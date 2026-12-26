@@ -951,6 +951,7 @@ const Views2 = (() => {
     const { messages } = d;
     const rows = messages || [];
     const f = d.inboxFilter || { q: '', status: '' };
+    const tab = d.inboxTab === 'notices' ? 'notices' : 'messages';
     const q = String(f.q || '').trim().toLowerCase();
     const nameOf = (m) => (m.org_members && m.org_members.full_name) || '';
     const waiting = rows.filter((m) => !m.reply_body);
@@ -959,18 +960,22 @@ const Views2 = (() => {
       .filter((m) => !q || [m.subject, m.body, nameOf(m), m.swimmers?.full_name].join(' ').toLowerCase().includes(q));
     return `
       <div class="section-title"><h1>${esc(t('inbox.title'))}</h1><span class="muted">${esc(t('inbox.subtitle'))}</span></div>
-      ${(d.notices || []).length ? `<div class="card">
+      <div class="seg" role="tablist" style="margin:0 0 4px">
+        <button class="seg-btn ${tab === 'messages' ? 'on' : ''}" data-action="inbox-tab" data-tab="messages">${esc(t('inbox.box'))} · ${esc(UI.num(rows.length))}</button>
+        <button class="seg-btn ${tab === 'notices' ? 'on' : ''}" data-action="inbox-tab" data-tab="notices">${esc(t('inbox.notices'))}${(d.notices || []).length ? ` · ${esc(UI.num(d.notices.length))}` : ''}</button>
+      </div>
+      ${(d.notices || []).length && tab === 'notices' ? `<div class="card">
         <div class="card-head"><h2>${esc(t('inbox.notices'))}</h2><div class="spacer"></div>
           <span class="badge badge-neutral">${esc(UI.count(d.notices.length, 'messages'))}</span></div>
         <div class="card-body stack" style="gap:8px">
           <p class="muted small" style="margin:0">${esc(t('inbox.noticesHint'))}</p>
-          ${d.notices.map((n) => `<div class="between wrap" style="gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px">
-            <span><span class="badge badge-neutral">${esc(t('notice.' + n.kind))}</span> ${esc(n.swimmer_name && n.ref_date ? t('notice.line.' + n.kind, { name: n.swimmer_name, date: UI.dmy(n.ref_date) }) : n.text)}</span>
+          ${d.notices.map((n) => `<button type="button" class="notice-row" ${n.swimmer_id ? `data-action="open-swimmer" data-id="${n.swimmer_id}"` : 'disabled'}>
+            <span>${esc(n.swimmer_name ? t('notice.line.' + n.kind, { name: n.swimmer_name, date: UI.date(n.ref_date) }) : n.text)}</span>
             <span class="small muted num">${esc(UI.date(UI.localISO(new Date(n.at))))}</span>
-          </div>`).join('')}
+          </button>`).join('')}
         </div>
       </div>` : ''}
-      <div class="card">
+      <div class="card" ${tab === 'notices' && (d.notices || []).length ? 'hidden' : ''}>
         <div class="card-head"><h2>${esc(t('inbox.box'))}</h2><div class="spacer"></div>
           ${waiting.length ? `<span class="badge badge-excused">${esc(t('inbox.waitingCount', { n: UI.count(waiting.length, 'messages') }))}</span>` : `<span class="badge badge-present">${esc(t('inbox.allAnswered'))}</span>`}
           <span class="badge badge-neutral">${esc(UI.count(rows.length, 'messages'))}</span></div>

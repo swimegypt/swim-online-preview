@@ -1067,12 +1067,12 @@
     "cancelled": "Cancelled",
     "expired": "Expired",
     "line": {
-      "frozen": "{name}: package frozen until {date}",
-      "resumed": "{name}: package resumed",
-      "extended": "{name}: package extended to {date}",
-      "exhausted": "{name}: no sessions left on the package",
-      "cancelled": "{name}: package cancelled",
-      "expired": "{name}: package ended on {date}"
+      "frozen": "{name}: frozen until {date}",
+      "resumed": "{name}: resumed",
+      "extended": "{name}: extended to {date}",
+      "exhausted": "{name}: sessions used up",
+      "cancelled": "{name}: cancelled",
+      "expired": "{name}: expired on {date}"
     }
   },
   "invoice": {
