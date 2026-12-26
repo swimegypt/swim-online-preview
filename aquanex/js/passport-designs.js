@@ -84,7 +84,7 @@ const ViewsDesigns = (() => {
     ? `<div class="pp-subrow">
         <span class="pp-subname">${esc(pkgName(d, f.sub) || t('swimmers.subscription'))}</span>
         <span class="pp-badge pp-badge-${esc(f.sub.status)}">${esc(t('sub.' + f.sub.status))}</span>
-        <span class="pp-num">${UI.ratio(f.left, f.sub.sessions_total)}</span>
+        <span class="pp-num">${UI.num(f.left)} ${esc(t('common.ofN'))} ${UI.num(f.sub.sessions_total)}</span>
         ${f.sub.ends_on ? `<span class="small muted">${esc(t('pp.endsOn'))} <span class="pp-num">${esc(UI.date(f.sub.ends_on))}</span></span>` : ''}
       </div>`
     : `<div class="small muted">${esc(t('swimmers.noSub'))}</div>`);
