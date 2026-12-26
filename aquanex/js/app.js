@@ -175,6 +175,7 @@ const App = (() => {
       });
     });
     sheet.hidden = false;
+    document.body.classList.add('more-open');
     requestAnimationFrame(() => sheet.classList.add('on'));
   }
 
@@ -182,6 +183,7 @@ const App = (() => {
     const sheet = document.getElementById('more-sheet');
     if (!sheet) return;
     sheet.classList.remove('on');
+    document.body.classList.remove('more-open');
     setTimeout(() => { sheet.hidden = true; }, 180);
   }
 

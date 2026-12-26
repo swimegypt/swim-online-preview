@@ -334,12 +334,12 @@ const ViewsDesigns = (() => {
           <h2 class="pp-c-name">${esc(f.sw.full_name)}</h2>
           <div class="pp-c-sub"><bdi dir="${document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'}">${esc(t('passport.coach'))}: <bdi>${esc(d.coachName || '—')}</bdi></bdi>${f.sw.level ? ` · ${esc(f.sw.level)}` : ''}${f.group ? ` · ${esc(f.group.name)}` : ''}</div>
 
-          <p class="pp-c-line">${esc(t('pp.certLine', {
-            n: UI.num(f.present),
-            coach: d.coachName || '—',
-            org: d.orgName || 'AQUANEX',
-            rate: UI.num(f.rate),
-          }))}</p>
+          <p class="pp-c-line">${t('pp.certLine', {
+            n: `<bdi dir="ltr" class="pp-num">${UI.num(f.present)}</bdi>`,
+            coach: esc(d.coachName || '—'),
+            org: esc(d.orgName || 'AQUANEX'),
+            rate: `<bdi dir="ltr" class="pp-num">${UI.num(f.rate)}</bdi>`,
+          })}</p>
 
           <div class="pp-c-medals">
             ${milestones(d, f).map((m) => `<div class="pp-c-medal"><span class="pp-c-disc pp-num">${UI.num(m.n)}</span><em>${esc(t('pp.sessionsDone'))}</em><span class="small muted pp-num">${esc(m.at ? UI.date(m.at) : '')}</span></div>`).join('') || `<div class="small muted">${esc(t('passport.noTimeline'))}</div>`}

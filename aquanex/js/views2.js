@@ -76,7 +76,7 @@ const Views2 = (() => {
         </div>
       </div>
       <div class="sw-count">
-        <span>${activeCount ? t('swimmers.ofCount', { n: UI.num(swimmers.length), total: UI.num(base0.length) }) : UI.count(swimmers.length, 'swimmers')}</span>
+        <span>${activeCount ? t('swimmers.ofCount', { n: UI.num(swimmers.length), total: UI.num((d.swimmers || []).length) }) : UI.count(swimmers.length, 'swimmers')}</span>
         ${filterGroup ? `<button class="chip" data-action="go" data-route="swimmers">${esc(filterGroup.name)} <span aria-hidden="true">✕</span></button>` : ''}
         ${balance ? `<button class="chip" data-action="sw-balance-clear">${esc(balance === 'low' ? t('swimmers.balanceLow') : t('swimmers.balanceZero'))} <span aria-hidden="true">✕</span></button>` : ''}
         ${activeCount ? `<button class="chip chip-clear" data-action="sw-clear">${esc(t('common.clearFilters'))}</button>` : ''}

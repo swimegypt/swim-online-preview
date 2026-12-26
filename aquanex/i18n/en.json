@@ -739,7 +739,7 @@
     "range1": "1 month",
     "range3": "3 months",
     "range12": "1 year",
-    "chart": "Sessions over time",
+    "chart": "Sessions over",
     "compareHint": "The figures above compare with the previous period of the same length.",
     "exportPdf": "Export PDF",
     "noChange": "Same as before",

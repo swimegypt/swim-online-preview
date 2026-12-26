@@ -1363,3 +1363,12 @@ body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var
 .pp-c-seal{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;
   border:2px solid color-mix(in srgb,var(--aqua) 60%,transparent);color:var(--ocean);
   background:radial-gradient(circle,color-mix(in srgb,var(--aqua) 18%,transparent),transparent 70%)}
+
+/* the filter badge sits inside the button's corner on the reading side */
+.sw-badge{inset-inline-end:auto;inset-inline-start:1px}
+/* a menu in a card head opens upward: it used to cover the day's summary */
+.att-more .row-menu-body{top:auto;bottom:calc(100% + 6px)}
+/* the sheet's section headings get room and a rule */
+.more-group .nav-group-label{margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.more-group:first-child .nav-group-label{margin-top:4px;padding-top:0;border-top:none}
+body.more-open{overflow:hidden}

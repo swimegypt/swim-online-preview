@@ -461,7 +461,6 @@ const Views1 = (() => {
             ${groups.map((g) => `<option value="${g.id}" ${g.id === selectedGroup ? 'selected' : ''}>${esc(g.name)}${g.is_active === false ? ' — ' + esc(t('common.archived')) : ''}</option>`).join('')}
           </select>
           ${UI.dateInput({ role: 'att-date', value: selectedDate, style: 'width:170px' })}
-          <span class="small muted mono">${esc(UI.date(selectedDate))}</span>
         </div>
       </div>
 
