@@ -13,35 +13,41 @@ const RenewalsAPI = (() => {
   }
 
   // the same rows the office would hunt for by hand: nothing left, or ending soon
+  // one row per swimmer: the subscription that is actually current.
+  // A renewal creates a newer row, so the renewed one drops off the list by itself;
+  // a swimmer whose current package is still running never shows up here.
   function dueList(swimmers, withinDays, prices) {
     const soon = iso(new Date(Date.now() + (Number(withinDays) || 7) * DAY));
     const today = iso(new Date());
     const rows = [];
     for (const s of swimmers || []) {
-      for (const sub of s.subscriptions || []) {
-        if (!['active', 'expired'].includes(sub.status)) continue;
-        const left = Math.max(Number(sub.sessions_total || 0) - Number(sub.sessions_used || 0), 0);
-        const endsOn = sub.ends_on || null;
-        const finished = left === 0 || sub.status === 'expired';
-        const endingSoon = endsOn && endsOn <= soon;
-        if (!finished && !endingSoon) continue;
-        const pkg = sub.packages || {};
-        const price = (prices && prices[sub.package_id] != null) ? Number(prices[sub.package_id]) : Number(pkg.price || 0);
-        rows.push({
-          subscriptionId: sub.id,
-          swimmerId: s.id,
-          swimmerName: s.full_name,
-          guardian: ((s.guardianList || [])[0] || {}).full_name || '',
-          packageId: sub.package_id,
-          packageName: pkg.name || '',
-          price,
-          sessionsTotal: Number(sub.sessions_total || 0),
-          left,
-          endsOn,
-          status: sub.status,
-          overdue: !!(endsOn && endsOn < today) || left === 0,
-        });
-      }
+      const subs = (s.subscriptions || [])
+        .filter((x) => ['active', 'expired'].includes(x.status))
+        .sort((a, b) => String(b.starts_on || '').localeCompare(String(a.starts_on || ''))
+          || String(b.id).localeCompare(String(a.id)));
+      const sub = subs[0];                       // the current one, never an older period
+      if (!sub) continue;
+      const left = Math.max(Number(sub.sessions_total || 0) - Number(sub.sessions_used || 0), 0);
+      const endsOn = sub.ends_on || null;
+      const finished = left === 0 || sub.status === 'expired';
+      const endingSoon = !!(endsOn && endsOn <= soon);
+      if (!finished && !endingSoon) continue;
+      const pkg = sub.packages || {};
+      const price = (prices && prices[sub.package_id] != null) ? Number(prices[sub.package_id]) : Number(pkg.price || 0);
+      rows.push({
+        subscriptionId: sub.id,
+        swimmerId: s.id,
+        swimmerName: s.full_name,
+        guardian: ((s.guardianList || [])[0] || {}).full_name || '',
+        packageId: sub.package_id,
+        packageName: pkg.name || '',
+        price,
+        sessionsTotal: Number(sub.sessions_total || 0),
+        left,
+        endsOn,
+        status: sub.status,
+        overdue: !!(endsOn && endsOn < today) || left === 0,
+      });
     }
     // the ones that already ran out first, then the nearest end date
     return rows.sort((a, b) => (b.overdue - a.overdue)
