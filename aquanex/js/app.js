@@ -244,17 +244,18 @@ const App = (() => {
         return { swimmer, attendance, payments, groups, members, states };
       }
       case 'passport': {
-        const [swimmers, attendance, groups, members, marks, skills] = await Promise.all([
-          API.swimmers(), API.attendance(), API.groups(), API.members(), API.marks(param), API.skills(param),
+        // one swimmer, their own sessions, their coach: the whole roster and every
+        // attendance row in the academy were being fetched to show a single card
+        const [swimmer, attendance, groups, marks, skills, coachName] = await Promise.all([
+          API.swimmerOne(param), API.attendanceFor(param), API.groups(), API.marks(param), API.skills(param), API.coachName(param),
         ]);
-        const swimmer = swimmers.find((s) => s.id === param);
-        if (!swimmer) throw new Error('swimmer_not_found');
+        const members = [];   // the coach name arrives on its own, so the whole team list is not fetched
         currentSwimmer = swimmer;
         const myAtt = attendance.filter((a) => a.swimmer_id === swimmer.id && a.status === 'present')
           .slice().sort((a, b) => String(a.session_date).localeCompare(String(b.session_date)));
         const nthDate = {};
         [10, 25, 50, 100].forEach((n) => { if (myAtt[n - 1]) nthDate[n] = myAtt[n - 1].session_date; });
-        const coachName = await API.coachName(swimmer.id);
+
         // joined date = the earliest real evidence of the swimmer being here:
         // first subscription start or first recorded session. No guesswork, no "today".
         const joinedOn = [

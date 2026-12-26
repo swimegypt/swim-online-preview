@@ -155,6 +155,37 @@ const API = (() => {
     }));
   }
 
+  // the passport shows one swimmer: fetch that one, not the whole roster
+  async function swimmerOne(id) {
+    const { data, error } = await sb.from('swimmers').select(`
+      id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,created_at,
+      group_members(id,left_on,groups(id,name,group_sessions(day_of_week,starts_at,ends_at))),
+      guardians(relation,is_primary,org_members(id,full_name,user_id)),
+      subscriptions(id,sessions_total,sessions_used,status,starts_on,packages(name))
+    `).eq('org_id', orgId()).eq('id', id).single();
+    if (error) throw error;
+    const s0 = data;
+    return {
+      ...s0,
+      groups: (s0.group_members || []).filter((m) => !m.left_on).map((m) => m.groups).filter(Boolean),
+      guardianList: (s0.guardians || []).map((g) => g.org_members).filter(Boolean),
+      subscription: (s0.subscriptions || [])
+        .filter((x) => ['active', 'paused', 'cancelled', 'expired'].includes(x.status))
+        .sort((a, b) => (a.status === 'paused') - (b.status === 'paused')
+          || String(b.starts_on || '').localeCompare(String(a.starts_on || '')))[0] || null,
+      subscriptions: s0.subscriptions || [],
+    };
+  }
+
+  async function attendanceFor(swimmerId) {
+    const { data, error } = await sb.from('attendance')
+      .select('id,group_id,swimmer_id,session_date,status,note,recorded_by,recorded_at,updated_at')
+      .eq('org_id', orgId()).eq('swimmer_id', swimmerId)
+      .order('session_date', { ascending: false }).limit(600);
+    if (error) throw error;
+    return data || [];
+  }
+
   async function attendance({ groupId, from, to } = {}) {
     let q = sb.from('attendance')
       .select('id,group_id,swimmer_id,session_date,status,note,recorded_by,recorded_at,updated_at')
@@ -781,7 +812,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();
