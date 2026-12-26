@@ -659,6 +659,9 @@ const App = (() => {
   }
 
   let routeSeq = 0;
+  // a deep link can arrive before the session, the memberships and the org are in hand: until
+  // they are, the guard has no role to judge, so it shows the loading sheet instead of a refusal
+  let authReady = false;
 
   function paint(name, data) {
     const view = document.getElementById('view');
@@ -723,6 +726,11 @@ const App = (() => {
   }
 
   async function route() {
+    if (!authReady) {                           // the role is not resolved yet: this is loading, not a refusal
+      const v = document.getElementById('view');
+      if (v && !lastRender) v.innerHTML = skeleton();
+      return;
+    }
     const current = (location.hash.replace(/^#\/?/, '') || 'overview').split('/')[0];
     if (pendingAttendance.size && lastRoute === 'attendance' && current !== 'attendance') {
       const target = location.hash;
@@ -2844,6 +2852,7 @@ const App = (() => {
     // it writes nothing when nothing crossed, and two tabs opening together just agree.
     API.sweepSubscriptions().catch(() => {});
 
+    authReady = true;                           // from here a route knows the role and may refuse it
     const first = navItems()[0]?.id || 'overview';
     if (!location.hash) location.hash = `#/${first}`;
     await route();
