@@ -1154,3 +1154,6 @@ body.rail-open{overflow:hidden}
   .table td, .table th{overflow-wrap:normal;word-break:normal}
   .table td:first-child, .table th:first-child{min-width:132px}
 }
+
+/* right-to-left: an arrow that points back has to point the other way */
+[dir="rtl"] .btn-icon[data-action="back-swimmers"], [dir="rtl"] .audit-arrow, [dir="rtl"] .hours-arrow{transform:scaleX(-1);display:inline-block}
