@@ -1871,5 +1871,101 @@ const Views2 = (() => {
     </div>` : ''}`;
   }
 
-  return { invitesBlock, settings, assessment, coachHours, payroll, exportData, importSheet, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
+  function setup(d) {
+    const step = d.step || 1;
+    const branches = d.branches || [];
+    const packages = d.packages || [];
+    const groups = d.groups || [];
+    const members = d.members || [];
+    const steps = [t('setup.step1'), t('setup.step2'), t('setup.step3'), t('setup.step4')];
+    const days = [0, 1, 2, 3, 4, 5, 6].map((i) => t('setup.day' + i));
+
+    return `<div class="page-head">
+      <div><h1>${esc(t('nav.setup'))}</h1>
+        <p class="muted small">${esc(t('setup.hint'))}</p></div>
+    </div>
+
+    <div class="card"><div class="card-body">
+      <div class="wizard-steps">
+        ${steps.map((label, i) => `<button class="wz-step ${i + 1 === step ? 'now' : i + 1 < step ? 'done' : ''}" data-action="setup-step" data-step="${i + 1}">
+          <span class="wz-num">${i + 1}</span>${esc(label)}</button>`).join('')}
+      </div>
+    </div></div>
+
+    ${step === 1 ? `<div class="card">
+      <div class="card-head"><h2>${esc(t('setup.club'))}</h2></div>
+      <div class="card-body stack">
+        <div class="field"><label>${esc(t('setup.clubName'))}</label>
+          <input class="input" value="${esc((d.org || {}).name || '')}" readonly></div>
+        <p class="small muted">${esc(t('setup.clubLocked'))}</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <input class="input" name="branch-name" placeholder="${esc(t('setup.branchName'))}">
+          <input class="input" name="branch-phone" placeholder="${esc(t('setup.branchPhone'))}">
+          <button class="btn btn-primary" data-action="setup-branch">${esc(t('setup.add'))}</button>
+        </div>
+        <div class="small muted">${esc(t('setup.branches'))}: ${branches.length ? esc(branches.map((b) => b.name).join('، ')) : esc(t('setup.none'))}</div>
+        <button class="btn" data-action="setup-step" data-step="2">${esc(t('setup.next'))}</button>
+      </div>
+    </div>` : ''}
+
+    ${step === 2 ? `<div class="card">
+      <div class="card-head"><h2>${esc(t('setup.packages'))}</h2></div>
+      <div class="card-body stack">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <input class="input" name="pkg-name" placeholder="${esc(t('setup.pkgName'))}">
+          <input class="input" type="number" min="1" name="pkg-sessions" placeholder="${esc(t('setup.pkgSessions'))}">
+          <input class="input" type="number" min="0" name="pkg-price" placeholder="${esc(t('setup.pkgPrice'))}">
+          <button class="btn btn-primary" data-action="setup-package">${esc(t('setup.add'))}</button>
+        </div>
+        <div class="small muted">${esc(t('setup.currentPackages'))}: ${packages.length ? esc(packages.map((p) => p.name).join('، ')) : esc(t('setup.none'))}</div>
+        <div class="row" style="gap:8px">
+          <button class="btn" data-action="setup-step" data-step="1">${esc(t('setup.back'))}</button>
+          <button class="btn btn-primary" data-action="setup-step" data-step="3">${esc(t('setup.next'))}</button>
+        </div>
+      </div>
+    </div>` : ''}
+
+    ${step === 3 ? `<div class="card">
+      <div class="card-head"><h2>${esc(t('setup.groups'))}</h2></div>
+      <div class="card-body stack">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <input class="input" name="grp-name" placeholder="${esc(t('setup.grpName'))}">
+          <select class="select" name="grp-branch">${branches.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select>
+          <input class="input" type="number" min="1" name="grp-cap" placeholder="${esc(t('setup.grpCap'))}">
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <select class="select" name="grp-day">${days.map((label, i) => `<option value="${i}">${esc(label)}</option>`).join('')}</select>
+          <input class="input" type="time" name="grp-start" value="16:00">
+          <input class="input" type="time" name="grp-end" value="17:00">
+          <button class="btn btn-primary" data-action="setup-group">${esc(t('setup.add'))}</button>
+        </div>
+        <div class="small muted">${esc(t('setup.currentGroups'))}: ${groups.length ? esc(groups.map((g) => g.name).join('، ')) : esc(t('setup.none'))}</div>
+        <div class="row" style="gap:8px">
+          <button class="btn" data-action="setup-step" data-step="2">${esc(t('setup.back'))}</button>
+          <button class="btn btn-primary" data-action="setup-step" data-step="4">${esc(t('setup.next'))}</button>
+        </div>
+      </div>
+    </div>` : ''}
+
+    ${step === 4 ? `<div class="card">
+      <div class="card-head"><h2>${esc(t('setup.team'))}</h2></div>
+      <div class="card-body stack">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <input class="input" name="invite-email" type="email" dir="ltr" placeholder="name@example.com">
+          <select class="select" name="invite-role">
+            <option value="manager">${esc(t('setup.roleManager'))}</option>
+            <option value="coach">${esc(t('setup.roleCoach'))}</option>
+          </select>
+          <button class="btn btn-primary" data-action="setup-invite">${esc(t('setup.invite'))}</button>
+        </div>
+        <div class="small muted">${esc(t('setup.currentTeam'))}: ${members.length ? esc(members.map((m) => m.full_name || m.role).join('، ')) : esc(t('setup.none'))}</div>
+        <div class="row" style="gap:8px">
+          <button class="btn" data-action="setup-step" data-step="3">${esc(t('setup.back'))}</button>
+          <button class="btn btn-primary" data-action="setup-step" data-step="0">${esc(t('setup.finish'))}</button>
+        </div>
+      </div>
+    </div>` : ''}`;
+  }
+
+  return { invitesBlock, settings, assessment, coachHours, payroll, exportData, importSheet, setup, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
 })();
