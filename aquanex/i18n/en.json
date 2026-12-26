@@ -793,6 +793,23 @@
     "deleteTitle": "Delete the refund?",
     "deleteHint": "The refund row is removed and the payment counts as fully paid again."
   },
+  "discount": {
+    "label": "Discount",
+    "price": "Package price",
+    "amount": "Discount amount",
+    "reason": "Why the discount",
+    "reasonHint": "e.g. brothers discount, opening offer",
+    "hint": "The price stays as it is; the discount shows on its own line on the invoice.",
+    "exceeds": "The discount cannot be more than the package price",
+    "needReason": "Write the reason for the discount"
+  },
+  "medical": {
+    "flag": "Medical flag",
+    "injury": "Injury",
+    "allergy": "Allergy",
+    "chronic": "Chronic",
+    "other": "Other"
+  },
   "reports": {
     "expenses": "Expenses",
     "net": "Net profit",
