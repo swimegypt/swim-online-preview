@@ -501,6 +501,7 @@
     "group_full": "This group is full.",
     "group_full_or_closed": "This group is full or closed. Move the swimmer to another group.",
     "not_allowed": "You do not have permission for this action.",
+    "not_allowed_settings": "Settings belong to the owner.",
     "email_invalid": "That email is not valid.",
     "password_short": "Password must be at least 8 characters.",
     "network": "Cannot reach the server. Check the connection and try again.",
