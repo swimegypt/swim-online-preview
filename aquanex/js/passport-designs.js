@@ -264,16 +264,16 @@ const ViewsDesigns = (() => {
             <h2>${esc(f.sw.full_name)}</h2>
             <div class="small muted">${esc(d.orgName || 'AQUANEX')}</div>
           </div>
-          <table class="pp-b-table">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>
+          <table class="pp-b-table no-print">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>
           <h3 class="pp-b-h">${esc(t('pp.subscription'))}</h3>
-          ${f.sub ? `<table class="pp-b-table">
+          ${f.sub ? `<table class="pp-b-table no-print">
             <tr><th>${esc(t('packages.title'))}</th><td>${esc(pkgName(d, f.sub) || '—')}</td></tr>
             <tr><th>${esc(t('common.status'))}</th><td><span class="pp-badge pp-badge-${esc(f.sub.status)}">${esc(t('sub.' + f.sub.status))}</span></td></tr>
             <tr><th>${esc(t('swimmers.remaining'))}</th><td class="pp-num">${UI.ratio(f.left, f.sub.sessions_total)}</td></tr>
             <tr><th>${esc(t('pp.endsOn'))}</th><td class="pp-num">${esc(f.sub.ends_on ? UI.date(f.sub.ends_on) : '—')}</td></tr>
           </table>` : `<div class="small muted">${esc(t('swimmers.noSub'))}</div>`}
           <h3 class="pp-b-h">${esc(t('pp.guardians'))}</h3>
-          <table class="pp-b-table">${f.guardians.map((g) => `<tr><th>${esc(g.full_name)}</th><td class="small muted">${esc(t('relations.' + (g.relation || 'guardian')) || '')}</td></tr>`).join('') || `<tr><td class="small muted">${esc(t('swimmers.noGuardian'))}</td></tr>`}</table>
+          <table class="pp-b-table no-print">${f.guardians.map((g) => `<tr><th>${esc(g.full_name)}</th><td class="small muted">${esc(t('relations.' + (g.relation || 'guardian')) || '')}</td></tr>`).join('') || `<tr><td class="small muted">${esc(t('swimmers.noGuardian'))}</td></tr>`}</table>
         </aside>
 
         <main class="pp-b-main">
@@ -429,7 +429,7 @@ const ViewsDesigns = (() => {
         <div class="pp-m-two">
           <section class="pp-a-panel">
             <h3>${esc(t('pp.subscription'))}</h3>
-            ${f.sub ? `<table class="pp-b-table">
+            ${f.sub ? `<table class="pp-b-table no-print">
               <tr><th>${esc(t('packages.title'))}</th><td>${esc(pkgName(d, f.sub) || '—')}</td></tr>
               <tr><th>${esc(t('common.status'))}</th><td><span class="pp-badge pp-badge-${esc(f.sub.status)}">${esc(t('sub.' + f.sub.status))}</span></td></tr>
               <tr><th>${esc(t('swimmers.remaining'))}</th><td class="pp-num">${UI.ratio(f.left, f.sub.sessions_total)}</td></tr>
@@ -438,7 +438,7 @@ const ViewsDesigns = (() => {
           </section>
           <section class="pp-a-panel">
             <h3>${esc(t('pp.guardians'))}</h3>
-            ${f.guardians.length ? `<table class="pp-b-table">${f.guardians.map((g) => `<tr>
+            ${f.guardians.length ? `<table class="pp-b-table no-print">${f.guardians.map((g) => `<tr>
                 <th>${esc(g.full_name)}</th>
                 <td class="small muted">${esc(t('relations.' + (g.relation || 'guardian')) || '')}</td>
                 <td class="small ${g.user_id ? 'pp-linked' : 'muted'}">${esc(g.user_id ? t('pp.linked') : t('pp.notLinked'))}</td>
@@ -451,15 +451,15 @@ const ViewsDesigns = (() => {
         <div class="pp-m-two">
           <section class="pp-a-panel">
             <h3>${esc(t('passport.timeline'))}</h3>
-            <div class="pp-m-events">${evs.map((e) => `<div class="pp-mile"><em class="pp-num">${esc(UI.date(e.at))}</em><span>${esc(e.text)}</span></div>`).join('') || `<div class="small muted">${esc(t('passport.noTimeline'))}</div>`}</div>
+            <div class="pp-m-events no-print">${evs.map((e) => `<div class="pp-mile"><em class="pp-num">${esc(UI.date(e.at))}</em><span>${esc(e.text)}</span></div>`).join('') || `<div class="small muted">${esc(t('passport.noTimeline'))}</div>`}</div>
           </section>
           <section class="pp-a-panel pp-m-pays">
             <h3>${esc(t('pp.payments'))}</h3>
-            <table class="pp-b-table pp-b-paytable">
+            ${f.pays.length ? `<table class="pp-b-table pp-b-paytable no-print">
               <thead><tr><th>${esc(t('common.date'))}</th><th>${esc(t('payments.method'))}</th><th>${esc(t('payments.amount'))}</th></tr></thead>
-              <tbody>${f.pays.slice(0, 5).map((p) => `<tr><td class="pp-num">${esc(UI.dmy(p.paid_on))}</td><td>${esc(t('payments.' + p.method))}</td><td class="pp-num">${esc(UI.money(p.amount))}</td></tr>`).join('') || `<tr><td colspan="3" class="small muted">${esc(t('portal.noPayments'))}</td></tr>`}</tbody>
+              <tbody>${f.pays.slice(0, 5).map((p) => `<tr><td class="pp-num">${esc(UI.dmy(p.paid_on))}</td><td>${esc(t('payments.' + p.method))}</td><td class="pp-num">${esc(UI.money(p.amount))}</td></tr>`).join('')}</tbody>
             </table>
-            ${payBlock(f, true, false)}
+            ${payBlock(f, true, false)}` : `<div class="small muted">${esc(t('portal.noPayments'))}</div>`}
           </section>
         </div>
 

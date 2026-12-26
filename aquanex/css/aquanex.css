@@ -1119,7 +1119,7 @@ body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-co
 }
 /* the page prints as one certificate sheet: the hero and the frame, not the ledgers */
 @media print{
-  .pp-head,.pp-m-two,.pp-m-chart,.rail,.topbar,.bottom-nav{display:none !important}
+  .pp-head,.pp-m-two,.pp-m-chart,.pp-b-table,.pp-m-events,.rail,.topbar,.bottom-nav{display:none !important}
   /* the rail's space goes with it: without this the sheet prints shifted and cut on one side */
   html,body{background:#fff !important}
   .main{margin:0 !important;padding:0 !important;max-width:100% !important;width:100% !important}
