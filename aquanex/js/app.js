@@ -533,11 +533,13 @@ const App = (() => {
           months.push(`${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}`);
         }
         // one gated call per period: the screen no longer reads attendance/payments directly
-        const [cur, prevPayload, groups, swimmers] = await Promise.all([
+        // the six-month chart is context, not the range: it needs the months around the range too
+        const [cur, prevPayload, groups, swimmers, monthAtt] = await Promise.all([
           API.reportPayload(iso(fromD), iso(toD)),
           API.reportPayload(iso(prevFromD), iso(prevToD)).catch(() => ({ attendance: [], payments: [] })),
           API.groups(),
           API.swimmers(),
+          API.attendance().catch(() => []),
         ]);
         const attendance = cur.attendance || [];
         const payments = cur.payments || [];
@@ -555,7 +557,7 @@ const App = (() => {
         const balance = cur.balance || [];
         const states = cur.states || [];
         const compare = await API.branchCompare(iso(fromD), iso(toD)).catch(() => ({ branches: [] }));
-        const data = { balance, states, range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups, compare,
+        const data = { balance, states, range, custom, from: iso(fromD), to: iso(toD), months, attendance, payments, groups, compare, monthAtt,
           swimmerNames: Object.fromEntries(swimmers.map((s) => [s.id, s.full_name])), swimmerMeta,
           prev: { attendance: prevAtt, payments: prevPay } };
         currentReports = data;
@@ -1632,12 +1634,21 @@ const App = (() => {
             route();
           } catch (err) { UI.toast(UI.errorText(err), 'error'); }
         } else if (action === 'close-period') {
+          // closing freezes every payment, hour and payroll row for the month, so it asks
+          // first like every other action that cannot be undone in one click
           const month = S._closeMonth || UI.localISO().slice(0, 7);
-          try {
-            await API.closePeriod(month);
-            UI.toast(t('close.closedDone'));
-            route();
-          } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+          UI.openModal({
+            title: t('close.confirmTitle'),
+            danger: true,
+            body: `<p class="small muted" style="margin:0">${esc(t('close.confirmHint', { month: UI.monthYear(`${month}-01`) }))}</p>`,
+            confirmLabel: t('close.closeBtn'),
+            onConfirm: async () => {
+              await API.closePeriod(month);
+              UI.closeModal();
+              UI.toast(t('close.closedDone'));
+              route();
+            },
+          });
         } else if (action === 'reopen-period') {
           const month = S._closeMonth || UI.localISO().slice(0, 7);
           const box = document.querySelector('[name=reopen-reason]');
