@@ -67,7 +67,8 @@ const ViewsDesigns = (() => {
     const tabs = [['merged', t('pp.merged')], ['card', t('pp.card')], ['dossier', t('pp.dossier')], ['certificate', t('pp.cert')]];
     // rating a skill is the coach's quick note on a swimmer: the passport redesign dropped the
     // button the old view had. Same permission the rest of the swimmer screens use.
-    const canRate = typeof API !== 'undefined' && API.can('swimmers');
+    // the office always; a coach when they take attendance, which is the deck permission
+    const canRate = typeof API !== 'undefined' && (API.canManage() || API.can('attendance'));
     return `
       <div class="between wrap pp-head no-print">
         <div class="row">
