@@ -103,19 +103,41 @@ const UI = (() => {
     children: { ar: ['سبّاح واحد', 'سبّاحان', '{n} سبّاحين', '{n} سبّاح'], en: ['1 child', '2 children', '{n} children', '{n} children'] },
     messages: { ar: ['رسالة واحدة', 'رسالتان', '{n} رسائل', '{n} رسالة'], en: ['1 message', '2 messages', '{n} messages', '{n} messages'] },
     seats: { ar: ['مكان واحد', 'مكانان', '{n} أماكن', '{n} مكان'], en: ['1 seat', '2 seats', '{n} seats', '{n} seats'] },
+    // a session a subscription pays for, a row on a sheet, a week on the schedule
+    sessionUnits: { ar: ['حصة واحدة', 'حصتان', '{n} حصص', '{n} حصة'], en: ['1 session', '2 sessions', '{n} sessions', '{n} sessions'] },
+    rows: { ar: ['صف واحد', 'صفّان', '{n} صفوف', '{n} صف'], en: ['1 row', '2 rows', '{n} rows', '{n} rows'] },
+    days: { ar: ['يوم واحد', 'يومان', '{n} أيام', '{n} يوم'], en: ['1 day', '2 days', '{n} days', '{n} days'] },
+    weeks: { ar: ['أسبوع واحد', 'أسبوعان', '{n} أسابيع', '{n} أسبوع'], en: ['1 week', '2 weeks', '{n} weeks', '{n} weeks'] },
+    subs: { ar: ['اشتراك واحد', 'اشتراكان', '{n} اشتراكات', '{n} اشتراك'], en: ['1 subscription', '2 subscriptions', '{n} subscriptions', '{n} subscriptions'] },
+    drills: { ar: ['تمرين واحد', 'تمرينان', '{n} تمارين', '{n} تمرين'], en: ['1 session', '2 sessions', '{n} sessions', '{n} sessions'] },
   };
+
+  // Arabic counts in four shapes (0/1 · 2 · 3-10 · 11+), English in two. Every counted
+  // noun in the interface goes through here, so "5 حصة" cannot happen again.
+  function plural(n, forms) {
+    const num = Number(n) || 0;
+    const ar = I18n.locale() === 'ar';
+    const pick = (k) => {
+      const side = forms && forms[ar ? 'ar' : 'en'];
+      return side && side[k] != null ? side[k] : null;
+    };
+    let key;
+    if (num === 0) key = pick('zero') != null ? 'zero' : 'one';
+    else if (num === 1) key = 'one';
+    else if (num === 2) key = 'two';
+    else if (num >= 3 && num <= 10) key = 'few';
+    else key = 'many';
+    const text = pick(key) ?? pick('many') ?? pick('one') ?? '';
+    return text.replace('{n}', num.toLocaleString('en-US'));
+  }
 
   function count(n, noun) {
     const forms = NOUNS[noun];
-    const num = Number(n) || 0;
-    if (!forms) return `${num} ${noun}`;
-    const list = I18n.locale() === 'ar' ? forms.ar : forms.en;
-    let text;
-    if (num === 1) text = list[0];
-    else if (num === 2) text = list[1];
-    else if (num >= 3 && num <= 10) text = list[2];
-    else text = list[3];
-    return text.replace('{n}', num.toLocaleString('en-US'));
+    if (!forms) return `${Number(n) || 0} ${noun}`;
+    return plural(n, {
+      ar: { zero: forms.ar[3], one: forms.ar[0], two: forms.ar[1], few: forms.ar[2], many: forms.ar[3] },
+      en: { zero: forms.en[3], one: forms.en[0], two: forms.en[1], few: forms.en[2], many: forms.en[3] },
+    });
   }
 
   function initials(name) {
@@ -366,5 +388,5 @@ const UI = (() => {
     if (e.key === 'Escape' && document.querySelector('.modal-back')) { e.preventDefault(); closeModal(); }
   });
 
-  return { groupColor, downloadCSV, swimmerLabel, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, dmy, parseDmy, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
+  return { groupColor, downloadCSV, swimmerLabel, plural, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, dmy, parseDmy, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
 })();

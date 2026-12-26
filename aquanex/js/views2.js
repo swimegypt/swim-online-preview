@@ -301,8 +301,8 @@ const Views2 = (() => {
       <div class="value num" style="font-size:28px;font-weight:800">${esc(UI.money(p.price))} <span class="small muted">${esc(t('common.egp'))}</span></div>
       <div class="row wrap small muted" style="gap:8px">
         <span class="badge ${p.is_active === false ? 'badge-absent' : 'badge-neutral'}">${esc(UI.count(p.sessions_count, 'sessions'))}</span>
-        ${p.validity_days ? `<span>${esc(t('packages.validFor').replace('{n}', UI.num(p.validity_days)))}</span>` : ''}
-        ${(d.subsByPackage || {})[p.id] ? `<span class="badge badge-present">${esc(t('packages.liveSubs', { n: UI.num((d.subsByPackage || {})[p.id]) }))}</span>` : ''}
+        ${p.validity_days ? `<span>${esc(t('packages.validFor').replace('{n}', UI.count(p.validity_days, 'days')))}</span>` : ''}
+        ${(d.subsByPackage || {})[p.id] ? `<span class="badge badge-present">${esc(t('packages.liveSubs', { n: UI.count((d.subsByPackage || {})[p.id], 'subs') }))}</span>` : ''}
       </div>
       ${p.description ? `<p class="pkg-desc">${esc(p.description)}</p>` : ''}
       ${(p.features || []).length ? `<ul class="pkg-features">${p.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
@@ -392,7 +392,7 @@ const Views2 = (() => {
             <button class="btn btn-primary" data-action="pay-apply">${esc(t('audit.apply'))}</button>
             ${(f.q || f.method || f.month) ? `<button class="btn btn-ghost" data-action="pay-clear">${esc(t('audit.clear'))}</button>` : ''}
             <div class="spacer"></div>
-            <span class="small muted">${esc(t('payments.showing').replace('{n}', UI.num(rows.length)).replace('{total}', UI.num(all.length)))} · <b>${esc(UI.money(shownTotal))}</b> ${esc(t('common.egp'))}</span>
+            <span class="small muted">${esc(t('payments.showing').replace('{n}', UI.count(rows.length, 'payments')).replace('{total}', UI.num(all.length)))} · <b>${esc(UI.money(shownTotal))}</b> ${esc(t('common.egp'))}</span>
           </div>
         </div>
         <div class="card-body" style="padding:0">
@@ -521,6 +521,8 @@ const Views2 = (() => {
               <p class="field-help">${esc(t('settings.sessionMinutesHint'))}</p></div>
             <div class="field"><label>${esc(t('settings.invoiceNote'))}</label>
               <input class="input" name="invoice_note" maxlength="200" value="${esc(org.invoice_note || '')}" placeholder="${esc(t('settings.invoiceNoteHint'))}"></div>
+            <div class="field"><label>${esc(t('settings.invoiceNoteEn'))}</label>
+              <input class="input" name="invoice_note_en" maxlength="200" dir="ltr" value="${esc(org.invoice_note_en || '')}" placeholder="${esc(t('settings.invoiceNoteEnHint'))}"></div>
           </div>
           <div class="field">
             <label>${esc(t('settings.invoiceFields'))}</label>
@@ -878,7 +880,7 @@ const Views2 = (() => {
         </div>`;
       }).join('')}
 
-      <div class="card">
+      <div class="card" id="portal-invoices">
         <div class="card-head"><h2>${esc(t('portal.invoices'))}</h2><div class="spacer"></div>
           <span class="small muted">${esc(t('portal.pdfHint'))}</span>
           <span class="badge badge-neutral">${esc(UI.count(invoiceRows.length, 'payments'))}</span></div>
@@ -887,7 +889,7 @@ const Views2 = (() => {
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="portal-messages">
         <div class="card-head"><h2>${esc(t('portal.messages'))}</h2><div class="spacer"></div>
           <button class="btn btn-sm btn-primary" data-action="new-message">${esc(t('portal.newMessage'))}</button></div>
         <div class="card-body stack">
@@ -930,7 +932,7 @@ const Views2 = (() => {
       </div>` : ''}
       <div class="card">
         <div class="card-head"><h2>${esc(t('inbox.box'))}</h2><div class="spacer"></div>
-          ${waiting.length ? `<span class="badge badge-excused">${esc(t('inbox.waitingCount', { n: UI.num(waiting.length) }))}</span>` : `<span class="badge badge-present">${esc(t('inbox.allAnswered'))}</span>`}
+          ${waiting.length ? `<span class="badge badge-excused">${esc(t('inbox.waitingCount', { n: UI.count(waiting.length, 'messages') }))}</span>` : `<span class="badge badge-present">${esc(t('inbox.allAnswered'))}</span>`}
           <span class="badge badge-neutral">${esc(UI.count(rows.length, 'messages'))}</span></div>
         <div class="card-body stack">
           <div class="row wrap" style="gap:8px">

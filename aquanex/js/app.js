@@ -63,6 +63,28 @@ const App = (() => {
         else location.hash = target;
       });
     });
+    // a family account has one page; «المزيد» was a dead end, so it carries the two
+    // sections they open it for
+    if (!API.isStaff() && API.roles().includes('parent')) {
+      const railNav = document.getElementById('rail-nav');
+      const jump = (target, label, icon) => {
+        const btn = document.createElement('button');
+        btn.className = 'nav-item';
+        btn.dataset.portal = target;
+        btn.innerHTML = `${svg(icon)}<span>${esc(label)}</span>`;
+        btn.addEventListener('click', () => {
+          if (location.hash !== '#/children') location.hash = '#/children';
+          document.getElementById('rail').classList.remove('open');
+          setTimeout(() => {
+            const el = document.getElementById(target);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 600);
+        });
+        railNav.appendChild(btn);
+      };
+      jump('portal-invoices', t('portal.invoices'), 'M3 7h18v10H3zM3 11h18');
+      jump('portal-messages', t('portal.messages'), 'M4 6h16v12H4zM4 7l8 6 8-6');
+    }
     document.getElementById('org-name').textContent = orgName;
     document.getElementById('org-locale').textContent = t((S.org?.locale || 'ar') === 'en' ? 'common.english' : 'common.arabic');
     document.getElementById('user-name').textContent = S.session?.user?.email || '';
@@ -913,7 +935,7 @@ const App = (() => {
             if (data.swBalance === 'zero') list = list.filter((sw) => leftOf(sw) === 0);
             return list;
           })();
-          const rows = [['name', 'level', 'group', 'age', 'remaining', 'guardian']];
+          const rows = [[t('swimmers.fullName'), t('swimmers.level'), t('swimmers.group'), t('swimmers.age'), t('swimmers.remaining'), t('swimmers.guardian')]];
           filtered.forEach((sw) => rows.push([
             sw.full_name, sw.level || '', (sw.groups || []).map((g) => g.name).join(' / '),
             UI.age(sw.birth_date), sw.subscription ? sw.subscription.sessions_total - sw.subscription.sessions_used : '',
@@ -958,7 +980,7 @@ const App = (() => {
           S._pay = { q: '', method: '', month: '' };
           route();
         } else if (action === 'export-payments') {
-          const rows = [['date', 'swimmer', 'method', 'reference', 'amount', 'currency']];
+          const rows = [[t('common.date'), t('payments.swimmer'), t('payments.method'), t('payments.reference'), t('payments.amount'), t('common.egp')]];
           (currentPayRows || []).forEach((p) => rows.push([
             p.paid_on, p.swimmers?.full_name || '', p.method, p.reference || p.note || '', p.amount, 'EGP',
           ]));
@@ -1203,15 +1225,15 @@ const App = (() => {
             title: t('attendance.clearDay'),
             confirmLabel: t('attendance.clearDay'),
             danger: true,
-            body: `<p>${esc(t('attendance.clearConfirm', { group: group.name, date: UI.dmy(st.date), n: UI.num(back) }))}</p>
-              <p class="small muted">${esc(t('attendance.clearRows', { rows: UI.num(dayRows.length) }))}</p>
+            body: `<p>${esc(t('attendance.clearConfirm', { group: group.name, date: UI.dmy(st.date), n: UI.count(back, 'sessionUnits') }))}</p>
+              <p class="small muted">${esc(t('attendance.clearRows', { rows: UI.count(dayRows.length, 'rows') }))}</p>
               ${pendingAttendance.size ? `<p class="small">${esc(t('attendance.clearPending'))}</p>` : ''}`,
             onConfirm: async () => {
               try {
                 const n = await API.clearAttendanceDay(group.id, st.date);
                 pendingAttendance.clear();
                 UI.closeModal();
-                UI.toast(n ? t('attendance.cleared', { n: UI.num(n) }) : t('attendance.clearedNone'));
+                UI.toast(n ? t('attendance.cleared', { n: UI.count(n, 'rows') }) : t('attendance.clearedNone'));
                 route();
               } catch (err) { UI.toast(UI.errorText(err), 'error'); }
             },
@@ -1753,7 +1775,8 @@ const App = (() => {
       if (file) patch.logo_url = await API.uploadLogo(file);
       const org = await API.updateOrg(patch);
       // no .catch here: a refusal is the answer, and "saved" would be a lie
-      await API.saveOrgSettings({ session_minutes: (view.querySelector("[name=session_minutes]") ? Number(view.querySelector("[name=session_minutes]").value) : null) || null, invoice_note: (view.querySelector("[name=invoice_note]") || {}).value || null });
+      await API.saveOrgSettings({ session_minutes: (view.querySelector("[name=session_minutes]") ? Number(view.querySelector("[name=session_minutes]").value) : null) || null, invoice_note: (view.querySelector("[name=invoice_note]") || {}).value || null,
+        invoice_note_en: (view.querySelector("[name=invoice_note_en]") || {}).value || null });
       const prefEl = view.querySelector('[name=invoice_prefix]');
       const nextEl = view.querySelector('[name=invoice_next_no]');
       if (prefEl && nextEl) await API.saveInvoiceNumbering(prefEl.value.trim(), Number(nextEl.value) || 1);
@@ -1935,6 +1958,14 @@ const App = (() => {
     return rows;
   }
 
+  // the foot of the sheet speaks the sheet's language: no Arabic sentence on an English
+  // invoice, and no English one on an Arabic invoice
+  function invoiceNoteLine() {
+    const org = S.org || {};
+    const note = I18n.locale() === 'en' ? org.invoice_note_en : org.invoice_note;
+    return note ? `<p class="small"${I18n.locale() === 'en' ? ' dir="ltr"' : ''}>${esc(note)}</p>` : '';
+  }
+
   function invoiceHtml(p) {
     const org = S.org?.name || 'AQUANEX';
     // the staff queries embed subscriptions, the swimmer card returns subscription: accept both
@@ -1951,7 +1982,7 @@ const App = (() => {
             ${invoiceRows(p, sub, period).join('')}
           </tbody>
         </table>
-        ${S.org && S.org.invoice_note ? `<p class="small">${esc(S.org.invoice_note)}</p>` : ''}
+        ${invoiceNoteLine()}
         <p class="muted small">${esc(t('portal.invoiceNote'))}</p>
         <p class="muted small">${esc(t('payments.receiptIssued'))} ${esc(UI.date(UI.localISO()))}</p>
       </div>`;
@@ -2395,7 +2426,7 @@ const App = (() => {
         try {
           await API.saveAttendance(rows);
           UI.closeModal();
-          UI.toast(t('attendance.rangeDone', { n: UI.num(dates.length), s: UI.num(roster.length) }));
+          UI.toast(t('attendance.rangeDone', { n: UI.count(dates.length, 'days'), s: UI.count(roster.length, 'swimmers') }));
           route();
         } catch (err) { UI.toast(UI.errorText(err), 'error'); }
       },
@@ -2430,7 +2461,7 @@ const App = (() => {
           added += 1;
         }
         UI.closeModal();
-        UI.toast(t('swimmers.bulkDone', { n: UI.num(added) }));
+        UI.toast(t('swimmers.bulkDone', { n: UI.count(added, 'swimmers') }));
         route();
       },
     });

@@ -312,6 +312,7 @@ const API = (() => {
       p_session_minutes: patch.session_minutes || null,
       p_logo_url: patch.logo_url || null,
       p_invoice_note: patch.invoice_note || null,
+      p_invoice_note_en: patch.invoice_note_en || null,
       p_invoice_show_logo: patch.invoice_show_logo === undefined ? null : patch.invoice_show_logo,
     });
     if (error) throw error;
@@ -361,7 +362,7 @@ const API = (() => {
 
   async function currentOrg() {
     const { data, error } = await sb.from('organizations')
-      .select('id,name,slug,locale,timezone,logo_url,session_minutes,invoice_note,invoice_show_logo,invoice_fields,invoice_prefix,invoice_next_no,tax_rate,tax_label').eq('id', orgId()).single();
+      .select('id,name,slug,locale,timezone,logo_url,session_minutes,invoice_note,invoice_note_en,invoice_show_logo,invoice_fields,invoice_prefix,invoice_next_no,tax_rate,tax_label').eq('id', orgId()).single();
     if (error) throw error;
     return data;
   }

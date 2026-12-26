@@ -213,7 +213,7 @@
     "removeFromGroup": "Remove from group",
     "remove": "Remove",
     "removeConfirm": "Remove {name} from {group}?",
-    "removeKeepsAttendance": "This swimmer has {n} saved attendance records in this group. They stay in the swimmer history but leave the group sheets.",
+    "removeKeepsAttendance": "{n} attendance records stay on their history, but they will not appear in this group's sheets any more.",
     "allEnrolled": "Every swimmer is already in this group.",
     "noMembers": "No swimmers in this group yet.",
     "members": "Swimmers in the group",
@@ -262,12 +262,12 @@
     "to": "To",
     "rangeOrder": "The start date has to be before the end.",
     "rangeNone": "No training days in that range.",
-    "rangeDone": "{n} days recorded for {s} swimmers.",
+    "rangeDone": "Marked {n} for {s}.",
     "reloadFirst": "The sheet is reloading — wait for the day to load before saving.",
     "clearDay": "Clear this day",
     "clearConfirm": "Every attendance row for {group} on {date} will be deleted. This cannot be undone. The sessions it counted go back to the subscription: {n}.",
     "clearPending": "Some marks are not saved yet. Clearing removes only what is saved.",
-    "cleared": "{n} rows cleared.",
+    "cleared": "Cleared: {n}.",
     "clearedNone": "Nothing was cleared: the day was already empty.",
     "archivedGroup": "This group is archived: read-only, no new marks.",
     "offDay": "This is not one of the group's days ({days}). Marking is allowed and counts as a make-up session.",
@@ -330,7 +330,7 @@
     "bulkAdd": "Add several to a group",
     "bulkPick": "Pick the swimmers",
     "bulkNone": "Everyone is already in this group.",
-    "bulkDone": "{n} swimmers added."
+    "bulkDone": "Added: {n}."
   },
   "packages": {
     "title": "Packages",
@@ -352,11 +352,11 @@
     "editPackage": "Edit package",
     "days": "days",
     "empty": "No packages yet",
-    "validFor": "Valid {n} days",
+    "validFor": "Valid {n}",
     "revenue": "Revenue from this package",
     "tabLive": "Packages",
     "noArchived": "No archived packages.",
-    "liveSubs": "{n} live",
+    "liveSubs": "{n}",
     "liveSubsNote": "{n} live subscriptions ride on it. Changing the price or the session count does not change an existing subscription.",
     "renameNote": "A new name shows everywhere the package is read, including past payments and old subscriptions."
   },
@@ -810,7 +810,7 @@
     "fastest": "fastest",
     "slowest": "slowest",
     "tlFirst": "First recorded session",
-    "tlMilestone": "{n} sessions completed"
+    "tlMilestone": "{n} completed"
   },
   "settings": {
     "title": "Settings",
@@ -869,7 +869,9 @@
     "deleteOrgTitle": "Delete the academy",
     "deleteOrgHint": "Type the academy name exactly to confirm. This removes the team, swimmers, groups, attendance, payments and messages.",
     "deleteOrgDone": "The academy was deleted.",
-    "exportDone": "The file was downloaded."
+    "exportDone": "The file was downloaded.",
+    "invoiceNoteEn": "Invoice note (English)",
+    "invoiceNoteEnHint": "Shown on English invoices only. Empty means the English invoice has no note."
   },
   "archive": {
     "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",
@@ -925,8 +927,8 @@
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "thisWeek": "This week",
-    "weekAhead": "{n} weeks ahead",
-    "weekBack": "{n} weeks back",
+    "weekAhead": "In {n}",
+    "weekBack": "{n} ago",
     "allBranches": "All branches",
     "allCoaches": "All coaches",
     "allGroups": "All groups",
@@ -956,7 +958,7 @@
     "replied": "Reply sent",
     "search": "Search messages",
     "apply": "Search",
-    "waitingCount": "{n} waiting for a reply",
+    "waitingCount": "{n} awaiting a reply",
     "allAnswered": "Everything answered",
     "editReply": "Edit reply",
     "tpl": {

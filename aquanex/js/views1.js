@@ -202,10 +202,10 @@ const Views1 = (() => {
         <div class="card-body" style="padding:0">
           ${(low.length || noGroup.length || noCoach.length) ? `<div class="alert-list">
             ${low.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${esc(UI.count(low.length, 'swimmers'))}</b> ${esc(t('dash.alertLowShort'))}
-              <div class="small muted">${esc(low.slice(0, 3).map((s2) => s2.full_name).join(' · '))}${low.length > 3 ? ` · ${esc(t('dash.andMore', { n: low.length - 3 }))}` : ''}</div></div>
+              <div class="small muted">${esc(low.slice(0, 3).map((s2) => s2.full_name).join(' · '))}${low.length > 3 ? ` · ${esc(t('dash.andMore', { n: UI.count(low.length - 3, 'swimmers') }))}` : ''}</div></div>
               <button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
             ${noGroup.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${esc(UI.count(noGroup.length, 'swimmers'))}</b> ${esc(t('dash.alertNoGroup'))}
-              <div class="small muted">${esc(noGroup.slice(0, 3).map((s2) => s2.full_name).join(' · '))}${noGroup.length > 3 ? ` · ${esc(t('dash.andMore', { n: noGroup.length - 3 }))}` : ''}</div></div>
+              <div class="small muted">${esc(noGroup.slice(0, 3).map((s2) => s2.full_name).join(' · '))}${noGroup.length > 3 ? ` · ${esc(t('dash.andMore', { n: UI.count(noGroup.length - 3, 'swimmers') }))}` : ''}</div></div>
               <button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
             ${noCoach.length ? `<div class="alert-row"><span class="alert-dot info"></span><div class="grow"><b>${esc(UI.count(noCoach.length, 'groups'))}</b> ${esc(t('dash.alertNoCoach'))}</div><button class="btn btn-sm" data-action="go" data-route="groups">${esc(t('dash.goGroups'))}</button></div>` : ''}
           </div>` : `<div class="empty" style="padding:22px"><h3>${esc(t('dash.allGood'))}</h3></div>`}
@@ -403,6 +403,9 @@ const Views1 = (() => {
     const { swimmers, attendance, selectedDate, members } = d;
     // an archived group takes no new marks, but the history it already has stays open:
     // a sheet nobody can open is a sheet nobody can correct
+    // an archived group keeps its sheet readable when it has a history: the coach must still
+    // see last month's attendance for a group that was closed. With no rows at all there is
+    // nothing to read, so it stays out of the picker.
     const withHistory = new Set((attendance || []).map((a) => a.group_id));
     const groups = (d.groups || []).filter((g) => g.is_active !== false || withHistory.has(g.id));
     const selectedGroup = groups.some((g) => g.id === d.selectedGroup) ? d.selectedGroup : (groups[0] || {}).id;
@@ -572,7 +575,7 @@ const Views1 = (() => {
           <button class="btn btn-sm ${offset === 0 ? 'btn-primary' : ''}" data-action="week-today">${esc(t('schedule.thisWeek'))}</button>
           <button class="btn btn-sm" data-action="week-next" aria-label="${esc(t('schedule.nextWeek'))}">›</button>
           <span class="small muted mono" dir="ltr">${esc(UI.dmy(UI.localISO(sunday)))} – ${esc(UI.dmy(weekDate(6)))}</span>
-          ${offset === 0 ? `<span class="badge badge-present">${esc(t('schedule.thisWeek'))}</span>` : `<span class="badge badge-neutral">${esc(offset > 0 ? t('schedule.weekAhead', { n: offset }) : t('schedule.weekBack', { n: Math.abs(offset) }))}</span>`}
+          ${offset === 0 ? `<span class="badge badge-present">${esc(t('schedule.thisWeek'))}</span>` : `<span class="badge badge-neutral">${esc(offset > 0 ? t('schedule.weekAhead', { n: UI.count(offset, 'weeks') }) : t('schedule.weekBack', { n: UI.count(Math.abs(offset), 'weeks') }))}</span>`}
         </div>
         <div class="row wrap" style="gap:6px">
           <select class="select sch-filter" data-role="sch-branch" aria-label="${esc(t('groups.branch'))}">
