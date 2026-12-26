@@ -137,8 +137,16 @@ const Views1 = (() => {
     const doneCount = steps.filter((x) => x.done).length;
     const allDone = doneCount === steps.length;
 
+    const canManage0 = API.canManage();
     return `
-      <div class="section-title"><h1>${esc(t('dash.title'))}</h1><span class="muted">${esc(t('dash.subtitle'))}</span></div>
+      <div class="between wrap">
+        <div class="section-title"><h1>${esc(t('dash.title'))}</h1><span class="muted">${esc(t('dash.subtitle'))}</span></div>
+        <div class="row wrap" style="gap:6px">
+          ${canManage0 ? `<button class="btn btn-sm btn-primary" data-action="new-payment">+ ${esc(t('dash.quickPayment'))}</button>` : ''}
+          <button class="btn btn-sm" data-action="go" data-route="attendance">${esc(t('dash.quickAttendance'))}</button>
+          ${canManage0 ? `<button class="btn btn-sm" data-action="new-swimmer">+ ${esc(t('dash.quickSwimmer'))}</button>` : ''}
+        </div>
+      </div>
 
       <div class="card onb ${allDone ? 'onb-done' : ''}">
         <div class="card-head">
@@ -193,8 +201,12 @@ const Views1 = (() => {
         </div>
         <div class="card-body" style="padding:0">
           ${(low.length || noGroup.length || noCoach.length) ? `<div class="alert-list">
-            ${low.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${esc(UI.count(low.length, 'swimmers'))}</b> ${esc(t('dash.alertLowShort'))}</div><button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
-            ${noGroup.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${esc(UI.count(noGroup.length, 'swimmers'))}</b> ${esc(t('dash.alertNoGroup'))}</div><button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
+            ${low.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${esc(UI.count(low.length, 'swimmers'))}</b> ${esc(t('dash.alertLowShort'))}
+              <div class="small muted">${esc(low.slice(0, 3).map((s2) => s2.full_name).join(' · '))}${low.length > 3 ? ` · ${esc(t('dash.andMore', { n: low.length - 3 }))}` : ''}</div></div>
+              <button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
+            ${noGroup.length ? `<div class="alert-row"><span class="alert-dot warn"></span><div class="grow"><b>${esc(UI.count(noGroup.length, 'swimmers'))}</b> ${esc(t('dash.alertNoGroup'))}
+              <div class="small muted">${esc(noGroup.slice(0, 3).map((s2) => s2.full_name).join(' · '))}${noGroup.length > 3 ? ` · ${esc(t('dash.andMore', { n: noGroup.length - 3 }))}` : ''}</div></div>
+              <button class="btn btn-sm" data-action="go" data-route="swimmers">${esc(t('dash.goSwimmers'))}</button></div>` : ''}
             ${noCoach.length ? `<div class="alert-row"><span class="alert-dot info"></span><div class="grow"><b>${esc(UI.count(noCoach.length, 'groups'))}</b> ${esc(t('dash.alertNoCoach'))}</div><button class="btn btn-sm" data-action="go" data-route="groups">${esc(t('dash.goGroups'))}</button></div>` : ''}
           </div>` : `<div class="empty" style="padding:22px"><h3>${esc(t('dash.allGood'))}</h3></div>`}
         </div>
@@ -281,6 +293,7 @@ const Views1 = (() => {
     const sortDir = d.grpDir || 'asc';
     const sign = sortDir === 'desc' ? -1 : 1;
     const fill = (g) => (g.capacity ? g.enrolled / g.capacity : 0);
+    const inGroupLen = (g) => (d.swimmers || []).filter((s) => (s.groups || []).some((x) => x.id === g.id)).length;
     // when is this group next in the water: the soonest slot still ahead of now
     const nextSlot = (g) => {
       const slots = (g.slots || []).filter((x) => x.starts_at);
@@ -297,7 +310,10 @@ const Views1 = (() => {
       });
       return best;
     };
-    const groups = (d.groups || []).slice().sort((a, b) => {
+    const tab = API.state.grpTab === 'archived' ? 'archived' : 'active';
+    const all = (d.groups || []).filter((g) => (tab === 'archived' ? g.is_active === false : g.is_active !== false));
+    const archivedCount = (d.groups || []).filter((g) => g.is_active === false).length;
+    const groups = all.slice().sort((a, b) => {
       let cmp;
       if (sortKey === 'fill') cmp = fill(a) - fill(b);
       else if (sortKey === 'capacity') cmp = (a.capacity || 0) - (b.capacity || 0);
@@ -319,7 +335,12 @@ const Views1 = (() => {
           <button class="btn btn-primary" data-action="new-group">+ ${esc(t('groups.newGroup'))}</button>` : ''}
         </div>
       </div>
+      <div class="seg" role="tablist" style="margin-bottom:12px">
+        <button class="seg-btn ${tab === 'active' ? 'on' : ''}" data-action="grp-tab" data-tab="active">${esc(t('groups.tabActive'))} · ${esc(UI.num((d.groups || []).filter((g) => g.is_active !== false).length))}</button>
+        <button class="seg-btn ${tab === 'archived' ? 'on' : ''}" data-action="grp-tab" data-tab="archived">${esc(t('groups.tabArchived'))} · ${esc(UI.num(archivedCount))}</button>
+      </div>
       ${branches.length ? '' : `<div class="card card-pad"><div class="muted small">${esc(t('common.empty'))}</div></div>`}
+      ${groups.length ? '' : `<div class="card card-pad"><div class="empty"><h3>${esc(t('common.empty'))}</h3><p class="muted">${esc(t(tab === 'archived' ? 'groups.noArchived' : 'groups.noGroupsYet'))}</p></div></div>`}
       <div class="grid grid-3">
         ${groups.map((g) => {
           const pct = g.capacity ? Math.round((g.enrolled / g.capacity) * 100) : 0;
@@ -365,6 +386,9 @@ const Views1 = (() => {
               </details>`;
             })()}
             <div class="grp-actions">
+              ${canManage && tab !== 'archived' ? (inGroupLen(g) >= (g.capacity || 0)
+                ? `<button class="btn btn-sm btn-ghost" data-action="group-full" data-id="${g.id}" aria-disabled="true">${esc(t('groups.full'))}</button>`
+                : `<button class="btn btn-sm btn-ghost" data-action="group-add-swimmer" data-id="${g.id}">+ ${esc(t('groups.addSwimmer'))}</button>`) : ''}
               <button class="btn btn-sm" data-action="group-attendance" data-id="${g.id}">${esc(t('nav.attendance'))}</button>
               <button class="btn btn-sm btn-ghost" data-action="group-swimmers" data-id="${g.id}">${esc(t('swimmers.title'))}</button>
               ${canManage ? `<button class="btn btn-sm btn-ghost" data-action="edit-group" data-id="${g.id}">${esc(t('common.edit'))}</button>
@@ -466,9 +490,16 @@ const Views1 = (() => {
     const days = t('groups.days');
     // the calendar date of each weekday inside the current week (Sunday first)
     const today = new Date();
-    const sunday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay(), 12);
+    const offset = Number(d.weekOffset || 0);
+    const sunday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay() + offset * 7, 12);
     const weekDate = (dayIndex) => UI.localISO(new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + dayIndex, 12));
-    const active = (groups || []).filter((g) => g.is_active !== false);
+    const f = d.filters || {};
+    const active = (groups || []).filter((g) => g.is_active !== false)
+      .filter((g) => !f.branch || g.branch_id === f.branch)
+      .filter((g) => !f.coach || g.coach_member_id === f.coach)
+      .filter((g) => !f.group || g.id === f.group);
+    const canManage = API.canManage();
+    const todayISO = UI.localISO();
     const byDay = days.map((label, i) => {
       const items = [];
       for (const g of active) {
@@ -505,20 +536,54 @@ const Views1 = (() => {
           ${busiest && busiest.items.length ? `<span class="badge badge-violet">${esc(t('schedule.busiest'))}: ${esc(busiest.label)}</span>` : ''}
         </div>
       </div>
+      <div class="between wrap sch-bar">
+        <div class="row wrap" style="gap:6px">
+          <button class="btn btn-sm" data-action="week-prev" aria-label="${esc(t('schedule.prevWeek'))}">‹</button>
+          <button class="btn btn-sm ${offset === 0 ? 'btn-primary' : ''}" data-action="week-today">${esc(t('schedule.thisWeek'))}</button>
+          <button class="btn btn-sm" data-action="week-next" aria-label="${esc(t('schedule.nextWeek'))}">›</button>
+          <span class="small muted mono" dir="ltr">${esc(UI.dmy(UI.localISO(sunday)))} – ${esc(UI.dmy(weekDate(6)))}</span>
+          ${offset === 0 ? `<span class="badge badge-present">${esc(t('schedule.thisWeek'))}</span>` : `<span class="badge badge-neutral">${esc(offset > 0 ? t('schedule.weekAhead', { n: offset }) : t('schedule.weekBack', { n: Math.abs(offset) }))}</span>`}
+        </div>
+        <div class="row wrap" style="gap:6px">
+          <select class="select sch-filter" data-role="sch-branch" aria-label="${esc(t('groups.branch'))}">
+            <option value="">${esc(t('schedule.allBranches'))}</option>
+            ${(d.branches || []).map((b) => `<option value="${b.id}" ${f.branch === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}
+          </select>
+          <select class="select sch-filter" data-role="sch-coach" aria-label="${esc(t('groups.coach'))}">
+            <option value="">${esc(t('schedule.allCoaches'))}</option>
+            ${(members || []).filter((m) => ['coach', 'manager', 'owner'].includes(m.role)).map((m) => `<option value="${m.id}" ${f.coach === m.id ? 'selected' : ''}>${esc(m.full_name || '')}</option>`).join('')}
+          </select>
+          <select class="select sch-filter" data-role="sch-group" aria-label="${esc(t('nav.groups'))}">
+            <option value="">${esc(t('schedule.allGroups'))}</option>
+            ${(groups || []).filter((g) => g.is_active !== false).map((g) => `<option value="${g.id}" ${f.group === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
       ${total ? `<div class="week-layout">
         <div class="week-grid">
-        ${byDay.map(({ label, items }) => `<div class="week-col${items.length ? '' : ' quiet'}">
-          <div class="week-head">${esc(label)}<span class="small muted">${items.length ? UI.num(items.length) : ''}</span></div>
-          ${items.map(({ g, s, date }) => `<button type="button" class="week-slot" style="border-inline-start-color:${UI.groupColor(g.id)}" data-action="slot-attendance" data-group="${g.id}" data-date="${date}" title="${esc(t('schedule.openAttendance'))}">
-            <span class="mono week-time">${range(s)}</span>
-            <span class="week-group">${esc(g.name)}</span>
-            <span class="small muted">${esc(coachName(g.coach_member_id))}${g.branches?.name ? ` · ${esc(g.branches.name)}` : ''}</span>
-          </button>`).join('') || `<div class="small muted week-empty">${esc(t('schedule.free'))}</div>`}
+        ${byDay.map(({ label, items }, i) => `<div class="week-col${items.length ? '' : ' quiet'}${weekDate(i) === todayISO ? ' is-today' : ''}">
+          <div class="week-head">${esc(label)}
+            <span class="small muted mono">${esc(UI.dmy(weekDate(i)).slice(0, 5))}</span>
+            ${weekDate(i) === todayISO ? `<span class="badge badge-present">${esc(t('schedule.todayBadge'))}</span>` : ''}
+            <span class="small muted">${items.length ? UI.num(items.length) : ''}</span>
+            ${canManage ? `<button class="btn btn-xs btn-ghost week-add" data-action="slot-add" data-day="${i}" aria-label="${esc(t('schedule.addSession'))}">+</button>` : ''}
+          </div>
+          ${items.map(({ g, s, date }) => `<div class="week-slot-wrap">
+            <button type="button" class="week-slot" style="border-inline-start-color:${UI.groupColor(g.id)}" data-action="slot-attendance" data-group="${g.id}" data-date="${date}" data-past="${date < todayISO ? '1' : '0'}" title="${esc(t('schedule.openAttendance'))}">
+              <span class="mono week-time">${range(s)}</span>
+              <span class="week-group">${esc(g.name)}</span>
+              <span class="small muted">${esc(coachName(g.coach_member_id))}${g.branches?.name ? ` · ${esc(g.branches.name)}` : ''}</span>
+            </button>
+            ${canManage ? `<span class="slot-tools">
+              <button type="button" class="btn btn-xs btn-ghost" data-action="slot-edit" data-group="${g.id}" data-day="${s.day_of_week}" data-start="${esc(String(s.starts_at).slice(0, 5))}" aria-label="${esc(t('schedule.editSession'))}">✎</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-action="slot-delete" data-group="${g.id}" data-day="${s.day_of_week}" data-start="${esc(String(s.starts_at).slice(0, 5))}" aria-label="${esc(t('schedule.deleteSession'))}">✕</button>
+            </span>` : ''}
+          </div>`).join('') || `<div class="small muted week-empty">${esc(t('schedule.free'))}</div>`}
         </div>`).join('')}
         </div>
         <aside class="week-side">
           <div class="card card-pad stack">
-            <h2 style="font-size:15px">${esc(t('schedule.today'))}</h2>
+            <h2 style="font-size:15px">${esc(offset === 0 ? t('schedule.today') : t('schedule.weekPlan'))}</h2>
             ${(() => {
               const idx = new Date().getDay();
               const list = byDay[idx] ? byDay[idx].items : [];

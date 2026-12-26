@@ -110,7 +110,87 @@ const App = (() => {
     });
   }
 
-  let lastRender = null;   // the route and the data currently on screen, for repaint on resize
+  let lastRender = null;
+  let currentScheduleGroups = [];
+  let lastGoodRoute = '';   // the route and the data currently on screen, for repaint on resize
+
+  function scheduleState() {
+    if (!S._sch) S._sch = { offset: 0, filters: { branch: '', coach: '', group: '' } };
+    return S._sch;
+  }
+
+  // one place that turns a group + a slot into the row the table wants
+  const slotRow = (day, start, end) => ({ day_of_week: Number(day), starts_at: start, ends_at: end });
+
+  function openSlotForm(group, slot, dayIndex) {
+    const groups = (currentScheduleGroups || []).filter((g) => g.is_active !== false);
+    if (!groups.length) { UI.toast(t('schedule.noGroups'), 'error'); return; }
+    const editing = !!slot;
+    const start = slot ? String(slot.starts_at).slice(0, 5) : '16:00';
+    const end = slot && slot.ends_at ? String(slot.ends_at).slice(0, 5) : '17:00';
+    const sh = from24(start); const eh = from24(end);
+    const days = t('groups.days');
+    UI.openModal({
+      title: editing ? t('schedule.editSession') : t('schedule.addSession'),
+      confirmLabel: t('common.save'),
+      body: `
+        <div class="field"><label>${esc(t('nav.groups'))}</label>
+          <select class="select" name="group_id" ${editing ? 'disabled' : ''}>
+            ${groups.map((g) => `<option value="${g.id}" ${group && g.id === group.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
+          </select></div>
+        <div class="field"><label>${esc(t('groups.daysLabel'))}</label>
+          <select class="select" name="day_of_week">
+            ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<option value="${i}" ${Number(slot ? slot.day_of_week : dayIndex) === i ? 'selected' : ''}>${esc(days[i])}</option>`).join('')}
+          </select></div>
+        <div class="form-row">
+          <div class="field"><label>${esc(t('schedule.from'))}</label>${timeSelects('ss', sh.h, sh.m, sh.p)}</div>
+          <div class="field"><label>${esc(t('schedule.to'))}</label>${timeSelects('se', eh.h, eh.m, eh.p)}</div>
+        </div>`,
+      onConfirm: async (modal) => {
+        const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
+        const day = Number(val('day_of_week'));
+        const a = readTime(modal, 'ss'); const b = readTime(modal, 'se');
+        const startT = to24(a.h, a.m, a.p); const endT = to24(b.h, b.m, b.p);
+        if (endT <= startT) { UI.toast(t('help.slotOrder'), 'error'); return; }
+        const targetId = editing ? group.id : val('group_id');
+        const target = groups.find((g) => g.id === targetId);
+        if (!target) return;
+        const rows = (target.slots || []).map((x) => slotRow(x.day_of_week, String(x.starts_at).slice(0, 5), String(x.ends_at || '').slice(0, 5)));
+        let next;
+        if (editing) {
+          next = rows.map((r) => (Number(r.day_of_week) === Number(slot.day_of_week) && r.starts_at === String(slot.starts_at).slice(0, 5) ? slotRow(day, startT, endT) : r));
+        } else {
+          next = rows.concat([slotRow(day, startT, endT)]);
+        }
+        try {
+          await API.replaceSlots(target.id, next);
+          UI.closeModal();
+          UI.toast(t('common.saved'));
+          route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+      },
+    });
+  }
+
+  function removeSlot(group, slot) {
+    UI.openModal({
+      title: t('schedule.deleteSession'),
+      confirmLabel: t('common.delete'),
+      danger: true,
+      body: `<p>${esc(t('schedule.deleteAsk', { group: group.name, day: t('groups.days')[Number(slot.day_of_week)], time: UI.time(String(slot.starts_at).slice(0, 5)) }))}</p>`,
+      onConfirm: async () => {
+        const rows = (group.slots || [])
+          .filter((x) => !(Number(x.day_of_week) === Number(slot.day_of_week) && String(x.starts_at).slice(0, 5) === String(slot.starts_at).slice(0, 5)))
+          .map((x) => slotRow(x.day_of_week, String(x.starts_at).slice(0, 5), String(x.ends_at || '').slice(0, 5)));
+        try {
+          await API.replaceSlots(group.id, rows);
+          UI.closeModal();
+          UI.toast(t('common.saved'));
+          route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+      },
+    });
+  }
 
   function skeleton() {
     const card = (h) => `<div class="card sk-card"><div class="sk sk-title"></div>${Array.from({ length: h })
@@ -144,8 +224,9 @@ const App = (() => {
         return { groups, branches, members, swimmers, grpSort: S._grpSort || 'name', grpDir: S._grpDir || 'asc' };
       }
       case 'schedule': {
-        const [groups, members] = await Promise.all([API.groups(), API.members()]);
-        return { groups, members };
+        const [groups, members, branches] = await Promise.all([API.groups(), API.members(), API.branches()]);
+        const st = scheduleState();
+        return { groups, members, branches, weekOffset: st.offset, filters: st.filters };
       }
       case 'attendance': {
         const [groups, swimmers, attendance, members] = await Promise.all([
@@ -408,16 +489,21 @@ const App = (() => {
   function notFoundCard() {
     const home = homeRoute();
     const path = (location.hash || '').replace(/^#\/?/, '');
-    const links = [home, 'swimmers', 'groups', 'payments', 'team', 'settings']
-      .filter((r, i, arr) => arr.indexOf(r) === i && isKnownRoute(r) && canRoute(r))
-      .slice(0, 4);
+    const order = [home, 'swimmers', 'groups', 'attendance', 'schedule', 'packages', 'payments', 'reports', 'inbox', 'team', 'audit', 'settings', 'me', 'children'];
+    const links = order.filter((r, i, arr) => arr.indexOf(r) === i && isKnownRoute(r) && canRoute(r));
     return `<div class="nf-page">
       <div class="nf-mark" aria-hidden="true">404</div>
       <h1>${esc(t('errors.notFound'))}</h1>
       <p class="nf-text">${esc(t('errors.notFoundHint'))}</p>
       ${path ? `<p class="nf-path"><span class="muted small">${esc(t('errors.notFoundPath'))}</span> <code dir="ltr">#/${esc(path)}</code></p>` : ''}
-      <div class="nf-links">
-        ${links.map((r) => `<a class="btn ${r === home ? 'btn-primary' : ''}" href="#/${r}">${esc(t('nav.' + r))}</a>`).join('')}
+      ${lastGoodRoute && canRoute(lastGoodRoute) ? `<div class="row" style="justify-content:center;margin-top:4px">
+        <a class="btn" href="#/${esc(lastGoodRoute)}">${esc(t('errors.backToLast', { page: t('nav.' + lastGoodRoute) }))}</a>
+      </div>` : ''}
+      <div class="nf-search">
+        <input class="input" data-role="nf-search" placeholder="${esc(t('errors.searchPlace'))}" aria-label="${esc(t('errors.searchPlace'))}">
+      </div>
+      <div class="nf-links" data-role="nf-results">
+        ${links.map((r) => `<a class="btn ${r === home ? 'btn-primary' : ''}" data-route-label="${esc(t('nav.' + r))}" href="#/${r}">${esc(t('nav.' + r))}</a>`).join('')}
       </div>
     </div>`;
   }
@@ -534,6 +620,7 @@ const App = (() => {
       if (seq !== routeSeq) return;
       paint(name, data);
       lastRender = { name, param, data };
+      lastGoodRoute = name;
       bindView(name, data);
     } catch (err) {
       if (seq !== routeSeq) return;
@@ -545,6 +632,18 @@ const App = (() => {
 
   function bindView(name, data) {
     const view = document.getElementById('view');
+
+    if (name === 'schedule') {
+      currentScheduleGroups = data.groups || [];
+      const st = scheduleState();
+      const bind = (role, key) => {
+        const sel = view.querySelector(`[data-role="${role}"]`);
+        if (sel) sel.addEventListener('change', () => { st.filters[key] = sel.value; route(); });
+      };
+      bind('sch-branch', 'branch');
+      bind('sch-coach', 'coach');
+      bind('sch-group', 'group');
+    }
 
     if (name === 'team') {
       view.querySelectorAll('.role-select').forEach((sel) => {
@@ -865,13 +964,46 @@ const App = (() => {
           S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: fromIso || '',
             to: toIso || '', q: val('audit-q').trim(), actor: val('audit-actor'), page: 0, size: 25 };
           route();
-        } else if (action === 'slot-attendance') {
+        } else if (action === 'week-prev') { scheduleState().offset -= 1; route(); }
+        else if (action === 'week-next') { scheduleState().offset += 1; route(); }
+        else if (action === 'week-today') { scheduleState().offset = 0; route(); }
+        else if (action === 'slot-add') { openSlotForm(null, null, Number(el.dataset.day)); }
+        else if (action === 'slot-edit') {
+          const g = (currentScheduleGroups || []).find((x) => x.id === el.dataset.group);
+          const sl = g && (g.slots || []).find((x) => Number(x.day_of_week) === Number(el.dataset.day) && String(x.starts_at).slice(0, 5) === el.dataset.start);
+          if (g && sl) openSlotForm(g, sl, Number(el.dataset.day));
+        }
+        else if (action === 'slot-delete') {
+          const g = (currentScheduleGroups || []).find((x) => x.id === el.dataset.group);
+          const sl = g && (g.slots || []).find((x) => Number(x.day_of_week) === Number(el.dataset.day) && String(x.starts_at).slice(0, 5) === el.dataset.start);
+          if (g && sl) removeSlot(g, sl);
+        }
+        else if (action === 'slot-attendance') {
           const go = () => {
             pendingAttendance.clear();
             const st = attendanceState();
+            const g = (currentScheduleGroups || []).find((x) => x.id === el.dataset.group);
+            let date = el.dataset.date;
+            if (el.dataset.past === '1') {
+              // a session that already happened is not a register to fill: open the next one
+              const today = new Date();
+              const slots = (g && g.slots) || [];
+              let best = null;
+              slots.forEach((x) => {
+                const [hh, mm] = String(x.starts_at).split(':').map(Number);
+                for (let add = 0; add < 8; add += 1) {
+                  const at = new Date(today.getFullYear(), today.getMonth(), today.getDate() + add, hh || 0, mm || 0, 0, 0);
+                  if (at.getDay() !== Number(x.day_of_week) || at.getTime() <= today.getTime()) continue;
+                  if (!best || at < best) best = at;
+                  break;
+                }
+              });
+              if (best) { date = UI.localISO(best); UI.toast(t('schedule.movedToNext')); }
+              else { UI.toast(t('schedule.noUpcoming'), 'error'); return; }
+            }
             st.group = el.dataset.group;
-            st.date = el.dataset.date;
-            location.hash = `#/attendance?group=${el.dataset.group}&date=${el.dataset.date}`;
+            st.date = date;
+            location.hash = `#/attendance?group=${el.dataset.group}&date=${date}`;
           };
           if (pendingAttendance.size) { askLeaveUnsaved(go); return; }
           go();
@@ -2311,6 +2443,24 @@ const App = (() => {
     });
     const out = document.getElementById('sign-out');
     if (out) out.addEventListener('click', async () => { await API.signOut(); localStorage.removeItem('aquanex.hadSession'); location.replace('index.html?signedout=1'); });
+    const view0 = document.getElementById('view');
+    if (view0 && !view0.dataset.nfBound) {
+      view0.dataset.nfBound = '1';
+      view0.addEventListener('input', (e) => {
+        const box = e.target.closest('[data-role="nf-search"]');
+        if (!box) return;
+        const q = box.value.trim().toLowerCase();
+        const chips = [...view0.querySelectorAll('[data-role="nf-results"] a')];
+        let shown = 0;
+        chips.forEach((a) => {
+          const hit = !q || String(a.dataset.routeLabel || '').toLowerCase().includes(q);
+          a.style.display = hit ? '' : 'none';
+          if (hit) shown += 1;
+        });
+        // nothing matches the words typed: show the whole list again rather than an empty box
+        if (!shown) chips.forEach((a) => { a.style.display = ''; });
+      });
+    }
     const burger = document.getElementById('burger');
     if (burger) burger.addEventListener('click', () => document.getElementById('rail').classList.toggle('open'));
     window.addEventListener('hashchange', route);

@@ -160,7 +160,11 @@
     "sixMonthsHint": "Monthly attendance rate (bars) and payments total below",
     "noTrend": "Not enough history yet",
     "noTrendHint": "Once you have attendance and payments across months, the trend shows here",
-    "trendNote": "Bars are the attendance rate per month; the figures below are that month's payments."
+    "trendNote": "Bars are the attendance rate per month; the figures below are that month's payments.",
+    "quickPayment": "Record a payment",
+    "quickAttendance": "Take attendance",
+    "quickSwimmer": "Add a swimmer",
+    "andMore": "and {n} more"
   },
   "groups": {
     "title": "Groups",
@@ -215,7 +219,12 @@
     "members": "Swimmers in the group",
     "nextSession": "Next session",
     "nextToday": "Today",
-    "fullBlocked": "This group is full — raise the capacity or remove a swimmer first."
+    "fullBlocked": "This group is full — raise the capacity or remove a swimmer first.",
+    "daysLabel": "Day",
+    "tabActive": "Groups",
+    "tabArchived": "Archived",
+    "noArchived": "No archived groups.",
+    "noGroupsYet": "No groups yet — start with a new one."
   },
   "attendance": {
     "title": "Attendance",
@@ -457,7 +466,9 @@
     "notFoundPath": "The link you opened",
     "last_owner": "At least one active owner has to stay.",
     "owner_only": "Only an owner can add another owner.",
-    "capacity_below_enrolled": "The new capacity is below the number already enrolled."
+    "capacity_below_enrolled": "The new capacity is below the number already enrolled.",
+    "backToLast": "Back to {page}",
+    "searchPlace": "Search for a screen…"
   },
   "audit": {
     "title": "Audit trail",
@@ -672,7 +683,8 @@
     "pm": "PM",
     "scheduleChange": "A schedule change applies from the next session; sessions already recorded keep their times.",
     "hour": "Hour",
-    "minute": "Minute"
+    "minute": "Minute",
+    "slotOrder": "The end time has to be after the start."
   },
   "passport": {
     "title": "Swimmer passport",
@@ -839,7 +851,26 @@
     "emptyHint": "Add slots to your groups and the week fills in",
     "today": "Today's sessions",
     "load": "Coach load",
-    "openAttendance": "Open attendance"
+    "openAttendance": "Open attendance",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "weekAhead": "{n} weeks ahead",
+    "weekBack": "{n} weeks back",
+    "allBranches": "All branches",
+    "allCoaches": "All coaches",
+    "allGroups": "All groups",
+    "addSession": "Add session",
+    "editSession": "Edit session",
+    "deleteSession": "Delete session",
+    "deleteAsk": "Remove the {group} session on {day} at {time}? Attendance already recorded stays.",
+    "from": "From",
+    "to": "To",
+    "todayBadge": "Today",
+    "weekPlan": "The week ahead",
+    "movedToNext": "That session has passed — opened the next one.",
+    "noUpcoming": "This group has no upcoming session.",
+    "noGroups": "No groups to add a session to."
   },
   "inbox": {
     "title": "Message box",
