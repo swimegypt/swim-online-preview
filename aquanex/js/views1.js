@@ -76,7 +76,136 @@ const Views1 = (() => {
     return points;
   }
 
+  // A coach's home is their own work: the groups they run, what is in the water
+  // today, and the swimmers in those groups. The setup checklist, revenue and
+  // club-wide alerts are the owner's and manager's, so they never render here.
+  function coachDashboard(d) {
+    const { swimmers, groups, attendance } = d;
+    const month = UI.localMonth();
+    const monthAtt = attendance.filter((a) => String(a.session_date).startsWith(month));
+    const present = monthAtt.filter((a) => a.status === 'present').length;
+    const rate = monthAtt.length ? Math.round((present / monthAtt.length) * 100) : 0;
+    const now = new Date();
+    const prevKey = UI.localMonth(new Date(now.getFullYear(), now.getMonth() - 1, 15));
+    const prevAtt = attendance.filter((a) => String(a.session_date).startsWith(prevKey));
+    const prevPresent = prevAtt.filter((a) => a.status === 'present').length;
+    const prevRate = prevAtt.length ? Math.round((prevPresent / prevAtt.length) * 100) : 0;
+    const activeGroups = groups.filter((g) => g.is_active !== false);
+    const seats = activeGroups.reduce((s, g) => s + g.capacity, 0);
+    const taken = activeGroups.reduce((s, g) => s + g.enrolled, 0);
+    const todayISO = UI.localISO();
+    const dow = now.getDay();
+    const todaySlots = activeGroups.flatMap((g) => (g.slots || [])
+      .filter((s) => s.day_of_week === dow)
+      .map((s) => ({ ...s, group: g })))
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+    const todayAtt = attendance.filter((a) => String(a.session_date) === todayISO);
+    const marks = (groupId) => {
+      const rows = todayAtt.filter((a) => a.group_id === groupId);
+      return {
+        total: rows.length,
+        present: rows.filter((a) => a.status === 'present').length,
+        absent: rows.filter((a) => a.status === 'absent').length,
+        excused: rows.filter((a) => a.status === 'excused').length,
+      };
+    };
+    const mySwimmers = swimmers.filter((s) => s.is_active !== false);
+    const dayName = (n) => (t('groups.daysShort') || [])[n] || '';
+    const firstSlot = todaySlots[0];
+
+    const head = `
+      <div class="between wrap">
+        <div class="section-title"><h1>${esc(t('dash.title'))}</h1><span class="muted">${esc(t('coach.subtitle'))}</span></div>
+        <div class="row wrap" style="gap:6px">
+          <button class="btn btn-sm btn-primary" data-action="go" data-route="attendance">${esc(t('dash.quickAttendance'))}</button>
+        </div>
+      </div>`;
+
+    if (!activeGroups.length) {
+      return `${head}
+        <div class="card"><div class="empty">
+          <h3>${esc(t('coach.noGroups'))}</h3>
+          <p class="muted">${esc(t('coach.noGroupsHint'))}</p>
+        </div></div>`;
+    }
+
+    return `${head}
+      <div class="grid grid-4">
+        ${kpi(t('coach.mySwimmers'), UI.num(mySwimmers.length), UI.count(activeGroups.length, 'groups'))}
+        ${kpi(t('coach.myGroups'), UI.num(activeGroups.length), t('coach.seats', { taken: UI.num(taken), seats: UI.num(seats) }))}
+        ${kpi(t('dash.attendanceRate'), rate + '%', UI.count(monthAtt.length, 'attendanceRecords'), rate, t('dash.hintRate'), trendOf(rate, prevRate))}
+        ${kpi(t('coach.todaySessions'), UI.num(todaySlots.length), firstSlot ? `${UI.time(firstSlot.starts_at)} – ${UI.time(firstSlot.ends_at)}` : t('dash.noSessionsToday'))}
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('coach.myGroups'))}</h2><div class="spacer"></div><span class="muted small">${esc(t('coach.groupsHint'))}</span></div>
+        <div class="card-body" style="padding-top:4px;padding-bottom:4px">
+          ${activeGroups.map((g) => {
+            const slots = (g.slots || []).map((sl) => `${esc(dayName(sl.day_of_week))} ${esc(UI.time(sl.starts_at))}`).join(' · ');
+            return `<div class="between wrap" style="padding:12px 0;border-bottom:1px solid var(--line)">
+              <div>
+                <div class="row" style="gap:8px"><b>${esc(g.name)}</b><span class="badge badge-neutral">${esc(g.level || '—')}</span></div>
+                <div class="small muted">${esc(g.branches?.name || '—')} · ${slots || '—'}</div>
+              </div>
+              <div class="row" style="gap:12px">
+                <span class="small muted">${esc(UI.count(g.enrolled, 'swimmers'))}</span>
+                <button class="btn btn-sm" data-action="group-attendance" data-id="${esc(g.id)}">${esc(t('coach.record'))}</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('coach.todayAttendance'))}</h2><div class="spacer"></div><span class="badge badge-neutral">${esc(t('common.today'))}</span></div>
+        <div class="card-body" style="padding:0">
+          ${todaySlots.length ? `<table class="table">
+            <thead><tr><th>${esc(t('groups.name'))}</th><th>${esc(t('groups.schedule'))}</th><th>${esc(t('attendance.title'))}</th><th></th></tr></thead>
+            <tbody>${todaySlots.map((s) => {
+              const m = marks(s.group.id);
+              const tally = m.total
+                ? `<span class="badge badge-present">${esc(t('attendance.present'))} ${UI.num(m.present)}</span>
+                   <span class="badge badge-absent">${esc(t('attendance.absent'))} ${UI.num(m.absent)}</span>
+                   ${m.excused ? `<span class="badge badge-excused">${esc(t('attendance.excused'))} ${UI.num(m.excused)}</span>` : ''}`
+                : `<span class="muted small">${esc(t('coach.notRecorded'))}</span>`;
+              return `<tr>
+                <td><b>${esc(s.group.name)}</b><div class="small muted">${esc(s.group.level || '')}</div></td>
+                <td class="num">${esc(UI.time(s.starts_at))} – ${esc(UI.time(s.ends_at))}</td>
+                <td>${tally}</td>
+                <td><button class="btn btn-sm" data-action="group-attendance" data-id="${esc(s.group.id)}">${esc(t('coach.record'))}</button></td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table>` : `<div class="empty" style="text-align:start">
+            <h3>${esc(t('dash.noSessionsToday'))}</h3>
+            <p class="muted">${esc(t('coach.noSessionHint'))}</p>
+            <button class="btn btn-sm" data-action="go" data-route="schedule" style="margin-top:10px">${esc(t('common.openSchedule'))}</button>
+          </div>`}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>${esc(t('coach.mySwimmers'))}</h2><div class="spacer"></div><span class="muted small">${esc(UI.count(mySwimmers.length, 'swimmers'))}</span></div>
+        <div class="card-body" style="padding:0">
+          ${mySwimmers.length ? `<table class="table">
+            <thead><tr><th>${esc(t('common.name'))}</th><th>${esc(t('groups.name'))}</th><th>${esc(t('me.remaining'))}</th><th></th></tr></thead>
+            <tbody>${mySwimmers.map((s) => {
+              const left = s.subscription ? Number(s.subscription.sessions_total) - Number(s.subscription.sessions_used) : null;
+              const badge = left === null ? '<span class="muted">—</span>'
+                : `<span class="badge ${left === 0 ? 'badge-absent' : left <= 2 ? 'badge-excused' : 'badge-present'}">${esc(UI.count(left, 'sessions'))}</span>`;
+              return `<tr>
+                <td><div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div><div>${esc(s.full_name)}<div class="small muted">${esc(UI.age(s.birth_date))} ${esc(t('swimmers.years'))} · ${esc(UI.dmy(s.birth_date))}</div></div></div></td>
+                <td class="small">${esc((s.groups || []).map((g) => g.name).join(' · ') || '—')}</td>
+                <td>${badge}</td>
+                <td><button class="btn btn-sm" data-action="open-swimmer" data-id="${esc(s.id)}">${esc(t('coach.openFile'))}</button></td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table>` : `<div class="empty"><h3>${esc(t('coach.noSwimmers'))}</h3><p class="muted">${esc(t('coach.noSwimmersHint'))}</p></div>`}
+        </div>
+      </div>`;
+  }
+
   function dashboard(d) {
+    if (!API.canManage()) return coachDashboard(d);
     const { swimmers, groups, attendance, payments, packages, members } = d;
     const month = UI.localMonth();
     const monthAtt = attendance.filter((a) => String(a.session_date).startsWith(month));
@@ -143,7 +272,7 @@ const Views1 = (() => {
         <div class="row wrap" style="gap:6px">
           ${canManage0 ? `<button class="btn btn-sm btn-primary" data-action="new-payment">+ ${esc(t('dash.quickPayment'))}</button>` : ''}
           <button class="btn btn-sm" data-action="go" data-route="attendance">${esc(t('dash.quickAttendance'))}</button>
-          ${canManage0 ? `<button class="btn btn-sm" data-action="new-swimmer">+ ${esc(t('dash.quickSwimmer'))}</button>` : ''}
+          ${API.can('swimmers') ? `<button class="btn btn-sm" data-action="new-swimmer">+ ${esc(t('dash.quickSwimmer'))}</button>` : ''}
         </div>
       </div>
 

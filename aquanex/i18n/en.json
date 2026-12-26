@@ -783,6 +783,23 @@
     "totalPaid": "Total paid",
     "active": "Active subscription"
   },
+  "coach": {
+    "subtitle": "Your groups, today's sessions, and your swimmers",
+    "myGroups": "My groups",
+    "mySwimmers": "My swimmers",
+    "todaySessions": "Today's sessions",
+    "todayAttendance": "Today's attendance",
+    "groupsHint": "Every group you run and when it trains",
+    "seats": "{taken} of {seats} seats",
+    "record": "Record attendance",
+    "notRecorded": "Not recorded yet",
+    "noSessionHint": "Your group times are on the schedule.",
+    "openFile": "Open file",
+    "noGroups": "No groups are assigned to you yet",
+    "noGroupsHint": "Ask the club owner or manager to assign you to a group from the Groups page.",
+    "noSwimmers": "No swimmers in your groups yet",
+    "noSwimmersHint": "Swimmers appear here as soon as they join one of your groups."
+  },
   "onb": {
     "title": "Club setup",
     "subtitle": "Work through these in order — when they are all done the club is fully running",

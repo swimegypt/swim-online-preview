@@ -90,6 +90,15 @@ const API = (() => {
     return roles().includes('owner');
   }
 
+  // one question, the same one the database asks: may this person do this here?
+  // a missing map (older session, offline) falls back to the manage rule, which is
+  // what the server did before the matrix existed.
+  function can(capability) {
+    const perms = state.perms || {};
+    if (perms[capability] === undefined) return canManage();
+    return perms[capability] === true;
+  }
+
   async function selectOrg(orgId, fallbackName) {
     const { data, error } = await sb.from('organizations').select('*').eq('id', orgId).maybeSingle();
     if (error) throw error;
@@ -98,6 +107,12 @@ const API = (() => {
     const mine = state.memberships.filter((m) => m.org_id === orgId);
     state.role = mine[0]?.role || null;
     state.memberId = mine[0]?.id || null;
+    // the capability map the server itself checks, so the screen asks the same question
+    state.perms = {};
+    try {
+      const { data: perms } = await sb.rpc('my_permissions', { p_org: orgId });
+      state.perms = perms || {};
+    } catch (e) { state.perms = {}; }
     return state.org;
   }
 
@@ -841,7 +856,7 @@ const API = (() => {
   }
 
   return {
-    sb, state, roles, isStaff, canManage, isOwner,
+    sb, state, roles, isStaff, canManage, isOwner, can,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,

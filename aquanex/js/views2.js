@@ -42,7 +42,7 @@ const Views2 = (() => {
         <div class="row wrap" style="min-width:0">
           <button class="btn" data-action="export-swimmers">${esc(t('common.exportCsv'))}</button>
           ${canManage ? `<button class="btn" data-action="bulk-add">${esc(t('swimmers.bulkAdd'))}</button>` : ''}
-          ${canManage ? `<button class="btn btn-primary" data-action="new-swimmer">+ ${esc(t('swimmers.newSwimmer'))}</button>` : ''}
+          ${API.can('swimmers') ? `<button class="btn btn-primary" data-action="new-swimmer">+ ${esc(t('swimmers.newSwimmer'))}</button>` : ''}
         </div>
       </div>
       <div class="sw-filters">
@@ -132,7 +132,7 @@ const Views2 = (() => {
               }).join('')}
             </tbody>
           </table>`}
-          ${swimmers.length ? '' : `<div class="empty"><h3>${esc(t('common.empty'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p><button class="btn btn-sm" data-action="new-swimmer">${esc(t('swimmers.addFirst'))}</button></div>`}
+          ${swimmers.length ? '' : `<div class="empty"><h3>${esc(t('common.empty'))}</h3><p class="muted">${esc(t('common.emptyHint'))}</p>${API.can('swimmers') ? `<button class="btn btn-sm" data-action="new-swimmer">${esc(t('swimmers.addFirst'))}</button>` : ''}</div>`}
         </div>
       </div>`;
   }
@@ -208,7 +208,7 @@ const Views2 = (() => {
           <button class="btn btn-primary" data-action="go-passport" data-id="${swimmer.id}">${esc(t('passport.title'))}</button>
           ${canManage ? `<button class="btn" data-action="manage-groups" data-id="${swimmer.id}">${esc(t('groups.manage'))}</button>
           <button class="btn" data-action="link-guardian" data-id="${swimmer.id}">${esc(t('swimmers.linkGuardian'))}</button>
-          <button class="btn" data-action="edit-swimmer" data-id="${swimmer.id}">${esc(t('common.edit'))}</button>
+          ${API.can('swimmers') ? `<button class="btn" data-action="edit-swimmer" data-id="${swimmer.id}">${esc(t('common.edit'))}</button>` : ''}
           <button class="btn btn-danger" data-action="delete-swimmer" data-id="${swimmer.id}">${esc(t('swimmers.delete'))}</button>` : ''}
         </div>
       </div>
@@ -1022,7 +1022,7 @@ const Views2 = (() => {
             <p class="msg-body">${esc(m.body)}</p>
             ${m.reply_body ? `<div class="msg-reply"><div class="small muted">${esc(t('portal.academyReply'))}${m.replied_at ? ` · <span class="num">${esc(UI.date(String(m.replied_at).slice(0, 10)))}</span>` : ''}</div><p class="msg-body">${esc(m.reply_body)}</p></div>` : ''}
             <div class="row msg-foot">
-              <button class="btn btn-sm ${m.reply_body ? '' : 'btn-primary'}" data-action="reply-message" data-id="${m.id}">${esc(m.reply_body ? t('inbox.editReply') : t('inbox.reply'))}</button>
+              ${API.can('messages') ? `<button class="btn btn-sm ${m.reply_body ? '' : 'btn-primary'}" data-action="reply-message" data-id="${m.id}">${esc(m.reply_body ? t('inbox.editReply') : t('inbox.reply'))}</button>` : ''}
             </div>
           </div>`).join('') : `<div class="empty"><h3>${esc(t('inbox.empty'))}</h3><p class="muted">${esc(t('inbox.emptyHint'))}</p></div>`}
         </div>
