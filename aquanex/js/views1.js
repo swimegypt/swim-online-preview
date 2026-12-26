@@ -4,17 +4,16 @@ const Views1 = (() => {
   const t = I18n.t;
   const esc = UI.esc;
 
-  function kpi(label, value, meta, pct, hint, trend) {
+  // one column of facts, all starting from the same edge: label, number, what it counts, how it moved
+  function kpi(label, value, meta, pct, hint, trend, unit) {
     const trendHtml = trend && trend.dir
       ? `<div class="trend ${trend.dir}">${trend.dir === 'up' ? '▲' : trend.dir === 'down' ? '▼' : '•'} ${esc(trend.text)}${I18n.locale() === 'ar' ? '' : ' <span class="muted">· ' + esc(I18n.t('dash.vsLast')) + '</span>'}</div>`
       : '';
     return `<div class="card kpi">
       <div class="label">${esc(label)}</div>
-      <div class="value">${esc(value)}</div>
+      <div class="value"><bdi dir="ltr">${esc(value)}</bdi>${unit ? `<span class="unit">${esc(unit)}</span>` : ''}</div>
       ${meta ? `<div class="meta">${esc(meta)}</div>` : ''}
-      ${pct !== undefined ? `<div class="spark"><i style="width:${Math.max(2, Math.min(100, pct))}%"></i></div>` : ''}
       ${trendHtml}
-      ${hint ? `<div class="hint">${esc(hint)}</div>` : ''}
     </div>`;
   }
 
@@ -170,7 +169,7 @@ const Views1 = (() => {
         ${kpi(t('dash.swimmers'), UI.num(swimmers.length), UI.count(new Set(swimmers.map((s) => s.branch_id).filter(Boolean)).size, 'branches'), undefined, t('dash.hintSwimmers'))}
         ${kpi(t('dash.groups'), UI.num(activeGroups.length), UI.count(coachCount, 'coaches'), undefined, t('dash.hintGroups'))}
         ${kpi(t('dash.attendanceRate'), rate + '%', UI.count(monthAtt.length, 'sessions'), rate, t('dash.hintRate'), trendOf(rate, prevRate))}
-        ${kpi(t('dash.revenue'), UI.money(revenue) + ' ' + t('common.egp'), UI.count(monthPay.length, 'payments'), seats ? fill : 0, t('dash.hintRevenue'), trendOf(revenue, prevRevenue))}
+        ${kpi(t('dash.revenue'), UI.money(revenue), UI.count(monthPay.length, 'payments'), seats ? fill : 0, t('dash.hintRevenue'), trendOf(revenue, prevRevenue), t('common.egp'))}
       </div>
 
       <div class="card">

@@ -192,9 +192,11 @@ body.theme-performance .btn-danger[data-action="delete-org"]:hover, body.theme-p
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-.kpi { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.kpi { padding: 18px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: start; }
 .kpi .label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-.kpi .value { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.kpi .value { display: flex; align-items: baseline; gap: 6px; }
+.kpi .value bdi { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.kpi .unit { font-size: 14px; font-weight: 600; color: var(--muted); }
 .kpi .meta { font-size: 13px; color: var(--muted); }
 .kpi .spark { height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: 6px; display: flex; }
 .kpi .spark i { display: block; height: 100%; border-radius: 99px; background: var(--ocean); }
@@ -412,8 +414,8 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 /* dashboard: metric definitions, trends, and the action list */
 .kpi .hint{font-size:12px;line-height:1.5;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .kpi .trend{font-size:12px;font-weight:650;margin-top:6px}
-.kpi .trend.up{color:#0f9d58}
-.kpi .trend.down{color:#d93025}
+.kpi .trend.up{color:var(--muted)}
+.kpi .trend.down{color:var(--muted)}
 .kpi .trend.flat{color:var(--muted)}
 .alerts-card{margin-bottom:18px}
 .alert-list{display:flex;flex-direction:column}
@@ -1200,3 +1202,15 @@ body.rail-open,html.rail-open{overflow:hidden;height:100%}
 .row-menu[open]>summary{border-color:var(--brand);color:var(--brand)}
 .row-menu .row-menu-body{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:40;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;padding:6px;min-width:160px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
 .row-menu .row-menu-body .btn{width:100%;justify-content:flex-start}
+
+/* the stat card on a phone: one edge for every line, and no decoration under the number */
+@media (max-width:620px){
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:12px;border-radius:12px;border:1px solid var(--line);min-height:108px;gap:4px}
+  .kpi .label{font-size:13px;line-height:20px;font-weight:600;letter-spacing:0;text-transform:none}
+  .kpi .value bdi{font-size:28px;line-height:36px;font-weight:700;color:#fff}
+  .kpi .unit{font-size:14px}
+  .kpi .meta{font-size:12px;line-height:18px}
+  .kpi .trend{font-size:12px;line-height:18px;margin-top:2px}
+  .kpi .hint,.kpi .spark{display:none}
+}
