@@ -297,6 +297,7 @@
     "absentConfirm": "This marks {n} swimmers absent in {group} on {date}. Nothing is saved until you press save."
   },
   "swimmers": {
+    "guardianPhone": "Guardian phone",
     "title": "Swimmers",
     "subtitle": "Every swimmer, their group, balance and guardian",
     "newSwimmer": "New swimmer",
