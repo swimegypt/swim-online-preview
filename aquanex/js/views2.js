@@ -1036,10 +1036,11 @@ const Views2 = (() => {
     };
     if (action === 'delete' && !after) {
       // what was removed: the snapshot is all that is left of the row
-      return `<ul class="audit-diff">${keys.map((k) => `<li>
+      // one «removed» for the row, not one per field: the list stays readable on a phone
+      return `<div class="small"><span class="badge badge-absent">${esc(t('audit.deleted'))}</span></div>
+      <ul class="audit-diff">${keys.map((k) => `<li>
         <span class="audit-key">${label(k)}</span>
         <span class="audit-old">${esc(show(k, b[k]))}</span>
-        <span class="badge badge-absent">${esc(t('audit.deleted'))}</span>
       </li>`).join('')}</ul>`;
     }
     return `<ul class="audit-diff">${keys.map((k) => `<li>
