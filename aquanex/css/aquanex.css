@@ -1372,3 +1372,8 @@ body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var
 .more-group .nav-group-label{margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
 .more-group:first-child .nav-group-label{margin-top:4px;padding-top:0;border-top:none}
 body.more-open{overflow:hidden}
+
+/* a wide screen has no sheet: the phone's grip, head and filter button must not float in the toolbar */
+@media (min-width:621px){
+  .sw-sheet .sw-sheet-head,.sw-sheet .sw-sheet-btn,.sw-sheet .sw-sheet-go{display:none !important}
+}
