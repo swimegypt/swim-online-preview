@@ -1307,3 +1307,7 @@ body.theme-performance .week-col.is-today{border:2px solid color-mix(in srgb,var
   .sw-sheet-head,.sw-sheet-go,.sw-sheet-panel .btn-ghost{display:none}
   .sw-sheet-panel{flex-wrap:wrap}
 }
+
+/* the swimmer row is the target; the passport stays a separate button */
+.sw-card{cursor:pointer}
+.sw-card:active{background:var(--surface-2)}

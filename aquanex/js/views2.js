@@ -84,12 +84,12 @@ const Views2 = (() => {
           ${narrow ? `<div class="mobile-list sw-cards">
             ${swimmers.map((s) => {
               const l = s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : null;
-              return `<div class="pay-card">
+              return `<div class="pay-card sw-card" data-action="open-swimmer" data-id="${s.id}" role="button" tabindex="0">
                 <div class="between">
                   <span class="row" style="gap:8px"><span class="avatar">${esc(UI.initials(s.full_name))}</span>
                     <b>${esc(s.full_name)}</b></span>
                   ${l === null ? `<span class="badge badge-neutral">${esc(t('swimmers.noSub'))}</span>`
-                    : `<span class="badge ${l === 0 ? 'badge-absent' : l <= 2 ? 'badge-excused' : 'badge-present'}">${UI.ratio(l, s.subscription.sessions_total)}</span>`}
+                    : `<span class="badge ${l === 0 ? 'badge-absent' : l <= 2 ? 'badge-excused' : 'badge-present'}">${esc(UI.num(l))} <span class="muted">${esc(t('common.ofN'))}</span> ${esc(UI.num(s.subscription.sessions_total))}</span>`}
                 </div>
                 <div class="between small muted" style="margin-top:4px">
                   <span>${s.groups.length ? s.groups.map((g) => esc(g.name)).join(' · ') : '—'}</span>
