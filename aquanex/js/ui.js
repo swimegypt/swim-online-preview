@@ -205,7 +205,10 @@ const UI = (() => {
     const focusables = () => [...back.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')]
       .filter((el) => el.getBoundingClientRect().width > 0);
     const first = focusables()[0];
-    if (first) first.focus();
+    // a destructive dialog starts on cancel: a stray Enter must not delete anything
+    const safe = danger ? back.querySelector('.modal-foot [data-close]') : null;
+    if (safe) safe.focus();
+    else if (first) first.focus();
     back.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { e.stopPropagation(); closeModal(); }
     });
