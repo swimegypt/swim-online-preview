@@ -467,7 +467,7 @@
     "last_owner": "لازم يفضل مالك واحد نشط على الأقل.",
     "owner_only": "إضافة مالك مسموح للمالك بس.",
     "capacity_below_enrolled": "السعة الجديدة أقل من عدد السباحين الموجودين.",
-    "backToLast": "ارجع لـ{page}",
+    "backToLast": "ارجع إلى {page}",
     "searchPlace": "دوّر على صفحة…"
   },
   "audit": {

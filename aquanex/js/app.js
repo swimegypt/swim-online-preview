@@ -964,7 +964,8 @@ const App = (() => {
           S._audit = { entity: val('audit-entity'), action: val('audit-action'), from: fromIso || '',
             to: toIso || '', q: val('audit-q').trim(), actor: val('audit-actor'), page: 0, size: 25 };
           route();
-        } else if (action === 'week-prev') { scheduleState().offset -= 1; route(); }
+        } else if (action === 'grp-tab') { S.grpTab = el.dataset.tab === 'archived' ? 'archived' : 'active'; route(); }
+        else if (action === 'week-prev') { scheduleState().offset -= 1; route(); }
         else if (action === 'week-next') { scheduleState().offset += 1; route(); }
         else if (action === 'week-today') { scheduleState().offset = 0; route(); }
         else if (action === 'slot-add') { openSlotForm(null, null, Number(el.dataset.day)); }
