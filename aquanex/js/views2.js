@@ -1646,5 +1646,121 @@ const Views2 = (() => {
     </div>`}`;
   }
 
-  return { invitesBlock, settings, assessment, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
+  function coachHours(d) {
+    const rows = d.rows || [];
+    const people = d.coaches || [];
+    const members = d.members || [];
+    const nameOf = (id) => {
+      const m = members.find((x) => x.user_id === id);
+      return m ? (m.full_name || '—') : '—';
+    };
+    const canApprove = !!d.canApprove;
+    const month = d.month || '';
+    const st = (s) => t('hours.status.' + s);
+    const pending = rows.filter((r) => r.status === 'pending').length;
+
+    return `<div class="page-head">
+      <div><h1>${esc(t('nav.hours'))}</h1>
+        <p class="muted small">${esc(t('hours.hint'))}</p></div>
+      <div class="spacer"></div>
+      <input class="input" type="month" data-role="hours-month" value="${esc(month)}" aria-label="${esc(t('hours.month'))}">
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>${esc(t('hours.logDay'))}</h2></div>
+      <div class="card-body stack">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <select class="select" name="hours-coach" aria-label="${esc(t('hours.coach'))}">
+            ${people.map((m) => `<option value="${esc(m.user_id)}">${esc(m.full_name || m.user_id)}</option>`).join('')}
+          </select>
+          <input class="input" type="date" name="hours-date" value="${esc(d.today || '')}" aria-label="${esc(t('hours.date'))}">
+          <input class="input" type="number" name="hours-count" min="0.5" max="24" step="0.5" placeholder="${esc(t('hours.hours'))}" aria-label="${esc(t('hours.hours'))}">
+          <input class="input" name="hours-note" placeholder="${esc(t('hours.note'))}" aria-label="${esc(t('hours.note'))}">
+        </div>
+        <button class="btn btn-primary" data-action="log-hours">${esc(t('hours.save'))}</button>
+        <p class="small muted">${esc(t('hours.approveRule'))}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>${esc(t('hours.days'))}</h2><div class="spacer"></div>
+        ${pending ? `<span class="badge">${esc(t('hours.pendingCount'))} ${pending}</span>` : ''}</div>
+      <div class="card-body" style="padding:0">
+        ${rows.length ? `<table class="table"><thead><tr>
+          <th>${esc(t('hours.date'))}</th><th>${esc(t('hours.coach'))}</th><th>${esc(t('hours.hours'))}</th>
+          <th>${esc(t('hours.loggedBy'))}</th><th>${esc(t('hours.statusLabel'))}</th><th></th></tr></thead>
+          <tbody>${rows.map((r) => `<tr data-hours="${esc(r.id)}">
+            <td class="num">${esc(String(r.work_date || '').slice(0, 10))}</td>
+            <td>${esc(nameOf(r.coach_id))}</td>
+            <td class="num">${esc(String(r.hours))}</td>
+            <td class="small muted">${esc(nameOf(r.logged_by))}</td>
+            <td><span class="badge badge-${r.status === 'approved' ? 'present' : r.status === 'rejected' ? 'absent' : 'neutral'}">${esc(st(r.status))}</span>
+              ${r.edit_reason ? `<div class="small muted">${esc(r.edit_reason)}</div>` : ''}</td>
+            <td class="nowrap">${canApprove && r.status === 'pending' ? `
+              <input class="input input-sm" name="reason-${esc(r.id)}" placeholder="${esc(t('hours.rejectReason'))}" style="max-width:160px">
+              <button class="btn btn-sm btn-primary" data-action="approve-hours" data-id="${esc(r.id)}" data-ok="1">${esc(t('hours.approve'))}</button>
+              <button class="btn btn-sm" data-action="approve-hours" data-id="${esc(r.id)}" data-ok="0">${esc(t('hours.reject'))}</button>` : ''}</td>
+          </tr>`).join('')}</tbody></table>`
+        : `<div class="empty"><p class="muted">${esc(t('hours.none'))}</p></div>`}
+      </div>
+    </div>`;
+  }
+
+  function payroll(d) {
+    const rep = d.report || { coaches: [], grand_total: 0 };
+    const list = rep.coaches || [];
+    const month = d.month || '';
+    const canEdit = !!d.canEdit;
+    const money = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+    return `<div class="page-head">
+      <div><h1>${esc(t('nav.payroll'))}</h1>
+        <p class="muted small">${esc(t('payroll.hint'))}</p></div>
+      <div class="spacer"></div>
+      <input class="input" type="month" data-role="payroll-month" value="${esc(month)}" aria-label="${esc(t('hours.month'))}">
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>${esc(t('payroll.month'))}</h2><div class="spacer"></div>
+        <span class="badge">${esc(month)}</span></div>
+      <div class="card-body" style="padding:0">
+        ${list.length ? `<table class="table"><thead><tr>
+          <th>${esc(t('hours.coach'))}</th><th>${esc(t('payroll.days'))}</th><th>${esc(t('hours.hours'))}</th>
+          <th>${esc(t('payroll.rate'))}</th><th>${esc(t('payroll.base'))}</th>
+          <th>${esc(t('payroll.bonus'))}</th><th>${esc(t('payroll.deduction'))}</th>
+          <th>${esc(t('payroll.total'))}</th></tr></thead>
+          <tbody>${list.map((c) => `<tr data-coach="${esc(c.coach_id)}">
+            <td>${esc(c.name)}${c.pending_days ? `<div class="small muted">${esc(t('payroll.pending'))} ${c.pending_days}</div>` : ''}</td>
+            <td class="num">${esc(String(c.days))}</td>
+            <td class="num">${esc(String(c.hours))}</td>
+            <td class="num">${canEdit ? `<span class="row" style="gap:4px"><input class="input input-sm" type="number" min="0" step="1" name="rate-${esc(c.coach_id)}" value="${esc(String(c.rate))}" style="width:80px"><button class="btn btn-sm" data-action="set-rate" data-id="${esc(c.coach_id)}">${esc(t('payroll.saveRate'))}</button></span>` : esc(money(c.rate))}</td>
+            <td class="num">${esc(money(c.base))}</td>
+            <td class="num">${esc(money(c.bonus))}</td>
+            <td class="num">${esc(money(c.deduction))}</td>
+            <td class="num"><strong>${esc(money(c.total))}</strong></td>
+          </tr>`).join('')}</tbody>
+          <tfoot><tr><th colspan="7">${esc(t('payroll.grandTotal'))}</th><th class="num">${esc(money(rep.grand_total))}</th></tr></tfoot>
+        </table>` : `<div class="empty"><p class="muted">${esc(t('payroll.none'))}</p></div>`}
+      </div>
+    </div>
+
+    ${canEdit ? `<div class="card">
+      <div class="card-head"><h2>${esc(t('payroll.addAdjustment'))}</h2></div>
+      <div class="card-body stack">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <select class="select" name="adj-coach">${list.map((c) => `<option value="${esc(c.coach_id)}">${esc(c.name)}</option>`).join('')}</select>
+          <select class="select" name="adj-kind">
+            <option value="bonus">${esc(t('payroll.bonus'))}</option>
+            <option value="deduction">${esc(t('payroll.deduction'))}</option>
+          </select>
+          <input class="input" type="number" min="1" step="1" name="adj-amount" placeholder="${esc(t('payroll.amount'))}">
+          <input class="input" name="adj-reason" placeholder="${esc(t('payroll.reason'))}">
+        </div>
+        <button class="btn btn-primary" data-action="add-adjustment">${esc(t('payroll.add'))}</button>
+        <p class="small muted">${esc(t('payroll.reasonRule'))}</p>
+      </div>
+    </div>` : ''}`;
+  }
+
+  return { invitesBlock, settings, assessment, coachHours, payroll, swimmers, swimmerProfile, packages, payments, team, portal, inbox, audit, reports, me };
 })();
