@@ -201,7 +201,7 @@ body.theme-performance .btn-danger[data-action="delete-org"]:hover, body.theme-p
   color: var(--muted); font-weight: 700; padding: 12px 16px; border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
-.table td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+.table td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: normal; word-break: normal; }
 /* a wide sheet scrolls inside its card instead of pushing the page sideways */
 .card-body > .table { max-width: 100%; }
 .table tr:last-child td { border-bottom: none; }
@@ -1141,3 +1141,16 @@ body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-co
 .pp-m-footmark{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;
   background:linear-gradient(150deg,var(--aqua),var(--ocean));color:#04121F;flex:0 0 auto;margin-inline-end:auto}
 .pp-m-hero .pp-a-id{text-align:start}
+
+/* phones: the rail is a drawer, so it needs a floor to stand on — dimmed page, no scroll behind it */
+.rail-backdrop{position:fixed;inset:0;background:rgba(4,14,26,.55);z-index:39;opacity:0;transition:opacity .18s ease}
+.rail-backdrop[hidden]{display:none}
+.rail-backdrop.on{opacity:1}
+body.rail-open{overflow:hidden}
+@media (min-width:981px){ .rail-backdrop{display:none !important} body.rail-open{overflow:visible} }
+
+/* a name column must not be squeezed into breaking its own words: on a phone the row gives it room */
+@media (max-width:620px){
+  .table td, .table th{overflow-wrap:normal;word-break:normal}
+  .table td:first-child, .table th:first-child{min-width:132px}
+}

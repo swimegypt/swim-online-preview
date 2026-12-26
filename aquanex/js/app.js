@@ -2795,6 +2795,31 @@ const App = (() => {
     }
     const burger = document.getElementById('burger');
     if (burger) burger.addEventListener('click', () => document.getElementById('rail').classList.toggle('open'));
+
+    // the drawer owns the page while it is open: a dimmed floor, no scrolling behind it, and one
+    // place that keeps them in step with the rail's own class however it changed (tap, Escape,
+    // a route, the browser's back button). Nothing here can leave the lock behind.
+    const rail = document.getElementById('rail');
+    const backdrop = document.getElementById('rail-backdrop');
+    if (rail && backdrop && !rail.dataset.backdropBound) {
+      rail.dataset.backdropBound = '1';
+      const sync = () => {
+        const open = rail.classList.contains('open');
+        document.body.classList.toggle('rail-open', open);
+        if (open) {
+          backdrop.hidden = false;
+          requestAnimationFrame(() => backdrop.classList.add('on'));
+        } else {
+          backdrop.classList.remove('on');
+          setTimeout(() => { if (!rail.classList.contains('open')) backdrop.hidden = true; }, 180);
+        }
+      };
+      new MutationObserver(sync).observe(rail, { attributes: true, attributeFilter: ['class'] });
+      backdrop.addEventListener('click', () => rail.classList.remove('open'));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && rail.classList.contains('open')) rail.classList.remove('open'); });
+      window.addEventListener('hashchange', () => rail.classList.remove('open'));
+      sync();
+    }
     window.addEventListener('hashchange', route);
 
     // the layout is chosen at render time, so a window that crosses the breakpoint has to
