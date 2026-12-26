@@ -97,7 +97,7 @@ const Views2 = (() => {
             <tbody>
               ${swimmers.map((s) => {
                 const left = s.subscription ? s.subscription.sessions_total - s.subscription.sessions_used : null;
-                return `<tr data-name="${esc(s.full_name.toLowerCase())}">
+                return `<tr data-name="${esc(s.full_name.toLowerCase())}" data-swimmer-id="${s.id}">
                   <td><div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
                     <div><div style="font-weight:650">${esc(s.full_name)}</div><div class="small muted">${esc(s.level || '')}</div></div></div></td>
                   <td>${s.groups.length ? s.groups.map((g) => esc(g.name)).join(' · ') : `<span class="muted">—</span>`}</td>
@@ -302,12 +302,13 @@ const Views2 = (() => {
       <div class="row wrap small muted" style="gap:8px">
         <span class="badge ${p.is_active === false ? 'badge-absent' : 'badge-neutral'}">${esc(UI.count(p.sessions_count, 'sessions'))}</span>
         ${p.validity_days ? `<span>${esc(t('packages.validFor').replace('{n}', UI.num(p.validity_days)))}</span>` : ''}
+        ${(d.subsByPackage || {})[p.id] ? `<span class="badge badge-present">${esc(t('packages.liveSubs', { n: UI.num((d.subsByPackage || {})[p.id]) }))}</span>` : ''}
       </div>
       ${p.description ? `<p class="pkg-desc">${esc(p.description)}</p>` : ''}
       ${(p.features || []).length ? `<ul class="pkg-features">${p.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
       <div class="between small" style="border-top:1px solid var(--line);padding-top:8px">
         <span class="muted">${esc(t('packages.revenue'))}</span>
-        <span class="num">${esc(UI.money((d.revenue || {})[p.name] || 0))} ${esc(t('common.egp'))}</span>
+        <span class="num">${esc(UI.money(((d.revenue || {})[p.id] ?? (d.revenue || {})[p.name]) || 0))} ${esc(t('common.egp'))}</span>
       </div>
       <div class="row wrap" style="margin-top:auto;gap:8px">
         ${p.is_active === false ? '' : `<button class="btn btn-sm" data-action="assign-package" data-id="${p.id}" data-sessions="${p.sessions_count}">${esc(t('packages.assign'))}</button>`}
@@ -783,7 +784,10 @@ const Views2 = (() => {
         <td>${esc(p.swimmers?.full_name || nameOf(p.swimmer_id))}</td>
         <td class="num"><b>${esc(UI.money(p.amount))}</b> ${esc(t('common.egp'))}</td>
         <td><span class="badge badge-neutral">${esc(t('payments.' + p.method))}</span></td>
-        <td style="text-align:end"><button class="btn btn-sm" data-action="open-invoice" data-id="${p.id}">${esc(t('portal.openInvoice'))}</button></td>
+        <td style="text-align:end"><div class="row" style="justify-content:flex-end;gap:6px">
+          <button class="btn btn-sm" data-action="open-invoice" data-id="${p.id}">${esc(t('portal.openInvoice'))}</button>
+          <button class="btn btn-sm btn-ghost" data-action="invoice-pdf" data-id="${p.id}">${esc(t('portal.downloadPdf'))}</button>
+        </div></td>
       </tr>`).join('')}</tbody></table>`;
     const invoiceCards = `<div class="inv-cards">${invoiceRows.map((p) => `<div class="inv-card">
         <div class="between">
@@ -798,7 +802,10 @@ const Views2 = (() => {
           <span>${esc(t('payments.method'))}: ${esc(t('payments.' + p.method))}</span>
           <span>${(p.subscriptions || p.subscription) ? esc(t('portal.periodFrom')) + ' ' + esc(UI.dmy((p.subscriptions || p.subscription).starts_on)) : ''}</span>
         </div>
-        <button class="btn inv-open" data-action="open-invoice" data-id="${p.id}">${esc(t('payments.receipt'))}</button>
+        <div class="row" style="gap:6px">
+          <button class="btn inv-open" data-action="open-invoice" data-id="${p.id}">${esc(t('payments.receipt'))}</button>
+          <button class="btn btn-ghost" data-action="invoice-pdf" data-id="${p.id}">${esc(t('portal.downloadPdf'))}</button>
+        </div>
       </div>`).join('')}</div>`;
     const invoicesBlock = invoiceRows.length
       ? (narrow ? invoiceCards : invoiceTable)
@@ -873,6 +880,7 @@ const Views2 = (() => {
 
       <div class="card">
         <div class="card-head"><h2>${esc(t('portal.invoices'))}</h2><div class="spacer"></div>
+          <span class="small muted">${esc(t('portal.pdfHint'))}</span>
           <span class="badge badge-neutral">${esc(UI.count(invoiceRows.length, 'payments'))}</span></div>
         <div class="card-body" style="padding:0">
           ${invoicesBlock}

@@ -272,14 +272,25 @@ const App = (() => {
       case 'packages': {
         const [packages, swimmers, payments] = await Promise.all([API.packages(), API.swimmers(), API.payments()]);
         currentPackages = packages;
-        // what each package actually brought in, counted from the payments themselves
+        // what each package actually brought in, counted from the payments themselves.
+        // keyed by the package id: renaming a package must not move its money to another one
         const revenue = {};
         for (const pay of payments || []) {
-          const pkgName = pay.subscriptions && pay.subscriptions.packages && pay.subscriptions.packages.name;
-          if (!pkgName) continue;
-          revenue[pkgName] = (revenue[pkgName] || 0) + Number(pay.amount || 0);
+          const sub = pay.subscriptions || {};
+          const key = sub.package_id || (sub.packages && sub.packages.name);
+          if (!key) continue;
+          revenue[key] = (revenue[key] || 0) + Number(pay.amount || 0);
         }
-        return { packages, swimmers, revenue };
+        // how many live subscriptions ride on each package: archiving one must say so
+        const subsByPackage = {};
+        for (const sw of swimmers || []) {
+          for (const sub of sw.subscriptions || []) {
+            if (sub.status !== 'active' || !sub.package_id) continue;
+            subsByPackage[sub.package_id] = (subsByPackage[sub.package_id] || 0) + 1;
+          }
+        }
+        S._pkgSubs = subsByPackage;
+        return { packages, swimmers, revenue, subsByPackage };
       }
       case 'payments':
         return { payments: await API.payments(), swimmers: await API.swimmers(), payFilter: payState(), paySort: S._paySort || 'date', payDir: S._payDir || 'desc' };
@@ -887,8 +898,23 @@ const App = (() => {
             <tbody>${body.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="sig"></td></tr>`).join('')}</tbody></table>
           </div>`);
         } else if (action === 'export-swimmers') {
+          // what the screen shows is what the file holds: group filter, balance filter,
+          // search and order all come from the table itself
+          const byId = new Map((data.swimmers || []).map((sw) => [sw.id, sw]));
+          const shown = [...view.querySelectorAll('#swimmer-table tbody tr:not(.hidden)')]
+            .map((tr) => byId.get(tr.dataset.swimmerId)).filter(Boolean);
+          const filtered = (() => {
+            if (shown.length || view.querySelector('#swimmer-table')) return shown;
+            // no table on a narrow screen: rebuild the same filter from the loaded data
+            const g = data.filterGroup ? (data.groups || []).find((x) => x.id === data.filterGroup) : null;
+            const leftOf = (sw) => (sw.subscription ? sw.subscription.sessions_total - sw.subscription.sessions_used : -1);
+            let list = g ? (data.swimmers || []).filter((sw) => (sw.groups || []).some((x) => x.id === g.id)) : (data.swimmers || []);
+            if (data.swBalance === 'low') list = list.filter((sw) => leftOf(sw) >= 0 && leftOf(sw) <= 2);
+            if (data.swBalance === 'zero') list = list.filter((sw) => leftOf(sw) === 0);
+            return list;
+          })();
           const rows = [['name', 'level', 'group', 'age', 'remaining', 'guardian']];
-          (data.swimmers || []).forEach((sw) => rows.push([
+          filtered.forEach((sw) => rows.push([
             sw.full_name, sw.level || '', (sw.groups || []).map((g) => g.name).join(' / '),
             UI.age(sw.birth_date), sw.subscription ? sw.subscription.sessions_total - sw.subscription.sessions_used : '',
             (sw.guardianList || []).map((g) => g.full_name).join(' / '),
@@ -981,11 +1007,14 @@ const App = (() => {
         } else if (action === 'archive') {
           const isActive = el.dataset.active !== 'false';
           const next = !isActive;                       // state after confirming
+          const liveSubs = el.dataset.kind === 'package'
+            ? Number((S._pkgSubs || {})[el.dataset.id] || 0) : 0;
           UI.openModal({
             title: t(isActive ? 'common.archive' : 'common.restore'),
             confirmLabel: t('common.confirm'),
             danger: isActive,
-            body: `<p>${esc(t(isActive ? 'archive.confirm' : 'archive.restoreConfirm'))}</p>`,
+            body: `<p>${esc(t(isActive ? 'archive.confirm' : 'archive.restoreConfirm'))}</p>
+              ${isActive && liveSubs ? `<p class="small">${esc(t('archive.liveSubs', { n: UI.num(liveSubs) }))}</p>` : ''}`,
             onConfirm: async () => {
               try {
                 await API.setActive(el.dataset.kind, el.dataset.id, next);
@@ -1160,6 +1189,33 @@ const App = (() => {
           const body = roster.map((sw) => [sw.full_name, ...days.map((d) => (cell.get(`${sw.id}|${d}`) ? t('attendance.' + cell.get(`${sw.id}|${d}`)) : ''))]);
           UI.downloadCSV(`attendance-${group.name}-last30.csv`, [head, ...body]);
           UI.toast(t('common.saved'));
+        } else if (action === 'clear-day') {
+          // a wrong sheet needs a way back: one group, one day, owner/manager, and the
+          // function itself says how many rows went
+          const st = attendanceState();
+          const group = (data.groups || []).find((g) => g.id === st.group);
+          if (!group) return;
+          UI.openModal({
+            title: t('attendance.clearDay'),
+            confirmLabel: t('attendance.clearDay'),
+            danger: true,
+            body: `<p>${esc(t('attendance.clearConfirm', { group: group.name, date: UI.dmy(st.date) }))}</p>
+              ${pendingAttendance.size ? `<p class="small">${esc(t('attendance.clearPending'))}</p>` : ''}`,
+            onConfirm: async () => {
+              try {
+                const n = await API.clearAttendanceDay(group.id, st.date);
+                pendingAttendance.clear();
+                UI.closeModal();
+                UI.toast(n ? t('attendance.cleared', { n: UI.num(n) }) : t('attendance.clearedNone'));
+                route();
+              } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+            },
+          });
+        } else if (action === 'invoice-pdf') {
+          // one payment, one document: straight to the browser's own print sheet, where
+          // "save as PDF" is the download. No library ships Arabic shaping better than it.
+          const p = (currentInvoices || []).find((x) => x.id === el.dataset.id);
+          if (p) UI.doPrint(invoiceHtml(p));
         } else if (action === 'save-attendance') {
           await saveAttendance();
         } else if (action === 'bulk-add') {
@@ -1951,7 +2007,7 @@ const App = (() => {
         <div class="field"><label>${esc(t('portal.aboutChild'))}</label>
           <select class="select" name="swimmer_id">
             <option value="">${esc(t('portal.allChildren'))}</option>
-            ${kids.map((s) => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}
+            ${kids.map((s) => `<option value="${s.id}">${esc(UI.swimmerLabel(s))}</option>`).join('')}
           </select></div>`,
       onConfirm: async (box) => {
         const subject = (box.querySelector('[name="subject"]').value || '').trim();
@@ -2171,7 +2227,9 @@ const App = (() => {
         <div class="field"><label>${esc(t('packages.validity'))}</label><input class="input" type="number" min="1" name="validity_days" value="${esc(pkg?.validity_days ?? 60)}"></div>
         <div class="field"><label>${esc(t('packages.description'))}</label><textarea class="input" name="description" rows="2" placeholder="${esc(t('packages.descriptionHint'))}">${esc(pkg?.description || '')}</textarea></div>
         <div class="field"><label>${esc(t('packages.features'))}</label><textarea class="input" name="features" rows="4" placeholder="${esc(t('packages.featuresHint'))}">${esc((pkg?.features || []).join('\n'))}</textarea></div>
-        <label class="check-row"><input type="checkbox" name="is_featured" ${pkg?.is_featured ? 'checked' : ''}> ${esc(t('packages.featured'))}</label>`,
+        <label class="check-row"><input type="checkbox" name="is_featured" ${pkg?.is_featured ? 'checked' : ''}> ${esc(t('packages.featured'))}</label>
+        ${editing && Number((S._pkgSubs || {})[pkg.id] || 0) ? `<p class="small muted">${esc(t('packages.liveSubsNote', { n: UI.num(Number((S._pkgSubs || {})[pkg.id] || 0)) }))}</p>` : ''}
+        ${editing ? `<p class="small muted">${esc(t('packages.renameNote'))}</p>` : ''}`,
       onConfirm: async (modal) => {
         const val = (n) => (modal.querySelector(`[name="${n}"]`) || {}).value || '';
         const payload = {
@@ -2227,7 +2285,7 @@ const App = (() => {
       confirmLabel: t('common.save'),
       body: `
         <div class="field"><label>${esc(t('payments.swimmer'))}</label>
-          <select class="select" name="swimmer_id">${swimmers.map((s) => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select></div>
+          <select class="select" name="swimmer_id">${swimmers.map((s) => `<option value="${s.id}">${esc(UI.swimmerLabel(s))}</option>`).join('')}</select></div>
         <div class="form-row">
           <div class="field"><label>${esc(t('payments.amount'))} (${esc(t('common.egp'))})</label><input class="input" type="number" min="1" step="0.01" name="amount"></div>
           <div class="field"><label>${esc(t('payments.method'))}</label>
@@ -2355,7 +2413,7 @@ const App = (() => {
           </select></div>
         <div class="field"><label>${esc(t('swimmers.bulkPick'))}</label>
           <div class="stack" data-role="bulk-list" style="max-height:280px;overflow:auto;gap:6px">
-            ${rowsFor(first.id).map((s) => `<label class="check-row"><input type="checkbox" value="${s.id}"> ${esc(s.full_name)}</label>`).join('') || `<p class="small muted">${esc(t('swimmers.bulkNone'))}</p>`}
+            ${rowsFor(first.id).map((s) => `<label class="check-row"><input type="checkbox" value="${s.id}"> ${esc(UI.swimmerLabel(s))}</label>`).join('') || `<p class="small muted">${esc(t('swimmers.bulkNone'))}</p>`}
           </div></div>`,
       onConfirm: async (modal) => {
         const gid = (modal.querySelector('[name=group_id]') || {}).value;
@@ -2378,7 +2436,7 @@ const App = (() => {
       sel.addEventListener('change', () => {
         const rows = rowsFor(sel.value);
         list.innerHTML = rows.length
-          ? rows.map((s) => `<label class="check-row"><input type="checkbox" value="${s.id}"> ${esc(s.full_name)}</label>`).join('')
+          ? rows.map((s) => `<label class="check-row"><input type="checkbox" value="${s.id}"> ${esc(UI.swimmerLabel(s))}</label>`).join('')
           : `<p class="small muted">${esc(t('swimmers.bulkNone'))}</p>`;
       });
     }
@@ -2501,7 +2559,7 @@ const App = (() => {
       confirmLabel: t('common.save'),
       body: `
         <div class="field"><label>${esc(t('packages.assignTo'))}</label>
-          <select class="select" name="swimmer_id">${swimmers.map((s) => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select></div>
+          <select class="select" name="swimmer_id">${swimmers.map((s) => `<option value="${s.id}">${esc(UI.swimmerLabel(s))}</option>`).join('')}</select></div>
         <div class="field"><label>${esc(t('packages.sessionsCount'))}</label><input class="input" type="number" name="sessions_total" value="${sessions}" min="1"></div>`,
       onConfirm: async (modal) => {
         await API.startSubscription({

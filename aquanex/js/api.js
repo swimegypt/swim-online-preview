@@ -137,7 +137,7 @@ const API = (() => {
       id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,created_at,
       group_members(id,left_on,groups(id,name,group_sessions(day_of_week,starts_at,ends_at))),
       guardians(relation,is_primary,org_members(id,full_name,user_id)),
-      subscriptions(id,sessions_total,sessions_used,status,starts_on,packages(name))
+      subscriptions(id,package_id,sessions_total,sessions_used,status,starts_on,packages(name))
     `).eq('org_id', orgId()).order('full_name');
     if (error) throw error;
     return (data || []).map((s) => ({
@@ -161,7 +161,7 @@ const API = (() => {
       id,full_name,birth_date,gender,level,branch_id,is_active,medical_notes,created_at,
       group_members(id,left_on,groups(id,name,group_sessions(day_of_week,starts_at,ends_at))),
       guardians(relation,is_primary,org_members(id,full_name,user_id)),
-      subscriptions(id,sessions_total,sessions_used,status,starts_on,packages(name))
+      subscriptions(id,package_id,sessions_total,sessions_used,status,starts_on,packages(name))
     `).eq('org_id', orgId()).eq('id', id).single();
     if (error) throw error;
     const s0 = data;
@@ -230,6 +230,14 @@ const API = (() => {
     return data;
   }
 
+  // one group, one day: the correction path a wrong sheet needs (migration 0048).
+  // the function checks owner/manager itself and returns how many rows went
+  async function clearAttendanceDay(groupId, date) {
+    const { data, error } = await sb.rpc('attendance_clear_day', { p_group_id: groupId, p_date: date });
+    if (error) throw error;
+    return Number(data) || 0;
+  }
+
   async function packages() {
     const { data, error } = await sb.from('packages').select('*').eq('org_id', orgId()).order('sessions_count');
     if (error) throw error;
@@ -238,7 +246,7 @@ const API = (() => {
 
   async function payments(limit = 200) {
     const { data, error } = await sb.from('payments')
-      .select('id,swimmer_id,subscription_id,amount,method,paid_on,reference,note,invoice_no,recorded_by,created_at,swimmers(full_name),subscriptions(sessions_total,starts_on,packages(name))')
+      .select('id,swimmer_id,subscription_id,amount,method,paid_on,reference,note,invoice_no,recorded_by,created_at,swimmers(full_name),subscriptions(package_id,sessions_total,starts_on,packages(name))')
       .eq('org_id', orgId()).order('paid_on', { ascending: false }).limit(limit);
     if (error) throw error;
     return data || [];
@@ -793,7 +801,7 @@ const API = (() => {
 
   async function myPayments() {
     const { data, error } = await sb.from('payments')
-      .select('id,swimmer_id,amount,method,paid_on,reference,note,invoice_no,swimmers(full_name),subscriptions(sessions_total,starts_on,packages(name))')
+      .select('id,swimmer_id,amount,method,paid_on,reference,note,invoice_no,swimmers(full_name),subscriptions(package_id,sessions_total,starts_on,packages(name))')
       .order('paid_on', { ascending: false }).limit(100);
     if (error) throw error;
     return data || [];
@@ -835,7 +843,7 @@ const API = (() => {
     sb, state, roles, isStaff, canManage, isOwner,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
-    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
+    addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
     reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };

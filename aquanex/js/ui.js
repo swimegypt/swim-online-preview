@@ -324,6 +324,16 @@ const UI = (() => {
     return `<input ${attrs}>`;
   }
 
+  // two swimmers can share a name, so a picker says which one it means: the level first,
+  // then the group, then the guardian, then the age
+  function swimmerLabel(s) {
+    if (!s) return '';
+    const group = ((s.groups || [])[0] || {}).name || '';
+    const guardian = ((s.guardianList || [])[0] || {}).full_name || '';
+    const bit = s.level || group || guardian || (s.birth_date ? `${age(s.birth_date)}` : '');
+    return bit ? `${s.full_name} — ${bit}` : s.full_name;
+  }
+
   function printHtml(html, title) {
     openModal({
       title: title || I18n.t('common.printPreview'),
@@ -333,5 +343,5 @@ const UI = (() => {
     });
   }
 
-  return { groupColor, downloadCSV, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, dmy, parseDmy, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
+  return { groupColor, downloadCSV, swimmerLabel, printHtml, toast, esc, money, num, ratio, date, monthYear, time, initials, age, count, dmy, parseDmy, dateInput, openModal, closeModal, doPrint, errorText, badgeFor, localISO, localMonth, localClock };
 })();

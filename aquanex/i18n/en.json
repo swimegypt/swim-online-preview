@@ -263,7 +263,15 @@
     "rangeOrder": "The start date has to be before the end.",
     "rangeNone": "No training days in that range.",
     "rangeDone": "{n} days recorded for {s} swimmers.",
-    "reloadFirst": "The sheet is reloading — wait for the day to load before saving."
+    "reloadFirst": "The sheet is reloading — wait for the day to load before saving.",
+    "clearDay": "Clear this day",
+    "clearConfirm": "Every attendance row for {group} on {date} will be deleted. This cannot be undone, and subscription sessions are not changed.",
+    "clearPending": "Some marks are not saved yet. Clearing removes only what is saved.",
+    "cleared": "{n} rows cleared.",
+    "clearedNone": "Nothing was cleared: the day was already empty.",
+    "archivedGroup": "This group is archived: read-only, no new marks.",
+    "offDay": "This is not one of the group's days ({days}). Marking is allowed and counts as a make-up session.",
+    "strayTitle": "Marks recorded for swimmers no longer in this group:"
   },
   "swimmers": {
     "title": "Swimmers",
@@ -346,7 +354,10 @@
     "validFor": "Valid {n} days",
     "revenue": "Revenue from this package",
     "tabLive": "Packages",
-    "noArchived": "No archived packages."
+    "noArchived": "No archived packages.",
+    "liveSubs": "{n} live",
+    "liveSubsNote": "{n} live subscriptions ride on it. Changing the price or the session count does not change an existing subscription.",
+    "renameNote": "A new name shows everywhere the package is read, including past payments and old subscriptions."
   },
   "payments": {
     "title": "Payments",
@@ -455,7 +466,9 @@
     "awaitingReply": "Awaiting reply",
     "replied": "Replied",
     "lastAbsence": "Last absence",
-    "noAbsence": "No absences"
+    "noAbsence": "No absences",
+    "downloadPdf": "Download PDF",
+    "pdfHint": "Download PDF opens the print sheet: choose Save as PDF."
   },
   "errors": {
     "auth_invalid": "Email or password is not correct.",
@@ -849,7 +862,8 @@
   },
   "archive": {
     "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",
-    "restoreConfirm": "It will show in the active lists again."
+    "restoreConfirm": "It will show in the active lists again.",
+    "liveSubs": "{n} live subscriptions ride on it. Archiving hides it from the pickers and stops nothing."
   },
   "sub": {
     "status": {

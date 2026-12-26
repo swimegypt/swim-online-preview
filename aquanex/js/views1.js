@@ -401,16 +401,33 @@ const Views1 = (() => {
 
   function attendance(d) {
     const { swimmers, attendance, selectedDate, members } = d;
-    const groups = (d.groups || []).filter((g) => g.is_active !== false);   // archived groups never take attendance
+    // an archived group takes no new marks, but the history it already has stays open:
+    // a sheet nobody can open is a sheet nobody can correct
+    const withHistory = new Set((attendance || []).map((a) => a.group_id));
+    const groups = (d.groups || []).filter((g) => g.is_active !== false || withHistory.has(g.id));
     const selectedGroup = groups.some((g) => g.id === d.selectedGroup) ? d.selectedGroup : (groups[0] || {}).id;
     const group = groups.find((g) => g.id === selectedGroup);
+    const archivedGroup = !!group && group.is_active === false;
     const roster = group ? swimmers.filter((s) => (s.groups || []).some((x) => x.id === group.id)) : [];
+    // a swimmer who left the group keeps the marks already recorded for it; hiding them
+    // made the day's sheet disagree with the database
+    const rosterIds = new Set(roster.map((s) => s.id));
+    const strayRows = group
+      ? attendance.filter((a) => a.group_id === group.id && a.session_date === selectedDate && !rosterIds.has(a.swimmer_id))
+      : [];
+    const nameById = (id) => (swimmers.find((s) => s.id === id) || {}).full_name || '—';
     const byKey = new Map(attendance.map((a) => [`${a.group_id}|${a.swimmer_id}|${a.session_date}`, a]));
-    const canRecord = API.isStaff();
+    const canRecord = API.isStaff() && !archivedGroup;
+    const canClear = API.canManage() && !archivedGroup;
 
     const statusOf = (s) => (byKey.get(`${selectedGroup}|${s.id}|${selectedDate}`) || {}).status || '';
     const done = roster.filter((s) => statusOf(s)).length;
     const presentCount = roster.filter((s) => statusOf(s) === 'present').length;
+    // a day outside the group's own days still takes a mark (make-up sessions exist), but
+    // the screen says so instead of leaving the office to wonder
+    const slotDays = ((group && group.slots) || []).map((x) => Number(x.day_of_week));
+    const weekday = selectedDate ? new Date(`${selectedDate}T12:00:00`).getDay() : null;
+    const offDay = !!group && slotDays.length > 0 && !slotDays.includes(weekday);
 
     const rows = roster.map((s) => {
       const rec = byKey.get(`${selectedGroup}|${s.id}|${selectedDate}`);
@@ -434,7 +451,7 @@ const Views1 = (() => {
         <div class="row">
           <select class="select" data-role="att-group" aria-label="${esc(t('attendance.group'))}" style="width:220px">
             <option value="">${esc(t('attendance.pickGroup'))}</option>
-            ${groups.map((g) => `<option value="${g.id}" ${g.id === selectedGroup ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
+            ${groups.map((g) => `<option value="${g.id}" ${g.id === selectedGroup ? 'selected' : ''}>${esc(g.name)}${g.is_active === false ? ' — ' + esc(t('common.archived')) : ''}</option>`).join('')}
           </select>
           ${UI.dateInput({ role: 'att-date', value: selectedDate, style: 'width:170px' })}
           <span class="small muted mono">${esc(UI.date(selectedDate))}</span>
@@ -449,12 +466,15 @@ const Views1 = (() => {
           ${roster.length ? `<button class="btn btn-sm btn-ghost" data-action="export-attendance">${esc(t('attendance.exportSheet'))}</button>
           <button class="btn btn-sm btn-ghost" data-action="print-attendance">${esc(t('attendance.printSheet'))}</button>` : ''}
           ${roster.length ? `<button class="btn btn-sm btn-ghost" data-action="export-att-history">${esc(t('attendance.exportHistory'))}</button>` : ''}
+          ${canClear && roster.length ? `<button class="btn btn-sm btn-ghost" data-action="clear-day">${esc(t('attendance.clearDay'))}</button>` : ''}
           ${canRecord && roster.length ? `<button class="btn btn-sm btn-ghost" data-action="mark-range">${esc(t('attendance.markRange'))}</button>
           <button class="btn btn-sm btn-ghost" data-action="mark-all">${esc(t('attendance.markAll'))}</button>
           <button class="btn btn-sm btn-ghost" data-action="mark-all-absent">${esc(t('attendance.markAllAbsent'))}</button>
           <button class="btn btn-sm btn-primary" data-action="save-attendance">${esc(t('attendance.saveAll'))}</button>` : ''}
           </div>
         </div>
+        ${archivedGroup ? `<div class="card-body" style="padding:12px 16px 0"><p class="small muted" style="margin:0">${esc(t('attendance.archivedGroup'))}</p></div>` : ''}
+        ${offDay ? `<div class="card-body" style="padding:12px 16px 0"><p class="small muted" style="margin:0">${esc(t('attendance.offDay', { days: slotDays.map((n) => t('days.' + n)).join('، ') }))}</p></div>` : ''}
         <div class="card-body" style="padding:0">
           ${group && roster.length ? `<div class="lane">
             <div class="lane-summary">${esc(t('attendance.laneSummary', { done: UI.num(done), total: UI.num(roster.length), present: UI.num(presentCount) }))}</div>
@@ -466,6 +486,10 @@ const Views1 = (() => {
             <thead><tr><th>${esc(t('swimmers.fullName'))}</th><th>${esc(t('common.status'))}</th><th>${esc(t('attendance.savedAt'))}</th></tr></thead>
             <tbody>${rows}</tbody></table>` : `<div class="empty"><h3>${esc(t('attendance.noSwimmers'))}</h3></div>`)
             : `<div class="empty"><h3>${esc(t('attendance.pickGroup'))}</h3></div>`}
+          ${strayRows.length ? `<div style="border-top:1px solid var(--line);padding:10px 16px">
+            <div class="small muted" style="margin-bottom:6px">${esc(t('attendance.strayTitle'))}</div>
+            ${strayRows.map((a) => `<div class="between small"><span>${esc(nameById(a.swimmer_id))}</span><span>${UI.badgeFor(a.status)}</span></div>`).join('')}
+          </div>` : ''}
         </div>
       </div>
 
