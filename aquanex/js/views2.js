@@ -290,7 +290,11 @@ const Views2 = (() => {
             <div class="between"><span class="muted">${esc(t('swimmers.total'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_total) : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.used'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_used) : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.remaining'))}</span><span class="num"><b>${left === null ? '—' : UI.num(left)}</b></span></div>
-            <div class="between"><span class="muted">${esc(t('swimmers.guardian'))}</span><span>${esc(guardianLabel(swimmer) || t('swimmers.noGuardian'))}</span></div>
+            <div class="between"><span class="muted">${esc(t('swimmers.guardian'))}</span><span>${esc(guardianLabel(swimmer) || t('swimmers.noGuardian'))}${(() => {
+              const g = (swimmer.guardianList || []).find((x) => x && x.phone);
+              if (!g) return '';
+              return ` <button class="btn btn-sm" data-action="wa-guardian" data-phone="${esc(g.phone)}" data-name="${esc(g.full_name || '')}" data-swimmer="${esc(swimmer.full_name)}">${esc(t('whatsapp.action'))}</button>`;
+            })()}</span></div>
             ${(canSeeMedical && (swimmer.medical_notes || swimmer.medical_flag)) ? `<div class="between"><span class="muted">${esc(t('swimmers.medical'))}</span><span>${swimmer.medical_flag ? `<span class="badge badge-absent">${esc(t('medical.' + swimmer.medical_flag))}</span> ` : ''}${esc(swimmer.medical_notes || '')}</span></div>` : ''}
           </div>
         </div>
@@ -1037,6 +1041,7 @@ const Views2 = (() => {
             <div class="between wrap">
               <b>${esc(m.subject)}</b>
               <span class="row" style="gap:8px">
+                ${m.kind && m.kind !== 'question' ? `<span class="badge badge-absent">${esc(t('complaint.' + m.kind))}</span>` : ''}
                 ${m.status === 'replied' ? `<span class="badge badge-present">${esc(t('portal.replied'))}</span>` : `<span class="badge badge-excused">${esc(t('portal.awaitingReply'))}</span>`}
                 <span class="small muted num">${esc(UI.date(UI.localISO(new Date(m.created_at))))}</span>
               </span>
