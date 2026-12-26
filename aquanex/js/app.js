@@ -1676,6 +1676,48 @@ const App = (() => {
               route();
             },
           });
+        } else if (action === 'refund-payment') {
+          // money going back: the dialog names the swimmer, what is left of the payment, and why
+          const row = (currentPayRows || []).find((p) => p.id === el.dataset.id) || {};
+          const paid = Number(row.amount || 0);
+          const back = (S.refundsByPayment || {})[row.id] || [];
+          const used = back.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+          const left = Math.max(0, paid - used);
+          const who = (row.swimmers && row.swimmers.full_name) || '';
+          UI.openModal({
+            title: t('refund.title'),
+            confirmLabel: t('refund.confirm'),
+            body: `<div class="stack">
+              <p class="small muted" style="margin:0">${esc(t('refund.hint', { swimmer: who, amount: UI.money(paid), left: UI.money(left) }))}</p>
+              <div class="field"><label>${esc(t('refund.date'))}</label>${UI.dateInput({ role: 'refund-date', value: UI.localISO() })}</div>
+              <div class="field"><label>${esc(t('refund.amount'))}</label><input class="input" name="amount" type="number" min="0" step="0.01" dir="ltr"></div>
+              <div class="field"><label>${esc(t('refund.reason'))}</label><input class="input" name="reason" dir="auto"></div>
+            </div>`,
+            onConfirm: async (root) => {
+              const dateIso = UI.parseDmy((root.querySelector('[data-role="refund-date"]') || {}).value || '');
+              const amount = Number((root.querySelector('[name=amount]') || {}).value || 0);
+              const reason = ((root.querySelector('[name=reason]') || {}).value || '').trim();
+              if (!dateIso) { UI.toast(t('common.badDate'), 'error'); return; }
+              if (!(amount > 0)) { UI.toast(t('refund.needAmount'), 'error'); return; }
+              if (amount > left) { UI.toast(t('refund.tooMuch'), 'error'); return; }
+              if (reason.length < 3) { UI.toast(t('refund.needReason'), 'error'); return; }
+              try {
+                await API.addRefund({ paymentId: row.id, amount, reason, refundedOn: dateIso });
+                UI.closeModal(); UI.toast(t('refund.saved')); route();
+              } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+            },
+          });
+        } else if (action === 'delete-refund') {
+          UI.openModal({
+            title: t('refund.deleteTitle'),
+            confirmLabel: t('common.delete'),
+            danger: true,
+            body: `<p class="small muted" style="margin:0">${esc(t('refund.deleteHint'))}</p>`,
+            onConfirm: async () => {
+              try { await API.deleteRefund(el.dataset.id); UI.closeModal(); UI.toast(t('common.saved')); route(); }
+              catch (err) { UI.toast(UI.errorText(err), 'error'); }
+            },
+          });
         } else if (action === 'wa-guardian') {
           // no paid API and no stored number to trust: the number is typed or confirmed here,
           // and the club's own WhatsApp opens with the message already written
