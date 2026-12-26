@@ -62,7 +62,12 @@
     "settings": "الإعدادات",
     "schedule": "الجدول",
     "inbox": "الرسائل",
-    "more": "المزيد"
+    "more": "المزيد",
+    "group": {
+      "ops": "تشغيل",
+      "money": "فلوس",
+      "admin": "إدارة"
+    }
   },
   "common": {
     "noSessionsLeft": "خلصت التمارين",

@@ -62,7 +62,12 @@
     "settings": "Settings",
     "schedule": "Schedule",
     "inbox": "Messages",
-    "more": "More"
+    "more": "More",
+    "group": {
+      "ops": "Operations",
+      "money": "Money",
+      "admin": "Administration"
+    }
   },
   "common": {
     "noSessionsLeft": "No sessions left",

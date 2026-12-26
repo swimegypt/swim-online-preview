@@ -33,6 +33,13 @@ const App = (() => {
     { id: 'children', icon: 'M12 3l8 4v6c0 4.4-3.4 7.4-8 8-4.6-.6-8-3.6-8-8V7l8-4z', parent: true },
   ];
 
+  // the rail and the phone menu read as three jobs: running the club, money, administration
+  const NAV_GROUPS = [
+    { id: 'ops', ids: ['overview', 'schedule', 'groups', 'attendance', 'swimmers'] },
+    { id: 'money', ids: ['packages', 'payments', 'reports'] },
+    { id: 'admin', ids: ['inbox', 'audit', 'team', 'settings', 'children', 'me'] },
+  ];
+
   function svg(path) {
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
   }
@@ -53,10 +60,22 @@ const App = (() => {
   function renderShell() {
     const items = navItems();
     const orgName = S.org?.name || 'AQUANEX';
-    document.getElementById('rail-nav').innerHTML = items.map((n) => {
+    // thirteen flat rows are thirteen equal choices; headings turn them into three jobs
+    const railButton = (n) => {
       const waiting = n.id === 'inbox' && S.inboxAwaiting ? `<span class="nav-badge">${esc(UI.num(S.inboxAwaiting))}</span>` : '';
       return `<button class="nav-item" data-route="${n.id}">${svg(n.icon)}<span>${esc(t('nav.' + n.id))}</span>${waiting}</button>`;
-    }).join('');
+    };
+    const placed = new Set();
+    let railHtml = '';
+    NAV_GROUPS.forEach((g) => {
+      const list = g.ids.map((id) => items.find((n) => n.id === id)).filter(Boolean);
+      if (!list.length) return;
+      list.forEach((n) => placed.add(n.id));
+      railHtml += `<div class="nav-group-label">${esc(t('nav.group.' + g.id))}</div>${list.map(railButton).join('')}`;
+    });
+    const rest = items.filter((n) => !placed.has(n.id));
+    if (rest.length) railHtml += rest.map(railButton).join('');
+    document.getElementById('rail-nav').innerHTML = railHtml;
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = `#/${btn.dataset.route}`;
@@ -130,8 +149,53 @@ const App = (() => {
       });
     });
     const more = host.querySelector('#bn-more');
-    if (more) more.addEventListener('click', () => document.getElementById('rail').classList.add('open'));
+    if (more) more.addEventListener('click', openMoreSheet);
     setActiveBottom((location.hash.replace(/^#\/?/, '') || 'overview').split('/')[0]);
+  }
+
+  // one menu on a phone, grouped the same way as the rail: the burger beside it opened the
+  // same drawer, which made two doors to one room
+  function openMoreSheet() {
+    const sheet = document.getElementById('more-sheet');
+    const body = document.getElementById('more-body');
+    if (!sheet || !body) return;
+    const items = navItems();
+    body.innerHTML = NAV_GROUPS.map((g) => {
+      const list = g.ids.map((id) => items.find((n) => n.id === id)).filter(Boolean);
+      if (!list.length) return '';
+      return `<div class="more-group"><div class="nav-group-label">${esc(t('nav.group.' + g.id))}</div>
+        ${list.map((n) => `<button class="more-item" data-route="${n.id}">${svg(n.icon)}<span>${esc(t('nav.' + n.id))}</span></button>`).join('')}</div>`;
+    }).join('');
+    body.querySelectorAll('[data-route]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeMoreSheet();
+        const target = `#/${btn.dataset.route}`;
+        if (location.hash === target) route();
+        else location.hash = target;
+      });
+    });
+    sheet.hidden = false;
+    requestAnimationFrame(() => sheet.classList.add('on'));
+  }
+
+  function closeMoreSheet() {
+    const sheet = document.getElementById('more-sheet');
+    if (!sheet) return;
+    sheet.classList.remove('on');
+    setTimeout(() => { sheet.hidden = true; }, 180);
+  }
+
+  function bindMoreSheet() {
+    const sheet = document.getElementById('more-sheet');
+    if (!sheet) return;
+    sheet.addEventListener('click', (e) => {
+      if (e.target === sheet || e.target.closest('#more-close')) closeMoreSheet();
+    });
+    const out = document.getElementById('more-signout');
+    if (out) out.addEventListener('click', () => {
+      const real = document.getElementById('sign-out');
+      if (real) real.click();
+    });
   }
 
   function setActiveBottom(routeName) {
@@ -2802,6 +2866,7 @@ const App = (() => {
         route();
       });
     });
+    bindMoreSheet();
     const out = document.getElementById('sign-out');
     if (out) out.addEventListener('click', async () => {
       // a session the server already dropped must still leave this browser: the sign-out call

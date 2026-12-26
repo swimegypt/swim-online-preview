@@ -7,7 +7,7 @@
   <link href="css/fonts.css?v=cde6a748a7" rel="stylesheet">
   <link href="css/theme-a-performance.css?v=b676eee478" rel="stylesheet">
   <link href="css/theme-b-aqua.css?v=dc016674c3" rel="stylesheet">
-  <link rel="stylesheet" href="css/aquanex.css?v=f7cc132391">
+  <link rel="stylesheet" href="css/aquanex.css?v=426827a4a6">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 </head>
 <body class="theme-performance">
@@ -91,6 +91,14 @@
       </div></div>
     </main>
     <nav class="bottom-nav" id="bottom-nav" aria-label="nav"></nav>
+    <div class="more-sheet" id="more-sheet" hidden>
+      <div class="more-sheet-panel">
+        <div class="more-sheet-head"><b data-i18n="nav.more"></b>
+          <button class="btn btn-icon btn-ghost" id="more-close" aria-label="close">✕</button></div>
+        <div id="more-body"></div>
+        <button class="btn btn-ghost more-signout" id="more-signout" data-i18n="auth.signOut"></button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -111,7 +119,7 @@
   <script src="js/views2.js?v=d91031052f"></script>
   <script src="js/passport.js?v=3e409a96e9"></script>
   <script src="js/passport-designs.js?v=be3a6e2f5f"></script>
-  <script src="js/app.js?v=159720e83e"></script>
+  <script src="js/app.js?v=48e952888e"></script>
   <script>
     (async () => {
       App.bindChrome();
