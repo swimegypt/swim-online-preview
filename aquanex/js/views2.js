@@ -216,9 +216,9 @@ const Views2 = (() => {
             <div class="between"><span class="muted">${esc(t('groups.branch'))}</span><span>${branches.length ? branches.map(esc).join(' · ') : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.nextSession'))}</span><span>${next ? `${esc(t('groups.daysShort')[next.at.getDay()])} ${esc(UI.time(next.at2))} · ${esc(next.group)}` : esc(t('swimmers.noNext'))}${subState && subState.status === 'paused' && subState.frozen_until ? ` <span class="small muted">(${esc(t('sub.afterFreeze', { date: UI.dmy(subState.frozen_until) }))})</span>` : ''}</span></div>
             <div class="stack" style="gap:6px">
-              <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${subsKnown ? `${esc(UI.num(actives.filter((x) => x.status === 'active').length))} ${esc(t('sub.activeWord'))}` : '…'}${subsKnown && actives.some((x) => x.status === 'paused') ? ` · ${esc(UI.num(actives.filter((x) => x.status === 'paused').length))} ${esc(t('sub.frozenWord'))}` : ''}</span>
+              <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${subsKnown ? `${esc(UI.num(actives.filter((x) => x.status === 'active' && !(Number(x.sessions_total) > 0 && Number(x.sessions_used) >= Number(x.sessions_total))).length))} ${esc(t('sub.activeWord'))}` : '…'}${subsKnown && actives.some((x) => x.status === 'paused') ? ` · ${esc(UI.num(actives.filter((x) => x.status === 'paused').length))} ${esc(t('sub.frozenWord'))}` : ''}</span>
               ${!subsKnown ? `<span class="small muted">…</span>`
-                : actives.length ? actives.map((x) => `<div class="between small">
+                : (actives.length || (swimmer.subscription && ['cancelled', 'expired'].includes(swimmer.subscription.status))) ? (actives.length ? actives : [swimmer.subscription]).map((x) => `<div class="between small">
                 <span>${esc(x.packages?.name || t('swimmers.subscription'))} · ${esc(UI.dmy(x.starts_on))}${x.status === 'paused' ? ` <span class="badge badge-frozen">${esc(t('sub.paused'))}</span>` : ''}</span>
                 <span class="num">${esc(UI.num(x.sessions_used))} / ${esc(UI.num(x.sessions_total))}</span>
               </div>`).join('') : `<span class="small muted">${esc(t('swimmers.noSub'))}</span>`}
@@ -798,7 +798,7 @@ const Views2 = (() => {
         <div class="card-body stack" style="gap:8px">
           <p class="muted small" style="margin:0">${esc(t('inbox.noticesHint'))}</p>
           ${d.notices.map((n) => `<div class="between wrap" style="gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px">
-            <span><span class="badge badge-neutral">${esc(t('notice.' + n.kind))}</span> ${esc(n.text)}</span>
+            <span><span class="badge badge-neutral">${esc(t('notice.' + n.kind))}</span> ${esc(n.swimmer_name && n.ref_date ? t('notice.line.' + n.kind, { name: n.swimmer_name, date: UI.dmy(n.ref_date) }) : n.text)}</span>
             <span class="small muted num">${esc(UI.date(UI.localISO(new Date(n.at))))}</span>
           </div>`).join('')}
         </div>
@@ -1179,12 +1179,12 @@ const Views2 = (() => {
       })()}
       <div class="card">
         <div class="card-head"><h2>${esc(t('reports.balanceTitle'))}</h2><div class="spacer"></div>
-          <span class="badge ${(d.balance || []).some((r) => Number(r.difference) !== 0) ? 'badge-excused' : 'badge-present'}">${(d.balance || []).some((r) => Number(r.difference) !== 0) ? esc(t('reports.balanceOff')) : esc(t('reports.balanceOk'))}</span></div>
+          <span class="badge ${(d.balance || []).filter((r) => !/^ديمو|^Demo/.test(String(r.swimmer_name || ''))).some((r) => Number(r.difference) !== 0) ? 'badge-excused' : 'badge-present'}">${(d.balance || []).filter((r) => !/^ديمو|^Demo/.test(String(r.swimmer_name || ''))).some((r) => Number(r.difference) !== 0) ? esc(t('reports.balanceOff')) : esc(t('reports.balanceOk'))}</span></div>
         <div class="card-body" style="padding:0">
           ${(d.balance || []).length ? `${narrow ? '' : `<table class="table inv-table-only">
             <thead><tr><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('sub.state'))}</th><th>${esc(t('reports.period'))}</th><th>${esc(t('swimmers.total'))}</th><th>${esc(t('swimmers.used'))}</th><th>${esc(t('reports.presentInWindow'))}</th><th>${esc(t('reports.difference'))}</th></tr></thead>
             <tbody>${(d.balance || []).map((r) => `<tr>
-              <td>${esc(r.swimmer_name)}</td>
+              <td>${esc(r.swimmer_name)}${/^ديمو|^Demo/.test(String(r.swimmer_name || '')) ? ` <span class="badge badge-neutral">${esc(t('reports.demoRow'))}</span>` : ''}</td>
               <td><span class="badge ${r.status === 'paused' ? 'badge-frozen' : r.exhausted ? 'badge-excused' : r.status === 'expired' || r.status === 'cancelled' ? 'badge-neutral' : 'badge-present'}">${esc(subStatusLine({ status: r.status, exhausted: r.exhausted, ends_on_effective: r.ends_on_effective, frozen_until: r.frozen_until, frozen_reason: r.frozen_reason }, null))}</span></td>
               <td class="num small">${esc(UI.dmy(r.starts_on))}</td>
               <td class="num">${esc(UI.num(r.sessions_total))}</td>
@@ -1214,8 +1214,13 @@ const Views2 = (() => {
     // one subscription is the normal case; the list is here because a swimmer can hold
     // more than one active at a time and the card must show all of them, not just the newest
     const known = Array.isArray(s.subscriptions);
-    const active = (s.subscriptions || []).filter((x) => x.status === 'active' || x.status === 'paused');
-    const latest = s.subscription || active[0] || null;
+    // a package that used all its sessions, or expired, or was cancelled, is still the swimmer's
+    // current package: it keeps its numbers on the card and it is not counted as "active"
+    const live = (s.subscriptions || []).filter((x) => x.status === 'active' || x.status === 'paused');
+    const closed = (s.subscriptions || []).filter((x) => ['cancelled', 'expired'].includes(x.status));
+    const latest = s.subscription || live[0] || closed[0] || null;
+    const exhausted = !!(latest && Number(latest.sessions_total) > 0 && Number(latest.sessions_used) >= Number(latest.sessions_total));
+    const latestStatus = latest ? (exhausted ? 'finished' : latest.status) : null;
     const totalSessions = latest ? Number(latest.sessions_total) : null;
     const used = latest ? Number(latest.sessions_used) : null;
     const left = totalSessions === null ? null : totalSessions - used;
@@ -1276,7 +1281,7 @@ const Views2 = (() => {
           <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
             <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || esc(t('me.noGroup'))}</div></div></div>
           <div class="spacer"></div>
-          <span class="badge ${left === null || left === 0 || (s.subscription && s.subscription.status === 'paused') ? 'badge-excused' : 'badge-present'}">${!known ? '…' : left === null ? esc(t('swimmers.noSub')) : left === 0 ? esc(t('common.noSessionsLeft')) : (s.subscription && s.subscription.status === 'paused') ? esc(t('sub.paused')) : esc(t('me.active'))}</span>
+          <span class="badge ${!latestStatus || latestStatus === 'finished' ? 'badge-excused' : latestStatus === 'paused' ? 'badge-frozen' : latestStatus === 'active' ? 'badge-present' : 'badge-neutral'}">${!known ? '…' : !latest ? esc(t('swimmers.noSub')) : latestStatus === 'finished' ? esc(t('sub.finished')) : latestStatus === 'paused' ? esc(t('sub.paused')) : latestStatus === 'cancelled' ? esc(t('sub.cancelled')) : latestStatus === 'expired' ? esc(t('sub.expired')) : esc(t('me.active'))}</span>
         </div>
       </div>
 
@@ -1301,15 +1306,15 @@ const Views2 = (() => {
 
       <div class="card">
         <div class="card-head"><h2>${esc(t('swimmers.coachBranch'))}</h2><div class="spacer"></div>
-          ${active.length > 1 ? `<span class="badge badge-excused">${esc(t('swimmers.overlapWarn'))}</span>` : ''}
+          ${live.length > 1 ? `<span class="badge badge-excused">${esc(t('swimmers.overlapWarn'))}</span>` : ''}
           <button class="btn btn-sm" data-action="go-passport" data-id="${s.id}">${esc(t('passport.title'))}</button></div>
         <div class="card-body stack">
           <div class="between"><span class="muted">${esc(t('groups.coach'))}</span><span>${coaches.length ? coaches.map(esc).join(' · ') : '—'}</span></div>
           <div class="between"><span class="muted">${esc(t('groups.branch'))}</span><span>${branches.length ? branches.map(esc).join(' · ') : '—'}</span></div>
           <div class="between"><span class="muted">${esc(t('swimmers.nextSession'))}</span><span>${next ? `${esc(t('groups.daysShort')[next.at.getDay()])} ${esc(UI.time(next.starts))} · ${esc(next.group)}` : esc(t('swimmers.noNext'))}</span></div>
           <div class="stack" style="gap:6px">
-            <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${esc(UI.num(active.length))}</span>
-            ${active.length ? active.map((x) => `<div class="between small">
+            <span class="muted small">${esc(t('swimmers.activeSubs'))} · ${esc(UI.num(live.filter((x) => x.status === 'active' && !(Number(x.sessions_total) > 0 && Number(x.sessions_used) >= Number(x.sessions_total))).length))} ${esc(t('sub.activeWord'))}</span>
+            ${(live.length || latest) ? (live.length ? live : [latest]).map((x) => `<div class="between small">
               <span>${esc(pkgName(x) || t('swimmers.subscription'))} · ${esc(UI.dmy(x.starts_on))}${x.ends_on ? ` · ${esc(t('swimmers.validUntil'))} ${esc(UI.dmy(x.ends_on))}` : ''}</span>
               <span class="num">${esc(UI.num(x.sessions_used))} / ${esc(UI.num(x.sessions_total))}</span>
             </div>`).join('') : `<span class="small muted">${esc(t('swimmers.noSub'))}</span>`}

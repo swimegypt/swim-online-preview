@@ -595,7 +595,8 @@
     "stateExpired": "Expired",
     "stateFinished": "Sessions used up",
     "stateEnding": "Ending soon",
-    "stateEndingHint": "One or two sessions left"
+    "stateEndingHint": "One or two sessions left",
+    "demoRow": "demo row"
   },
   "me": {
     "title": "My card",
@@ -737,7 +738,6 @@
     "permissions": "Role permissions",
     "permissionsHint": "A change is saved on the server and blocks the action itself, not just the button",
     "capability": "Capability",
-    "uiOnly": "interface only for now",
     "capacity": "Branch capacity",
     "sessionMinutes": "Default session length (minutes)"
   },
@@ -848,6 +848,14 @@
     "extended": "Extended",
     "exhausted": "Sessions used up",
     "cancelled": "Cancelled",
-    "expired": "Expired"
+    "expired": "Expired",
+    "line": {
+      "frozen": "{name}'s package was frozen until {date}",
+      "resumed": "{name}'s package was resumed",
+      "extended": "{name}'s package was extended to {date}",
+      "exhausted": "{name}'s package has no sessions left",
+      "cancelled": "{name}'s package was cancelled",
+      "expired": "{name}'s package ended on {date}"
+    }
   }
 }

@@ -145,8 +145,10 @@ const API = (() => {
       groups: (s.group_members || []).filter((m) => !m.left_on).map((m) => m.groups).filter(Boolean),
       guardianList: (s.guardians || []).map((g) => g.org_members).filter(Boolean),
       // a frozen package is still the swimmer's current one: it keeps its card and can be resumed
+      // the current package is the live one; if there is none, the most recent closed one still
+      // holds the swimmer's numbers (a cancelled package keeps its sessions on the card)
       subscription: (s.subscriptions || [])
-        .filter((x) => x.status === 'active' || x.status === 'paused')
+        .filter((x) => ['active', 'paused', 'cancelled', 'expired'].includes(x.status))
         .sort((a, b) => (a.status === 'paused') - (b.status === 'paused')
           || String(b.starts_on || '').localeCompare(String(a.starts_on || '')))[0] || null,
       subscriptions: s.subscriptions || [],
@@ -181,7 +183,7 @@ const API = (() => {
 
   async function payments(limit = 200) {
     const { data, error } = await sb.from('payments')
-      .select('id,swimmer_id,subscription_id,amount,method,paid_on,reference,note,invoice_no,recorded_by,created_at,swimmers(full_name)')
+      .select('id,swimmer_id,subscription_id,amount,method,paid_on,reference,note,invoice_no,recorded_by,created_at,swimmers(full_name),subscriptions(sessions_total,starts_on,packages(name))')
       .eq('org_id', orgId()).order('paid_on', { ascending: false }).limit(limit);
     if (error) throw error;
     return data || [];
@@ -200,7 +202,7 @@ const API = (() => {
   // the subscription's life as the office sees it: freeze, resume, extend, exhaustion, expiry
   async function subscriptionEvents(limit = 60) {
     const { data, error } = await sb.from('subscription_events')
-      .select('id,subscription_id,swimmer_id,kind,text,at,swimmers(full_name)')
+      .select('id,subscription_id,swimmer_id,kind,text,at,swimmer_name,ref_date,swimmers(full_name)')
       .eq('org_id', orgId()).order('at', { ascending: false }).limit(limit);
     if (error) throw error;
     return data || [];

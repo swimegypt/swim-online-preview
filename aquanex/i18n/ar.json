@@ -595,7 +595,8 @@
     "stateExpired": "اشتراك منتهي",
     "stateFinished": "باقة خلصت تمارينها",
     "stateEnding": "قرب يخلص",
-    "stateEndingHint": "فاضل تمرين أو اتنين"
+    "stateEndingHint": "فاضل تمرين أو اتنين",
+    "demoRow": "صف ديمو"
   },
   "me": {
     "title": "بطاقتي",
@@ -737,7 +738,6 @@
     "permissions": "صلاحيات الأدوار",
     "permissionsHint": "التغيير بيتحفظ على السيرفر وبيمنع العملية نفسها، مش بيخفي الزرار بس",
     "capability": "القدرة",
-    "uiOnly": "واجهة بس لحد دلوقتي",
     "capacity": "سعة الفرع",
     "sessionMinutes": "مدة التمرين الافتراضية (دقيقة)"
   },
@@ -848,6 +848,14 @@
     "extended": "تمديد",
     "exhausted": "خلصت التمارين",
     "cancelled": "إلغاء",
-    "expired": "انتهاء"
+    "expired": "انتهاء",
+    "line": {
+      "frozen": "تم تجميد اشتراك {name} لحد {date}",
+      "resumed": "تم استئناف اشتراك {name}",
+      "extended": "تم تمديد اشتراك {name} لحد {date}",
+      "exhausted": "اشتراك {name} خلص تمارينه",
+      "cancelled": "تم إلغاء اشتراك {name}",
+      "expired": "اشتراك {name} انتهى بتاريخ {date}"
+    }
   }
 }

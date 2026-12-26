@@ -497,7 +497,7 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .tl-date{color:var(--muted);font-size:12px;min-width:96px}
 .passport-chart{width:100%;height:auto;color:var(--ocean)}
 .passport-chart .dots circle{fill:var(--ocean)}
-.passport-chart .axis text{font-size:18px;fill:var(--axis-ink)}
+.passport-chart .axis text{font-size:18px;fill:var(--axis-ink);color:var(--axis-ink)}
 .passport-print{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;
   border:1px dashed var(--line-strong);border-radius:var(--r);background:var(--surface)}
 
@@ -857,3 +857,8 @@ body.theme-aqua .badge-frozen { background: #E6F0FF; color: #1B4F8F; border-colo
 html[data-theme="dark"] { --axis-ink: #8FC7DB; }
 body.theme-performance { --axis-ink: #8FC7DB; }
 body.theme-aqua { --axis-ink: #0B5F73; }
+
+/* the permission matrix must stay a 44px target on a phone, even inside a dense table */
+@media (max-width: 620px) {
+  .table button[data-action="toggle-permission"] { min-height: 44px; min-width: 44px; }
+}
