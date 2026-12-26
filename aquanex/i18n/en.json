@@ -77,6 +77,7 @@
     "close": "Month close"
   },
   "common": {
+    "remove": "Remove",
     "noSessionsLeft": "No sessions left",
     "save": "Save",
     "cancel": "Cancel",
@@ -1413,6 +1414,8 @@
     "day6": "Saturday"
   },
   "close": {
+    "confirmTitle": "Close the month?",
+    "confirmHint": "You are closing {month}: no edit to coach hours, payroll or payments in that month until you reopen it with a written reason.",
     "hint": "Once the month is paid out, close it: coach hours, payroll and payments for that month stop changing unless you reopen it with a written reason.",
     "month": "Month",
     "state": "Month state",
