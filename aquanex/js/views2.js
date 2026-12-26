@@ -1724,7 +1724,17 @@ const Views2 = (() => {
       <div class="card-head"><h2>${esc(t('payroll.month'))}</h2><div class="spacer"></div>
         <span class="badge">${esc(month)}</span></div>
       <div class="card-body" style="padding:0">
-        ${list.length ? `<table class="table"><thead><tr>
+        ${list.length ? `<div class="pay-cards">${list.map((c) => `<div class="pay-card">
+          <div class="pay-card-head"><strong>${esc(c.name)}</strong><span>${esc(money(c.total))}</span></div>
+          <div class="pay-card-row"><span>${esc(t('payroll.days'))}</span><b>${esc(String(c.days))}</b></div>
+          <div class="pay-card-row"><span>${esc(t('hours.hours'))}</span><b>${esc(String(c.hours))}</b></div>
+          <div class="pay-card-row"><span>${esc(t('payroll.rate'))}</span><b>${canEdit ? `<input class="input input-sm" type="number" min="0" step="1" name="rate-${esc(c.coach_id)}" value="${esc(String(c.rate))}" style="width:80px"> <button class="btn btn-sm" data-action="set-rate" data-id="${esc(c.coach_id)}">${esc(t('payroll.saveRate'))}</button>` : esc(money(c.rate))}</b></div>
+          <div class="pay-card-row"><span>${esc(t('payroll.base'))}</span><b>${esc(money(c.base))}</b></div>
+          <div class="pay-card-row"><span>${esc(t('payroll.bonus'))}</span><b>${esc(money(c.bonus))}</b></div>
+          <div class="pay-card-row"><span>${esc(t('payroll.deduction'))}</span><b>${esc(money(c.deduction))}</b></div>
+          ${c.pending_days ? `<div class="pay-card-row"><span>${esc(t('payroll.pending'))}</span><b>${esc(String(c.pending_days))}</b></div>` : ''}
+        </div>`).join('')}<div class="pay-card pay-card-total"><span>${esc(t('payroll.grandTotal'))}</span><strong>${esc(money(rep.grand_total))}</strong></div></div>
+        <div class="pay-table"><table class="table"><thead><tr>
           <th>${esc(t('hours.coach'))}</th><th>${esc(t('payroll.days'))}</th><th>${esc(t('hours.hours'))}</th>
           <th>${esc(t('payroll.rate'))}</th><th>${esc(t('payroll.base'))}</th>
           <th>${esc(t('payroll.bonus'))}</th><th>${esc(t('payroll.deduction'))}</th>
@@ -1740,7 +1750,7 @@ const Views2 = (() => {
             <td class="num"><strong>${esc(money(c.total))}</strong></td>
           </tr>`).join('')}</tbody>
           <tfoot><tr><th colspan="7">${esc(t('payroll.grandTotal'))}</th><th class="num">${esc(money(rep.grand_total))}</th></tr></tfoot>
-        </table>` : `<div class="empty"><p class="muted">${esc(t('payroll.none'))}</p></div>`}
+        </table></div>` : `<div class="empty"><p class="muted">${esc(t('payroll.none'))}</p></div>`}
       </div>
     </div>
 
