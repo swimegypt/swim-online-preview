@@ -180,21 +180,7 @@ const API = (() => {
     `).eq('org_id', orgId()).eq('id', id).single();
     if (error) throw error;
     const s0 = data;
-    async function exportRows(what, from, to) {
-    const { data, error } = await sb.rpc('export_rows', {
-      p_org: orgId(), p_what: what, p_from: from || null, p_to: to || null,
-    });
-    if (error) throw error;
-    return data || [];
-  }
-
-  async function backupOrganization() {
-    const { data, error } = await sb.rpc('backup_organization', { p_org: orgId() });
-    if (error) throw error;
-    return data || {};
-  }
-
-  return {
+    return {
       ...s0,
       groups: (s0.group_members || []).filter((m) => !m.left_on).map((m) => m.groups).filter(Boolean),
       guardianList: (s0.guardians || []).map((g) => g.org_members).filter(Boolean),
@@ -952,6 +938,20 @@ const API = (() => {
     });
     if (error) throw error;
     return data;
+  }
+
+  async function exportRows(what, from, to) {
+    const { data, error } = await sb.rpc('export_rows', {
+      p_org: orgId(), p_what: what, p_from: from || null, p_to: to || null,
+    });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function backupOrganization() {
+    const { data, error } = await sb.rpc('backup_organization', { p_org: orgId() });
+    if (error) throw error;
+    return data || {};
   }
 
   return {
