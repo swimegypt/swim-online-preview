@@ -117,9 +117,8 @@ const Views2 = (() => {
     // nothing read yet is not the same as nothing there: say so instead of «no subscription»
     if (st === undefined) return '…';
     if (st && st.status === 'paused' && st.frozen_until) {
-      return st.frozen_reason
-        ? t('sub.statusFrozenReason', { date: UI.dmy(st.frozen_until), reason: st.frozen_reason })
-        : t('sub.statusFrozen', { date: UI.dmy(st.frozen_until) });
+      // the chip stays short enough for a phone; the reason is printed under it
+      return t('sub.statusFrozen', { date: UI.dmy(st.frozen_until) });
     }
     if (st && st.status === 'cancelled') return t('sub.cancelled');
     if (st && st.exhausted) return t('sub.statusExhausted');
@@ -239,7 +238,8 @@ const Views2 = (() => {
             </div>` : ''}</div>
           <div class="card-body stack">
             <div class="between"><span class="muted">${esc(t('sub.state'))}</span>
-              <span class="badge ${subState && subState.status === 'paused' ? 'badge-frozen' : subState && subState.exhausted ? 'badge-excused' : 'badge-present'}">${esc(subStatusLine(subState, swimmer.subscription))}</span></div>
+              <span class="badge ${subState && subState.status === 'paused' ? 'badge-frozen' : subState && subState.exhausted ? 'badge-finished' : 'badge-present'}">${esc(subStatusLine(subState, swimmer.subscription))}</span></div>
+            ${subState && subState.status === 'paused' && subState.frozen_reason ? `<div class="small muted" style="margin-top:-4px">${esc(t('sub.freezeReason', { reason: subState.frozen_reason }))}</div>` : ''}
             <div class="between"><span class="muted">${esc(t('swimmers.group'))}</span><span>${swimmer.groups.length ? swimmer.groups.map((g) => esc(g.name)).join(' · ') : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.total'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_total) : '—'}</span></div>
             <div class="between"><span class="muted">${esc(t('swimmers.used'))}</span><span class="num">${swimmer.subscription ? UI.num(swimmer.subscription.sessions_used) : '—'}</span></div>
@@ -492,6 +492,13 @@ const Views2 = (() => {
                 ${zones.map((z) => `<option value="${z}" ${org.timezone === z ? 'selected' : ''}>${z}</option>`).join('')}
               </select></div>
           </div>
+          <div class="form-row">
+            <div class="field"><label>${esc(t('settings.sessionMinutes'))}</label>
+              <input class="input" type="number" name="session_minutes" min="15" max="180" step="5" dir="ltr" value="${esc(String(org.session_minutes || 45))}">
+              <p class="field-help">${esc(t('settings.sessionMinutesHint'))}</p></div>
+            <div class="field"><label>${esc(t('settings.invoiceNote'))}</label>
+              <input class="input" name="invoice_note" maxlength="200" value="${esc(org.invoice_note || '')}" placeholder="${esc(t('settings.invoiceNoteHint'))}"></div>
+          </div>
           <div class="row" style="justify-content:flex-end">
             <button class="btn btn-primary" data-action="save-settings">${esc(t('common.save'))}</button>
           </div>
@@ -514,7 +521,10 @@ const Views2 = (() => {
             const day = (w) => mine.find((h) => Number(h.weekday) === w);
             return `<div class="hours-card stack" style="gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px">
               <div class="between"><b>${esc(b.name)}</b>
-                <button class="btn btn-sm btn-primary" data-action="save-hours" data-id="${b.id}">${esc(t('common.save'))}</button></div>
+                <span class="row" style="gap:6px">
+                  <button class="btn btn-sm btn-ghost" data-action="delete-branch" data-id="${b.id}" data-name="${esc(b.name)}">${esc(t('common.delete'))}</button>
+                  <button class="btn btn-sm btn-primary" data-action="save-hours" data-id="${b.id}">${esc(t('common.save'))}</button>
+                </span></div>
               ${[6, 0, 1, 2, 3, 4, 5].map((w) => {
                 const row = day(w);
                 return `<div class="hours-row" data-day="${w}">
@@ -997,6 +1007,11 @@ const Views2 = (() => {
     return `<span class="trend ${cls}">${arrow} ${esc(shown)}</span>`;
   }
 
+  // the demo swimmers are sample rows: they carry no academy difference
+  function isDemo(r) {
+    return /^ديمو|^Demo/.test(String((r && r.swimmer_name) || ''));
+  }
+
   function reports(d) {
     const narrow = window.matchMedia('(max-width:620px)').matches;   // one layout per screen, never both
 
@@ -1179,25 +1194,25 @@ const Views2 = (() => {
       })()}
       <div class="card">
         <div class="card-head"><h2>${esc(t('reports.balanceTitle'))}</h2><div class="spacer"></div>
-          <span class="badge ${(d.balance || []).filter((r) => !/^ديمو|^Demo/.test(String(r.swimmer_name || ''))).some((r) => Number(r.difference) !== 0) ? 'badge-excused' : 'badge-present'}">${(d.balance || []).filter((r) => !/^ديمو|^Demo/.test(String(r.swimmer_name || ''))).some((r) => Number(r.difference) !== 0) ? esc(t('reports.balanceOff')) : esc(t('reports.balanceOk'))}</span></div>
+          <span class="badge ${(d.balance || []).filter((r) => !isDemo(r)).some((r) => Number(r.difference) !== 0) ? 'badge-excused' : 'badge-present'}">${(d.balance || []).filter((r) => !isDemo(r)).some((r) => Number(r.difference) !== 0) ? esc(t('reports.balanceOff')) : esc(t('reports.balanceOk'))}</span></div>
         <div class="card-body" style="padding:0">
           ${(d.balance || []).length ? `${narrow ? '' : `<table class="table inv-table-only">
             <thead><tr><th>${esc(t('payments.swimmer'))}</th><th>${esc(t('sub.state'))}</th><th>${esc(t('reports.period'))}</th><th>${esc(t('swimmers.total'))}</th><th>${esc(t('swimmers.used'))}</th><th>${esc(t('reports.presentInWindow'))}</th><th>${esc(t('reports.difference'))}</th></tr></thead>
             <tbody>${(d.balance || []).map((r) => `<tr>
-              <td>${esc(r.swimmer_name)}${/^ديمو|^Demo/.test(String(r.swimmer_name || '')) ? ` <span class="badge badge-neutral">${esc(t('reports.demoRow'))}</span>` : ''}</td>
-              <td><span class="badge ${r.status === 'paused' ? 'badge-frozen' : r.exhausted ? 'badge-excused' : r.status === 'expired' || r.status === 'cancelled' ? 'badge-neutral' : 'badge-present'}">${esc(subStatusLine({ status: r.status, exhausted: r.exhausted, ends_on_effective: r.ends_on_effective, frozen_until: r.frozen_until, frozen_reason: r.frozen_reason }, null))}</span></td>
+              <td>${esc(r.swimmer_name)}${isDemo(r) ? ` <span class="badge badge-neutral">${esc(t('reports.demoRow'))}</span>` : ''}</td>
+              <td><span class="badge ${r.status === 'paused' ? 'badge-frozen' : r.exhausted ? 'badge-finished' : r.status === 'expired' || r.status === 'cancelled' ? 'badge-neutral' : 'badge-present'}">${esc(subStatusLine({ status: r.status, exhausted: r.exhausted, ends_on_effective: r.ends_on_effective, frozen_until: r.frozen_until, frozen_reason: r.frozen_reason }, null))}</span></td>
               <td class="num small">${esc(UI.dmy(r.starts_on))}</td>
               <td class="num">${esc(UI.num(r.sessions_total))}</td>
               <td class="num">${esc(UI.num(r.sessions_used))}</td>
               <td class="num">${esc(UI.num(r.present_in_window))}</td>
-              <td class="num">${Number(r.difference) === 0 ? '0' : `<b>${esc(UI.num(r.difference))}</b>`}</td>
+              <td class="num">${isDemo(r) ? '—' : Number(r.difference) === 0 ? '0' : `<b>${esc(UI.num(r.difference))}</b>`}</td>
             </tr>`).join('')}</tbody></table>`}
           ${narrow ? `<div class="inv-cards">${(d.balance || []).map((r) => `<div class="inv-card">
             <div class="between"><b>${esc(r.swimmer_name)}</b><span class="num small muted">${esc(UI.dmy(r.starts_on))}</span></div>
-            <div class="between small"><span class="muted">${esc(t('sub.state'))}</span><span class="badge ${r.status === 'paused' ? 'badge-frozen' : r.exhausted ? 'badge-excused' : r.status === 'expired' || r.status === 'cancelled' ? 'badge-neutral' : 'badge-present'}">${esc(subStatusLine({ status: r.status, exhausted: r.exhausted, ends_on_effective: r.ends_on_effective, frozen_until: r.frozen_until, frozen_reason: r.frozen_reason }, null))}</span></div>
+            <div class="between small"><span class="muted">${esc(t('sub.state'))}</span><span class="badge ${r.status === 'paused' ? 'badge-frozen' : r.exhausted ? 'badge-finished' : r.status === 'expired' || r.status === 'cancelled' ? 'badge-neutral' : 'badge-present'}">${esc(subStatusLine({ status: r.status, exhausted: r.exhausted, ends_on_effective: r.ends_on_effective, frozen_until: r.frozen_until, frozen_reason: r.frozen_reason }, null))}</span></div>
             <div class="between small"><span>${esc(t('swimmers.total'))} ${esc(UI.num(r.sessions_total))} · ${esc(t('swimmers.used'))} ${esc(UI.num(r.sessions_used))}</span>
               <span>${esc(t('reports.presentInWindow'))} ${esc(UI.num(r.present_in_window))}</span></div>
-            <div class="between small"><span class="muted">${esc(t('reports.difference'))}</span><b class="num">${esc(UI.num(r.difference))}</b></div>
+            <div class="between small"><span class="muted">${esc(t('reports.difference'))}</span><b class="num">${isDemo(r) ? '—' : esc(UI.num(r.difference))}</b></div>
           </div>`).join('')}</div>` : ''}`
             : `<div class="empty"><h3>${esc(t('common.empty'))}</h3></div>`}
         </div>
@@ -1281,7 +1296,7 @@ const Views2 = (() => {
           <div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
             <div><h2>${esc(s.full_name)}</h2><div class="small muted">${s.groups.map((g) => esc(g.name)).join(' · ') || esc(t('me.noGroup'))}</div></div></div>
           <div class="spacer"></div>
-          <span class="badge ${!latestStatus || latestStatus === 'finished' ? 'badge-excused' : latestStatus === 'paused' ? 'badge-frozen' : latestStatus === 'active' ? 'badge-present' : 'badge-neutral'}">${!known ? '…' : !latest ? esc(t('swimmers.noSub')) : latestStatus === 'finished' ? esc(t('sub.finished')) : latestStatus === 'paused' ? esc(t('sub.paused')) : latestStatus === 'cancelled' ? esc(t('sub.cancelled')) : latestStatus === 'expired' ? esc(t('sub.expired')) : esc(t('me.active'))}</span>
+          <span class="badge ${!latestStatus || latestStatus === 'finished' ? 'badge-finished' : latestStatus === 'paused' ? 'badge-frozen' : latestStatus === 'active' ? 'badge-present' : 'badge-neutral'}">${!known ? '…' : !latest ? esc(t('swimmers.noSub')) : latestStatus === 'finished' ? esc(t('sub.finished')) : latestStatus === 'paused' ? esc(t('sub.paused')) : latestStatus === 'cancelled' ? esc(t('sub.cancelled')) : latestStatus === 'expired' ? esc(t('sub.expired')) : esc(t('me.active'))}</span>
         </div>
       </div>
 

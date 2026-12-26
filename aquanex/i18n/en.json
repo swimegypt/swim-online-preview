@@ -437,7 +437,8 @@
     "backHome": "Back to the home page",
     "not_allowed_payments_delete": "You cannot delete a payment. Ask the academy owner for this permission.",
     "not_allowed_team": "You cannot manage the team. This change needs the owner.",
-    "not_allowed_reports": "You cannot see the reports. Ask the academy owner."
+    "not_allowed_reports": "You cannot see the reports. Ask the academy owner.",
+    "branch_in_use": "This branch still has groups or swimmers. Move them first."
   },
   "audit": {
     "title": "Audit trail",
@@ -739,7 +740,11 @@
     "permissionsHint": "A change is saved on the server and blocks the action itself, not just the button",
     "capability": "Capability",
     "capacity": "Branch capacity",
-    "sessionMinutes": "Default session length (minutes)"
+    "sessionMinutes": "Default session length (minutes)",
+    "sessionMinutesHint": "The number the group schedule is built on.",
+    "invoiceNote": "Invoice footer note",
+    "invoiceNoteHint": "e.g. Fees do not include the school uniform.",
+    "deleteBranchAsk": "Delete the branch \"{name}\"? This cannot be undone."
   },
   "archive": {
     "confirm": "It will be hidden from the active lists; all its data stays in reports and the audit trail.",
@@ -778,7 +783,8 @@
     "finished": "Sessions used up",
     "cancelled": "Cancelled",
     "activeWord": "active",
-    "frozenWord": "frozen"
+    "frozenWord": "frozen",
+    "freezeReason": "Freeze reason: {reason}"
   },
   "schedule": {
     "title": "Weekly schedule",
@@ -850,12 +856,12 @@
     "cancelled": "Cancelled",
     "expired": "Expired",
     "line": {
-      "frozen": "{name}'s package was frozen until {date}",
-      "resumed": "{name}'s package was resumed",
-      "extended": "{name}'s package was extended to {date}",
-      "exhausted": "{name}'s package has no sessions left",
-      "cancelled": "{name}'s package was cancelled",
-      "expired": "{name}'s package ended on {date}"
+      "frozen": "{name}: package frozen until {date}",
+      "resumed": "{name}: package resumed",
+      "extended": "{name}: package extended to {date}",
+      "exhausted": "{name}: no sessions left on the package",
+      "cancelled": "{name}: package cancelled",
+      "expired": "{name}: package ended on {date}"
     }
   }
 }

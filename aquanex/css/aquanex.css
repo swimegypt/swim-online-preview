@@ -862,3 +862,9 @@ body.theme-aqua { --axis-ink: #0B5F73; }
 @media (max-width: 620px) {
   .table button[data-action="toggle-permission"] { min-height: 44px; min-width: 44px; }
 }
+
+/* a long state chip must never widen the page on a phone */
+.badge-frozen, .badge-finished { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+.badge-finished { background: rgba(255,196,77,.16); color: #FFC44D; border: 1px solid rgba(255,196,77,.38); }
+body.theme-aqua .badge-finished { background: #FFF4E2; color: #8A5800; border-color: #F2D9AE; }
+@media (max-width: 620px) { .seg-btn { min-width: 44px; } }

@@ -934,6 +934,7 @@ const App = (() => {
         else if (action === 'new-group') { openNewGroup(data); }
         else if (action === 'new-branch') { openNewBranch(); }
         else if (action === 'edit-branch') { openBranchForm((data.branches || []).find((b) => b.id === el.dataset.id) || null); }
+        else if (action === 'delete-branch') { openDeleteBranch(el.dataset.id, el.dataset.name || ''); }
         else if (action === 'edit-group') { openEditGroup(data, el.dataset.id); }
         else if (action === 'new-package') { openPackageForm(null); }
         else if (action === 'edit-package') {
@@ -1340,6 +1341,26 @@ const App = (() => {
   }
 
 
+
+  // a branch leaves only when nothing is attached to it; the server says so if it is not
+  function openDeleteBranch(id, name) {
+    UI.openModal({
+      title: t('settings.branches'),
+      confirmLabel: t('common.delete'),
+      body: `<p>${esc(t('settings.deleteBranchAsk', { name }))}</p>`,
+      onConfirm: async () => {
+        try {
+          await API.deleteBranch(id);
+          UI.closeModal();
+          UI.toast(t('common.saved'));
+          route();
+        } catch (err) {
+          UI.toast(UI.errorText(err), 'error');
+        }
+      },
+    });
+  }
+
   async function saveSettings() {
     const view = document.getElementById('view');
     const val = (n) => (view.querySelector(`[name="${n}"]`) || {}).value || '';
@@ -1351,6 +1372,7 @@ const App = (() => {
       const file = fileInput && fileInput.files && fileInput.files[0];
       if (file) patch.logo_url = await API.uploadLogo(file);
       const org = await API.updateOrg(patch);
+      await API.saveOrgSettings({ session_minutes: (view.querySelector("[name=session_minutes]") ? Number(view.querySelector("[name=session_minutes]").value) : null) || null, invoice_note: (view.querySelector("[name=invoice_note]") || {}).value || null }).catch(() => {});
       S.org = { ...(S.org || {}), ...org };
       if (org.locale && org.locale !== I18n.locale()) {
         localStorage.setItem('aquanex.locale', org.locale);

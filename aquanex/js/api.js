@@ -243,9 +243,25 @@ const API = (() => {
     };
   }
 
+  async function saveOrgSettings(patch) {
+    const { error } = await sb.rpc('save_org_settings', {
+      p_org: orgId(),
+      p_session_minutes: patch.session_minutes || null,
+      p_logo_url: patch.logo_url || null,
+      p_invoice_note: patch.invoice_note || null,
+      p_invoice_show_logo: patch.invoice_show_logo === undefined ? null : patch.invoice_show_logo,
+    });
+    if (error) throw error;
+  }
+
+  async function deleteBranch(id) {
+    const { error } = await sb.rpc('delete_branch', { p_id: id });
+    if (error) throw error;
+  }
+
   async function currentOrg() {
     const { data, error } = await sb.from('organizations')
-      .select('id,name,slug,locale,timezone,logo_url').eq('id', orgId()).single();
+      .select('id,name,slug,locale,timezone,logo_url,session_minutes,invoice_note,invoice_show_logo').eq('id', orgId()).single();
     if (error) throw error;
     return data;
   }
@@ -671,7 +687,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, marks, addMark, skills, addSkillRating, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    reportPayload, balanceReport, subscriptionEvents, catchUpNotices, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    reportPayload, balanceReport, subscriptionEvents, catchUpNotices, saveOrgSettings, deleteBranch, branchHours, saveBranchHours, rolePermissions, setRolePermission, myPermissions, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
 })();
