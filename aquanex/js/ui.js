@@ -158,6 +158,8 @@ const UI = (() => {
     const raw = String(err?.message || err || '');
     const code = String(err?.code || '');
     const known = ['org_slug_taken', 'org_slug_invalid', 'org_name_invalid', 'group_full',
+      // capability codes first: they are more specific than the bare 'not_allowed'
+      'not_allowed_payments_delete', 'not_allowed_team', 'not_allowed_reports',
       'not_allowed', 'email_invalid', 'email_taken', 'group_full_or_closed'];
     for (const key of known) if (raw.includes(key)) return I18n.t(`errors.${key}`);
     if (/Invalid login credentials/i.test(raw)) return I18n.t('errors.auth_invalid');

@@ -434,7 +434,10 @@
     "generic": "Something went wrong, try again",
     "notFound": "Page not found",
     "notFoundHint": "That link does not lead to a page in AQUANEX.",
-    "backHome": "Back to the home page"
+    "backHome": "Back to the home page",
+    "not_allowed_payments_delete": "You cannot delete a payment. Ask the academy owner for this permission.",
+    "not_allowed_team": "You cannot manage the team. This change needs the owner.",
+    "not_allowed_reports": "You cannot see the reports. Ask the academy owner."
   },
   "audit": {
     "title": "Audit trail",
