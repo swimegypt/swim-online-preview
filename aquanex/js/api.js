@@ -627,9 +627,25 @@ const API = (() => {
   }
 
   async function addPackage(payload) {
-    const { data, error } = await sb.from('packages').insert({ ...payload, org_id: orgId() }).select().single();
+    const name = String(payload.name || '').trim();
+    const sessions = Number(payload.sessions_count || 0);
+    const price = Number(payload.price || 0);
+    const validity = payload.validity_days ? Number(payload.validity_days) : null;
+    const seed = [name.toLowerCase(), sessions, price, validity || ''].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_add_package', {
+      p_org: orgId(), p_name: name, p_sessions: sessions, p_price: price,
+      p_validity_days: validity, p_key: `pk-${(h >>> 0).toString(36)}`,
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'save_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data || {};
   }
 
   async function clearFeaturedPackage() {
