@@ -444,10 +444,13 @@ const App = (() => {
         // one swimmer's path, from the club's own evaluation
         const swimmer = await API.swimmerOne(param);
         const payload = await API.assessmentPayload(param);
+        // ?cert=1 asks the database for the certificate, not the screen
+        const wantCert = /(?:^|[?&])cert=1(?:&|$)/.test(location.hash.split('?')[1] || '');
+        const cert = wantCert ? await API.questCertificate(param).catch(() => null) : null;
         const org = S.org || {};
         const branch = (swimmer.branch_id && (S.branches || []).find((b) => b.id === swimmer.branch_id))
           ? (S.branches.find((b) => b.id === swimmer.branch_id).name) : null;
-        return { swimmer, payload, org: { name: org.name, branch } };
+        return { swimmer, payload, cert, org: { name: org.name, branch } };
       }
       case 'passport': {
         // ?design=card|dossier|certificate — three structures over the same rows
@@ -898,7 +901,7 @@ const App = (() => {
       if (typeof Quest === 'undefined') {
         view.innerHTML = `<div class="empty"><h3>${esc(t('boot.failed'))}</h3></div>`;
       } else {
-        view.innerHTML = Quest.render(data, { cert: wantCert });
+        view.innerHTML = Quest.render(data, { cert: wantCert, cert_row: data.cert });
         Quest.mount(view, data, { API, refresh: () => route() });
       }
     }
