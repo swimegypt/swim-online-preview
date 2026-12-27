@@ -1,4 +1,7 @@
 {
+  "passport.poolHelp": "لو مش متأكد سيبها غير محددة — مش بنخمن",
+  "passport.poolUnknown": "غير محدد",
+  "passport.poolLength": "طول الحمام",
   "swimiq": { "open": "تحليل الأداء" },
   "meta": {
     "locale": "ar",
