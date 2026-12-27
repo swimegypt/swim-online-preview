@@ -1776,6 +1776,8 @@
     "already": "This swimmer is already in this set",
     "nothing": "No times ready to save",
     "noSwimmer": "Pick at least one swimmer",
-    "strokeLabel": "Stroke"
+    "strokeLabel": "Stroke",
+    "badDate": "That date is not clear — write it dd/mm/yyyy",
+    "futureDate": "A time cannot be dated in the future"
   }
 }
