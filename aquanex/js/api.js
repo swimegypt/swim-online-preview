@@ -748,15 +748,16 @@ const API = (() => {
     return data.data || {};
   }
 
-  async function clearFeaturedPackage() {
-    const { error } = await sb.from('packages').update({ is_featured: false }).eq('org_id', orgId()).eq('is_featured', true);
-    if (error) throw error;
-  }
-
+  // one call carries the edit and the featured flag: two featured packages can
+  // no longer happen because the old one is cleared in the same transaction
   async function updatePackage(id, payload) {
-    const { data, error } = await sb.from('packages').update(payload).eq('id', id).eq('org_id', orgId()).select().single();
+    const { data, error } = await sb.rpc('api_update_package', {
+      p_org: orgId(), p_package: id, p_patch: payload || {},
+      p_key: keyFrom('pu', [id, JSON.stringify(payload || {})]),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function addBranch(payload) {
@@ -865,10 +866,14 @@ const API = (() => {
   }
 
   async function setActive(kind, id, active) {
-    const table = { group: 'groups', branch: 'branches', package: 'packages' }[kind];
-    if (!table) throw new Error('unknown_kind');
-    const { error } = await sb.from(table).update({ is_active: active }).eq('id', id).eq('org_id', orgId());
+    if (!{ group: 1, branch: 1, package: 1 }[kind]) throw new Error('unknown_kind');
+    const { data, error } = await sb.rpc('api_set_active', {
+      p_org: orgId(), p_kind: kind, p_entity: id, p_active: !!active,
+      p_key: keyFrom('sa', [kind, id, !!active]),
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   // the lifecycle: one reading of a subscription, and the three moves that change it
@@ -1411,7 +1416,7 @@ const API = (() => {
     coachHours, saveCoachHours, approveCoachHours, payrollReport, setCoachRate, addPayrollAdjustment,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
-    addSwimmer, addGroup, addGroupWithSlot, addSlots, replaceSlots, addPackage, updatePackage, clearFeaturedPackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
+    addSwimmer, addGroup, addGroupWithSlot, addSlots, replaceSlots, addPackage, updatePackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
     reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, updateSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, expenses, addExpense, deleteExpense, refunds, addRefund, deleteRefund, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateMemberPhone, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     exportRows, backupOrganization, importPreview, importFamilies, unknownLevels, mapLegacyLevels, assignLevelName,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
