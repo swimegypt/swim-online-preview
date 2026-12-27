@@ -680,7 +680,7 @@ const API = (() => {
     const { data, error } = await sb.from('swim_marks')
       // recorded_by travels with the row: it is how the screen tells a time a
       // person entered from one a watch dropped in
-      .select('id,stroke,distance_m,seconds,recorded_on,kind,meet_name,note,recorded_by')
+      .select('id,stroke,distance_m,seconds,recorded_on,kind,meet_name,note,recorded_by,pool_length')
       .eq('org_id', orgId()).eq('swimmer_id', swimmerId)
       .order('recorded_on', { ascending: false });
     if (error) throw error;
