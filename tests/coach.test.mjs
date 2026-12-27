@@ -14,6 +14,8 @@ globalThis.window = {};
 // coach-kb.js is a browser file that assigns window.COACH_KB
 new Function(readFileSync(join(root, 'js', 'coach-kb.js'), 'utf8'))();
 const Coach = (await import(join(root, 'js', 'coach.js'))).default || globalThis.window.Coach;
+new Function(readFileSync(join(root, 'js', 'coach-app.js'), 'utf8'))();
+const CoachApp = globalThis.window.CoachApp;
 const KB = globalThis.window.COACH_KB;
 
 const guideAnswer = (r) => r.kind === 'kb' && r.source && r.source.page;
@@ -138,4 +140,35 @@ test('a question the guide does not cover is not guessed', () => {
 test('the screen offers three questions to a parent and four to a coach', () => {
   assert.equal(Coach.suggestions('parent').length, 3);
   assert.equal(Coach.suggestions('coach').length, 4);
+});
+
+test('a figure written as a sentence runs right to left, a clock runs left to right', () => {
+  // the review caught «8 من 8» drawn as «من 8 8»: an Arabic phrase inside an LTR run
+  assert.equal(CoachApp.figureDir('8 من 8'), 'rtl');
+  assert.equal(CoachApp.figureDir('1:26.60'), 'ltr');
+});
+
+test('the attendance answer draws its figure in the reading order of the sentence', () => {
+  const html = CoachApp.render({}, {});
+  assert.ok(html.length > 0);
+  const rows = [{ session_date: '2026-12-23', status: 'present' }, { session_date: '2026-12-20', status: 'present' }];
+  const a = Coach.answer('كم حضر هذا الشهر؟', { attendance: rows, now: new Date('2026-12-28T12:00:00') });
+  assert.equal(a.figure, '2 من 2');
+  // the screen must not put that phrase inside a forced LTR box
+  assert.equal(CoachApp.figureDir(a.figure), 'rtl');
+});
+
+test('every chip the screen offers has an answer', () => {
+  const ctx = { attendance: [{ session_date: '2026-12-23', status: 'present' }], now: new Date('2026-12-28T12:00:00'), marks: [] };
+  for (const role of ['parent', 'coach']) {
+    for (const chip of Coach.suggestions(role)) {
+      const r = Coach.answer(chip, ctx);
+      assert.notEqual(r.kind, 'notfound', `${role}: ${chip} -> notfound`);
+    }
+  }
+});
+
+test('there is no daily limit: nothing costs anything, so nothing caps the questions', () => {
+  const html = CoachApp.render({}, {});
+  assert.ok(!html.includes('انتهى حد الأسئلة'), 'no limit screen in the code');
 });

@@ -29,8 +29,6 @@ const CoachApp = (() => {
     errorTitle: t('errorTitle', 'تعذّر الوصول إلى المساعد'),
     errorNote: t('errorNote', 'سؤالك محفوظ.'),
     retry: t('retry', 'أعد المحاولة'),
-    limitTitle: t('limitTitle', 'انتهى حد الأسئلة العامة اليوم'),
-    limitNote: t('limitNote', 'حاول غدًا بعد 10:00 ص. أسئلة الحضور والأزمنة ما زالت تعمل.'),
     placeholder: t('placeholder', 'اكتب سؤالًا عن السباحة'),
     send: t('send', 'إرسال'),
     footer: t('footer', 'لا تكتب أسماء أو معلومات شخصية. المساعد لا يقدّم نصيحة طبية.'),
@@ -41,7 +39,13 @@ const CoachApp = (() => {
     page: t('page', 'صفحة'),
     updated: t('updated', 'آخر تحديث'),
     askCoach: t('askCoach', 'أرسل سؤالك للمدرب'),
+    home: t('home', 'الرئيسية'), perf: t('perf', 'الأداء'),
+    coachTab: t('coachTab', 'المدرب'), notif: t('notif', 'الإشعارات'),
   });
+
+  // «8 من 8» is a sentence, not a number: forced into an LTR run it reads «من 8 8».
+  // Only a bare figure (1:26.60) is set LTR.
+  const figureDir = (v) => (/[\u0600-\u06FF]/.test(String(v || '')) ? 'rtl' : 'ltr');
 
   const esc = (s) => String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -93,12 +97,32 @@ const CoachApp = (() => {
   .coach :focus-visible { outline:3px solid var(--b); }
   .coach .retry { font:inherit; min-height:44px; padding:0 16px; border:1px solid var(--n); border-radius:14px;
     background:#fff; color:var(--n); cursor:pointer; }
+  .coach .app { padding-bottom:76px; }
+  .coach-nav { position:fixed; inset-inline:0; bottom:0; display:flex; background:#071D35;
+    border-top:1px solid rgba(255,255,255,.13); height:76px; z-index:20; }
+  .coach-nav a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    color:#AEBBCC; text-decoration:none; font-size:12px; }
+  .coach-nav a.cur { color:#C9A227; }
+  .coach-nav svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
   `;
 
   // the conversation lives as long as the screen does
   let log = [];
   let state = 'ok';
   let role = 'parent';
+
+  const ICON = {
+    home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    perf: '<path d="M4 4v16h16M7 15l4-4 3 2 5-6"/>',
+    coach: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
+    bell: '<path d="M6 17V11a6 6 0 0112 0v6l2 1H4zM10 21h4"/>',
+  };
+  const nav = () => {
+    const w = W();
+    const items = [['#/children', 'home', w.home], ['#/perf', 'perf', w.perf], ['#/coach', 'coach', w.coachTab], ['#/notif', 'bell', w.notif]];
+    return `<nav class="coach-nav" aria-label="${esc(w.home)}">${items.map(([href, icon, label]) => `
+      <a href="${href}" class="${href === '#/coach' ? 'cur' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icon]}</svg>${esc(label)}</a>`).join('')}</nav>`;
+  };
 
   const swimmerOf = (data) => (data && data.card && data.card.swimmer) || null;
 
@@ -111,10 +135,10 @@ const CoachApp = (() => {
 
   function header() {
     const w = W();
+    // v1 answers for the parent only: the coach toggle comes back with a real list
+    // of the coach's own swimmers, so a coach can never read a swimmer who is not theirs
     return `<header>
       <b>${esc(w.title.replace('AQUANEX', '').trim())}</b><span class="brand">AQUANEX</span>
-      <button data-role="parent" aria-pressed="${role === 'parent'}">${esc(w.parent)}</button>
-      <button data-role="coach" aria-pressed="${role === 'coach'}">${esc(w.coach)}</button>
     </header>
     <div class="who"><b><bdi>${esc((swimmerOf(data_) && String(swimmerOf(data_).full_name || '').split(' ')[0]) || '—')}</bdi></b>
       <span>${esc(groupOf(data_) || '')}</span></div>`;
@@ -133,7 +157,9 @@ const CoachApp = (() => {
     const src = a.source ? `<details class="src" open><summary>${esc(w.source)}: ${esc(a.source.doc)}، ${esc(w.page)} <bdi dir="ltr">${esc(String(a.source.page))}</bdi> — ${esc(w.updated)} <bdi dir="ltr">${esc(a.source.updated)}</bdi></summary>
       ${quote ? `<blockquote>${esc(quote)}</blockquote>` : ''}</details>` : '';
     return `<div class="a ${esc(cls)}">${refused ? `<span class="tag">${esc(w.notAnswered)}</span>` : `<span class="tag">${esc(tag)}</span>`}
-      ${a.figure ? `<span class="big"><bdi dir="ltr">${esc(a.figure)}</bdi></span>` : ''}
+      ${a.figure ? (figureDir(a.figure) === 'rtl'
+    ? `<span class="big" dir="rtl">${esc(a.figure)}</span>`
+    : `<span class="big"><bdi dir="ltr">${esc(a.figure)}</bdi></span>`) : ''}
       <div>${esc(a.text).replace(/\n/g, '<br>')}</div>${src}</div>`;
   }
 
@@ -143,9 +169,6 @@ const CoachApp = (() => {
     if (state === 'error') {
       return `<div class="st"><b>${esc(w.errorTitle)}</b><p>${esc(w.errorNote)}</p></div>
         <button class="retry" data-retry>${esc(w.retry)}</button>`;
-    }
-    if (state === 'limit') {
-      return `<div class="st"><b>${esc(w.limitTitle)}</b><p>${esc(w.limitNote)}</p></div>`;
     }
     if (!log.length) {
       return `<div class="st"><b>${esc(role === 'coach' ? w.emptyCoach : w.emptyTitle)}</b><p>${esc(w.emptyNote)}</p></div>`;
@@ -167,6 +190,7 @@ const CoachApp = (() => {
       <form id="coach-form"><input id="coach-in" placeholder="${esc(w.placeholder)}" aria-label="${esc(w.placeholder)}" maxlength="300">
         <button type="submit" id="coach-go">${esc(w.send)}</button></form>
       <footer>${esc(w.footer)}</footer>
+      ${nav()}
     </div></div>`;
   }
 
@@ -209,14 +233,6 @@ const CoachApp = (() => {
     view.addEventListener('click', (e) => {
       const chip = e.target.closest('[data-chip]');
       if (chip) { ask(chip.dataset.chip); return; }
-      const roleBtn = e.target.closest('[data-role]');
-      if (roleBtn) {
-        role = roleBtn.dataset.role;
-        log = [];
-        view.querySelectorAll('[data-role]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.role === role)));
-        redraw();
-        return;
-      }
       if (e.target.closest('[data-retry]')) { state = 'ok'; redraw(); }
     });
   }
@@ -228,7 +244,7 @@ const CoachApp = (() => {
     return render(data_ || {}, { ...ctx, state: next });
   }
 
-  return { render, mount, renderState, _state: () => state, _log: () => log };
+  return { render, mount, renderState, figureDir, _state: () => state, _log: () => log };
 })();
 
 if (typeof window !== 'undefined') window.CoachApp = CoachApp;

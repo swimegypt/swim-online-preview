@@ -323,8 +323,11 @@ const Coach = (() => {
   }
 
   // the questions the screen offers: three for a parent, four for a coach
+  // every chip must be answerable: three for a parent, and the coach set for the
+  // day the coach role gets its own swimmer list. «تمرين لضربات الرجلين» was in the
+  // design but the guide has no such drill, so the coach answered "not in the guide".
   const suggestions = (role) => (role === 'coach'
-    ? ['حضور آخر 30 يومًا', 'أفضل زمن 100 م حرة', 'تمرين لضربات الرجلين', 'تمرين للتنفس في الحرة']
+    ? ['حضور آخر 30 يومًا', 'أفضل زمن 100 م حرة', 'الأكل قبل التمرين وبعده', 'تمرين للتنفس في الحرة']
     : ['كم حضر هذا الشهر؟', 'ما أفضل زمن 100 م حرة؟', 'كيف يتنفس في الحرة؟']);
 
   const meta = () => ({ doc: KB().doc, version: KB().version, updated: KB().updated, pages: (KB().pages || []).length });
