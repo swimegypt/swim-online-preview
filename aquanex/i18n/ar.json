@@ -1812,6 +1812,7 @@
       "breast": "صدر",
       "fly": "فراشة"
     },
-    "progressCount": "{done} من {total}"
+    "progressCount": "{done} من {total}",
+    "certLocked": "الشهادة بتفتح لما الأربعة يوصلوا ٤ نجوم"
   }
 }
