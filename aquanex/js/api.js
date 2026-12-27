@@ -418,11 +418,23 @@ const API = (() => {
   }
 
   async function addRefund({ paymentId, amount, reason, refundedOn }) {
-    const { data, error } = await sb.from('payment_refunds').insert({
-      org_id: orgId(), payment_id: paymentId, amount, reason, refunded_on: refundedOn,
-    }).select().single();
-    if (error) throw error;
-    return data;
+    // the refund goes through the API layer too: same envelope, same key rule
+    const seed = [paymentId, amount, reason || '', refundedOn || ''].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data: res, error: resErr } = await sb.rpc('api_refund_payment', {
+      p_org: orgId(), p_payment: paymentId, p_amount: amount,
+      p_reason: reason, p_key: `ref-${paymentId}-${(h >>> 0).toString(36)}`,
+      p_refunded_on: refundedOn || null,
+    });
+    if (resErr) throw resErr;
+    if (!res || res.ok !== true) {
+      const code = (res && res.error && res.error.code) || 'refund_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return res.data;
   }
 
   async function deleteRefund(id) {
@@ -647,15 +659,27 @@ const API = (() => {
     return data;
   }
 
+  // the payment goes through the API layer: one call, one key, and the key is
+  // derived from what is being recorded, so a double tap is the same request
   async function recordPayment({ swimmerId, subscriptionId, amount, method, paidOn, reference, note }) {
-    const { data, error } = await sb.from('payments').insert({
-      org_id: orgId(), swimmer_id: swimmerId, subscription_id: subscriptionId || null,
-      amount, method, paid_on: paidOn || UI.localISO(),
-      reference: reference || null, note: note || null,
-      recorded_by: state.session.user.id,
-    }).select().single();
+    const when = paidOn || UI.localISO();
+    const seed = [swimmerId || '', subscriptionId || '', amount, method, when, reference || '', note || ''].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const key = `pay-${when}-${(h >>> 0).toString(36)}`;
+    const { data, error } = await sb.rpc('api_record_payment', {
+      p_org: orgId(), p_amount: amount, p_method: method, p_key: key,
+      p_paid_on: when, p_subscription: subscriptionId || null,
+      p_swimmer: swimmerId || null, p_reference: reference || null, p_note: note || null,
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'payment_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data;
   }
 
   async function updateSwimmer(id, patch) {
