@@ -17,8 +17,16 @@ const SwimIQ = (() => {
   const DAY = 24 * 60 * 60 * 1000;
   const STROKES = ['free', 'back', 'breast', 'fly', 'im'];
 
-  const iso = (d) => new Date(d).toISOString().slice(0, 10);
-  const monthsBack = (from, n) => new Date(from.getTime() - n * 30 * DAY);
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  // calendar months back, clamped to the last day of a short month, the way
+  // postgres' `date - interval '6 months'` counts. 180 days would drift.
+  const monthsBack = (from, n) => {
+    const d = new Date(from.getFullYear(), from.getMonth(), 1);
+    d.setMonth(d.getMonth() - n);
+    const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(from.getDate(), lastDay));
+    return d;
+  };
   const num = (v) => Number(v);
 
   // seconds → 1:35.20
@@ -86,10 +94,12 @@ const SwimIQ = (() => {
       ? trusted.reduce((acc, r) => (r.seconds < acc.seconds ? r : acc), trusted[0])
       : null;
 
-    const cut = monthsBack(today, 6);
-    const cut2 = monthsBack(today, 12);
-    const inLast = filtered.filter((r) => new Date(r.date) >= cut);
-    const inPrev = filtered.filter((r) => new Date(r.date) >= cut2 && new Date(r.date) < cut);
+    // compare YYYY-MM-DD strings: no time of day, no timezone, so the boundary
+    // day counts and the day before it does not
+    const cut = iso(monthsBack(today, 6));
+    const cut2 = iso(monthsBack(today, 12));
+    const inLast = filtered.filter((r) => r.date >= cut);
+    const inPrev = filtered.filter((r) => r.date >= cut2 && r.date < cut);
 
     // per stroke and distance: this half year against the one before it
     const keys = [...new Set(filtered.map((r) => `${r.stroke}|${r.distance}`))].sort();
