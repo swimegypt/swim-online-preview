@@ -264,7 +264,10 @@ if (only === 'all' || only === 'data') for (const _ of [0]) { }
 // pg_get_serial_sequence() returns NULL for them and setval silently does
 // nothing — the next insert then collides with a restored id. Reading the
 // sequence name straight out of the default expression avoids that trap.
-if (only === 'all' || only === 'data') {
+// Also runnable on its own (`--only sequences`): a replay that inserts rows
+// after this point — a trigger replay that writes, a late data group — leaves
+// the sequence behind again, and the next insert then collides.
+if (only === 'all' || only === 'data' || only === 'sequences') {
   await sql(`do $$ declare r record; seq text; mx bigint; begin
     for r in select table_name, column_name, column_default from information_schema.columns
              where table_schema = 'public' and column_default like 'nextval%' loop

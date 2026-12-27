@@ -152,7 +152,7 @@ test('the operation list shows the parent records too', async (t) => {
   if (need(t)) return;
   const res = await rpc('api_operations', {}, ownerToken);
   const rows = Array.isArray(res.data) ? res.data : (res.data.data?.operations || res.data.data || []);
-  assert.ok(rows.length >= 8, `expected the whole list, got ${JSON.stringify(res.data).slice(0, 200)}`);
+  assert.ok(rows.length >= 8, `expected at least eight operations, got ${rows.length}`);
   const byName = Object.fromEntries(rows.map((o) => [o.operation, o.implemented]));
   for (const name of ['send_message', 'reply_message', 'issue_invoice']) {
     assert.equal(byName[name], true, `${name} missing from api_operations`);
