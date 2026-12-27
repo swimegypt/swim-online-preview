@@ -1043,8 +1043,13 @@ const API = (() => {
 
   // the office keeps the guardian's number on the member row; WhatsApp reads it from there
   async function updateMemberPhone(memberId, phone) {
-    const { error } = await sb.from('org_members').update({ phone: phone || null }).eq('id', memberId).eq('org_id', orgId());
+    const { data, error } = await sb.rpc('api_update_member_phone', {
+      p_org: orgId(), p_member: memberId, p_phone: phone || null,
+      p_key: keyFrom('mp', [memberId, phone || '']),
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function invites() {
@@ -1055,8 +1060,12 @@ const API = (() => {
   }
 
   async function cancelInvite(id) {
-    const { error } = await sb.from('member_invites').delete().eq('id', id).eq('org_id', orgId());
+    const { data, error } = await sb.rpc('api_delete_invite', {
+      p_org: orgId(), p_invite: id, p_key: keyFrom('iv', [id]),
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function deletePayment(id) {
@@ -1087,17 +1096,29 @@ const API = (() => {
       // the person is on the team now: keep their address beside the member, not on the roster
       const { data: m } = await sb.from('org_members').select('id').eq('org_id', orgId()).eq('role', role).order('created_at', { ascending: false }).limit(1);
       const memberId = (m && m[0] && m[0].id) || null;
-      if (memberId) await sb.from('member_contacts').upsert({ member_id: memberId, org_id: orgId(), email }, { onConflict: 'member_id' }).then(() => {}).catch(() => {});
+      if (memberId) await saveContact(memberId, email).catch(() => {});
     }
     return data;
   }
 
-  async function linkGuardian({ swimmerId, memberId, relation }) {
-    const { data, error } = await sb.from('guardians').insert({
-      org_id: orgId(), swimmer_id: swimmerId, member_id: memberId, relation,
-    }).select().single();
+  async function saveContact(memberId, email) {
+    const { data, error } = await sb.rpc('api_save_contact', {
+      p_org: orgId(), p_member: memberId, p_email: email,
+      p_key: keyFrom('mc', [memberId, String(email || '').toLowerCase()]),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
+  }
+
+  async function linkGuardian({ swimmerId, memberId, relation }) {
+    const { data, error } = await sb.rpc('api_add_guardian', {
+      p_org: orgId(), p_swimmer: swimmerId, p_member: memberId, p_relation: relation || null,
+      p_key: keyFrom('gd', [swimmerId, memberId]),
+    });
+    if (error) throw error;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   // a swimmer can move between groups: leaving closes the old membership, joining re-opens it
@@ -1428,7 +1449,7 @@ const API = (() => {
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
     currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
     addSwimmer, addGroup, addGroupWithSlot, addSlots, replaceSlots, addPackage, updatePackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
-    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, updateSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, expenses, addExpense, deleteExpense, refunds, addRefund, deleteRefund, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateMemberPhone, updateSlot, deleteSlot, syncSlots, memberContacts, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
+    reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, updateSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, expenses, addExpense, deleteExpense, refunds, addRefund, deleteRefund, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateMemberPhone, updateSlot, deleteSlot, syncSlots, memberContacts, saveContact, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     exportRows, backupOrganization, importPreview, importFamilies, unknownLevels, mapLegacyLevels, assignLevelName,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
   };
