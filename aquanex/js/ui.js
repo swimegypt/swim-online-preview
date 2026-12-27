@@ -281,6 +281,7 @@ const UI = (() => {
       'capacity_below_enrolled', 'last_owner', 'owner_only', 'role_invalid', 'member_not_found',
       'bad_invoice_prefix', 'bad_invoice_next', 'group_not_found', 'org_not_found', 'confirm_mismatch',
       'bad_invoice_fields', 'bad_session_minutes', 'bad_tax_rate', 'branch_in_use', 'branch_not_found', 'branch_exists', 'name_too_short', 'package_exists', 'bad_sessions', 'bad_price', 'bad_validity',
+      'group_exists', 'bad_capacity', 'bad_day', 'bad_time',
       'days_required', 'not_authenticated', 'org_locale_invalid', 'reason_required',
       'subscription_not_found', 'unknown_action',
       // capability codes first: they are more specific than the bare 'not_allowed'
