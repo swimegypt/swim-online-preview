@@ -58,7 +58,8 @@ const SwimIQ = (() => {
       kind: m.kind || 'trial',
       meet: m.meet_name || null,
       source: sourceOf(m),
-      poolLength: null,                       // not recorded yet, on any row
+      // 25 or 50 when the person recording said so, null when they did not
+      poolLength: (m.pool_length === 25 || m.pool_length === 50) ? Number(m.pool_length) : null,
       duplicate: false,
       needsReview: false,
     }));
@@ -101,11 +102,15 @@ const SwimIQ = (() => {
     const inLast = filtered.filter((r) => r.date >= cut);
     const inPrev = filtered.filter((r) => r.date >= cut2 && r.date < cut);
 
-    // per stroke and distance: this half year against the one before it
-    const keys = [...new Set(filtered.map((r) => `${r.stroke}|${r.distance}`))].sort();
+    // per stroke, distance and pool length: a 100 m swim in a 25 m pool is not
+    // the same swim as one in a 50 m pool, and a time with no stated length is
+    // never folded into either
+    const lengthKey = (r) => (r.poolLength === null ? 'unknown' : String(r.poolLength));
+    const keys = [...new Set(filtered.map((r) => `${r.stroke}|${r.distance}|${lengthKey(r)}`))].sort();
     const comparison = keys.map((k) => {
-      const [st, dist] = k.split('|');
-      const pick = (list) => list.filter((r) => r.stroke === st && String(r.distance) === dist && !r.needsReview);
+      const [st, dist, len] = k.split('|');
+      const pick = (list) => list.filter((r) => r.stroke === st && String(r.distance) === dist
+        && lengthKey(r) === len && !r.needsReview);
       const now = pick(inLast);
       const before = pick(inPrev);
       const bestNow = now.length ? Math.min(...now.map((r) => r.seconds)) : null;
@@ -116,7 +121,8 @@ const SwimIQ = (() => {
         last6: bestNow,
         prev6: bestBefore,
         delta: bestNow !== null && bestBefore !== null ? bestNow - bestBefore : null,
-        mixed: true,                       // no pool length on any row yet
+        poolLength: len === 'unknown' ? null : Number(len),
+        mixed: len === 'unknown',          // a row with no stated length is not a like-for-like comparison
       };
     }).filter((c) => c.last6 !== null || c.prev6 !== null);
 
@@ -138,7 +144,7 @@ const SwimIQ = (() => {
       series,
       strokes: [...new Set(rows.map((r) => r.stroke))].filter(Boolean),
       distances: [...new Set(rows.map((r) => r.distance))].filter(Boolean).sort((a, b) => a - b),
-      poolLengthKnown: false,
+      poolLengthKnown: rows.some((r) => r.poolLength !== null),
     };
   }
 
@@ -152,7 +158,7 @@ const SwimIQ = (() => {
     title: 'SwimIQ — تحليل الأداء',
     subtitle: 'أحسن الأزمنة وتطورها، من الأزمنة المسجلة في الجواز',
     pb: 'أحسن زمن', last6: 'عدد الأزمنة في آخر ٦ شهور', review: 'أزمنة محتاجة مراجعة',
-    poolUnknown: 'طول الحمام غير محدد', watch: 'من ساعة', manual: 'يدوي',
+    poolUnknown: 'طول الحمام غير محدد', watch: 'من ساعة', manual: 'يدوي', m: 'م',
     needsReview: 'محتاج مراجعة', duplicate: 'مكرر — للمراجعة', mixed: 'مقارنة مختلطة',
     progress: 'تطور الزمن', vs: 'آخر ٦ شهور مقابل الـ٦ اللي قبلها',
     bestTable: 'أحسن الأزمنة ومصدرها', none: 'مفيش أزمنة مسجلة للسبّاح ده لسه',
@@ -224,7 +230,7 @@ const SwimIQ = (() => {
         <td class="num">${esc(r.date)}</td>
         <td>${chip(r.source === 'manual' ? 'manual' : 'watch', r.source === 'manual' ? label.manual : label.watch)}</td>
         <td class="iq-flags">
-          ${chip('pool', label.poolUnknown)}
+          ${r.poolLength === null ? chip('pool', label.poolUnknown) : chip('poolok', `${r.poolLength} ${label.m}`)}
           ${r.needsReview ? chip('review', label.needsReview) : ''}
           ${r.duplicate ? chip('dup', label.duplicate) : ''}
         </td>
@@ -243,7 +249,7 @@ const SwimIQ = (() => {
         <td class="num">${c.last6 === null ? '—' : esc(clock(c.last6))}</td>
         <td class="num">${c.prev6 === null ? '—' : esc(clock(c.prev6))}</td>
         <td class="num">${delta === null ? '—' : `${delta < 0 ? '−' : '+'}${esc(Math.abs(delta).toFixed(2))} ث · ${esc(word)}`}</td>
-        <td>${chip('mixed', label.mixed)}</td>
+        <td>${c.mixed ? chip('mixed', label.mixed) : chip('poolok', `${c.poolLength} ${label.m}`)}</td>
       </tr>`;
   }).join('')}</tbody></table>`
       : `<div class="empty"><p class="muted">${esc(label.noData)}</p></div>`;
@@ -268,6 +274,7 @@ const SwimIQ = (() => {
       .iq-flags { display: flex; gap: 4px; flex-wrap: wrap; }
       .iq-chip { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; white-space: nowrap; }
       .iq-chip-pool { background: rgba(159, 182, 201, .16); color: var(--muted, #9fb6c9); }
+      .iq-chip-poolok { background: rgba(56, 224, 255, .10); color: #8fd8ea; }
       .iq-chip-manual { background: rgba(56, 224, 255, .14); color: #38e0ff; }
       .iq-chip-watch { background: rgba(255, 176, 32, .16); color: #ffb020; }
       .iq-chip-review { background: rgba(255, 176, 32, .16); color: #ffb020; }
