@@ -54,6 +54,9 @@ const Quest = (() => {
     branch: t('branch', 'الفرع'),
     levelOf: t('levelOf', 'المستوى'),
     assessments: t('assessments', 'التقييمات'),
+    pastCerts: t('pastCerts', 'شهادات سابقة'),
+    pastCertsNote: t('pastCertsNote', 'كل شهادة لمستوى عدّاه — مش للمستوى اللي عليه دلوقتي'),
+    forLevelPassed: t('forLevelPassed', 'شهادة المستوى اللي عدّاه'),
     countOf: t('countOf', '{done} من {total}'),
   });
 
@@ -144,6 +147,7 @@ const Quest = (() => {
       : `<p class="muted">${esc(label.noLevel)}</p>`;
 
     const missing = a.steps.filter((x) => !x.rated || x.score < 5);
+    const past = (a.history || []).filter((x) => x.decision === 'up');
     const decided = a.latestHere ? a.latestHere.decision : null;
     const decidedText = decided === 'up' ? label.decisionUp : (decided === 'down' ? label.decisionDown : (decided === 'stay' ? label.decisionStay : ''));
 
@@ -203,6 +207,18 @@ const Quest = (() => {
           ${a.certificateReady ? `<a class="btn" href="#/quest/${esc(s.id || '')}?cert=1">${esc(label.certificate)}</a>` : `<span class="q-chip q-chip-warn">${esc(label.certLocked)}</span>`}
         </div>
       </div>
+
+      ${past.length ? `<div class="card card-pad">
+        <h3>${esc(label.pastCerts)}</h3>
+        <p class="muted small" style="margin:4px 0 10px">${esc(label.pastCertsNote)}</p>
+        <div class="q-rows">${past.map((a2) => `<a class="q-row q-row-link" href="#/quest/${esc(s.id || '')}?cert=1&a=${esc(a2.id)}">
+          <div class="q-row-main">
+            <div class="q-row-name">${esc(a2.level || '')}</div>
+            <div class="q-row-state">${esc(longDate(a2.at, isArabic()))}</div>
+          </div>
+          <span class="q-chip q-chip-up">${esc(label.certificate)}</span>
+        </a>`).join('')}</div>
+      </div>` : ''}
 
       ${missing.length ? `<div class="card card-pad">
         <h3>${esc(label.next)}</h3>
@@ -284,7 +300,8 @@ const Quest = (() => {
         .q-cert-org { color: #4a6076; font-size: 13px; }
         .q-cert-body { text-align: center; align-self: center; }
         .q-cert-title { font-size: 26px; font-weight: 800; color: #10243a; }
-        .q-cert-line { color: #4a6076; font-size: 13px; margin: 6px 0 16px; }
+        .q-cert-line { color: #4a6076; font-size: 13px; margin: 6px 0 4px; }
+        .q-cert-note { color: #0789A8; font-size: 12px; margin-bottom: 16px; }
         .q-cert-name { font-size: 34px; font-weight: 900; color: #0789A8; margin: 6px 0; }
         .q-cert-level { font-size: 18px; color: #10243a; }
         .q-cert-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid #d7e3ea; padding-top: 12px; }
@@ -305,6 +322,7 @@ const Quest = (() => {
           <div class="q-cert-body">
             <div class="q-cert-title">${esc(label.certTitle)}</div>
             <div class="q-cert-line">${esc(label.certLine)}</div>
+            <div class="q-cert-note">${esc(label.forLevelPassed)}</div>
             <div class="q-cert-name">${esc(passed.swimmer_name || s.full_name || '')}</div>
             <div class="q-cert-level">${esc(passed.level_name || passed.level || '')}</div>
           </div>
