@@ -48,6 +48,7 @@ const ParentApp = (() => {
     noNotif: t('noNotif', 'لا توجد إشعارات بعد'),
     refresh: t('refresh', 'تحديث'),
     noTimes: t('noTimes', 'لا توجد أزمنة مسجلة بعد'),
+    noNext: t('noNext', 'لا يوجد تمرين قادم'),
     backHome: t('backHome', 'العودة للرئيسية'),
     loadFailed: t('loadFailed', 'تعذّر تحميل البيانات'),
     retry: t('retry', 'أعد المحاولة'),
@@ -252,7 +253,6 @@ const ParentApp = (() => {
     }
     const s = card.swimmer;
     const now = ctx.now || new Date();
-    const next = nextSession(card.groups, now);
     const sub = card.subscription || (card.subscriptions || [])[0] || null;
     const split = attendanceSplit(card.attendance, now);
     const last30 = (card.attendance || []).filter((r) => {
@@ -263,6 +263,10 @@ const ParentApp = (() => {
     const remaining = sub ? Math.max(0, Number(sub.sessions_total) - Number(sub.sessions_used)) : null;
     const ended = sub && sub.ends_on ? dmy(sub.ends_on) : null;
     const endedPast = sub && sub.ends_on ? String(sub.ends_on).slice(0, 10) < iso(now) : false;
+    // the sessions are paid for: a package that ended by date still holds a session
+    // while there is balance left. Only an ended package with nothing left has no next one.
+    const spent = endedPast && remaining !== null && remaining <= 0;
+    const next = spent ? null : nextSession(card.groups, now);
 
     return `<div class="pa"><style>${css}</style><div class="body">
       <header class="top"><h1><bdi>${esc(String(s.full_name || '').split(' ')[0])}</bdi></h1><span class="brand">AQUANEX</span></header>
@@ -271,7 +275,7 @@ const ParentApp = (() => {
         ${next ? `<div class="time"><bdi dir="ltr">${esc(hhmm(next.slot.starts_at))}</bdi><span>${esc(ampm(next.slot.starts_at))}</span></div>
           <h2>${esc(DAYS_AR[new Date(`${next.date}T12:00:00`).getDay()])} <bdi>${esc(dmy(next.date))}</bdi></h2>
           <p class="sm">${esc(next.group.name || '')}${next.group.branch ? ` · ${esc(next.group.branch)}` : ''}${next.group.coach ? ` · ${esc(w.coach)} ${esc(next.group.coach)}` : ''}</p>`
-    : `<p class="sm">${esc(w.noTimes)}</p>`}
+    : `<p class="sm">${esc(spent ? w.noNext : w.noTimes)}</p>`}
       </div>
       ${sub ? `<div class="sec alert">
         <p>${esc(endedPast ? w.subEnded : w.subEnded)} <bdi>${esc(ended || '')}</bdi></p>
