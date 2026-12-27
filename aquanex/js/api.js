@@ -488,6 +488,19 @@ const API = (() => {
     return !!data;
   }
 
+  async function updateOrg(patch) {
+    const { data, error } = await sb.from('organizations').update(patch).eq('id', orgId()).select();
+    if (error) throw error;
+    // a row the server refused to touch comes back as an empty list, not as an error:
+    // saying nothing here is how a manager saw a silent 204 and «مفيش بيانات كفاية للعرض»
+    if (!Array.isArray(data) || !data.length) {
+      const refused = new Error('not_allowed_settings');
+      refused.code = 'not_allowed_settings';
+      throw refused;
+    }
+    return data[0];
+  }
+
   async function uploadLogo(file) {
     const ext = (file.name.split('.').pop() || 'png').toLowerCase();
     const path = `${orgId()}/logo-${Date.now()}.${ext}`;
@@ -641,6 +654,12 @@ const API = (() => {
     if (error) throw error;
   }
 
+  async function replaceSlots(groupId, slots) {
+    const { error: delErr } = await sb.from('group_sessions').delete().eq('group_id', groupId).eq('org_id', orgId());
+    if (delErr) throw delErr;
+    return addSlots(groupId, slots);
+  }
+
   // reconcile a group's week: keep what stayed (same row, same id), add what is new,
   // remove only what the user actually removed
   async function syncSlots(groupId, current, next) {
@@ -659,7 +678,9 @@ const API = (() => {
 
   async function marks(swimmerId) {
     const { data, error } = await sb.from('swim_marks')
-      .select('id,stroke,distance_m,seconds,recorded_on,kind,meet_name,note')
+      // recorded_by travels with the row: it is how the screen tells a time a
+      // person entered from one a watch dropped in
+      .select('id,stroke,distance_m,seconds,recorded_on,kind,meet_name,note,recorded_by')
       .eq('org_id', orgId()).eq('swimmer_id', swimmerId)
       .order('recorded_on', { ascending: false });
     if (error) throw error;
@@ -811,6 +832,12 @@ const API = (() => {
       throw refused;
     }
     return data.data;
+  }
+
+  async function updateSubscription(id, patch) {
+    const { data, error } = await sb.from('subscriptions').update(patch).eq('id', id).eq('org_id', orgId()).select().single();
+    if (error) throw error;
+    return data;
   }
 
   // the payment goes through the API layer: one call, one key, and the key is
@@ -1436,8 +1463,8 @@ const API = (() => {
     coachAbsences, logCoachAbsence, deleteCoachAbsence, auditActorSummary,
     coachHours, saveCoachHours, approveCoachHours, payrollReport, setCoachRate, addPayrollAdjustment,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
-    currentOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
-    addSwimmer, addGroup, addGroupWithSlot, addSlots, addPackage, updatePackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, recordPayment,
+    currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
+    addSwimmer, addGroup, addGroupWithSlot, addSlots, replaceSlots, addPackage, updatePackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
     reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, updateSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, expenses, addExpense, deleteExpense, refunds, addRefund, deleteRefund, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateMemberPhone, updateSlot, deleteSlot, syncSlots, memberContacts, saveContact, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     exportRows, backupOrganization, importPreview, importFamilies, unknownLevels, mapLegacyLevels, assignLevelName,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
