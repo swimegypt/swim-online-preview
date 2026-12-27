@@ -568,7 +568,11 @@
     "package_exists": "A package with that name already exists.",
     "bad_sessions": "Sessions must be more than zero.",
     "bad_price": "That price is not valid.",
-    "bad_validity": "Validity must be more than zero days."
+    "bad_validity": "Validity must be more than zero days.",
+    "group_exists": "A group with that name already exists.",
+    "bad_capacity": "Capacity must be more than zero.",
+    "bad_day": "Pick a day of the week.",
+    "bad_time": "The end time must be after the start."
   },
   "audit": {
     "title": "Audit trail",
