@@ -152,19 +152,47 @@ const SwimIQ = (() => {
   const esc = (s) => String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  const label = {
-    stroke: { free: 'حرة', back: 'ظهر', breast: 'صدر', fly: 'فراشة', im: 'متنوعة' },
-    all: 'كل الأنواع', anyDistance: 'كل المسافات',
-    title: 'SwimIQ — تحليل الأداء',
-    subtitle: 'أحسن الأزمنة وتطورها، من الأزمنة المسجلة في الجواز',
-    pb: 'أحسن زمن', last6: 'عدد الأزمنة في آخر ٦ شهور', review: 'أزمنة محتاجة مراجعة',
-    poolUnknown: 'طول الحمام غير محدد', watch: 'من ساعة', manual: 'يدوي', m: 'م',
-    needsReview: 'محتاج مراجعة', duplicate: 'مكرر — للمراجعة', mixed: 'مقارنة مختلطة',
-    progress: 'تطور الزمن', vs: 'آخر ٦ شهور مقابل الـ٦ اللي قبلها',
-    bestTable: 'أحسن الأزمنة ومصدرها', none: 'مفيش أزمنة مسجلة للسبّاح ده لسه',
-    filterStroke: 'النوع', filterDistance: 'المسافة', filterPeriod: 'الفترة',
-    better: 'أسرع', slower: 'أبطأ', same: 'زي ما هو', noData: 'مفيش بيانات للمقارنة',
+  // every word on this screen lives in i18n/<locale>.json under "swimiq";
+  // the Arabic here is the fallback for a render before i18n has loaded
+  const t = (key, fallback) => {
+    try {
+      if (typeof I18n !== 'undefined' && I18n && typeof I18n.t === 'function') {
+        const v = I18n.t(`swimiq.${key}`);
+        if (typeof v === 'string' && v !== `swimiq.${key}` && v !== '') return v;
+      }
+    } catch (e) { /* no i18n on this page: keep the Arabic */ }
+    return fallback;
   };
+
+  const words = () => ({
+    stroke: {
+      free: t('stroke.free', 'حرة'), back: t('stroke.back', 'ظهر'),
+      breast: t('stroke.breast', 'صدر'), fly: t('stroke.fly', 'فراشة'),
+      im: t('stroke.im', 'متنوعة'),
+    },
+    all: t('all', 'كل الأنواع'), anyDistance: t('anyDistance', 'كل المسافات'),
+    title: t('title', 'SwimIQ — تحليل الأداء'),
+    subtitle: t('subtitle', 'أحسن الأزمنة وتطورها، من الأزمنة المسجلة في الجواز'),
+    pb: t('pb', 'أحسن زمن'), last6: t('last6', 'عدد الأزمنة في آخر ٦ شهور'),
+    review: t('review', 'أزمنة محتاجة مراجعة'),
+    poolUnknown: t('poolUnknown', 'طول الحمام غير محدد'),
+    watch: t('watch', 'من ساعة'), manual: t('manual', 'يدوي'), m: t('m', 'م'),
+    needsReview: t('needsReview', 'محتاج مراجعة'),
+    duplicate: t('duplicate', 'مكرر — للمراجعة'),
+    duplicateCount: t('duplicateCount', 'زمن مكرر'),
+    mixed: t('mixed', 'مقارنة مختلطة'),
+    progress: t('progress', 'تطور الزمن'), pbLine: t('pbLine', 'أحسن زمن'),
+    vs: t('vs', 'آخر ٦ شهور مقابل الـ٦ اللي قبلها'),
+    bestTable: t('bestTable', 'أحسن الأزمنة ومصدرها'),
+    none: t('none', 'مفيش أزمنة مسجلة للسبّاح ده لسه'),
+    filterStroke: t('filterStroke', 'النوع'), filterDistance: t('filterDistance', 'المسافة'),
+    better: t('better', 'أسرع'), slower: t('slower', 'أبطأ'), same: t('same', 'زي ما هو'),
+    noData: t('noData', 'مفيش بيانات للمقارنة'),
+    time: t('time', 'الزمن'), date: t('date', 'التاريخ'), source: t('source', 'المصدر'),
+    last6col: t('last6col', 'آخر ٦ شهور'), prev6col: t('prev6col', 'الـ٦ اللي قبلها'),
+    delta: t('delta', 'الفرق'), sec: t('sec', 'ث'),
+    inBook: t('inBook', 'زمن في السجل'), passport: t('passport', 'الجواز'),
+  });
 
   function chip(kind, text) {
     return `<span class="iq-chip iq-chip-${kind}">${esc(text)}</span>`;
@@ -178,32 +206,52 @@ const SwimIQ = (() => {
     </div>`;
   }
 
-  // a small line: one point per time, oldest first, the fastest marked
-  function chart(series) {
+  // the line: a real time axis left to right, the faster time higher up, the
+  // personal best drawn where it belongs
+  function chart(series, pb, label) {
     if (series.length < 2) {
       return `<div class="empty"><p class="muted">${esc(label.noData)}</p></div>`;
     }
     const w = 640;
-    const h = 170;
-    const pad = 24;
-    const xs = series.map((p, i) => pad + (i * (w - pad * 2)) / (series.length - 1));
-    const min = Math.min(...series.map((p) => p.seconds));
-    const max = Math.max(...series.map((p) => p.seconds));
-    const span = max - min || 1;
-    const ys = series.map((p) => h - pad - ((max - p.seconds) / span) * (h - pad * 2));
-    const path = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
-    const dots = series.map((p, i) => `<circle cx="${xs[i].toFixed(1)}" cy="${ys[i].toFixed(1)}" r="${p.needsReview ? 4 : 3}"
-      class="${p.needsReview ? 'iq-dot-review' : 'iq-dot'}" />`).join('');
-    return `<svg class="iq-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label.progress)}">
-      <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" class="iq-axis" />
+    const h = 210;
+    const padL = 56;
+    const padR = 18;
+    const padT = 16;
+    const padB = 30;
+    const when = (d) => new Date(`${d}T00:00:00`).getTime();
+    const t0 = Math.min(...series.map((p) => when(p.date)));
+    const t1 = Math.max(...series.map((p) => when(p.date)));
+    const span = (t1 - t0) || 1;
+    const values = series.map((p) => p.seconds).concat(pb === null || pb === undefined ? [] : [pb]);
+    const lo = Math.min(...values);
+    const hi = Math.max(...values);
+    const room = (hi - lo) || 1;
+    const top = lo - room * 0.14;
+    const bottom = hi + room * 0.14;
+    const x = (d) => padL + ((when(d) - t0) / span) * (w - padL - padR);
+    const y = (v) => padT + ((v - top) / (bottom - top)) * (h - padT - padB);
+    const path = series.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.date).toFixed(1)},${y(p.seconds).toFixed(1)}`).join(' ');
+    const dots = series.map((p) => `<circle cx="${x(p.date).toFixed(1)}" cy="${y(p.seconds).toFixed(1)}" r="${p.needsReview ? 4 : 3}"
+      class="${p.needsReview ? 'iq-dot-review' : 'iq-dot'}"><title>${esc(`${p.date} · ${clock(p.seconds)}`)}</title></circle>`).join('');
+    const ticks = [top, (top + bottom) / 2, bottom].map((v) => `
+        <line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${w - padR}" y2="${y(v).toFixed(1)}" class="iq-grid" />
+        <text x="${padL - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="iq-axis-text">${esc(clock(Math.round(v * 100) / 100))}</text>`).join('');
+    const pbLine = pb === null || pb === undefined ? '' : `
+        <line x1="${padL}" y1="${y(pb).toFixed(1)}" x2="${w - padR}" y2="${y(pb).toFixed(1)}" class="iq-pb" />
+        <text x="${w - padR}" y="${(y(pb) - 6).toFixed(1)}" text-anchor="end" class="iq-pb-text">${esc(label.pbLine)} ${esc(clock(pb))}</text>`;
+    return `<svg class="iq-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label.progress)}" style="direction:ltr">
+      ${ticks}
+      <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" class="iq-axis" />
+      ${pbLine}
       <path d="${path}" class="iq-line" />
       ${dots}
-      <text x="${pad}" y="${h - 6}" class="iq-axis-text">${esc(series[0].date)}</text>
-      <text x="${w - pad}" y="${h - 6}" text-anchor="end" class="iq-axis-text">${esc(series[series.length - 1].date)}</text>
+      <text x="${padL}" y="${h - 8}" text-anchor="start" class="iq-axis-text">${esc(series[0].date)}</text>
+      <text x="${w - padR}" y="${h - 8}" text-anchor="end" class="iq-axis-text">${esc(series[series.length - 1].date)}</text>
     </svg>`;
   }
 
   function render(data, ctx = {}) {
+    const label = words();
     const a = ctx.analysis || analyze(data.marks, ctx.opts || {});
     const swimmer = data.swimmer || {};
     const stroke = (ctx.opts && ctx.opts.stroke) || 'all';
@@ -221,11 +269,11 @@ const SwimIQ = (() => {
     const table = rows.length ? `<table class="iq-table">
       <thead><tr>
         <th>${esc(label.filterStroke)}</th><th>${esc(label.filterDistance)}</th>
-        <th>الزمن</th><th>التاريخ</th><th>المصدر</th><th></th>
+        <th>${esc(label.time)}</th><th>${esc(label.date)}</th><th>${esc(label.source)}</th><th></th>
       </tr></thead>
       <tbody>${rows.map((r) => `<tr class="${r.needsReview ? 'iq-row-review' : ''}">
         <td>${esc(label.stroke[r.stroke] || r.stroke)}</td>
-        <td class="num">${esc(r.distance)} م</td>
+        <td class="num">${esc(r.distance)} ${esc(label.m)}</td>
         <td class="num"><b>${esc(clock(r.seconds))}</b></td>
         <td class="num">${esc(r.date)}</td>
         <td>${chip(r.source === 'manual' ? 'manual' : 'watch', r.source === 'manual' ? label.manual : label.watch)}</td>
@@ -239,16 +287,16 @@ const SwimIQ = (() => {
 
     const vs = a.comparison.length ? `<table class="iq-table">
       <thead><tr><th>${esc(label.filterStroke)}</th><th>${esc(label.filterDistance)}</th>
-        <th>آخر ٦ شهور</th><th>الـ٦ اللي قبلها</th><th>الفرق</th><th></th></tr></thead>
+        <th>${esc(label.last6col)}</th><th>${esc(label.prev6col)}</th><th>${esc(label.delta)}</th><th></th></tr></thead>
       <tbody>${a.comparison.map((c) => {
     const delta = c.delta === null ? null : c.delta;
     const word = delta === null ? label.noData : (delta < 0 ? label.better : (delta > 0 ? label.slower : label.same));
     return `<tr>
         <td>${esc(label.stroke[c.stroke] || c.stroke)}</td>
-        <td class="num">${esc(c.distance)} م</td>
+        <td class="num">${esc(c.distance)} ${esc(label.m)}</td>
         <td class="num">${c.last6 === null ? '—' : esc(clock(c.last6))}</td>
         <td class="num">${c.prev6 === null ? '—' : esc(clock(c.prev6))}</td>
-        <td class="num">${delta === null ? '—' : `${delta < 0 ? '−' : '+'}${esc(Math.abs(delta).toFixed(2))} ث · ${esc(word)}`}</td>
+        <td class="num">${delta === null ? '—' : `${delta < 0 ? '−' : '+'}${esc(Math.abs(delta).toFixed(2))} ${esc(label.sec)} · ${esc(word)}`}</td>
         <td>${c.mixed ? chip('mixed', label.mixed) : chip('poolok', `${c.poolLength} ${label.m}`)}</td>
       </tr>`;
   }).join('')}</tbody></table>`
@@ -268,6 +316,9 @@ const SwimIQ = (() => {
       .iq-dot-review { fill: #ffb020; }
       .iq-axis { stroke: rgba(159, 182, 201, .35); stroke-width: 1; }
       .iq-axis-text { fill: var(--muted, #9fb6c9); font-size: 11px; }
+      .iq-grid { stroke: rgba(159, 182, 201, .12); stroke-width: 1; }
+      .iq-pb { stroke: rgba(56, 224, 255, .55); stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .iq-pb-text { fill: #8fd8ea; font-size: 10px; }
       .iq-table { width: 100%; border-collapse: collapse; font-size: 13px; }
       .iq-table th, .iq-table td { padding: 7px 6px; border-bottom: 1px solid rgba(159, 182, 201, .18); text-align: start; }
       .iq-row-review { background: rgba(255, 176, 32, .07); }
@@ -288,7 +339,7 @@ const SwimIQ = (() => {
           <span class="muted">${esc(swimmer.full_name || '')} · ${esc(label.subtitle)}</span>
         </div>
         <div class="row wrap">
-          <a class="btn" href="#/passport/${esc(swimmerId)}">الجواز</a>
+          <a class="btn" href="#/passport/${esc(swimmerId)}">${esc(label.passport)}</a>
         </div>
       </div>
 
@@ -301,19 +352,19 @@ const SwimIQ = (() => {
         <label class="field"><span>${esc(label.filterDistance)}</span>
           <select class="select" data-iq="distance">
             <option value="">${esc(label.anyDistance)}</option>
-            ${a.distances.map((d) => `<option value="${esc(d)}" ${String(distance) === String(d) ? 'selected' : ''}>${esc(d)} م</option>`).join('')}
+            ${a.distances.map((d) => `<option value="${esc(d)}" ${String(distance) === String(d) ? 'selected' : ''}>${esc(d)} ${esc(label.m)}</option>`).join('')}
           </select></label>
       </div>
 
       <div class="iq-cards">
-        ${card(label.pb, a.best ? clock(a.best.seconds) : '—', a.best ? `${label.stroke[a.best.stroke] || a.best.stroke} · ${a.best.distance} م · ${a.best.date}` : '')}
-        ${card(label.last6, String(a.last6Count), `${label.anyDistance} · ${a.count} زمن في السجل`)}
-        ${card(label.review, String(a.reviewCount), a.duplicateCount ? `${a.duplicateCount} زمن مكرر` : '')}
+        ${card(label.pb, a.best ? clock(a.best.seconds) : '—', a.best ? `${label.stroke[a.best.stroke] || a.best.stroke} · ${a.best.distance} ${label.m} · ${a.best.date}` : '')}
+        ${card(label.last6, String(a.last6Count), `${label.anyDistance} · ${a.count} ${label.inBook}`)}
+        ${card(label.review, String(a.reviewCount), a.duplicateCount ? `${a.duplicateCount} ${label.duplicateCount}` : '')}
       </div>
 
       <div class="card card-pad">
         <h3>${esc(label.progress)}</h3>
-        ${chart(a.series)}
+        ${chart(a.series, a.best ? a.best.seconds : null, label)}
       </div>
 
       <div class="card card-pad">
