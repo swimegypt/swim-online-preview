@@ -3002,6 +3002,13 @@ const App = (() => {
             <select class="select" name="stroke">${strokes.map((x) => `<option value="${x}">${esc(t('passport.stroke.' + x))}</option>`).join('')}</select></div>
           <div class="field"><label>${esc(t('passport.distance'))}</label>
             <select class="select" name="distance_m">${[25, 50, 100, 200, 400].map((d) => `<option value="${d}" ${d === 100 ? 'selected' : ''}>${d} ${esc(t('passport.m'))}</option>`).join('')}</select></div>
+          <div class="field"><label>${esc(t('passport.poolLength'))}</label>
+            <select class="select" name="pool_length">
+              <option value="">${esc(t('passport.poolUnknown'))}</option>
+              <option value="25">25 ${esc(t('passport.m'))}</option>
+              <option value="50">50 ${esc(t('passport.m'))}</option>
+            </select>
+            <p class="field-help">${esc(t('passport.poolHelp'))}</p></div>
         </div>
         <div class="form-row">
           <div class="field"><label>${esc(t('passport.time'))}</label>
@@ -3040,6 +3047,7 @@ const App = (() => {
           recorded_on: recDate.iso,
           kind: val('kind'),
           meet_name: val('kind') === 'competition' ? (val('meet_name').trim() || null) : null,
+          pool_length: val('pool_length') ? Number(val('pool_length')) : null,
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
