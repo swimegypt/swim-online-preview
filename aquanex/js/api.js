@@ -451,8 +451,12 @@ const API = (() => {
   }
 
   async function deleteRefund(id) {
-    const { error } = await sb.from('payment_refunds').delete().eq('id', id).eq('org_id', orgId());
+    const { data, error } = await sb.rpc('api_delete_refund', {
+      p_org: orgId(), p_refund: id, p_key: keyFrom('rd', [id]),
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function orgInvoiceSettings() {
@@ -1026,8 +1030,12 @@ const API = (() => {
   }
 
   async function deletePayment(id) {
-    const { error } = await sb.from('payments').delete().eq('id', id).eq('org_id', orgId());
+    const { data, error } = await sb.rpc('api_delete_payment', {
+      p_org: orgId(), p_payment: id, p_key: keyFrom('pd', [id]),
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function inviteMember(email, role) {
