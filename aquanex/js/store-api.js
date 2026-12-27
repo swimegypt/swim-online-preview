@@ -7,6 +7,21 @@
 const StoreAPI = (() => {
   const orgId = () => API.state.org && API.state.org.id;
 
+  // a key derived from what is being saved: a double tap is the same request
+  function productKey(prefix, parts) {
+    const seed = parts.map((x) => (x === null || x === undefined ? '' : String(x))).join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return `${prefix}-${(h >>> 0).toString(36)}`;
+  }
+
+  function productRefused(data, fallback) {
+    const code = (data && data.error && data.error.code) || fallback;
+    const err = new Error(code);
+    err.code = code;
+    return err;
+  }
+
   async function products() {
     const { data, error } = await API.sb.from('products')
       .select('id,org_id,name,name_en,image_url,price,stock,low_stock_at,is_active,archived_at,created_at,updated_at')
@@ -17,35 +32,42 @@ const StoreAPI = (() => {
     return data || [];
   }
 
+  // the shelf is written through the layer: one operation, validated and recorded
   async function addProduct(payload) {
-    const { data, error } = await API.sb.from('products').insert({
-      org_id: orgId(),
-      name: payload.name,
-      name_en: payload.name_en || null,
-      image_url: payload.image_url || null,
-      price: payload.price,
-      stock: payload.stock || 0,
-      low_stock_at: payload.low_stock_at == null ? 3 : payload.low_stock_at,
-      created_by: API.state.session ? API.state.session.user.id : null,
-    }).select().single();
+    const { data, error } = await API.sb.rpc('api_add_product', {
+      p_org: orgId(),
+      p_name: payload.name,
+      p_name_en: payload.name_en || null,
+      p_image_url: payload.image_url || null,
+      p_price: Number(payload.price),
+      p_stock: payload.stock || 0,
+      p_low_stock_at: payload.low_stock_at == null ? 3 : Number(payload.low_stock_at),
+      p_key: productKey('ap', [payload.name, payload.price, payload.stock || 0]),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw productRefused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function updateProduct(id, patch) {
-    const { data, error } = await API.sb.from('products')
-      .update({ ...patch, updated_at: new Date().toISOString() })
-      .eq('id', id).eq('org_id', orgId()).select().single();
+    const { data, error } = await API.sb.rpc('api_update_product', {
+      p_org: orgId(), p_product: id, p_patch: patch || {},
+      p_key: productKey('up', [id, JSON.stringify(patch || {})]),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw productRefused(data, 'save_failed');
+    return data.data || {};
   }
 
   // archived, not deleted: the sales that mention it keep their product
   async function setProductActive(id, active) {
-    const { error } = await API.sb.from('products')
-      .update({ is_active: !!active, archived_at: active ? null : new Date().toISOString(), updated_at: new Date().toISOString() })
-      .eq('id', id).eq('org_id', orgId());
+    const { data, error } = await API.sb.rpc('api_set_active', {
+      p_org: orgId(), p_kind: 'product', p_entity: id, p_active: !!active,
+      p_key: productKey('sa', ['product', id, !!active]),
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) throw productRefused(data, 'save_failed');
+    return data.data || {};
   }
 
   // the sale: one row in store_sales, one payment, one stock move — now through
