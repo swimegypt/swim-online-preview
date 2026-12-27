@@ -686,9 +686,17 @@ const API = (() => {
   }
 
   async function addMark(payload) {
-    const { data, error } = await sb.from('swim_marks').insert({ ...payload, org_id: orgId() }).select().single();
+    const p = payload || {};
+    const { data, error } = await sb.rpc('api_add_mark', {
+      p_org: orgId(), p_swimmer: p.swimmer_id, p_stroke: p.stroke,
+      p_distance_m: Number(p.distance_m), p_seconds: Number(p.seconds),
+      p_recorded_on: p.recorded_on, p_kind: p.kind || 'trial',
+      p_meet_name: p.meet_name || null, p_note: p.note || null,
+      p_key: keyFrom('mk', [p.swimmer_id, p.stroke, p.distance_m, p.seconds, p.recorded_on]),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function skills(swimmerId) {
@@ -701,9 +709,15 @@ const API = (() => {
   }
 
   async function addSkillRating(payload) {
-    const { data, error } = await sb.from('skill_ratings').insert({ ...payload, org_id: orgId() }).select().single();
+    const p = payload || {};
+    const { data, error } = await sb.rpc('api_add_skill_rating', {
+      p_org: orgId(), p_swimmer: p.swimmer_id, p_skill: p.skill, p_stars: Number(p.stars),
+      p_assessed_on: p.assessed_on, p_note: p.note || null,
+      p_key: keyFrom('sk', [p.swimmer_id, p.skill, p.stars, p.assessed_on]),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   // ---- levels and assessment: a ladder, not a word in a text box ----
