@@ -98,11 +98,16 @@ test('a file with a package writes a subscription, and it records who imported i
   await sql(`insert into public.packages (org_id, name, sessions_count, price)
              select '${org}', 'Import Pack', 8, 0
               where not exists (select 1 from public.packages where org_id = '${org}' and name = 'Import Pack')`);
+  // a group needs a branch, and a fresh org has none
+  await sql(`insert into public.branches (org_id, name)
+             select '${org}', 'Main'
+              where not exists (select 1 from public.branches where org_id = '${org}')`);
   await sql(`insert into public.groups (org_id, branch_id, name, capacity)
              select '${org}', b.id, 'Import Group', 20
                from public.branches b
               where b.org_id = '${org}'
                 and not exists (select 1 from public.groups where org_id = '${org}' and name = 'Import Group')
+              order by b.id
               limit 1`);
 
   const rows = [row('Nour Adel', 'Adel Sami', '01000000041', { group: 'Import Group', package: 'Import Pack' })];
