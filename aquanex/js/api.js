@@ -946,14 +946,25 @@ const API = (() => {
     return data || [];
   }
 
+  // the message goes through the API layer: the sender is the caller's own
+  // membership, decided on the server, and the key comes from the message itself
   async function sendMessage(payload) {
-    const { error } = await sb.from('parent_messages').insert({
-      org_id: orgId(), member_id: state.memberId,
-      swimmer_id: payload.swimmer_id || null,
-      subject: payload.subject, body: payload.body,
-      kind: payload.kind || 'question',
+    const seed = [payload.subject, payload.body, payload.kind || 'question', payload.swimmer_id || ''].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_send_message', {
+      p_org: orgId(), p_subject: payload.subject, p_body: payload.body,
+      p_kind: payload.kind || 'question', p_swimmer: payload.swimmer_id || null,
+      p_key: `msg-${(h >>> 0).toString(36)}`,
     });
     if (error) throw error;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'message_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data;
   }
 
   async function inbox() {
@@ -965,10 +976,20 @@ const API = (() => {
   }
 
   async function replyMessage(id, replyBody) {
-    const { error } = await sb.from('parent_messages')
-      .update({ reply_body: replyBody, status: 'replied', replied_by: state.session?.user?.id, replied_at: new Date().toISOString() })
-      .eq('id', id);
+    const seed = [id, replyBody].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_reply_message', {
+      p_org: orgId(), p_message: id, p_reply: replyBody, p_key: `rep-${(h >>> 0).toString(36)}`,
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'reply_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data;
   }
 
   // ---------- coach hours and payroll ----------
