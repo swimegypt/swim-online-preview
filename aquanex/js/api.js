@@ -694,6 +694,8 @@ const API = (() => {
       p_distance_m: Number(p.distance_m), p_seconds: Number(p.seconds),
       p_recorded_on: p.recorded_on, p_kind: p.kind || 'trial',
       p_meet_name: p.meet_name || null, p_note: p.note || null,
+      // 25 or 50, or null when the person recording does not say
+      p_pool_length: p.pool_length ? Number(p.pool_length) : null,
       p_key: keyFrom('mk', [p.swimmer_id, p.stroke, p.distance_m, p.seconds, p.recorded_on]),
     });
     if (error) throw error;
