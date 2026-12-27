@@ -41,6 +41,8 @@ const Timer = (() => {
     already: t('already', 'السبّاح ده اتسجل خلاص في السِت ده'),
     nothing: t('nothing', 'مفيش أزمنة جاهزة للحفظ'),
     noSwimmer: t('noSwimmer', 'اختار سبّاح واحد على الأقل'),
+    badDate: t('badDate', 'التاريخ مش مفهوم — اكتبه يوم/شهر/سنة'),
+    futureDate: t('futureDate', 'مش ممكن تسجل زمن بتاريخ في المستقبل'),
   });
 
   // the clock lives outside the DOM: leaving the screen and coming back does
@@ -76,6 +78,29 @@ const Timer = (() => {
 
   const esc = (s) => String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // the system writes dates day/month/year everywhere; the browser's own date
+  // control follows the machine locale, so the field is the system's own
+  const dmy = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+  };
+  const parseDmy = (text) => {
+    if (typeof UI !== 'undefined' && UI && typeof UI.parseDmy === 'function') return UI.parseDmy(text);
+    const t = String(text || '').replace(/[\u2066-\u2069\u200e\u200f]/g, '').trim();
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t) || /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if (!m) return null;
+    const [y, mo, d] = m[1].length === 4 ? [m[1], m[2], m[3]] : [m[3], m[2], m[1]];
+    const dt = new Date(Number(y), Number(mo) - 1, Number(d), 12);
+    if (dt.getFullYear() !== Number(y) || dt.getMonth() !== Number(mo) - 1 || dt.getDate() !== Number(d)) return null;
+    return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  };
+  const dateField = (value) => {
+    if (typeof UI !== 'undefined' && UI && typeof UI.dateInput === 'function') {
+      return UI.dateInput({ role: 'tm-date', value });
+    }
+    return `<input class="input" dir="ltr" inputmode="numeric" data-role="tm-date" placeholder="dd/mm/yyyy" value="${esc(dmy(value))}">`;
+  };
 
   const today = () => {
     const d = new Date();
@@ -167,7 +192,7 @@ const Timer = (() => {
               <option value="50" ${S.pool === '50' ? 'selected' : ''}>50 ${esc(label.m)}</option>
             </select></div>
           <div class="field"><label>${esc(label.date)}</label>
-            <input class="input" type="date" id="tm-date" value="${esc(S.date)}"></div>
+            ${dateField(S.date)}</div>
         </div>
       </div>
 
@@ -251,7 +276,14 @@ const Timer = (() => {
     bind('#tm-stroke', 'stroke');
     bind('#tm-distance', 'distance', Number);
     bind('#tm-pool', 'pool');
-    bind('#tm-date', 'date');
+    const dateEl = view.querySelector('[data-role="tm-date"]');
+    if (dateEl) dateEl.addEventListener('change', () => {
+      const iso = parseDmy(dateEl.value);
+      if (!iso) { toast(label.badDate, 'error'); dateEl.value = dmy(S.date); return; }
+      if (iso > today()) { toast(label.futureDate, 'error'); dateEl.value = dmy(S.date); return; }
+      S.date = iso;
+      dateEl.value = dmy(iso);
+    });
 
     const search = view.querySelector('#tm-search');
     if (search) search.addEventListener('input', () => {
