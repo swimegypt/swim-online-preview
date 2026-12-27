@@ -42,6 +42,23 @@ settings.
 
 ## What is done
 
-- Envelope, idempotency store, `api_record_payment`, `api_operations()`, and six
-  tests: the shape, the duplicate, the different key, the four refusals, a
-  refused call writing nothing, and the operation list.
+**The layer** — fifteen operations behind one envelope and one idempotency key,
+listed by `api_operations()`, each with tests: money (payment, refund, expense,
+discount, renewal), parent records (message, reply, invoice), settings, store,
+attendance (sheet, clear day) and the team (invite, activate, capability).
+
+**The screens that have moved** (old table path removed in the same change):
+
+| Screen | Now calls | Proof |
+|---|---|---|
+| Attendance — daily sheet and range sheet | `api_mark_attendance` | browser click-through on staging: 3 marks saved, persisted after reload, the same sheet saved three times left 3 rows and one request |
+| Payments — record | `api_record_payment` | browser click-through on staging: one payment recorded three times left one row of 750 and one request |
+| Payments — refund | `api_refund_payment` | same key twice returned the same refund; an over-refund was refused |
+| Parent portal — send a message | `api_send_message` | tests on staging |
+| Parent portal — reply | `api_reply_message` | tests on staging |
+
+**Still on their tables** (each moves only when its operation exists and its own
+tests pass): subscriptions (needs `api_create_subscription` /
+`api_adjust_subscription`), team screens (operations exist, screen not moved
+yet), settings (operation exists, screen not moved yet), store (operation
+exists, screen not moved yet), swimmer and group screens, reports and export.
