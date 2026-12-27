@@ -422,6 +422,12 @@ const App = (() => {
         const states = await API.subscriptionStates().catch(() => []);
         return { swimmer, attendance, payments, groups, members, states };
       }
+      case 'swimiq': {
+        // one swimmer, their own times: the same rows the passport reads
+        const swimmer = await API.swimmerOne(param);
+        const marks = await API.marks(param);
+        return { swimmer, marks };
+      }
       case 'passport': {
         // ?design=card|dossier|certificate — three structures over the same rows
         const designParam = (location.hash.split('?')[1] || '');
@@ -731,13 +737,14 @@ const App = (() => {
       return API.isStaff();
     }
     if (name === 'swimmer') return API.isStaff();
+    if (name === 'swimiq') return API.isStaff();
     if (name === 'passport') return !!S.hasSwimmer || API.isStaff() || API.roles().includes('parent');
     return false;
   }
 
   // a route that exists but is closed to this role is not the same as a route that does not exist
   function isKnownRoute(name) {
-    return NAV.some((n) => n.id === name) || name === 'swimmer' || name === 'passport';
+    return NAV.some((n) => n.id === name) || name === 'swimmer' || name === 'passport' || name === 'swimiq';
   }
 
   function notFoundCard() {
@@ -861,6 +868,30 @@ const App = (() => {
         return name2.includes(q) || String(p.reference || '').toLowerCase().includes(q);
       });
       view.innerHTML = Views2.payments(data);
+    }
+    else if (name === 'swimiq') {
+      // the filters live in the hash, so a narrowed screen can be sent to someone
+      const qs = (location.hash.split('?')[1] || '');
+      const pick = (k) => {
+        const m = new RegExp(`${k}=([^&]+)`).exec(qs);
+        return m ? decodeURIComponent(m[1]) : '';
+      };
+      const opts = { stroke: pick('stroke') || 'all', distance: pick('distance') || '' };
+      if (typeof SwimIQ === 'undefined') {
+        view.innerHTML = `<div class="empty"><h3>${esc(t('boot.failed'))}</h3></div>`;
+      } else {
+        view.innerHTML = SwimIQ.render(data, { opts });
+        for (const el of view.querySelectorAll('[data-iq]')) {
+          el.addEventListener('change', () => {
+            const stroke = (view.querySelector('[data-iq="stroke"]') || {}).value || 'all';
+            const distance = (view.querySelector('[data-iq="distance"]') || {}).value || '';
+            const parts = [];
+            if (stroke !== 'all') parts.push(`stroke=${encodeURIComponent(stroke)}`);
+            if (distance) parts.push(`distance=${encodeURIComponent(distance)}`);
+            location.hash = `#/swimiq/${data.swimmer.id}${parts.length ? `?${parts.join('&')}` : ''}`;
+          });
+        }
+      }
     }
     else if (name === 'passport') {
       // the merged page is the passport now; the three studies stay behind ?design=
@@ -2971,6 +3002,13 @@ const App = (() => {
             <select class="select" name="stroke">${strokes.map((x) => `<option value="${x}">${esc(t('passport.stroke.' + x))}</option>`).join('')}</select></div>
           <div class="field"><label>${esc(t('passport.distance'))}</label>
             <select class="select" name="distance_m">${[25, 50, 100, 200, 400].map((d) => `<option value="${d}" ${d === 100 ? 'selected' : ''}>${d} ${esc(t('passport.m'))}</option>`).join('')}</select></div>
+          <div class="field"><label>${esc(t('passport.poolLength'))}</label>
+            <select class="select" name="pool_length">
+              <option value="">${esc(t('passport.poolUnknown'))}</option>
+              <option value="25">25 ${esc(t('passport.m'))}</option>
+              <option value="50">50 ${esc(t('passport.m'))}</option>
+            </select>
+            <p class="field-help">${esc(t('passport.poolHelp'))}</p></div>
         </div>
         <div class="form-row">
           <div class="field"><label>${esc(t('passport.time'))}</label>
@@ -3009,6 +3047,7 @@ const App = (() => {
           recorded_on: recDate.iso,
           kind: val('kind'),
           meet_name: val('kind') === 'competition' ? (val('meet_name').trim() || null) : null,
+          pool_length: val('pool_length') ? Number(val('pool_length')) : null,
         });
         UI.closeModal();
         UI.toast(t('common.saved'));
