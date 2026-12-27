@@ -326,12 +326,91 @@ test('the groups screen creates a group with its level and coach, edits its time
   assert.equal(coach.data.error.code, 'not_allowed');
 });
 
+test('a swimmer is added once, edited, moved into a group, taken out, and deleted', async (t) => {
+  if (need(t)) return;
+  const branches = await sql(`select id from public.branches where org_id = '${org}' limit 1`);
+  const branch = branches[0].id;
+  const groups = await sql(`select id from public.groups where org_id = '${org}' limit 1`);
+  const group = groups[0].id;
+
+  const k = key();
+  const first = await rpc('api_add_swimmer', {
+    p_org: org, p_name: 'Nour Adel', p_birth: '2015-04-02', p_gender: 'female', p_level: 'B',
+    p_branch: branch, p_group: group, p_key: k,
+  }, ownerToken);
+  assert.equal(first.data.ok, true, JSON.stringify(first.data));
+  const swimmer = first.data.data.swimmer_id;
+  assert.equal(first.data.data.duplicate, false);
+
+  const again = await rpc('api_add_swimmer', {
+    p_org: org, p_name: 'Nour Adel', p_birth: '2015-04-02', p_gender: 'female', p_level: 'B',
+    p_branch: branch, p_group: group, p_key: k,
+  }, ownerToken);
+  assert.equal(again.data.data.duplicate, true);
+  const rows = await sql(`select count(*)::int n from public.swimmers where org_id = '${org}' and full_name = 'Nour Adel'`);
+  assert.equal(rows[0].n, 1, 'a retried tap must not add a second swimmer');
+
+  const inGroup = await sql(`select count(*)::int n from public.group_members
+                              where org_id = '${org}' and swimmer_id = '${swimmer}' and left_on is null`);
+  assert.equal(inGroup[0].n, 1, 'the group it was added with is open');
+
+  const edited = await rpc('api_update_swimmer', {
+    p_org: org, p_swimmer: swimmer, p_patch: { full_name: 'Nour Adel Hassan', level: 'C' }, p_key: key(),
+  }, ownerToken);
+  assert.equal(edited.data.ok, true, JSON.stringify(edited.data));
+  const row = await sql(`select full_name, level from public.swimmers where id = '${swimmer}'`);
+  assert.equal(row[0].full_name, 'Nour Adel Hassan');
+  assert.equal(row[0].level, 'C');
+
+  const offList = await rpc('api_update_swimmer', {
+    p_org: org, p_swimmer: swimmer, p_patch: { org_id: org }, p_key: key(),
+  }, ownerToken);
+  assert.equal(offList.data.error.code, 'field_not_allowed');
+
+  const badGender = await rpc('api_update_swimmer', {
+    p_org: org, p_swimmer: swimmer, p_patch: { gender: 'x' }, p_key: key(),
+  }, ownerToken);
+  assert.equal(badGender.data.error.code, 'bad_gender');
+
+  const left = await rpc('api_set_swimmer_group', {
+    p_org: org, p_swimmer: swimmer, p_group: group, p_join: false, p_key: key(),
+  }, ownerToken);
+  assert.equal(left.data.ok, true, JSON.stringify(left.data));
+  const closed = await sql(`select count(*)::int n from public.group_members
+                             where swimmer_id = '${swimmer}' and left_on is not null`);
+  assert.equal(closed[0].n, 1);
+
+  const leftAgain = await rpc('api_set_swimmer_group', {
+    p_org: org, p_swimmer: swimmer, p_group: group, p_join: false, p_key: key(),
+  }, ownerToken);
+  assert.equal(leftAgain.data.error.code, 'not_in_group');
+
+  const back = await rpc('api_set_swimmer_group', {
+    p_org: org, p_swimmer: swimmer, p_group: group, p_join: true, p_key: key(),
+  }, ownerToken);
+  assert.equal(back.data.ok, true);
+  const open = await sql(`select count(*)::int n from public.group_members
+                           where swimmer_id = '${swimmer}' and left_on is null`);
+  assert.equal(open[0].n, 1);
+
+  const gone = await rpc('api_delete_swimmer', { p_org: org, p_swimmer: swimmer, p_key: key() }, ownerToken);
+  assert.equal(gone.data.ok, true, JSON.stringify(gone.data));
+  const left0 = await sql(`select count(*)::int n from public.swimmers where id = '${swimmer}'`);
+  assert.equal(left0[0].n, 0);
+
+  const coach = await rpc('api_add_swimmer', {
+    p_org: org, p_name: 'Coach Made', p_birth: null, p_gender: null, p_level: null,
+    p_branch: branch, p_group: null, p_key: key(),
+  }, coachToken);
+  assert.notEqual(coach.data && coach.data.ok, true, 'a coach must not add a swimmer');
+});
+
 test('the operation list ends at ten', async (t) => {
   if (need(t)) return;
   const res = await rpc('api_operations', {}, ownerToken);
   const rows = Array.isArray(res.data) ? res.data : [];
   const byName = Object.fromEntries(rows.map((o) => [o.operation, o.implemented]));
-  for (const name of ['update_settings', 'record_sale', 'add_branch', 'add_package', 'add_group', 'add_group_full', 'edit_slot', 'delete_slot']) {
+  for (const name of ['update_settings', 'record_sale', 'add_branch', 'add_package', 'add_group', 'add_group_full', 'edit_slot', 'delete_slot', 'add_swimmer', 'update_swimmer', 'delete_swimmer', 'set_swimmer_group']) {
     assert.equal(byName[name], true, `${name} missing from api_operations`);
   }
   assert.ok(rows.length >= 10, `expected at least ten operations, got ${rows.length}`);
