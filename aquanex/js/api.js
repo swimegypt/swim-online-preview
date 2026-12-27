@@ -594,12 +594,19 @@ const API = (() => {
     return data.data || {};
   }
 
+  // a whole week of times in one call: the rows land together or not at all
   async function addSlots(groupId, slots) {
     if (!slots.length) return [];
-    const rows = slots.map((s) => ({ ...s, group_id: groupId, org_id: orgId() }));
-    const { data, error } = await sb.from('group_sessions').insert(rows).select();
+    const clean = slots.map((s) => ({
+      day_of_week: Number(s.day_of_week), starts_at: s.starts_at, ends_at: s.ends_at,
+    }));
+    const { data, error } = await sb.rpc('api_add_slots', {
+      p_org: orgId(), p_group: groupId, p_slots: clean,
+      p_key: keyFrom('as', [groupId, JSON.stringify(clean)]),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return (data.data && data.data.slot_ids) || [];
   }
 
   // one slot at a time: an edit or a delete must never rewrite the whole group's week
@@ -860,9 +867,13 @@ const API = (() => {
   }
 
   async function updateGroup(id, patch) {
-    const { data, error } = await sb.from('groups').update(patch).eq('id', id).select().single();
+    const { data, error } = await sb.rpc('api_update_group', {
+      p_org: orgId(), p_group: id, p_patch: patch || {},
+      p_key: keyFrom('gu', [id, JSON.stringify(patch || {})]),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function setActive(kind, id, active) {
