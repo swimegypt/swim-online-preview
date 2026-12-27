@@ -2612,11 +2612,16 @@ const App = (() => {
     const name = val('name').trim();
     if (name.length < 2) { UI.toast(t('errors.org_name_invalid'), 'error'); return; }
     try {
-      const patch = { name, slug: val('slug').trim() || undefined, locale: val('locale'), timezone: val('timezone') };
+      // every field on this screen goes through the API layer now: one call,
+      // one key, and the server keeps the whitelist (the slug is the owner's)
+      const patch = { name, locale: val('locale'), timezone: val('timezone') };
+      const slug = val('slug').trim();
+      if (slug) patch.slug = slug;
       const fileInput = view.querySelector('[data-role="org-logo"]');
       const file = fileInput && fileInput.files && fileInput.files[0];
       if (file) patch.logo_url = await API.uploadLogo(file);
-      const org = await API.updateOrg(patch);
+      const saved = await API.updateSettings(patch);
+      const org = (saved && saved.org) || patch;
       // no .catch here: a refusal is the answer, and "saved" would be a lie
       await API.saveOrgSettings({ session_minutes: (view.querySelector("[name=session_minutes]") ? Number(view.querySelector("[name=session_minutes]").value) : null) || null, invoice_note: (view.querySelector("[name=invoice_note]") || {}).value || null,
         invoice_note_en: (view.querySelector("[name=invoice_note_en]") || {}).value || null });

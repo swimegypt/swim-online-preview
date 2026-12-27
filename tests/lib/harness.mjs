@@ -112,7 +112,11 @@ export async function cleanup(prefix) {
       execute format('alter table public.%I ${verb} trigger user', r.relname);
     end loop; end $$;`;
   await sql(`${toggle('disable')}
+    delete from public.store_sales where org_id in (select id from public.organizations where slug like '${prefix}%');
+    delete from public.payment_refunds where org_id in (select id from public.organizations where slug like '${prefix}%');
+    delete from public.payments where org_id in (select id from public.organizations where slug like '${prefix}%');
     delete from public.organizations where slug like '${prefix}%';
+    delete from public.payments where recorded_by in (select id from auth.users where email like '${prefix}%');
     delete from auth.users where email like '${prefix}%';
     ${toggle('enable')}`);
 }
