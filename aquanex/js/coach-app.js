@@ -1,10 +1,12 @@
-// AQUANEX — the coach screen, the design Claude made.
+// AQUANEX — the coach screen, the design Claude made: navy and gold, six screens.
 //
-// The chat, the source block, the chips, and the states the design names:
-// empty, searching, error, daily limit, and an answer the coach refuses.
-// The answers themselves come from Coach.answer() — the guide and the club's
-// own rows — and the page number and date under each answer are the guide's,
-// read out of the file by tools/build-coach-kb.mjs.
+// 1 start (the questions on offer) · 2 searching · 3 an answer with its source
+// 4 the source itself · 5 a question the coach will not answer · 6 a question
+// that did not arrive.
+//
+// The answers come from Coach.answer() — the academy guide and the club's own
+// rows — and the page number and date under an answer are the guide's, read out
+// of content/academy-guide.md by tools/build-coach-kb.mjs.
 const CoachApp = (() => {
   const t = (key, fallback) => {
     try {
@@ -17,230 +19,300 @@ const CoachApp = (() => {
   };
 
   const W = () => ({
-    title: t('title', 'مساعد AQUANEX'),
-    parent: t('roleParent', 'ولي أمر'),
-    coach: t('roleCoach', 'مدرب'),
-    swimmerOf: t('swimmerOf', 'ابني السبّاح'),
-    swimmerIn: t('swimmerIn', 'سبّاح من مجموعتي'),
-    emptyTitle: t('emptyTitle', 'اسأل عن سبّاحك أو عن السباحة'),
-    emptyCoach: t('emptyCoach', 'اسأل عن تمرين أو سبّاح من مجموعتك'),
-    emptyNote: t('emptyNote', 'كل إجابة يظهر معها مصدرها.'),
-    searching: t('searching', 'أبحث في المراجع…'),
-    errorTitle: t('errorTitle', 'تعذّر الوصول إلى المساعد'),
-    errorNote: t('errorNote', 'سؤالك محفوظ.'),
-    retry: t('retry', 'أعد المحاولة'),
-    placeholder: t('placeholder', 'اكتب سؤالًا عن السباحة'),
-    send: t('send', 'إرسال'),
-    footer: t('footer', 'لا تكتب أسماء أو معلومات شخصية. المساعد لا يقدّم نصيحة طبية.'),
-    fromGuide: t('fromGuide', 'من دليل الأكاديمية'),
-    fromClub: t('fromClub', 'من بيانات النادي'),
-    notAnswered: t('notAnswered', 'لم تتم الإجابة'),
+    title: t('title', 'المدرب الذكي'),
+    sub: t('sub', 'يجيب من دليل الأكاديمية فقط'),
+    headline: t('headline', 'ماذا تريد أن تعرف عن تمرين ابنك؟'),
+    intro: t('intro', 'كل إجابة معها مصدرها. وإذا لم نجد مصدرًا، نخبرك بذلك.'),
+    placeholder: t('placeholder', 'اكتب سؤالك عن السباحة'),
+    privacy: t('privacy', 'لا تكتب اسم السبّاح أو أي معلومات صحية'),
+    searching: t('searching', 'نبحث في دليل الأكاديمية'),
+    stop: t('stop', 'إيقاف البحث'),
+    drill: t('drill', 'تمرين مقترح'),
     source: t('source', 'المصدر'),
-    page: t('page', 'صفحة'),
-    updated: t('updated', 'آخر تحديث'),
-    askCoach: t('askCoach', 'أرسل سؤالك للمدرب'),
+    guideChapter: t('guideChapter', 'دليل الأكاديمية، {chapter}'),
+    pageUpdated: t('pageUpdated', 'صفحة {page}، آخر تحديث {date}'),
+    closeSource: t('closeSource', 'إغلاق المصدر'),
+    feedback: t('feedback', 'هل أفادتك الإجابة؟'),
+    yes: t('yes', 'نعم'), no: t('no', 'لا'),
+    medicalTitle: t('medicalTitle', 'لا نجيب عن الألم والإصابات'),
+    noSourceTitle: t('noSourceTitle', 'لا يوجد مصدر لهذا السؤال'),
+    askCoach: t('askCoach', 'أرسل رسالة إلى المدرب'),
+    askAnother: t('askAnother', 'اسأل سؤالًا آخر'),
+    safetySource: t('safetySource', 'المصدر: قاعدة السلامة في الأكاديمية'),
+    errorTitle: t('errorTitle', 'لم يصل سؤالك'),
+    errorBody: t('errorBody', 'تحقّق من اتصال الإنترنت. سؤالك محفوظ هنا ولن تحتاج إلى كتابته مرة أخرى.'),
+    resend: t('resend', 'أرسل السؤال مرة أخرى'),
+    errorNote: t('errorNote', 'تحقّق من الاتصال ثم أعد المحاولة'),
     home: t('home', 'الرئيسية'), perf: t('perf', 'الأداء'),
     coachTab: t('coachTab', 'المدرب'), notif: t('notif', 'الإشعارات'),
+    swimmerOf: t('swimmerOf', 'ابني السبّاح'),
   });
-
-  // «8 من 8» is a sentence, not a number: forced into an LTR run it reads «من 8 8».
-  // Only a bare figure (1:26.60) is set LTR.
-  const figureDir = (v) => (/[\u0600-\u06FF]/.test(String(v || '')) ? 'rtl' : 'ltr');
 
   const esc = (s) => String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+  // «8 من 8» is a sentence, not a number: forced into an LTR run it reads «من 8 8».
+  const figureDir = (v) => (/[\u0600-\u06FF]/.test(String(v || '')) ? 'rtl' : 'ltr');
+  const dmy = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso || '');
+  };
+
   // the design's own styles, scoped to .coach so the workspace theme leaves them alone
   const css = `
-  #view > .coach, .coach { --n:#071D35; --b:#0879D9; --bg:#F4F8FC; --mu:#52667F; --w:#8a5100; --sh:0 6px 20px #071d3514;
-    position:fixed !important; inset:0; background:var(--bg); color:var(--n); overflow:hidden;
+  #view > .coach, .coach { --n:#071D35; --gold:#C9A227; --mut:#C5CEDA; --line:#1D3552; --field:#4A617E;
+    position:fixed !important; inset:0; background:var(--n); color:#fff; overflow:hidden;
     font:15px/1.6 "IBM Plex Sans Arabic", system-ui, sans-serif; }
-  .coach * { box-sizing:border-box; margin:0; }
+  .coach * { box-sizing:border-box; margin:0; padding:0; }
   .coach .app { max-width:760px; height:100%; margin:auto; display:flex; flex-direction:column; }
-  .coach header { display:flex; gap:8px; align-items:center; padding:10px 16px 6px; }
-  .coach header b { font-size:16px; font-weight:700; white-space:nowrap; }
-  .coach header .brand { font-size:12px; letter-spacing:.28em; color:var(--mu); direction:ltr; margin-inline-end:auto; }
-  .coach header button { min-height:36px; padding:0 12px; font-size:13px; border:1px solid #d5e3f0; border-radius:12px;
-    background:#fff; color:var(--n); cursor:pointer; }
-  .coach header button[aria-pressed="true"] { background:var(--n); color:#fff; }
-  .coach .who { display:flex; gap:8px; align-items:center; padding:0 16px 8px; font-size:13px; color:var(--mu); }
-  .coach .who b { color:var(--n); font-weight:700; }
-  .coach .sub { display:flex; gap:8px; padding:0 16px 8px; }
-  .coach .sub select { flex:1; font:inherit; min-height:44px; border:1px solid #d5e3f0; border-radius:14px;
-    background:#fff; color:var(--n); padding:0 12px; }
-  .coach main { flex:1; overflow:auto; padding:8px 16px; -webkit-overflow-scrolling:touch; }
-  .coach .q, .coach .a, .coach .st { border-radius:14px; padding:12px 14px; margin-bottom:12px; }
-  .coach .q { background:var(--b); color:#fff; width:fit-content; max-width:80%; margin-inline-start:auto; }
-  .coach .a { background:#fff; box-shadow:var(--sh); max-width:92%; }
-  .coach .a.club { border-inline-start:4px solid var(--b); }
-  .coach .a.no, .coach .a.medical, .coach .a.refuse { background:#fff4e0; }
-  .coach .tag { display:block; font-size:12px; font-weight:700; color:var(--mu); margin-bottom:4px; }
-  .coach .a.no .tag, .coach .a.medical .tag, .coach .a.refuse .tag { color:var(--w); }
-  .coach .src { border:1px solid #d5e3f0; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13px; }
-  .coach .src summary { cursor:pointer; min-height:28px; font-weight:700; }
-  .coach blockquote { color:var(--mu); border-inline-start:2px solid var(--b); padding-inline-start:8px; margin:6px 0 0; }
-  .coach .big { font-size:28px; font-weight:700; display:block; }
-  .coach .st { text-align:center; background:#fff; box-shadow:var(--sh); }
-  .coach .st b { display:block; margin-bottom:4px; }
-  .coach .st p { color:var(--mu); font-size:14px; }
-  .coach .sk { height:72px; background:#dfe9f3; border-radius:14px; margin-bottom:12px; }
-  .coach .chips { display:flex; gap:8px; overflow-x:auto; padding:4px 16px; }
-  .coach .chips button { flex:none; font:inherit; font-size:13px; min-height:40px; padding:0 12px; cursor:pointer;
-    border:1px solid #d5e3f0; border-radius:14px; background:#fff; color:var(--n); }
-  .coach form { display:flex; gap:8px; padding:8px 16px calc(8px + env(safe-area-inset-bottom)); }
-  .coach form input { flex:1; min-width:0; font:inherit; min-height:48px; padding:0 12px; border:1px solid #d5e3f0;
-    border-radius:14px; background:#fff; color:var(--n); }
-  .coach form button { min-height:48px; padding:0 18px; border:0; border-radius:14px; background:var(--b); color:#fff;
-    font:inherit; font-weight:700; cursor:pointer; }
-  .coach footer { font-size:12px; color:var(--mu); text-align:center; padding:0 16px 6px; }
-  .coach :disabled { opacity:.5; }
-  .coach :focus-visible { outline:3px solid var(--b); }
-  .coach .retry { font:inherit; min-height:44px; padding:0 16px; border:1px solid var(--n); border-radius:14px;
-    background:#fff; color:var(--n); cursor:pointer; }
-  .coach .app { padding-bottom:76px; }
-  .coach-nav { position:fixed; inset-inline:0; bottom:0; display:flex; background:#071D35;
-    border-top:1px solid rgba(255,255,255,.13); height:76px; z-index:20; }
-  .coach-nav a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-    color:#AEBBCC; text-decoration:none; font-size:12px; }
-  .coach-nav a.cur { color:#C9A227; }
-  .coach-nav svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+  .coach header { padding:20px 24px 12px; border-bottom:1px solid var(--line); }
+  .coach header .hd { display:flex; justify-content:space-between; align-items:baseline; gap:10px; white-space:nowrap; }
+  .coach header h1 { font:600 22px/1.3 "El Messiri", serif; }
+  .coach header .brand { font-size:10px; letter-spacing:.28em; color:var(--mut); direction:ltr; }
+  .coach header .sub { display:block; font-size:12px; color:var(--mut); margin-top:2px; }
+  .coach main { flex:1; min-height:0; padding:18px 24px; display:flex; flex-direction:column; gap:16px; overflow:auto; }
+  .coach .who { font-size:12px; color:var(--mut); }
+  .coach .big { font:600 32px/1.45 "El Messiri", serif; }
+  .coach .mid { font:600 25px/1.5 "El Messiri", serif; }
+  .coach .mut { color:var(--mut); font-size:15px; line-height:1.8; }
+  .coach .note { color:var(--mut); font-size:13px; margin-top:auto; }
+  .coach button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  .coach button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  .coach .lst { margin-top:auto; }
+  .coach .row { width:100%; min-height:60px; border-top:1px solid var(--line); display:flex;
+    justify-content:space-between; align-items:center; text-align:right; font-size:16px; gap:10px; }
+  .coach .row i, .coach .src i { font-style:normal; color:var(--gold); font-size:24px; }
+  .coach .q { font:600 21px/1.6 "El Messiri", serif; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .coach .ans { line-height:1.9; font-size:16px; }
+  .coach .ans h3 { font:600 18px/1.5 "El Messiri", serif; margin:14px 0 4px; }
+  .coach .src { display:grid; grid-template-columns:1fr auto; text-align:right;
+    border-block:1px solid var(--gold); padding:12px 0; gap:2px; width:100%; }
+  .coach .src small { color:var(--gold); grid-column:1; font-size:13px; }
+  .coach .src strong { grid-column:1; font-weight:600; }
+  .coach .src span { grid-column:1; font-size:13px; color:var(--mut); }
+  .coach .src i { grid-column:2; grid-row:1/4; align-self:center; }
+  .coach .fb { display:flex; gap:10px; align-items:center; font-size:14px; color:var(--mut); margin-top:auto; }
+  .coach .fb button { color:#fff; border:1px solid var(--line); border-radius:8px; min-width:56px; min-height:44px; }
+  .coach .fb button[aria-pressed="true"] { border-color:var(--gold); color:var(--gold); }
+  .coach .status { font-size:16px; }
+  .coach .lanes { display:grid; gap:18px; }
+  .coach .lanes b { border-top:2px dashed var(--gold); animation:m 1.2s ease-in-out infinite alternate; }
+  .coach .lanes b:nth-child(2) { width:80%; } .coach .lanes b:nth-child(3) { width:55%; }
+  @keyframes m { to { opacity:.3; } }
+  @media (prefers-reduced-motion: reduce) { .coach .lanes b { animation:none; } }
+  .coach .gold { border:1px solid var(--gold); color:#fff; font-weight:600; min-height:52px; border-radius:8px; width:100%; }
+  .coach .link { min-height:44px; text-decoration:underline; align-self:center; }
+  .coach .comp { display:flex; gap:10px; padding:8px 24px 2px; }
+  .coach .field { flex:1; min-width:0; border:0; border-bottom:1px solid var(--field); background:none;
+    color:#fff; line-height:46px; font:15px/46px inherit; font-family:inherit; outline:none; }
+  .coach .field::placeholder { color:var(--mut); }
+  .coach .comp button { width:48px; height:48px; border:1px solid var(--gold); border-radius:50%;
+    display:grid; place-items:center; color:var(--gold); flex:none; }
+  .coach .priv { font-size:11.5px; color:var(--mut); padding:0 24px 8px; }
+  .coach svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .coach nav { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line);
+    padding:10px 0 14px; font-size:12px; color:var(--mut); }
+  .coach nav a { display:grid; justify-items:center; gap:4px; color:inherit; text-decoration:none; }
+  .coach nav a.on { color:var(--gold); }
+  .coach.dim header, .coach.dim main, .coach.dim nav, .coach.dim .comp, .coach.dim .priv { opacity:.25; }
+  .coach .sheet { position:absolute; inset:auto 0 0; background:var(--n); border-top:1px solid var(--gold);
+    padding:24px 24px 30px; display:grid; gap:14px; z-index:5; }
+  .coach .sheet h2 { font:600 22px/1.4 "El Messiri", serif; }
+  .coach blockquote { font-size:16px; line-height:2; border-block:1px solid var(--line); padding:14px 0; }
   `;
 
-  // the conversation lives as long as the screen does
-  let log = [];
-  let state = 'ok';
-  let role = 'parent';
-
   const ICON = {
-    home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
-    perf: '<path d="M4 4v16h16M7 15l4-4 3 2 5-6"/>',
-    coach: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
+    home: '<path d="M4 11l8-7 8 7v9H4z"/>',
+    perf: '<path d="M5 20V12M12 20V5M19 20v-5"/>',
+    coach: '<path d="M4 5h16v11H10l-6 4z"/>',
     bell: '<path d="M6 17V11a6 6 0 0112 0v6l2 1H4zM10 21h4"/>',
+    up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   };
+  const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ''}</svg>`;
+
+  // the four tabs. The design shows «التمرين» where the app has «الإشعارات»;
+  // the parent asked for الرئيسية · الأداء · المدرب · الإشعارات, so that is what runs.
   const nav = () => {
     const w = W();
     const items = [['#/children', 'home', w.home], ['#/perf', 'perf', w.perf], ['#/coach', 'coach', w.coachTab], ['#/notif', 'bell', w.notif]];
-    return `<nav class="coach-nav" aria-label="${esc(w.home)}">${items.map(([href, icon, label]) => `
-      <a href="${href}" class="${href === '#/coach' ? 'cur' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icon]}</svg>${esc(label)}</a>`).join('')}</nav>`;
+    return `<nav aria-label="${esc(w.coachTab)}">${items.map(([href, icon, label]) => `
+      <a href="${href}" class="${href === '#/coach' ? 'on' : ''}">${svg(icon)}${esc(label)}</a>`).join('')}</nav>`;
   };
 
-  const swimmerOf = (data) => (data && data.card && data.card.swimmer) || null;
+  // the conversation lives as long as the screen does
+  let log = [];
+  let state = 'empty';
+  let data_ = null;
+  let feedback = {};
+  let sheetOpen = false;
 
-  const groupOf = (data) => {
-    const s = swimmerOf(data);
-    const g = s && (data.card.groups || [])[0];
-    if (!g) return '';
-    return [g.name, g.branch].filter(Boolean).join(' · ');
+  const swimmerOf = (d) => (d && d.card && d.card.swimmer) || null;
+  const swimmerLine = (d) => {
+    const s = swimmerOf(d);
+    if (!s) return '';
+    const g = (d.card.groups || [])[0];
+    return [String(s.full_name || '').split(' ')[0], g && g.name, g && g.branch].filter(Boolean).join(' · ');
   };
 
   function header() {
     const w = W();
-    // v1 answers for the parent only: the coach toggle comes back with a real list
-    // of the coach's own swimmers, so a coach can never read a swimmer who is not theirs
-    return `<header>
-      <b>${esc(w.title.replace('AQUANEX', '').trim())}</b><span class="brand">AQUANEX</span>
-    </header>
-    <div class="who"><b><bdi>${esc((swimmerOf(data_) && String(swimmerOf(data_).full_name || '').split(' ')[0]) || '—')}</bdi></b>
-      <span>${esc(groupOf(data_) || '')}</span></div>`;
+    return `<header><div class="hd"><h1>${esc(w.title)}</h1><span class="brand">AQUANEX</span></div>
+      <span class="sub">${esc(w.sub)}</span></header>`;
   }
 
-  let data_ = null;
-
-  function bubble(a) {
+  function composer() {
     const w = W();
-    const cls = a.kind === 'kb' ? 'kb' : a.kind === 'club' ? 'club' : a.kind;
-    const refused = a.kind === 'medical' || a.kind === 'refuse' || a.kind === 'notfound';
-    const tag = a.kind === 'kb' ? w.fromGuide : (a.kind === 'club' ? a.tag : w.notAnswered);
-    // the quote is there to show where the words came from; when the answer is
-    // already those words, printing them twice says nothing new
-    const quote = a.source && a.source.quote && !String(a.text).includes(a.source.quote.trim()) ? a.source.quote : '';
-    const src = a.source ? `<details class="src" open><summary>${esc(w.source)}: ${esc(a.source.doc)}، ${esc(w.page)} <bdi dir="ltr">${esc(String(a.source.page))}</bdi> — ${esc(w.updated)} <bdi dir="ltr">${esc(a.source.updated)}</bdi></summary>
-      ${quote ? `<blockquote>${esc(quote)}</blockquote>` : ''}</details>` : '';
-    return `<div class="a ${esc(cls)}">${refused ? `<span class="tag">${esc(w.notAnswered)}</span>` : `<span class="tag">${esc(tag)}</span>`}
-      ${a.figure ? (figureDir(a.figure) === 'rtl'
-    ? `<span class="big" dir="rtl">${esc(a.figure)}</span>`
-    : `<span class="big"><bdi dir="ltr">${esc(a.figure)}</bdi></span>`) : ''}
-      <div>${esc(a.text).replace(/\n/g, '<br>')}</div>${src}</div>`;
+    return `<form class="comp" id="coach-form"><input class="field" id="coach-in" placeholder="${esc(w.placeholder)}"
+      aria-label="${esc(w.placeholder)}" maxlength="300" autocomplete="off" name="q">
+      <button type="submit" aria-label="${esc(w.placeholder)}">${svg('up')}</button></form>
+      <p class="priv">${esc(w.privacy)}</p>`;
+  }
+
+  function start() {
+    const w = W();
+    const chips = typeof Coach !== 'undefined' ? Coach.suggestions('parent') : [];
+    return `<h2 class="big">${esc(w.headline)}</h2>
+      <p class="mut">${esc(w.intro)}</p>
+      <div class="lst">${chips.map((c) => `<button class="row" data-chip="${esc(c)}"><span>${esc(c)}</span><i>‹</i></button>`).join('')}</div>`;
+  }
+
+  function searching(last) {
+    const w = W();
+    return `<p class="q">${esc(last.q)}</p>
+      <p class="status" role="status">${esc(w.searching)}</p>
+      <div class="lanes"><b></b><b></b><b></b></div>
+      <button class="link" data-stop>${esc(w.stop)}</button>`;
+  }
+
+  function answerBlock(last) {
+    const w = W();
+    const a = last.a;
+    const src = a.source ? `<button class="src" data-source>
+        <small>${esc(w.source)}</small>
+        <strong>${esc(String(w.guideChapter).replace('{chapter}', a.source.title || ''))}</strong>
+        <span>${esc(String(w.pageUpdated).replace('{page}', String(a.source.page)).replace('{date}', dmy(a.source.updated)))}</span>
+        <i>‹</i></button>` : '';
+    const chosen = feedback[last.id];
+    return `<p class="q">${esc(last.q)}</p>
+      <div class="ans">${a.figure ? `<p class="big" dir="${figureDir(a.figure)}">${esc(a.figure)}</p>` : ''}
+        ${esc(a.text).replace(/\n/g, '<br>')}
+        ${a.drill ? `<h3>${esc(w.drill)}</h3><p>${esc(a.drill)}</p>` : ''}</div>
+      ${src}
+      <div class="fb">${esc(w.feedback)}
+        <button data-fb="yes" aria-pressed="${chosen === 'yes'}">${esc(w.yes)}</button>
+        <button data-fb="no" aria-pressed="${chosen === 'no'}">${esc(w.no)}</button></div>`;
+  }
+
+  function refused(last) {
+    const w = W();
+    const a = last.a;
+    const medical = a.kind === 'medical';
+    return `<p class="q">${esc(last.q)}</p>
+      <h2 class="mid">${esc(medical ? w.medicalTitle : w.noSourceTitle)}</h2>
+      <div class="ans">${esc(a.text).replace(/\n/g, '<br>')}</div>
+      ${a.askCoach ? `<button class="gold" data-ask-coach>${esc(w.askCoach)}</button>` : ''}
+      <button class="link" data-ask-another>${esc(w.askAnother)}</button>
+      <p class="note">${esc(a.source ? `${w.source}: ${a.source.doc}` : w.safetySource)}</p>`;
+  }
+
+  function errorState(last) {
+    const w = W();
+    return `<p class="q">${esc(last ? last.q : '')}</p>
+      <h2 class="mid">${esc(w.errorTitle)}</h2>
+      <p class="mut">${esc(w.errorBody)}</p>
+      <button class="gold" data-retry>${esc(w.resend)}</button>
+      <p class="note">${esc(w.errorNote)}</p>`;
+  }
+
+  function sheet(last) {
+    const w = W();
+    const a = last && last.a;
+    if (!a || !a.source) return '';
+    return `<div class="sheet"><h2>${esc(a.source.title || '')}</h2>
+      <p class="mut">${esc(w.guideChapter).replace('{chapter}', '')}${esc(String(w.pageUpdated).replace('{page}', String(a.source.page)).replace('{date}', dmy(a.source.updated)))}</p>
+      <blockquote>${esc(a.source.quote || a.text)}</blockquote>
+      <button class="gold" data-close-source>${esc(w.closeSource)}</button></div>`;
   }
 
   function body() {
-    const w = W();
-    if (state === 'load') return `<div class="sk"></div><p>${esc(w.searching)}</p>`;
-    if (state === 'error') {
-      return `<div class="st"><b>${esc(w.errorTitle)}</b><p>${esc(w.errorNote)}</p></div>
-        <button class="retry" data-retry>${esc(w.retry)}</button>`;
-    }
-    if (!log.length) {
-      return `<div class="st"><b>${esc(role === 'coach' ? w.emptyCoach : w.emptyTitle)}</b><p>${esc(w.emptyNote)}</p></div>`;
-    }
-    return log.map((x) => `<div class="q">${esc(x.q)}</div>${bubble(x.a)}`).join('');
+    const last = log[log.length - 1] || null;
+    if (state === 'searching') return searching(last);
+    if (state === 'error') return errorState(last);
+    if (state === 'answer' && last) return answerBlock(last);
+    if (state === 'refused' && last) return refused(last);
+    return start();
   }
 
   function render(data, ctx = {}) {
     data_ = data || {};
-    if (ctx.role) role = ctx.role;
-    state = ctx.state || 'ok';
-    if (ctx.reset) log = [];
-    const w = W();
-    return `<div class="coach"><style>${css}</style><div class="app">
+    if (ctx.state) state = ctx.state;
+    if (ctx.reset) { log = []; feedback = {}; sheetOpen = false; if (!ctx.state) state = 'empty'; }
+    const who = swimmerLine(data_);
+    return `<div class="coach${sheetOpen ? ' dim' : ''}"><style>${css}</style><div class="app">
       ${header()}
-      <main id="coach-log" aria-live="polite">${body()}</main>
-      <div class="chips" id="coach-chips">${(typeof Coach !== 'undefined' ? Coach.suggestions(role) : [])
-        .map((c) => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-      <form id="coach-form"><input id="coach-in" placeholder="${esc(w.placeholder)}" aria-label="${esc(w.placeholder)}" maxlength="300">
-        <button type="submit" id="coach-go">${esc(w.send)}</button></form>
-      <footer>${esc(w.footer)}</footer>
+      <main id="coach-main">${who ? `<p class="who"><bdi>${esc(who)}</bdi></p>` : ''}${body()}</main>
+      ${composer()}
       ${nav()}
+      ${sheetOpen ? sheet(log[log.length - 1]) : ''}
     </div></div>`;
   }
 
   function mount(view, data, ctx = {}) {
     data_ = data || data_;
     const redraw = () => {
-      const logBox = view.querySelector('#coach-log');
-      if (logBox) logBox.innerHTML = body();
-      const chips = view.querySelector('#coach-chips');
-      if (chips) chips.innerHTML = (typeof Coach !== 'undefined' ? Coach.suggestions(role) : [])
-        .map((c) => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
-      const logEl = view.querySelector('#coach-log');
-      if (logEl) logEl.scrollTop = logEl.scrollHeight;
+      const next = render(data_, {});
+      view.innerHTML = next;
+      const main = view.querySelector('#coach-main');
+      if (main) main.scrollTop = main.scrollHeight;
+      const input = view.querySelector('#coach-in');
+      if (input) input.focus({ preventScroll: true });
     };
 
     const ask = (question) => {
       const q = String(question || '').trim();
       if (!q) return;
       const s = swimmerOf(data_);
-      const answer = Coach.answer(q, {
-        role,
+      const a = Coach.answer(q, {
+        role: 'parent',
         swimmer: s ? { name: String(s.full_name || '').split(' ')[0] } : null,
         attendance: (data_ && data_.card && data_.card.attendance) || [],
         marks: (data_ && data_.marks) || [],
         now: new Date(),
       });
-      log.push({ q, a: answer });
-      const input = view.querySelector('#coach-in');
-      if (input) input.value = '';
+      const entry = { id: `a${log.length + 1}`, q, a };
+      log.push(entry);
+      sheetOpen = false;
+      state = (a.kind === 'kb' || a.kind === 'club') ? 'answer' : 'refused';
       redraw();
     };
 
-    const form = view.querySelector('#coach-form');
-    if (form) form.addEventListener('submit', (e) => {
+    view.addEventListener('submit', (e) => {
+      if (!e.target || e.target.id !== 'coach-form') return;
       e.preventDefault();
-      const input = view.querySelector('#coach-in');
-      ask(input ? input.value : '');
+      ask(view.querySelector('#coach-in').value);
     });
 
     view.addEventListener('click', (e) => {
       const chip = e.target.closest('[data-chip]');
       if (chip) { ask(chip.dataset.chip); return; }
-      if (e.target.closest('[data-retry]')) { state = 'ok'; redraw(); }
+      const last = log[log.length - 1];
+      if (e.target.closest('[data-source]')) { sheetOpen = true; redraw(); return; }
+      if (e.target.closest('[data-close-source]')) { sheetOpen = false; redraw(); return; }
+      if (e.target.closest('[data-stop]')) { state = 'empty'; log.pop(); redraw(); return; }
+      if (e.target.closest('[data-ask-another]')) { state = 'empty'; redraw(); return; }
+      if (e.target.closest('[data-retry]')) { state = 'empty'; redraw(); return; }
+      if (e.target.closest('[data-ask-coach]')) { location.hash = '#/notif'; return; }
+      const fb = e.target.closest('[data-fb]');
+      if (fb && last) { feedback[last.id] = fb.dataset.fb; redraw(); }
     });
+
+    // the form is redrawn with every answer, so the listener sits on the view
   }
 
-  // re-draws the same screen in one of the states the design names, keeping the
-  // swimmer and the conversation: used by the review shots and by nothing else
+  // re-draws the same screen in one of the six states, keeping the swimmer and
+  // the conversation: used by the review shots and by nothing else
   function renderState(next, ctx = {}) {
-    if (ctx.reset) log = [];
+    if (ctx.reset) { log = []; feedback = {}; }
     return render(data_ || {}, { ...ctx, state: next });
   }
 

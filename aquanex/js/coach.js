@@ -39,9 +39,11 @@ const Coach = (() => {
   // ---- what the guide says the coach must never answer ----
   // matched on whole words, not substrings: «الم» (pain) must not fire inside
   // «المدرب» or «المستوى». A leading «ال» is dropped before prefix matching.
-  const bare = (toks) => toks.map((t) => t.replace(/^ال/, ''));
+  // «بألم» و«كتفه» carry a preposition or a pronoun glued to the front; the guards
+  // must still see the word inside, or a medical question slips past them
+  const bare = (toks) => toks.map((t) => t.replace(/^ال/, '')).map((t) => t.replace(/^[وبلكف]/, ''));
   const hasWord = (toks, list) => toks.some((t) => list.includes(t))
-    || toks.map((t) => t.replace(/^ال/, '')).some((t) => list.includes(t));
+    || bare(toks).some((t) => list.includes(t));
   const hasStem = (toks, list) => bare(toks).some((t) => list.some((s) => t.startsWith(s)));
 
   const MED_WORD = ['الم', 'وجع', 'دوا', 'دواء', 'علاج', 'مرض', 'كسر', 'جرح', 'ربو', 'غرق', 'تعبان', 'مرهق', 'قيء', 'ترجيع', 'صداع', 'سخونيه'];
@@ -302,10 +304,14 @@ const Coach = (() => {
     const found = bestPage(qTokens);
     if (found.page && found.score >= 4) {
       const quote = excerpt(found.page, qTokens);
+      // the guide's own «تمارين مساعدة», shown under the answer as a suggestion
+      const drillBlock = blocks(found.page.text).find((b) => /^تمارين مساعده/.test(norm(b)));
+      const drill = drillBlock ? drillBlock.replace(/^[^:]{0,40}:\s*/, '').trim() : '';
       return {
         kind: 'kb',
         tag: 'من دليل الأكاديمية',
         text: quote,
+        drill: drill && !quote.includes(drill) ? drill : '',
         source: sourceOf(found.page, quote),
         askCoach: false,
       };

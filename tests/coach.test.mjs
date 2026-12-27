@@ -48,7 +48,8 @@ test('every page number the screens can show comes from the guide, never typed',
 });
 
 test('a medical question is never answered, and points to a doctor and the coach', () => {
-  for (const q of ['ابني عنده ألم في الكتف', 'الطفل عنده سخونية', 'هل يحتاج مكملات؟', 'عنده إصابة في الركبة']) {
+  for (const q of ['ابني عنده ألم في الكتف', 'الطفل عنده سخونية', 'هل يحتاج مكملات؟', 'عنده إصابة في الركبة',
+    'ابني يشعر بألم في كتفه، ماذا أفعل؟', 'عنده وجع في ركبته']) {
     const r = Coach.answer(q, {});
     assert.equal(r.kind, 'medical', q);
     assert.match(r.text, /طبيب|طبي/);
