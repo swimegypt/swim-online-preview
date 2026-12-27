@@ -59,8 +59,11 @@ attendance (sheet, clear day) and the team (invite, activate, capability).
 | Subscriptions — start | `api_create_subscription` | tests on staging |
 | Subscriptions — adjust the balance | `api_adjust_subscription` | tests on staging |
 | Subscriptions — freeze / resume / cancel | `api_subscription_action` | tests on staging |
+| Team — invite a member | `api_invite_member` | tests on staging |
+| Team — switch a member on or off | `api_set_member_active` | tests on staging |
+| Team — what a role may do | `api_set_capability` | tests on staging |
 
 **Still on their tables** (each moves only when its operation exists and its own
-tests pass): team screens (operations exist, screen not moved yet), settings
-(operation exists, screen not moved yet), store (operation exists, screen not
-moved yet), swimmer and group screens, reports and export.
+tests pass): settings (operation exists, screen not moved yet), store (operation
+exists, screen not moved yet), the member's phone number on the team screen
+(no operation yet), swimmer and group screens, reports and export.
