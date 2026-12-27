@@ -72,6 +72,31 @@ test('settings change through the whitelist, and nothing outside it', async (t) 
   assert.equal(still[0].name, 'Settings Club');
 });
 
+test('the slug follows its own rules, and only the owner may change it', async (t) => {
+  if (need(t)) return;
+  const bad = await settings({ slug: 'Not A Slug!' });
+  assert.equal(bad.data.error.code, 'org_slug_invalid');
+
+  const tooShort = await settings({ slug: 'ab' });
+  assert.equal(tooShort.data.error.code, 'org_slug_invalid');
+
+  const fresh = `qa-club-${stamp}-${Math.random().toString(36).slice(2, 6)}`;
+  const ok = await settings({ slug: fresh });
+  assert.equal(ok.data.ok, true, JSON.stringify(ok.data));
+  const row = await sql(`select slug from public.organizations where id = '${org}'`);
+  assert.equal(row[0].slug, fresh);
+
+  // a slug another club already holds is refused
+  const other = await sql(`select slug from public.organizations where id <> '${org}' limit 1`);
+  if (other.length) {
+    const taken = await settings({ slug: other[0].slug });
+    assert.equal(taken.data.error.code, 'org_slug_taken');
+  }
+
+  const coach = await settings({ slug: `qa-coach-${stamp}` }, coachToken);
+  assert.equal(coach.data.error.code, 'not_allowed', 'a coach cannot reach settings at all');
+});
+
 test('the same settings key does not apply twice', async (t) => {
   if (need(t)) return;
   const k = key();
