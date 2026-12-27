@@ -436,10 +436,18 @@ const App = (() => {
         return { swimmers };
       }
       case 'quest': {
-        // one swimmer's path: the level and the ratings behind it
+        // no id: pick a swimmer first, so the menu link is never a dead end
+        if (!param) {
+          const swimmers = await API.swimmers();
+          return { swimmers };
+        }
+        // one swimmer's path, from the club's own evaluation
         const swimmer = await API.swimmerOne(param);
-        const ratings = await API.skills(param);
-        return { swimmer, ratings };
+        const payload = await API.assessmentPayload(param);
+        const org = S.org || {};
+        const branch = (swimmer.branch_id && (S.branches || []).find((b) => b.id === swimmer.branch_id))
+          ? (S.branches.find((b) => b.id === swimmer.branch_id).name) : null;
+        return { swimmer, payload, org: { name: org.name, branch } };
       }
       case 'passport': {
         // ?design=card|dossier|certificate — three structures over the same rows
