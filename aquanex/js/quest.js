@@ -44,7 +44,13 @@ const Quest = (() => {
     strokeFree: t('stroke.free', 'حرة'), strokeBack: t('stroke.back', 'ظهر'),
     strokeBreast: t('stroke.breast', 'صدر'), strokeFly: t('stroke.fly', 'فراشة'),
     m: t('m', 'م'),
+    progressCount: t('progressCount', '{done} من {total}'),
   });
+
+  // the fraction is a phrase, not a fraction: «٢ من ٤» reads right in Arabic,
+  // while «2 / 4» gets flipped by bidi into «4 / 2»
+  const count = (done, total, label) => String(label.progressCount)
+    .replace('{done}', String(done)).replace('{total}', String(total));
 
   const esc = (s) => String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -156,7 +162,7 @@ const Quest = (() => {
       <div class="card card-pad">
         <div class="between wrap" style="margin-bottom:8px">
           <h3>${esc(label.progress)} · ${esc(a.level || label.noLevel)}</h3>
-          <span class="muted">${a.doneCount} / ${a.total}</span>
+          <span class="muted">${esc(count(a.doneCount, a.total, label))}</span>
         </div>
         <div class="q-bar"><i style="width:${pct}%"></i></div>
         <p class="muted small" style="margin-top:8px">${esc(label.subtitle)}</p>
