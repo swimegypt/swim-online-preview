@@ -743,11 +743,24 @@ const API = (() => {
     return data || [];
   }
 
+  // capabilities go through the API layer: owner-only on the server, and the
+  // key is the change itself so a double tap sets the same thing twice
   async function setRolePermission(role, capability, allowed) {
-    const { error } = await sb.rpc('set_role_permission', {
+    const seed = [role, capability, String(allowed)].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_set_capability', {
       p_org: orgId(), p_role: role, p_capability: capability, p_allowed: allowed,
+      p_key: `cap-${(h >>> 0).toString(36)}`,
     });
     if (error) throw error;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'capability_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data;
   }
 
   async function myPermissions() {
@@ -841,9 +854,21 @@ const API = (() => {
     if (error) throw error;
   }
 
+  // switching a member off goes through the API layer: the server refuses
+  // switching yourself off and refuses leaving the club without an owner
   async function setMemberActive(id, active) {
-    const { error } = await sb.from('org_members').update({ is_active: active }).eq('id', id).eq('org_id', orgId());
+    const { data, error } = await sb.rpc('api_set_member_active', {
+      p_org: orgId(), p_member: id, p_active: active,
+      p_key: `mem-${id}-${active ? 'on' : 'off'}`,
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'member_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data;
   }
 
   // the office keeps the guardian's number on the member row; WhatsApp reads it from there
@@ -870,8 +895,20 @@ const API = (() => {
   }
 
   async function inviteMember(email, role) {
-    const { data, error } = await sb.rpc('invite_member', { p_org: orgId(), p_email: email, p_role: role });
+    const seed = [String(email).toLowerCase().trim(), role].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data: res, error } = await sb.rpc('api_invite_member', {
+      p_org: orgId(), p_email: email, p_role: role, p_key: `inv-${(h >>> 0).toString(36)}`,
+    });
     if (error) throw error;
+    if (!res || res.ok !== true) {
+      const code = (res && res.error && res.error.code) || 'invite_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    const data = res.data.result;
     if (data === 'added') {
       // the person is on the team now: keep their address beside the member, not on the roster
       const { data: m } = await sb.from('org_members').select('id').eq('org_id', orgId()).eq('role', role).order('created_at', { ascending: false }).limit(1);
