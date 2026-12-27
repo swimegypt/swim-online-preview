@@ -651,12 +651,35 @@ const App = (() => {
         ]);
         return { org, branches, hours, perms };
       }
+      case 'perf':
+      case 'notif':
       case 'children': {
-        const [swimmers, attendance, payments, invoices, messages, states] = await Promise.all([
-          API.swimmers(), API.attendance(), API.payments(), API.myPayments(), API.myMessages(),
-          API.subscriptionStates().catch(() => []),
+        // the parent app: one swimmer card, their times, their notifications
+        // mySwimmer() hands back the swimmer row itself; the screens want card.swimmer
+        const [raw, messages] = await Promise.all([
+          API.mySwimmer().catch(() => null), API.myMessages().catch(() => []),
         ]);
-        return { swimmers, attendance, payments, invoices, messages, states };
+        const card = raw ? { ...raw, swimmer: raw } : null;
+        // the card only lists a live package. A parent still needs the one that just ended:
+        // its remaining sessions and end date are what the home screen says out loud.
+        if (card && !card.subscription && !(card.subscriptions || []).length) {
+          const states = await API.mySubscriptionStates().catch(() => []);
+          const own = (states || []).filter((x) => x.swimmer_id === card.swimmer.id)
+            .sort((a, b) => String(b.starts_on).localeCompare(String(a.starts_on)))[0];
+          if (own) {
+            card.subscription = {
+              sessions_total: own.sessions_total, sessions_used: own.sessions_used,
+              status: own.status, starts_on: own.starts_on,
+              ends_on: own.ends_on_effective || own.ends_on, package: null, package_en: null,
+            };
+            card.subscriptions = [card.subscription];
+          }
+        }
+        const marks = card && card.swimmer ? await API.marks(card.swimmer.id).catch(() => []) : [];
+        const payload = card && card.swimmer
+          ? (await API.assessmentPayload(card.swimmer.id).catch(() => null)) || {}
+          : {};
+        return { card, messages, marks, assessments: payload.history || [], levels: payload.levels || [] };
       }
       case 'inbox': {
         // expiry is a date passing, so the box catches up on it once per visit
@@ -766,13 +789,14 @@ const App = (() => {
     if (name === 'swimiq') return API.isStaff();
     if (name === 'timer') return API.isStaff();
     if (name === 'quest') return API.isStaff();
+    if (name === 'perf' || name === 'notif') return API.roles().includes('parent');
     if (name === 'passport') return !!S.hasSwimmer || API.isStaff() || API.roles().includes('parent');
     return false;
   }
 
   // a route that exists but is closed to this role is not the same as a route that does not exist
   function isKnownRoute(name) {
-    return NAV.some((n) => n.id === name) || name === 'swimmer' || name === 'passport' || name === 'swimiq' || name === 'timer' || name === 'quest';
+    return NAV.some((n) => n.id === name) || name === 'swimmer' || name === 'passport' || name === 'swimiq' || name === 'timer' || name === 'quest' || name === 'perf' || name === 'notif';
   }
 
   function notFoundCard() {
@@ -964,7 +988,18 @@ const App = (() => {
     else if (name === 'reports') view.innerHTML = Views2.reports(data) + ViewsAdmin.branchCompareCard(data);
     else if (name === 'close') view.innerHTML = ViewsAdmin.closeMonth(data);
     else if (name === 'me') view.innerHTML = Views2.me(data);
-    else if (name === 'children') { currentInvoices = data.invoices || []; S.children = data.swimmers || []; view.innerHTML = Views2.portal(data); }
+    else if (name === 'children' || name === 'perf' || name === 'notif') {
+      // the parent app, in the design Claude made: navy and gold, the time is the hero
+      if (typeof ParentApp === 'undefined') {
+        view.innerHTML = `<div class="empty"><h3>${esc(t('boot.failed'))}</h3></div>`;
+      } else {
+        const screen = name === 'perf' ? 'perf' : (name === 'notif' ? 'notif' : 'home');
+        // the design is the whole screen: no rail, no top bar, its own bottom nav
+        document.body.classList.add('pa-mode');
+        view.innerHTML = ParentApp.render(data, { screen });
+        ParentApp.mount(view, data, { API, refresh: () => route() });
+      }
+    }
     else if (name === 'inbox') view.innerHTML = Views2.inbox(data);
     else if (name === 'settings') view.innerHTML = Views2.settings(data);
     else {
@@ -3662,7 +3697,7 @@ const App = (() => {
     API.sweepSubscriptions().catch(() => {});
 
     authReady = true;                           // from here a route knows the role and may refuse it
-    const first = navItems()[0]?.id || 'overview';
+    const first = homeRoute();                  // a parent lands on the swimmer card, not the store
     if (!location.hash) location.hash = `#/${first}`;
     await route();
   }
