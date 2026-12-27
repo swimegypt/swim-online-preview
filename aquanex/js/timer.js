@@ -104,7 +104,10 @@ const Timer = (() => {
       : `<tr><td colspan="4" class="muted">${esc(label.empty)}</td></tr>`;
 
     return `<style>
-      .tm { display: grid; gap: 14px; }
+      /* minmax(0,1fr) and min-width:0 keep a wide table from pushing the whole
+         page sideways in English, where the overflow lands on the right */
+      .tm { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+      .tm > * { min-width: 0; }
       .tm-clock-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
       .tm-clock { font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
       .tm-state { font-size: 12px; }
