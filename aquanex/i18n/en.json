@@ -569,6 +569,7 @@
     "bad_sessions": "Sessions must be more than zero.",
     "bad_price": "That price is not valid.",
     "bad_validity": "Validity must be more than zero days.",
+    "slot_not_found": "That time is not there any more — refresh the page.",
     "group_exists": "A group with that name already exists.",
     "bad_capacity": "Capacity must be more than zero.",
     "bad_day": "Pick a day of the week.",

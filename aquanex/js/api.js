@@ -511,9 +511,27 @@ const API = (() => {
   }
 
   async function addGroup(payload) {
-    const { data, error } = await sb.from('groups').insert({ ...payload, org_id: orgId() }).select().single();
+    const name = String(payload.name || '').trim();
+    const seed = [name.toLowerCase(), payload.branch_id, payload.capacity, payload.level || '',
+      payload.coach_member_id || '', payload.day ?? '', payload.start || '', payload.end || ''].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_add_group_full', {
+      p_org: orgId(), p_name: name, p_branch: payload.branch_id,
+      p_capacity: payload.capacity ? Number(payload.capacity) : null,
+      p_level: payload.level || null, p_coach: payload.coach_member_id || null,
+      p_day: payload.day === undefined || payload.day === null || payload.day === '' ? null : Number(payload.day),
+      p_start: payload.start || null, p_end: payload.end || null,
+      p_key: `gf-${(h >>> 0).toString(36)}`,
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'save_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data || {};
   }
 
   // the wizard's step 3: the group and its first weekly time in one call, so a
@@ -549,14 +567,36 @@ const API = (() => {
 
   // one slot at a time: an edit or a delete must never rewrite the whole group's week
   async function updateSlot(id, patch) {
-    const { data, error } = await sb.from('group_sessions').update(patch).eq('id', id).eq('org_id', orgId()).select().single();
+    const seed = [id, patch.day_of_week, patch.starts_at, patch.ends_at].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_edit_slot', {
+      p_org: orgId(), p_slot: id, p_day: Number(patch.day_of_week),
+      p_start: patch.starts_at, p_end: patch.ends_at,
+      p_key: `es-${(h >>> 0).toString(36)}`,
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'save_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data || {};
   }
 
   async function deleteSlot(id) {
-    const { error } = await sb.from('group_sessions').delete().eq('id', id).eq('org_id', orgId());
+    const { data, error } = await sb.rpc('api_delete_slot', {
+      p_org: orgId(), p_slot: id, p_key: `ds-${String(id).replace(/-/g, '').slice(0, 16)}`,
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'save_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data || {};
   }
 
   async function memberContacts() {
