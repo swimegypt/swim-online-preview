@@ -1151,16 +1151,41 @@ const API = (() => {
     return data || {};
   }
 
+  // the file is the unit: one key derived from its rows, so previewing twice is
+  // the same request and saving twice cannot import the same file twice
+  function importKey(prefix, rows) {
+    const seed = JSON.stringify(rows);
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return `${prefix}-${rows.length}-${(h >>> 0).toString(36)}`;
+  }
+
   async function importPreview(rows) {
-    const { data, error } = await sb.rpc('import_preview', { p_org: orgId(), p_rows: rows });
+    const { data, error } = await sb.rpc('api_import_preview', {
+      p_org: orgId(), p_rows: rows, p_key: importKey('imp', rows),
+    });
     if (error) throw error;
-    return data || { rows: [], total: 0, errors: 0, warnings: 0, ok: false };
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'preview_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data || { rows: [], total: 0, errors: 0, warnings: 0, ok: false };
   }
 
   async function importFamilies(rows) {
-    const { data, error } = await sb.rpc('import_families', { p_org: orgId(), p_rows: rows });
+    const { data, error } = await sb.rpc('api_import_families', {
+      p_org: orgId(), p_rows: rows, p_key: importKey('impf', rows),
+    });
     if (error) throw error;
-    return data || {};
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'import_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data || {};
   }
 
   async function unknownLevels() {
