@@ -412,14 +412,24 @@ const API = (() => {
   }
 
   async function addExpense(payload) {
-    const { data, error } = await sb.from('expenses').insert({ ...payload, org_id: orgId() }).select().single();
+    const { data, error } = await sb.rpc('api_record_expense', {
+      p_org: orgId(), p_amount: Number(payload.amount || 0),
+      p_category: String(payload.category || '').trim(),
+      p_spent_on: payload.spent_on || null, p_note: payload.note || null,
+      p_key: keyFrom('ex', [payload.amount, payload.category, payload.spent_on || '', payload.note || '']),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return { ...(data.data || {}), id: data.data && data.data.expense_id };
   }
 
   async function deleteExpense(id) {
-    const { error } = await sb.from('expenses').delete().eq('id', id).eq('org_id', orgId());
+    const { data, error } = await sb.rpc('api_delete_expense', {
+      p_org: orgId(), p_expense: id, p_key: keyFrom('xd', [id]),
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   // ---- refunds: money going back, kept as its own row so the payment itself never changes ----
