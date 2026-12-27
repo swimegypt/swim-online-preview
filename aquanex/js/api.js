@@ -740,8 +740,8 @@ const API = (() => {
   }
 
   // the certificate is issued by the database: no promotion, no certificate
-  async function questCertificate(swimmerId) {
-    const { data, error } = await sb.rpc('api_quest_certificate', { p_swimmer: swimmerId });
+  async function questCertificate(swimmerId, assessmentId) {
+    const { data, error } = await sb.rpc('api_quest_certificate', { p_swimmer: swimmerId, p_assessment: assessmentId || null });
     if (error) throw error;
     if (!data || data.ok !== true) return null;
     return data.data || null;
