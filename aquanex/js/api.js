@@ -769,9 +769,13 @@ const API = (() => {
   }
 
   async function updateBranch(id, patch) {
-    const { data, error } = await sb.from('branches').update(patch).eq('id', id).eq('org_id', orgId()).select().single();
+    const { data, error } = await sb.rpc('api_update_branch', {
+      p_org: orgId(), p_branch: id, p_patch: patch || {},
+      p_key: keyFrom('bu', [id, JSON.stringify(patch || {})]),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   // the subscription goes through the API layer: one call, one key derived from
@@ -867,13 +871,13 @@ const API = (() => {
   }
 
   async function saveBranchHours(branchId, rows) {
-    const { error: delErr } = await sb.from('branch_hours').delete().eq('branch_id', branchId).eq('org_id', orgId());
-    if (delErr) throw delErr;
-    if (!rows.length) return;
-    const { error } = await sb.from('branch_hours').insert(rows.map((r) => ({
-      org_id: orgId(), branch_id: branchId, weekday: r.weekday, opens_at: r.opens_at, closes_at: r.closes_at,
-    })));
+    const { data, error } = await sb.rpc('api_set_branch_hours', {
+      p_org: orgId(), p_branch: branchId, p_rows: rows || [],
+      p_key: keyFrom('bh', [branchId, JSON.stringify(rows || [])]),
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function rolePermissions() {

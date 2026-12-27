@@ -405,12 +405,72 @@ test('a swimmer is added once, edited, moved into a group, taken out, and delete
   assert.notEqual(coach.data && coach.data.ok, true, 'a coach must not add a swimmer');
 });
 
+test('a branch is edited through the whitelist and its week is replaced in one call', async (t) => {
+  if (need(t)) return;
+  const branches = await sql(`select id, name from public.branches where org_id = '${org}' limit 1`);
+  const branch = branches[0].id;
+
+  const edited = await rpc('api_update_branch', {
+    p_org: org, p_branch: branch,
+    p_patch: { name: 'Heliopolis Branch', phone: '0223456789' }, p_key: key(),
+  }, ownerToken);
+  assert.equal(edited.data.ok, true, JSON.stringify(edited.data));
+  const row = await sql(`select name, phone from public.branches where id = '${branch}'`);
+  assert.equal(row[0].name, 'Heliopolis Branch');
+  assert.equal(row[0].phone, '0223456789');
+
+  const offList = await rpc('api_update_branch', {
+    p_org: org, p_branch: branch, p_patch: { org_id: org }, p_key: key(),
+  }, ownerToken);
+  assert.equal(offList.data.error.code, 'field_not_allowed');
+
+  const hours = [
+    { weekday: 0, opens_at: '09:00', closes_at: '21:00' },
+    { weekday: 1, opens_at: '09:00', closes_at: '21:00' },
+    { weekday: 2, opens_at: '10:00', closes_at: '18:00' },
+  ];
+  const saved = await rpc('api_set_branch_hours', {
+    p_org: org, p_branch: branch, p_rows: hours, p_key: key(),
+  }, ownerToken);
+  assert.equal(saved.data.ok, true, JSON.stringify(saved.data));
+  assert.equal(saved.data.data.days, 3);
+  const stored = await sql(`select count(*)::int n from public.branch_hours where branch_id = '${branch}'`);
+  assert.equal(stored[0].n, 3);
+
+  // a bad week is refused whole and the old week stays
+  const bad = await rpc('api_set_branch_hours', {
+    p_org: org, p_branch: branch,
+    p_rows: [{ weekday: 3, opens_at: '20:00', closes_at: '19:00' }], p_key: key(),
+  }, ownerToken);
+  assert.equal(bad.data.error.code, 'bad_time');
+  const stillThere = await sql(`select count(*)::int n from public.branch_hours where branch_id = '${branch}'`);
+  assert.equal(stillThere[0].n, 3, 'a refused week must not wipe the one on file');
+
+  // the same key twice is the same write
+  const k = key();
+  const one = await rpc('api_set_branch_hours', {
+    p_org: org, p_branch: branch,
+    p_rows: [{ weekday: 5, opens_at: '08:00', closes_at: '12:00' }], p_key: k,
+  }, ownerToken);
+  const two = await rpc('api_set_branch_hours', {
+    p_org: org, p_branch: branch,
+    p_rows: [{ weekday: 5, opens_at: '08:00', closes_at: '12:00' }], p_key: k,
+  }, ownerToken);
+  assert.equal(two.data.data.duplicate, true);
+  assert.equal(one.data.data.days, 1);
+
+  const coach = await rpc('api_update_branch', {
+    p_org: org, p_branch: branch, p_patch: { name: 'Coach Branch' }, p_key: key(),
+  }, coachToken);
+  assert.equal(coach.data.error.code, 'not_allowed');
+});
+
 test('the operation list ends at ten', async (t) => {
   if (need(t)) return;
   const res = await rpc('api_operations', {}, ownerToken);
   const rows = Array.isArray(res.data) ? res.data : [];
   const byName = Object.fromEntries(rows.map((o) => [o.operation, o.implemented]));
-  for (const name of ['update_settings', 'record_sale', 'add_branch', 'add_package', 'add_group', 'add_group_full', 'edit_slot', 'delete_slot', 'add_swimmer', 'update_swimmer', 'delete_swimmer', 'set_swimmer_group']) {
+  for (const name of ['update_settings', 'record_sale', 'add_branch', 'add_package', 'add_group', 'add_group_full', 'edit_slot', 'delete_slot', 'add_swimmer', 'update_swimmer', 'delete_swimmer', 'set_swimmer_group', 'update_branch', 'set_branch_hours']) {
     assert.equal(byName[name], true, `${name} missing from api_operations`);
   }
   assert.ok(rows.length >= 10, `expected at least ten operations, got ${rows.length}`);
