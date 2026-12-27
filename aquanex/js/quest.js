@@ -100,7 +100,11 @@ const Quest = (() => {
     });
 
     // the level the club last passed them on: the newest «up» decision
-    const passed = history.find((a) => a.decision === 'up') || null;
+    // a promotion moves the swimmer up, so the level the club passed them on is
+    // the level of that evaluation. The certificate is offered only when that
+    // evaluation is for the level they are on now — otherwise the screen would
+    // be handing out a certificate for a level nobody assessed.
+    const passed = history.find((a) => a.decision === 'up' && a.level === currentName) || null;
 
     return {
       swimmer, level: level, levelName: currentName, levels, history,
@@ -127,7 +131,7 @@ const Quest = (() => {
     const label = words();
     if (!data.swimmer) return picker(data, label);
     const a = ctx.analysis || analyze(data);
-    if (ctx.cert) return certificate(a, label);
+    if (ctx.cert) return certificate(Object.assign({}, a, { cert: data.cert || null }), label);
     const s = a.swimmer;
 
     const rows = a.steps.length ? a.steps.map((st) => `<div class="q-row ${st.rated ? '' : 'q-row-empty'}">
@@ -247,7 +251,7 @@ const Quest = (() => {
   // the certificate: a document, not a dark block — white page, navy ink, teal frame
   function certificate(a, label) {
     const s = a.swimmer || {};
-    const passed = a.passed;
+    const passed = a.cert || a.passed;
     if (!passed) {
       return `<div class="q">
         <div class="between wrap q-no-print">
@@ -261,8 +265,8 @@ const Quest = (() => {
       </div>`;
     }
     const org = a.org || {};
-    const certNo = String(passed.id || '').replace(/-/g, '').slice(0, 8).toUpperCase();
-    const verify = `aquanex / ${certNo}`;
+    const certNo = passed.certificate_no || ('AQX-' + String(passed.id || '').replace(/-/g, '').slice(0, 8).toUpperCase());
+    const verify = `verify.html?no=${encodeURIComponent(certNo)}`;
     return `<div class="q">
       <div class="between wrap q-no-print">
         <div class="q-head"><h1>${esc(label.certificate)}</h1></div>
@@ -301,17 +305,17 @@ const Quest = (() => {
           <div class="q-cert-body">
             <div class="q-cert-title">${esc(label.certTitle)}</div>
             <div class="q-cert-line">${esc(label.certLine)}</div>
-            <div class="q-cert-name">${esc(s.full_name || '')}</div>
-            <div class="q-cert-level">${esc(passed.level || '')}</div>
+            <div class="q-cert-name">${esc(passed.swimmer_name || s.full_name || '')}</div>
+            <div class="q-cert-level">${esc(passed.level_name || passed.level || '')}</div>
           </div>
           <div class="q-cert-foot">
             <div>
               <div class="q-cert-lab">${esc(label.certDate)}</div>
-              <div class="q-cert-val">${esc(longDate(passed.at, isArabic()))}</div>
+              <div class="q-cert-val">${esc(longDate(passed.assessed_at || passed.at, isArabic()))}</div>
             </div>
             <div>
               <div class="q-cert-lab">${esc(label.certBy)}</div>
-              <div class="q-cert-val">${esc(passed.by || '')}</div>
+              <div class="q-cert-val">${esc(passed.assessor || passed.by || '')}</div>
             </div>
             <div>
               <div class="q-cert-lab">${esc(label.certNo)}</div>
