@@ -1811,6 +1811,7 @@
       "back": "ظهر",
       "breast": "صدر",
       "fly": "فراشة"
-    }
+    },
+    "progressCount": "{done} من {total}"
   }
 }
