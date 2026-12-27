@@ -342,31 +342,44 @@ const API = (() => {
     };
   }
 
-  async function saveOrgSettings(patch) {
-    const { error } = await sb.rpc('save_org_settings', {
-      p_org: orgId(),
-      p_session_minutes: patch.session_minutes || null,
-      p_logo_url: patch.logo_url || null,
-      p_invoice_note: patch.invoice_note || null,
-      p_invoice_note_en: patch.invoice_note_en || null,
-      p_invoice_show_logo: patch.invoice_show_logo === undefined ? null : patch.invoice_show_logo,
+  // one door for settings: the server keeps the whitelist of fields a club may
+  // change, and the key comes from the values so a double tap applies once
+  async function updateSettings(patch) {
+    const seed = JSON.stringify(patch);
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_update_settings', {
+      p_org: orgId(), p_patch: patch, p_key: `set-${(h >>> 0).toString(36)}`,
     });
     if (error) throw error;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'settings_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data;
+  }
+
+  async function saveOrgSettings(patch) {
+    const clean = {};
+    for (const k of ['name', 'locale', 'timezone', 'session_minutes', 'logo_url',
+      'invoice_note', 'invoice_note_en', 'invoice_show_logo']) {
+      if (patch[k] !== undefined) clean[k] = patch[k];
+    }
+    await updateSettings(clean);
   }
 
   async function saveInvoiceFields(fields) {
-    const { error } = await sb.rpc('save_invoice_fields', { p_org: orgId(), p_fields: fields });
-    if (error) throw error;
+    await updateSettings({ invoice_fields: fields });
   }
 
   async function saveInvoiceNumbering(prefix, next) {
-    const { error } = await sb.rpc('save_invoice_numbering', { p_org: orgId(), p_prefix: prefix, p_next: Number(next) || 1 });
-    if (error) throw error;
+    await updateSettings({ invoice_prefix: prefix, invoice_next_no: Number(next) || 1 });
   }
 
   async function saveTax(rate, label) {
-    const { error } = await sb.rpc('save_tax', { p_org: orgId(), p_rate: Number(rate) || 0, p_label: label || null });
-    if (error) throw error;
+    await updateSettings({ tax_rate: Number(rate) || 0, tax_label: label || null });
   }
 
   async function exportOrganization() {
