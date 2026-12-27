@@ -201,11 +201,38 @@ test('deleting a payment and a refund goes through the layer and leaves an audit
   assert.notEqual(coach.data && coach.data.ok, true, 'a coach must not delete money');
 });
 
+test('an expense is deleted through the layer and leaves an audit row', async (t) => {
+  if (need(t)) return;
+  const created = await rpc('api_record_expense',
+    { p_org: org, p_amount: 140, p_category: 'equipment', p_key: key() }, ownerToken);
+  assert.equal(created.data.ok, true, JSON.stringify(created.data));
+  const expenseId = created.data.data.expense_id;
+
+  const k = key();
+  const removed = await rpc('api_delete_expense', { p_org: org, p_expense: expenseId, p_key: k }, ownerToken);
+  assert.equal(removed.data.ok, true, JSON.stringify(removed.data));
+  assert.equal(removed.data.data.amount, 140);
+
+  const left = await sql(`select count(*)::int n from public.expenses where id = '${expenseId}'`);
+  assert.equal(left[0].n, 0);
+  const audit = await sql(`select count(*)::int n from public.audit_events
+                            where org_id = '${org}' and action = 'expense_deleted' and entity_id = '${expenseId}'`);
+  assert.equal(audit[0].n, 1);
+
+  const again = await rpc('api_delete_expense', { p_org: org, p_expense: expenseId, p_key: k }, ownerToken);
+  assert.equal(again.data.data.duplicate, true);
+  const gone = await rpc('api_delete_expense', { p_org: org, p_expense: expenseId, p_key: key() }, ownerToken);
+  assert.equal(gone.data.error.code, 'expense_not_found');
+
+  const coach = await rpc('api_delete_expense', { p_org: org, p_expense: expenseId, p_key: key() }, coachToken);
+  assert.notEqual(coach.data && coach.data.ok, true);
+});
+
 test('the operation list shows the whole money layer', async (t) => {
   if (need(t)) return;
   const res = await rpc('api_operations', {}, ownerToken);
   const names = res.data.map((r) => r.operation);
-  for (const op of ['record_payment', 'refund_payment', 'record_expense', 'apply_discount', 'renew_subscription', 'delete_payment', 'delete_refund']) {
+  for (const op of ['record_payment', 'refund_payment', 'record_expense', 'apply_discount', 'renew_subscription', 'delete_payment', 'delete_refund', 'delete_expense']) {
     assert.ok(names.includes(op), `missing operation ${op}`);
     assert.ok(res.data.find((r) => r.operation === op).implemented, `${op} is not implemented`);
   }
