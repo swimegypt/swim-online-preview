@@ -88,4 +88,7 @@ Replay in this order, each step inside one command window:
 4. `--only auth --with-auth`
 5. `--only schema --kinds foreign-key,trigger,policy,rls,grant` — foreign keys
    come last, after the data, or they reject rows before their parents exist
-6. `--only verify --verify`
+6. `--only sequences` — move every identity sequence past the restored ids, one
+   last time; a sequence left behind makes the next insert collide with a row
+   that is already there (this is what broke `audit_events` after a replay)
+7. `--only verify --verify`
