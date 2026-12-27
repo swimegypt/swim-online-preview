@@ -1812,6 +1812,7 @@
       "breast": "Breaststroke",
       "fly": "Butterfly"
     },
-    "progressCount": "{done} / {total}"
+    "progressCount": "{done} / {total}",
+    "certLocked": "The certificate opens when all four reach 4 stars"
   }
 }
