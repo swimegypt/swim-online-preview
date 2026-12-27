@@ -529,7 +529,8 @@ const API = (() => {
     });
     if (error) throw error;
     if (!data || data.ok !== true) throw refused(data, 'save_failed');
-    return data.data || {};
+    // the screen still reads the new swimmer as a row, so keep `id` on it
+    return { ...(data.data || {}), id: data.data && data.data.swimmer_id };
   }
 
   async function addGroup(payload) {
