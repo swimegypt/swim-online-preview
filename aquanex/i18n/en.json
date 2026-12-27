@@ -1,4 +1,7 @@
 {
+  "passport.poolHelp": "Leave it unspecified if you are not sure — it is never guessed",
+  "passport.poolUnknown": "Not specified",
+  "passport.poolLength": "Pool length",
   "swimiq": { "open": "Performance" },
   "meta": {
     "locale": "en",
