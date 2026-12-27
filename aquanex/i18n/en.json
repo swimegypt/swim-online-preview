@@ -1815,6 +1815,9 @@
     "progressCount": "{done} / {total}",
     "certLocked": "The certificate opens when an evaluation promotes the swimmer",
     "open": "Path",
-    "kicker": "SwimQuest"
+    "kicker": "SwimQuest",
+    "pastCerts": "Previous certificates",
+    "pastCertsNote": "Each certificate is for a level already passed, not the current one",
+    "forLevelPassed": "Certificate for the level passed"
   }
 }
