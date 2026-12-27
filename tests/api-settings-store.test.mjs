@@ -1,0 +1,156 @@
+// Phase 2 — settings and the store on the shared contract.
+//
+// Settings: one whitelist, checked on the server. Store: the existing store_sell
+// wrapped in the envelope, with the key reserved before the work so a retry
+// cannot sell twice.
+//
+// Run:  node --test tests/
+
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  configured, sql, createUser, signIn, rpc, cleanup, makeOrg, addMember, PASSWORD, stamp,
+} from './lib/harness.mjs';
+
+const P = `qa-set-${stamp}`;
+let org;
+let ownerToken;
+let coachToken;
+
+const key = () => `qa-${stamp}-${Math.random().toString(36).slice(2, 12)}`;
+
+before(async () => {
+  if (!configured) return;
+  await cleanup(P);
+  const ownerId = await createUser(`${P}-owner@example.com`, PASSWORD);
+  const coachId = await createUser(`${P}-coach@example.com`, PASSWORD);
+  org = await makeOrg({ slug: `${P}-a`, ownerId, name: 'Settings Club' });
+  await addMember(org, coachId, 'coach');
+  ownerToken = await signIn(`${P}-owner@example.com`, PASSWORD);
+  coachToken = await signIn(`${P}-coach@example.com`, PASSWORD);
+});
+
+after(async () => {
+  if (!configured) return;
+  await cleanup(P);
+});
+
+const need = (t) => {
+  if (!configured) {
+    t.skip('SUPABASE_TEST_PROJECT_REF / keys not set');
+    return true;
+  }
+  return false;
+};
+
+const settings = (patch, token = ownerToken, k = key()) =>
+  rpc('api_update_settings', { p_org: org, p_patch: patch, p_key: k }, token);
+
+test('settings change through the whitelist, and nothing outside it', async (t) => {
+  if (need(t)) return;
+  const ok = await settings({ name: 'Settings Club', tax_rate: 14, session_minutes: 50 });
+  assert.equal(ok.data.ok, true, JSON.stringify(ok.data));
+
+  const row = await sql(`select name, tax_rate, session_minutes from public.organizations where id = '${org}'`);
+  assert.equal(row[0].name, 'Settings Club');
+  assert.equal(Number(row[0].tax_rate), 14);
+  assert.equal(row[0].session_minutes, 50);
+
+  const unknown = await settings({ not_a_field: 1 });
+  assert.equal(unknown.data.error.code, 'invalid_field');
+
+  const suspension = await settings({ suspended_at: new Date().toISOString() });
+  assert.equal(suspension.data.error.code, 'invalid_field', 'suspension is the platform admin\'s, not the club\'s');
+
+  const badMinutes = await settings({ session_minutes: 600 });
+  assert.equal(badMinutes.data.error.code, 'invalid_session_minutes');
+
+  const coach = await settings({ name: 'Coach Club' }, coachToken);
+  assert.equal(coach.data.error.code, 'not_allowed');
+
+  const still = await sql(`select name from public.organizations where id = '${org}'`);
+  assert.equal(still[0].name, 'Settings Club');
+});
+
+test('the same settings key does not apply twice', async (t) => {
+  if (need(t)) return;
+  const k = key();
+  const first = await settings({ tax_label: 'VAT' }, ownerToken, k);
+  assert.equal(first.data.ok, true, JSON.stringify(first.data));
+  const second = await settings({ tax_label: 'VAT' }, ownerToken, k);
+  assert.equal(second.data.data.duplicate, true);
+});
+
+test('a sale writes the sale, the payment and the stock move', async (t) => {
+  if (need(t)) return;
+  const prod = await sql(`insert into public.products (org_id, name, price, stock)
+    values ('${org}', 'Goggles', 250, 10) returning id`);
+  const productId = prod[0].id;
+
+  const sale = await rpc('api_record_sale',
+    { p_org: org, p_product: productId, p_qty: 2, p_method: 'cash', p_key: key() }, ownerToken);
+  assert.equal(sale.data.ok, true, JSON.stringify(sale.data));
+
+  const stock = await sql(`select stock from public.products where id = '${productId}'`);
+  assert.equal(stock[0].stock, 8);
+  const sales = await sql(`select count(*)::int as n, sum(total)::numeric as total
+    from public.store_sales where org_id = '${org}'`);
+  assert.equal(sales[0].n, 1);
+  assert.equal(Number(sales[0].total), 500);
+  const pay = await sql(`select count(*)::int as n from public.payments where org_id = '${org}' and reference = 'STORE'`);
+  assert.equal(pay[0].n, 1);
+});
+
+test('a retried sale sells once', async (t) => {
+  if (need(t)) return;
+  const prod = await sql(`insert into public.products (org_id, name, price, stock)
+    values ('${org}', 'Cap', 100, 5) returning id`);
+  const productId = prod[0].id;
+  const k = key();
+
+  const first = await rpc('api_record_sale',
+    { p_org: org, p_product: productId, p_qty: 1, p_method: 'cash', p_key: k }, ownerToken);
+  const second = await rpc('api_record_sale',
+    { p_org: org, p_product: productId, p_qty: 1, p_method: 'cash', p_key: k }, ownerToken);
+  assert.equal(first.data.ok, true, JSON.stringify(first.data));
+  assert.equal(second.data.data.duplicate, true);
+
+  const rows = await sql(`select count(*)::int as n from public.store_sales
+    where org_id = '${org}' and product_id = '${productId}'`);
+  assert.equal(rows[0].n, 1);
+  const stock = await sql(`select stock from public.products where id = '${productId}'`);
+  assert.equal(stock[0].stock, 4);
+});
+
+test('a sale beyond the stock is refused and writes nothing', async (t) => {
+  if (need(t)) return;
+  const prod = await sql(`insert into public.products (org_id, name, price, stock)
+    values ('${org}', 'Kickboard', 300, 1) returning id`);
+  const productId = prod[0].id;
+
+  const tooMany = await rpc('api_record_sale',
+    { p_org: org, p_product: productId, p_qty: 3, p_method: 'cash', p_key: key() }, ownerToken);
+  assert.equal(tooMany.data.ok, false);
+  assert.equal(tooMany.data.error.code, 'store_no_stock');
+
+  const rows = await sql(`select count(*)::int as n from public.store_sales
+    where org_id = '${org}' and product_id = '${productId}'`);
+  assert.equal(rows[0].n, 0);
+  const stock = await sql(`select stock from public.products where id = '${productId}'`);
+  assert.equal(stock[0].stock, 1);
+
+  const coach = await rpc('api_record_sale',
+    { p_org: org, p_product: productId, p_qty: 1, p_method: 'cash', p_key: key() }, coachToken);
+  assert.equal(coach.data.error.code, 'not_allowed');
+});
+
+test('the operation list ends at ten', async (t) => {
+  if (need(t)) return;
+  const res = await rpc('api_operations', {}, ownerToken);
+  const rows = Array.isArray(res.data) ? res.data : [];
+  const byName = Object.fromEntries(rows.map((o) => [o.operation, o.implemented]));
+  for (const name of ['update_settings', 'record_sale']) {
+    assert.equal(byName[name], true, `${name} missing from api_operations`);
+  }
+  assert.equal(rows.length, 10);
+});
