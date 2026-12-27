@@ -516,6 +516,29 @@ const API = (() => {
     return data;
   }
 
+  // the wizard's step 3: the group and its first weekly time in one call, so a
+  // failure between them cannot leave a group with no time
+  async function addGroupWithSlot({ name, branch_id, capacity, day, start, end }) {
+    const clean = String(name || '').trim();
+    const seed = [clean.toLowerCase(), branch_id, capacity || '', day, start, end].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_add_group', {
+      p_org: orgId(), p_name: clean, p_branch: branch_id,
+      p_capacity: capacity ? Number(capacity) : null,
+      p_day: Number(day), p_start: start, p_end: end,
+      p_key: `gr-${(h >>> 0).toString(36)}`,
+    });
+    if (error) throw error;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'save_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data || {};
+  }
+
   async function addSlots(groupId, slots) {
     if (!slots.length) return [];
     const rows = slots.map((s) => ({ ...s, group_id: groupId, org_id: orgId() }));
