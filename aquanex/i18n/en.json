@@ -1782,7 +1782,7 @@
     "futureDate": "A time cannot be dated in the future"
   },
   "quest": {
-    "title": "SwimQuest — the learning path",
+    "title": "Learning path",
     "subtitle": "Every skill is a step; the level is done when all four reach 4 stars",
     "level": "Level",
     "noLevel": "No level yet",
@@ -1813,6 +1813,11 @@
       "fly": "Butterfly"
     },
     "progressCount": "{done} / {total}",
-    "certLocked": "The certificate opens when all four reach 4 stars"
+    "certLocked": "The certificate opens when an evaluation promotes the swimmer",
+    "open": "Path",
+    "kicker": "SwimQuest",
+    "pastCerts": "Previous certificates",
+    "pastCertsNote": "Each certificate is for a level already passed, not the current one",
+    "forLevelPassed": "Certificate for the level passed"
   }
 }

@@ -436,10 +436,23 @@ const App = (() => {
         return { swimmers };
       }
       case 'quest': {
-        // one swimmer's path: the level and the ratings behind it
+        // no id: pick a swimmer first, so the menu link is never a dead end
+        if (!param) {
+          const swimmers = await API.swimmers();
+          return { swimmers };
+        }
+        // one swimmer's path, from the club's own evaluation
         const swimmer = await API.swimmerOne(param);
-        const ratings = await API.skills(param);
-        return { swimmer, ratings };
+        const payload = await API.assessmentPayload(param);
+        // ?cert=1 asks the database for the certificate, not the screen
+        const certQs = location.hash.split('?')[1] || '';
+        const wantCert = /(?:^|[?&])cert=1(?:&|$)/.test(certQs);
+        const certFor = (/[?&]a=([0-9a-f-]{36})/.exec(certQs) || [])[1] || null;
+        const cert = wantCert ? await API.questCertificate(param, certFor).catch(() => null) : null;
+        const org = S.org || {};
+        const branch = (swimmer.branch_id && (S.branches || []).find((b) => b.id === swimmer.branch_id))
+          ? (S.branches.find((b) => b.id === swimmer.branch_id).name) : null;
+        return { swimmer, payload, cert, org: { name: org.name, branch } };
       }
       case 'passport': {
         // ?design=card|dossier|certificate — three structures over the same rows
@@ -890,7 +903,7 @@ const App = (() => {
       if (typeof Quest === 'undefined') {
         view.innerHTML = `<div class="empty"><h3>${esc(t('boot.failed'))}</h3></div>`;
       } else {
-        view.innerHTML = Quest.render(data, { cert: wantCert });
+        view.innerHTML = Quest.render(data, { cert: wantCert, cert_row: data.cert });
         Quest.mount(view, data, { API, refresh: () => route() });
       }
     }

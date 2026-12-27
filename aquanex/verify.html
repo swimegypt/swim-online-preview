@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التحقق من شهادة — AQUANEX</title>
+<style>
+  :root { --bg:#05080f; --surface:#0b1220; --ink:#eaf3f8; --muted:#9fb6c9; --line:rgba(159,182,201,.22); --teal:#0789A8; --ok:#35e39b; --bad:#ff7b7b; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; display:grid; place-items:center; padding:24px; }
+  .card { width:min(560px, 100%); background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .brand { font-weight:900; letter-spacing:.14em; color:var(--teal); font-size:14px; }
+  h1 { font-size:22px; margin:10px 0 4px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .result { margin-top:18px; border-radius:12px; padding:16px; border:1px solid var(--line); }
+  .result.ok { border-color:rgba(53,227,155,.45); background:rgba(53,227,155,.07); }
+  .result.bad { border-color:rgba(255,123,123,.45); background:rgba(255,123,123,.07); }
+  .verdict { font-weight:800; font-size:16px; }
+  .verdict.ok { color:var(--ok); }
+  .verdict.bad { color:var(--bad); }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:12px 0 0; }
+  dt { color:var(--muted); font-size:12px; }
+  dd { margin:0; font-weight:700; font-size:14px; }
+  .no { font-family:ui-monospace, monospace; letter-spacing:.06em; }
+  .loading { margin-top:18px; color:var(--muted); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">AQUANEX</div>
+    <h1>التحقق من شهادة</h1>
+    <div class="muted">Certificate verification · اكتب رقم الشهادة المطبوع عليها</div>
+    <div class="result" id="result" hidden></div>
+    <div class="loading" id="loading">بنتأكد من الرقم…</div>
+  </main>
+<script>
+  // this page talks to the database directly: the number is checked by the
+  // server, not by anything stored in the browser
+  const SB = 'https://sxznuhmkcndifpktwlho.supabase.co';
+  const KEY = 'sb_publishable_uHLU-2QHm2AgPldu0IuhAw_2Mzls6vQ';
+
+  const fromUrl = () => {
+    const q = new URLSearchParams(location.search).get('no');
+    if (q) return q.trim();
+    const m = /^#\/verify\/(.+)$/.exec(location.hash);
+    return m ? decodeURIComponent(m[1]).trim() : '';
+  };
+
+  const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const longDate = (iso) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${d.getDate()} ${AR[d.getMonth()]} ${d.getFullYear()}`;
+  };
+
+  async function run() {
+    const no = fromUrl();
+    const result = document.getElementById('result');
+    const loading = document.getElementById('loading');
+    loading.hidden = false;
+    if (!no) {
+      loading.hidden = true;
+      result.hidden = false;
+      result.className = 'result bad';
+      result.innerHTML = '<div class="verdict bad">مفيش رقم شهادة في الرابط</div>';
+      return;
+    }
+    try {
+      const r = await fetch(`${SB}/rest/v1/rpc/api_verify_certificate`, {
+        method: 'POST',
+        headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_no: no }),
+      });
+      const body = await r.json();
+      loading.hidden = true;
+      result.hidden = false;
+      if (body && body.ok === true && body.data) {
+        const d = body.data;
+        result.className = 'result ok';
+        result.innerHTML = `<div class="verdict ok">شهادة صحيحة</div>
+          <dl>
+            <dt>الرقم</dt><dd class="no">${esc(d.certificate_no)}</dd>
+            <dt>السبّاح</dt><dd>${esc(d.swimmer_name)}</dd>
+            <dt>المستوى</dt><dd>${esc(d.level_name)}</dd>
+            <dt>التاريخ</dt><dd>${esc(longDate(d.assessed_at))}</dd>
+            <dt>النادي</dt><dd>${esc(d.org_name)}</dd>
+            <dt>المُقيّم</dt><dd>${esc(d.assessor)}</dd>
+          </dl>`;
+      } else {
+        result.className = 'result bad';
+        result.innerHTML = `<div class="verdict bad">مش موجودة</div>
+          <div class="muted" style="margin-top:6px">مفيش شهادة بالرقم ده. راجع الرقم المطبوع على الشهادة.</div>`;
+      }
+    } catch (e) {
+      loading.hidden = true;
+      result.hidden = false;
+      result.className = 'result bad';
+      result.innerHTML = '<div class="verdict bad">مش قادر أتأكد دلوقتي</div><div class="muted" style="margin-top:6px">جرّب تاني بعد شوية.</div>';
+    }
+  }
+  run();
+</script>
+</body>
+</html>
