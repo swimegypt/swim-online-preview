@@ -237,12 +237,33 @@ const API = (() => {
     return data || [];
   }
 
+  // the sheet goes through the API layer now: one call, one key, and a key that
+  // is derived from the marks themselves, so a retry of the same sheet is the
+  // same request while a corrected sheet is a new one
   async function saveAttendance(rows) {
-    const { data, error } = await sb.from('attendance').upsert(rows, {
-      onConflict: 'group_id,swimmer_id,session_date',
-    }).select();
+    const marks = rows.map((r) => `${r.swimmer_id}:${r.status}`).sort().join(',');
+    let h = 2166136261;
+    for (let i = 0; i < marks.length; i += 1) {
+      h ^= marks.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const first = rows[0] || {};
+    const key = `att-${first.group_id || 'g'}-${first.session_date || 'd'}-${(h >>> 0).toString(36)}`;
+    const payload = rows.map((r) => ({
+      group_id: r.group_id, swimmer_id: r.swimmer_id,
+      session_date: r.session_date, status: r.status,
+    }));
+    const { data, error } = await sb.rpc('api_mark_attendance', {
+      p_org: orgId(), p_rows: payload, p_key: key,
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'save_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data;
   }
 
   // one group, one day: the correction path a wrong sheet needs (migration 0048).
