@@ -190,9 +190,10 @@ const ParentApp = (() => {
   .pa .alert { display:flex; justify-content:space-between; align-items:center; gap:12px; }
   .pa .alert p { font-weight:500; margin:0; }
   .pa .duo { display:flex; align-items:center; }
-  .pa .duo > div { flex:1; display:flex; align-items:center; gap:12px; }
-  .pa .duo > div + div { border-right:1px solid rgba(255,255,255,.13); padding-right:20px; display:block; }
-  .pa .big { font:600 34px/1.2 "El Messiri", serif; margin:0; }
+  .pa .duo > div { flex:1; display:flex; align-items:center; gap:18px; }
+  .pa .duo > div:first-child { flex:1.1; }
+  .pa .duo > div + div { flex:.9; border-right:1px solid rgba(255,255,255,.13); padding-right:20px; display:block; }
+  .pa .big { font:600 32px/1.2 "El Messiri", serif; margin:0; }
   .pa .note { display:flex; gap:12px; border-top:1px solid rgba(255,255,255,.13); padding:19px 0; }
   .pa .dot { flex:none; width:7px; height:7px; border-radius:50%; margin-top:9px; background:transparent; }
   .pa .unread .dot { background:#C9A227; }
@@ -278,7 +279,7 @@ const ParentApp = (() => {
       </div>` : ''}
       <div class="sec duo">
         <div>
-          <svg width="78" height="78" viewBox="0 0 78 78" role="img" aria-label="${esc(`${w.attended} ${last30.filter((r) => r.status === 'present').length} ${w.of} ${last30.length}`)}">
+          <svg width="70" height="70" viewBox="0 0 78 78" role="img" aria-label="${esc(`${w.attended} ${last30.filter((r) => r.status === 'present').length} ${w.of} ${last30.length}`)}">
             <circle cx="39" cy="39" r="34" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="4"/>
             <circle cx="39" cy="39" r="34" fill="none" stroke="#C9A227" stroke-width="4"
               stroke-dasharray="${(213.6 * (last30.length ? last30.filter((r) => r.status === 'present').length / last30.length : 0)).toFixed(1)} 213.6" transform="rotate(-90 39 39)"/>
@@ -288,7 +289,7 @@ const ParentApp = (() => {
         </div>
         <div>
           <p class="sm">${esc(w.balance)}</p>
-          <p class="big" style="display:flex;align-items:baseline;gap:12px"><span>${esc(w.remaining)}</span><bdi dir="ltr">${remaining === null ? '—' : remaining}</bdi></p>
+          <p class="big" style="display:flex;align-items:baseline;gap:16px;padding-inline-start:2px"><span>${esc(w.remaining)}</span><bdi dir="ltr">${remaining === null ? '—' : remaining}</bdi></p>
           <p class="sm">${esc(w.of)} ${sub ? esc(sub.sessions_total) : '—'}</p>
         </div>
       </div>
@@ -335,7 +336,7 @@ const ParentApp = (() => {
       </div>
       <div class="sec">
         <h2>${esc(w.progress)}</h2>
-        ${levels ? `<div class="bars">${Array.from({ length: levels }).map((_, i) => `<i class="${i < passed ? 'f' : ''}"></i>`).join('')}</div>
+        ${levels && (data.assessments || []).length ? `<div class="bars">${Array.from({ length: levels }).map((_, i) => `<i class="${i < passed ? 'f' : ''}"></i>`).join('')}</div>
         <p>${esc(String(w.mastered).replace('{n}', String(passed)).replace('{m}', String(levels)))}</p>
         ${nextStep && nextStep.note ? `<p class="sm">${esc(w.nextStep)}: ${esc(nextStep.note)}</p>` : ''}`
     : `<p class="sm">${esc(w.noSkills)}</p>`}
