@@ -2481,14 +2481,14 @@ const App = (() => {
         const start = to24(st.h, st.m, st.p);
         const end = to24(en.h, en.m, en.p);
         if (day !== '' && start >= end) { UI.toast(t('errors.slot_order'), 'error'); return; }
-        const group = await API.addGroup({
+        await API.addGroup({
           branch_id: val('branch_id'), name, level: val('level') || null,
           capacity: cap,
           coach_member_id: val('coach_member_id') || null,
+          day: day === '' ? null : Number(day),
+          start: day === '' ? null : start,
+          end: day === '' ? null : end,
         });
-        if (day !== '') {
-          await API.addSlots(group.id, [{ day_of_week: Number(day), starts_at: start, ends_at: end }]);
-        }
         UI.closeModal();
         UI.toast(t('common.saved'));
         route();

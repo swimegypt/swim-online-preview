@@ -276,12 +276,62 @@ test('a group and its time are created together, and the refusals are coded', as
   assert.equal(noTime[0].n, 1, 'the refused calls must not leave slots behind');
 });
 
+test('the groups screen creates a group with its level and coach, edits its time, and deletes it', async (t) => {
+  if (need(t)) return;
+  const branches = await sql(`select id from public.branches where org_id = '${org}' limit 1`);
+  const branch = branches[0].id;
+
+  const created = await rpc('api_add_group_full', {
+    p_org: org, p_name: 'Sharks', p_branch: branch, p_capacity: 10, p_level: 'A',
+    p_coach: null, p_day: 3, p_start: '18:00', p_end: '19:00', p_key: key(),
+  }, ownerToken);
+  assert.equal(created.data.ok, true, JSON.stringify(created.data));
+  const groupId = created.data.data.group_id;
+  const slotId = created.data.data.slot_id;
+  assert.ok(groupId && slotId, 'the group and its time are created together');
+
+  const level = await sql(`select level from public.groups where id = '${groupId}'`);
+  assert.equal(level[0].level, 'A');
+
+  // edit that time
+  const edited = await rpc('api_edit_slot', {
+    p_org: org, p_slot: slotId, p_day: 4, p_start: '19:00', p_end: '20:30', p_key: key(),
+  }, ownerToken);
+  assert.equal(edited.data.ok, true, JSON.stringify(edited.data));
+  const slot = await sql(`select day_of_week, to_char(starts_at,'HH24:MI') s, to_char(ends_at,'HH24:MI') e
+                            from public.group_sessions where id = '${slotId}'`);
+  assert.equal(Number(slot[0].day_of_week), 4);
+  assert.equal(slot[0].s, '19:00');
+  assert.equal(slot[0].e, '20:30');
+
+  // a backwards time is refused and changes nothing
+  const backwards = await rpc('api_edit_slot', {
+    p_org: org, p_slot: slotId, p_day: 4, p_start: '21:00', p_end: '20:00', p_key: key(),
+  }, ownerToken);
+  assert.equal(backwards.data.error.code, 'bad_time');
+
+  // delete it
+  const removed = await rpc('api_delete_slot', { p_org: org, p_slot: slotId, p_key: key() }, ownerToken);
+  assert.equal(removed.data.ok, true, JSON.stringify(removed.data));
+  const left = await sql(`select count(*)::int n from public.group_sessions where id = '${slotId}'`);
+  assert.equal(left[0].n, 0);
+
+  const gone = await rpc('api_delete_slot', { p_org: org, p_slot: slotId, p_key: key() }, ownerToken);
+  assert.equal(gone.data.error.code, 'slot_not_found');
+
+  const coach = await rpc('api_add_group_full', {
+    p_org: org, p_name: 'Coach Made', p_branch: branch, p_capacity: 5, p_level: null,
+    p_coach: null, p_day: null, p_start: null, p_end: null, p_key: key(),
+  }, coachToken);
+  assert.equal(coach.data.error.code, 'not_allowed');
+});
+
 test('the operation list ends at ten', async (t) => {
   if (need(t)) return;
   const res = await rpc('api_operations', {}, ownerToken);
   const rows = Array.isArray(res.data) ? res.data : [];
   const byName = Object.fromEntries(rows.map((o) => [o.operation, o.implemented]));
-  for (const name of ['update_settings', 'record_sale', 'add_branch', 'add_package', 'add_group']) {
+  for (const name of ['update_settings', 'record_sale', 'add_branch', 'add_package', 'add_group', 'add_group_full', 'edit_slot', 'delete_slot']) {
     assert.equal(byName[name], true, `${name} missing from api_operations`);
   }
   assert.ok(rows.length >= 10, `expected at least ten operations, got ${rows.length}`);
