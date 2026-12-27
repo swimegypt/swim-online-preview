@@ -1,11 +1,13 @@
 name: CI
 
 # Two gates:
-#   1. static  — runs on every PR and push, needs no secrets.
-#   2. database — runs when the staging project's secrets are configured:
-#      isolation across every org-scoped table plus the basic journey.
+#   1. static   — runs on every PR and push, needs no secrets.
+#   2. database — isolation across every org-scoped table plus the basic
+#      journey, against the staging project. It never touches production.
 #
-# The database job never touches production: it points at the scratch project.
+# If the staging secrets are missing the database job FAILS with a clear
+# message instead of passing quietly: a green tick that skipped the tests is
+# worse than a red one.
 
 on:
   pull_request:
@@ -42,15 +44,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check that the staging secrets exist
-        id: secrets
+      - name: Staging configuration must be present
         run: |
-          if [ -z "$SUPABASE_TEST_PROJECT_REF" ] || [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::staging secrets are not set — the database job is skipped, not passed"
-          else
-            echo "configured=true" >> "$GITHUB_OUTPUT"
+          missing=""
+          [ -z "$SUPABASE_ACCESS_TOKEN" ] && missing="$missing SUPABASE_ACCESS_TOKEN"
+          [ -z "$SUPABASE_TEST_PROJECT_REF" ] && missing="$missing SUPABASE_TEST_PROJECT_REF"
+          [ -z "$SUPABASE_ANON_KEY" ] && missing="$missing SUPABASE_ANON_KEY"
+          [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] && missing="$missing SUPABASE_SERVICE_ROLE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::staging secrets missing:$missing — the database tests cannot run"
+            exit 1
           fi
       - name: Isolation and journey tests
-        if: steps.secrets.outputs.configured == 'true'
         run: npm run test:db
