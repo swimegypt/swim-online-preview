@@ -266,7 +266,7 @@ const SwimIQ = (() => {
     };
 
     const rows = a.rows.slice().sort((x, y) => x.seconds - y.seconds);
-    const table = rows.length ? `<table class="iq-table">
+    const table = rows.length ? `<div class="iq-scroll"><table class="iq-table">
       <thead><tr>
         <th>${esc(label.filterStroke)}</th><th>${esc(label.filterDistance)}</th>
         <th>${esc(label.time)}</th><th>${esc(label.date)}</th><th>${esc(label.source)}</th><th></th>
@@ -282,10 +282,10 @@ const SwimIQ = (() => {
           ${r.needsReview ? chip('review', label.needsReview) : ''}
           ${r.duplicate ? chip('dup', label.duplicate) : ''}
         </td>
-      </tr>`).join('')}</tbody></table>`
+      </tr>`).join('')}</tbody></table></div>`
       : `<div class="empty"><p class="muted">${esc(label.none)}</p></div>`;
 
-    const vs = a.comparison.length ? `<table class="iq-table">
+    const vs = a.comparison.length ? `<div class="iq-scroll"><table class="iq-table">
       <thead><tr><th>${esc(label.filterStroke)}</th><th>${esc(label.filterDistance)}</th>
         <th>${esc(label.last6col)}</th><th>${esc(label.prev6col)}</th><th>${esc(label.delta)}</th><th></th></tr></thead>
       <tbody>${a.comparison.map((c) => {
@@ -299,7 +299,7 @@ const SwimIQ = (() => {
         <td class="num">${delta === null ? '—' : `${delta < 0 ? '−' : '+'}${esc(Math.abs(delta).toFixed(2))} ${esc(label.sec)} · ${esc(word)}`}</td>
         <td>${c.mixed ? chip('mixed', label.mixed) : chip('poolok', `${c.poolLength} ${label.m}`)}</td>
       </tr>`;
-  }).join('')}</tbody></table>`
+  }).join('')}</tbody></table></div>`
       : `<div class="empty"><p class="muted">${esc(label.noData)}</p></div>`;
 
     return `<style>
@@ -319,6 +319,7 @@ const SwimIQ = (() => {
       .iq-grid { stroke: rgba(159, 182, 201, .12); stroke-width: 1; }
       .iq-pb { stroke: rgba(56, 224, 255, .55); stroke-width: 1.5; stroke-dasharray: 6 4; }
       .iq-pb-text { fill: #8fd8ea; font-size: 10px; }
+      .iq-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
       .iq-table { width: 100%; border-collapse: collapse; font-size: 13px; }
       .iq-table th, .iq-table td { padding: 7px 6px; border-bottom: 1px solid rgba(159, 182, 201, .18); text-align: start; }
       .iq-row-review { background: rgba(255, 176, 32, .07); }
