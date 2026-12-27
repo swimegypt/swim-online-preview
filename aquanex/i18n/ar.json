@@ -1815,6 +1815,9 @@
     "progressCount": "{done} من {total}",
     "certLocked": "الشهادة بتفتح لما التقييم يقرر الترقية",
     "open": "المسار",
-    "kicker": "SwimQuest"
+    "kicker": "SwimQuest",
+    "pastCerts": "شهادات سابقة",
+    "pastCertsNote": "كل شهادة لمستوى عدّاه — مش للمستوى اللي عليه دلوقتي",
+    "forLevelPassed": "شهادة المستوى اللي عدّاه"
   }
 }
