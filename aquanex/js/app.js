@@ -445,8 +445,10 @@ const App = (() => {
         const swimmer = await API.swimmerOne(param);
         const payload = await API.assessmentPayload(param);
         // ?cert=1 asks the database for the certificate, not the screen
-        const wantCert = /(?:^|[?&])cert=1(?:&|$)/.test(location.hash.split('?')[1] || '');
-        const cert = wantCert ? await API.questCertificate(param).catch(() => null) : null;
+        const certQs = location.hash.split('?')[1] || '';
+        const wantCert = /(?:^|[?&])cert=1(?:&|$)/.test(certQs);
+        const certFor = (/[?&]a=([0-9a-f-]{36})/.exec(certQs) || [])[1] || null;
+        const cert = wantCert ? await API.questCertificate(param, certFor).catch(() => null) : null;
         const org = S.org || {};
         const branch = (swimmer.branch_id && (S.branches || []).find((b) => b.id === swimmer.branch_id))
           ? (S.branches.find((b) => b.id === swimmer.branch_id).name) : null;
