@@ -1917,8 +1917,7 @@ const App = (() => {
           if (name.length < 2) { UI.toast(t('setup.needName'), 'error'); return; }
           if (!start || !end || end <= start) { UI.toast(t('setup.needTime'), 'error'); return; }
           try {
-            const g = await API.addGroup({ name, branch_id: branchId, capacity: cap || null, is_active: true });
-            await API.addSlots(g.id, [{ day_of_week: day, starts_at: start, ends_at: end }]);
+            await API.addGroupWithSlot({ name, branch_id: branchId, capacity: cap || null, day, start, end });
             UI.toast(t('common.saved'));
             route();
           } catch (err) { UI.toast(UI.errorText(err), 'error'); }

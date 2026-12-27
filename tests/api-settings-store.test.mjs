@@ -226,12 +226,62 @@ test('a package is created once, and the refusals are coded', async (t) => {
   assert.equal(coach.data.error.code, 'not_allowed');
 });
 
+test('a group and its time are created together, and the refusals are coded', async (t) => {
+  if (need(t)) return;
+  const branches = await sql(`select id from public.branches where org_id = '${org}' limit 1`);
+  assert.ok(branches[0], 'the branch test above created one');
+  const branch = branches[0].id;
+
+  const k = key();
+  const first = await rpc('api_add_group', {
+    p_org: org, p_name: 'Dolphins', p_branch: branch, p_capacity: 12,
+    p_day: 1, p_start: '16:00', p_end: '17:00', p_key: k,
+  }, ownerToken);
+  assert.equal(first.data.ok, true, JSON.stringify(first.data));
+  assert.equal(first.data.data.name, 'Dolphins');
+  assert.equal(first.data.data.duplicate, false);
+
+  const groups = await sql(`select count(*)::int n from public.groups where org_id = '${org}'`);
+  assert.equal(groups[0].n, 1);
+  const slots = await sql(`select count(*)::int n from public.group_sessions where org_id = '${org}'`);
+  assert.equal(slots[0].n, 1, 'the group must come with its weekly time');
+
+  const again = await rpc('api_add_group', {
+    p_org: org, p_name: 'Dolphins', p_branch: branch, p_capacity: 12,
+    p_day: 1, p_start: '16:00', p_end: '17:00', p_key: k,
+  }, ownerToken);
+  assert.equal(again.data.data.duplicate, true);
+  const after = await sql(`select count(*)::int n from public.groups where org_id = '${org}'`);
+  assert.equal(after[0].n, 1, 'a retried tap must not add a second group');
+
+  const twin = await rpc('api_add_group', {
+    p_org: org, p_name: 'dolphins', p_branch: branch, p_capacity: 8,
+    p_day: 2, p_start: '10:00', p_end: '11:00', p_key: key(),
+  }, ownerToken);
+  assert.equal(twin.data.error.code, 'group_exists');
+
+  const backwards = await rpc('api_add_group', {
+    p_org: org, p_name: 'Sharks', p_branch: branch, p_capacity: 8,
+    p_day: 2, p_start: '17:00', p_end: '16:00', p_key: key(),
+  }, ownerToken);
+  assert.equal(backwards.data.error.code, 'bad_time');
+
+  const coach = await rpc('api_add_group', {
+    p_org: org, p_name: 'Coach Group', p_branch: branch, p_capacity: 8,
+    p_day: 3, p_start: '10:00', p_end: '11:00', p_key: key(),
+  }, coachToken);
+  assert.equal(coach.data.error.code, 'not_allowed');
+
+  const noTime = await sql(`select count(*)::int n from public.group_sessions where org_id = '${org}'`);
+  assert.equal(noTime[0].n, 1, 'the refused calls must not leave slots behind');
+});
+
 test('the operation list ends at ten', async (t) => {
   if (need(t)) return;
   const res = await rpc('api_operations', {}, ownerToken);
   const rows = Array.isArray(res.data) ? res.data : [];
   const byName = Object.fromEntries(rows.map((o) => [o.operation, o.implemented]));
-  for (const name of ['update_settings', 'record_sale', 'add_branch', 'add_package']) {
+  for (const name of ['update_settings', 'record_sale', 'add_branch', 'add_package', 'add_group']) {
     assert.equal(byName[name], true, `${name} missing from api_operations`);
   }
   assert.ok(rows.length >= 10, `expected at least ten operations, got ${rows.length}`);
