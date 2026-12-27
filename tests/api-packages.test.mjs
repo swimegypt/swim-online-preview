@@ -179,3 +179,5 @@ test('the operation list shows the catalogue operations', async (t) => {
     assert.ok(res.data.find((r) => r.operation === op).implemented, `${op} is not implemented`);
   }
 });
+
+// (staging carries 0079 and 0080 together; the gate replay rewinds it)
