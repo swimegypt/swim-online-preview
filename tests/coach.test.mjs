@@ -4,17 +4,19 @@
 // times or names; no promise of a result or a date; no invented figure.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
+// the app lives under aquanex/ in the repository and at the root of the local copy
+const app = existsSync(join(root, 'aquanex', 'js', 'coach-kb.js')) ? join(root, 'aquanex') : root;
 globalThis.window = {};
 // coach-kb.js is a browser file that assigns window.COACH_KB
-new Function(readFileSync(join(root, 'js', 'coach-kb.js'), 'utf8'))();
-const Coach = (await import(join(root, 'js', 'coach.js'))).default || globalThis.window.Coach;
-new Function(readFileSync(join(root, 'js', 'coach-app.js'), 'utf8'))();
+new Function(readFileSync(join(app, 'js', 'coach-kb.js'), 'utf8'))();
+const Coach = (await import(join(app, 'js', 'coach.js'))).default || globalThis.window.Coach;
+new Function(readFileSync(join(app, 'js', 'coach-app.js'), 'utf8'))();
 const CoachApp = globalThis.window.CoachApp;
 const KB = globalThis.window.COACH_KB;
 

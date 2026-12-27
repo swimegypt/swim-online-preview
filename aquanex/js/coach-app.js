@@ -32,8 +32,6 @@ const CoachApp = (() => {
     guideChapter: t('guideChapter', 'دليل الأكاديمية، {chapter}'),
     pageUpdated: t('pageUpdated', 'صفحة {page}، آخر تحديث {date}'),
     closeSource: t('closeSource', 'إغلاق المصدر'),
-    feedback: t('feedback', 'هل أفادتك الإجابة؟'),
-    yes: t('yes', 'نعم'), no: t('no', 'لا'),
     medicalTitle: t('medicalTitle', 'لا نجيب عن الألم والإصابات'),
     noSourceTitle: t('noSourceTitle', 'لا يوجد مصدر لهذا السؤال'),
     askCoach: t('askCoach', 'أرسل رسالة إلى المدرب'),
@@ -143,7 +141,6 @@ const CoachApp = (() => {
   let log = [];
   let state = 'empty';
   let data_ = null;
-  let feedback = {};
   let sheetOpen = false;
 
   const swimmerOf = (d) => (d && d.card && d.card.swimmer) || null;
@@ -192,15 +189,11 @@ const CoachApp = (() => {
         <strong>${esc(String(w.guideChapter).replace('{chapter}', a.source.title || ''))}</strong>
         <span>${esc(String(w.pageUpdated).replace('{page}', String(a.source.page)).replace('{date}', dmy(a.source.updated)))}</span>
         <i>‹</i></button>` : '';
-    const chosen = feedback[last.id];
     return `<p class="q">${esc(last.q)}</p>
       <div class="ans">${a.figure ? `<p class="big" dir="${figureDir(a.figure)}">${esc(a.figure)}</p>` : ''}
         ${esc(a.text).replace(/\n/g, '<br>')}
         ${a.drill ? `<h3>${esc(w.drill)}</h3><p>${esc(a.drill)}</p>` : ''}</div>
-      ${src}
-      <div class="fb">${esc(w.feedback)}
-        <button data-fb="yes" aria-pressed="${chosen === 'yes'}">${esc(w.yes)}</button>
-        <button data-fb="no" aria-pressed="${chosen === 'no'}">${esc(w.no)}</button></div>`;
+      ${src}`;
   }
 
   function refused(last) {
@@ -246,7 +239,7 @@ const CoachApp = (() => {
   function render(data, ctx = {}) {
     data_ = data || {};
     if (ctx.state) state = ctx.state;
-    if (ctx.reset) { log = []; feedback = {}; sheetOpen = false; if (!ctx.state) state = 'empty'; }
+    if (ctx.reset) { log = []; sheetOpen = false; if (!ctx.state) state = 'empty'; }
     const who = swimmerLine(data_);
     return `<div class="coach${sheetOpen ? ' dim' : ''}"><style>${css}</style><div class="app">
       ${header()}
@@ -302,8 +295,6 @@ const CoachApp = (() => {
       if (e.target.closest('[data-ask-another]')) { state = 'empty'; redraw(); return; }
       if (e.target.closest('[data-retry]')) { state = 'empty'; redraw(); return; }
       if (e.target.closest('[data-ask-coach]')) { location.hash = '#/notif'; return; }
-      const fb = e.target.closest('[data-fb]');
-      if (fb && last) { feedback[last.id] = fb.dataset.fb; redraw(); }
     });
 
     // the form is redrawn with every answer, so the listener sits on the view
@@ -312,7 +303,7 @@ const CoachApp = (() => {
   // re-draws the same screen in one of the six states, keeping the swimmer and
   // the conversation: used by the review shots and by nothing else
   function renderState(next, ctx = {}) {
-    if (ctx.reset) { log = []; feedback = {}; }
+    if (ctx.reset) { log = []; }
     return render(data_ || {}, { ...ctx, state: next });
   }
 
