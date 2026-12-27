@@ -1811,6 +1811,7 @@
       "back": "Backstroke",
       "breast": "Breaststroke",
       "fly": "Butterfly"
-    }
+    },
+    "progressCount": "{done} / {total}"
   }
 }
