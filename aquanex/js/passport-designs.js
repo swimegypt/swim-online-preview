@@ -79,6 +79,7 @@ const ViewsDesigns = (() => {
           <div class="seg pp-switch">
             ${tabs.map(([id, label]) => `<button class="seg-btn ${active === id ? 'on' : ''}" data-action="pp-design" data-design="${id}">${esc(label)}</button>`).join('')}
           </div>
+          ${canRate ? `<button class="btn" data-action="record-mark" data-id="${esc(d.swimmer.id)}">+ ${esc(t('passport.recordMark'))}</button>` : ''}
           ${canRate ? `<button class="btn" data-action="rate-skill" data-id="${esc(d.swimmer.id)}">${esc(t('passport.rateSkill'))}</button>` : ''}
           <button class="btn" data-action="pp-share" data-id="${esc(d.swimmer.id)}">${esc(t('pp.share'))}</button>
           <button class="btn btn-primary" data-action="print-passport">${esc(t('passport.print'))}</button>
