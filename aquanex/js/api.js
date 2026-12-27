@@ -504,10 +504,33 @@ const API = (() => {
     return data || [];
   }
 
+  function keyFrom(prefix, parts) {
+    const seed = parts.map((x) => (x === null || x === undefined ? '' : String(x))).join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return `${prefix}-${(h >>> 0).toString(36)}`;
+  }
+
+  function refused(data, fallback) {
+    const code = (data && data.error && data.error.code) || fallback;
+    const err = new Error(code);
+    err.code = code;
+    return err;
+  }
+
   async function addSwimmer(payload) {
-    const { data, error } = await sb.from('swimmers').insert({ ...payload, org_id: orgId() }).select().single();
+    const name = String(payload.full_name || payload.name || '').trim();
+    const { data, error } = await sb.rpc('api_add_swimmer', {
+      p_org: orgId(), p_name: name,
+      p_birth: payload.birth_date || null, p_gender: payload.gender || null,
+      p_level: payload.level || null, p_branch: payload.branch_id || null,
+      p_group: payload.group_id || null,
+      p_key: keyFrom('sw', [name.toLowerCase(), payload.birth_date || '', payload.group_id || '']),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    // the screen still reads the new swimmer as a row, so keep `id` on it
+    return { ...(data.data || {}), id: data.data && data.data.swimmer_id };
   }
 
   async function addGroup(payload) {
@@ -799,14 +822,22 @@ const API = (() => {
   }
 
   async function updateSwimmer(id, patch) {
-    const { data, error } = await sb.from('swimmers').update(patch).eq('id', id).select().single();
+    const { data, error } = await sb.rpc('api_update_swimmer', {
+      p_org: orgId(), p_swimmer: id, p_patch: patch || {},
+      p_key: keyFrom('su', [id, JSON.stringify(patch || {})]),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function deleteSwimmer(id) {
-    const { error } = await sb.from('swimmers').delete().eq('id', id);
+    const { data, error } = await sb.rpc('api_delete_swimmer', {
+      p_org: orgId(), p_swimmer: id, p_key: keyFrom('sd', [id]),
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function updateGroup(id, patch) {
@@ -1033,23 +1064,13 @@ const API = (() => {
 
   // a swimmer can move between groups: leaving closes the old membership, joining re-opens it
   async function addToGroup({ groupId, swimmerId }) {
-    // the academy's own day, not UTC: a move made after midnight in Cairo must not land on yesterday
-    const today = UI.localISO();
-    const { data: existing, error: readErr } = await sb.from('group_members')
-      .select('id,left_on').eq('group_id', groupId).eq('swimmer_id', swimmerId).maybeSingle();
-    if (readErr) throw readErr;
-    if (existing) {
-      if (!existing.left_on) return existing;
-      const { error } = await sb.from('group_members')
-        .update({ left_on: null, joined_on: today }).eq('id', existing.id);
-      if (error) throw error;
-      return existing;
-    }
-    const { data, error } = await sb.from('group_members')
-      .insert({ org_id: orgId(), group_id: groupId, swimmer_id: swimmerId, joined_on: today })
-      .select().single();
+    const { data, error } = await sb.rpc('api_set_swimmer_group', {
+      p_org: orgId(), p_swimmer: swimmerId, p_group: groupId, p_join: true,
+      p_key: keyFrom('sg', [swimmerId, groupId, 'join']),
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function groupAttendanceCount({ groupId, swimmerId }) {
@@ -1061,20 +1082,17 @@ const API = (() => {
   }
 
   async function removeFromGroup({ groupId, swimmerId }) {
-    // the academy's own day, not UTC: a move made after midnight in Cairo must not land on yesterday
-    const today = UI.localISO();
-    const { error } = await sb.from('group_members')
-      .update({ left_on: today })
-      .eq('group_id', groupId).eq('swimmer_id', swimmerId).is('left_on', null);
+    const { data, error } = await sb.rpc('api_set_swimmer_group', {
+      p_org: orgId(), p_swimmer: swimmerId, p_group: groupId, p_join: false,
+      p_key: keyFrom('sg', [swimmerId, groupId, 'leave']),
+    });
     if (error) throw error;
+    if (!data || data.ok !== true) throw refused(data, 'save_failed');
+    return data.data || {};
   }
 
   async function joinGroup({ groupId, swimmerId }) {
-    const { data, error } = await sb.from('group_members').insert({
-      org_id: orgId(), group_id: groupId, swimmer_id: swimmerId,
-    }).select().single();
-    if (error) throw error;
-    return data;
+    return addToGroup({ groupId, swimmerId });
   }
 
 
