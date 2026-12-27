@@ -562,7 +562,9 @@
     "subscription_not_found": "That subscription is not there.",
     "unknown_action": "That action is not known.",
     "noMatch": "No screen by that name.",
-    "account_suspended": "This account is suspended. Contact the academy."
+    "account_suspended": "This account is suspended. Contact the academy.",
+    "branch_exists": "A branch with that name already exists.",
+    "name_too_short": "That name is too short."
   },
   "audit": {
     "title": "Audit trail",

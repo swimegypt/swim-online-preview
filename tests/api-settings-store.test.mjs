@@ -169,12 +169,41 @@ test('a sale beyond the stock is refused and writes nothing', async (t) => {
   assert.equal(coach.data.error.code, 'not_allowed');
 });
 
+test('the first branch is created once, and the same key does not create two', async (t) => {
+  if (need(t)) return;
+  const k = key();
+  const first = await rpc('api_add_branch',
+    { p_org: org, p_name: 'Heliopolis', p_phone: '0223456789', p_key: k }, ownerToken);
+  assert.equal(first.data.ok, true, JSON.stringify(first.data));
+  assert.equal(first.data.data.name, 'Heliopolis');
+  assert.equal(first.data.data.duplicate, false);
+
+  const again = await rpc('api_add_branch',
+    { p_org: org, p_name: 'Heliopolis', p_phone: '0223456789', p_key: k }, ownerToken);
+  assert.equal(again.data.data.duplicate, true);
+  const rows = await sql(`select count(*)::int n from public.branches where org_id = '${org}'`);
+  assert.equal(rows[0].n, 1, 'a retried tap must not add a second branch');
+
+  // a different key naming the same branch is refused, not duplicated
+  const twin = await rpc('api_add_branch',
+    { p_org: org, p_name: 'heliopolis', p_phone: null, p_key: key() }, ownerToken);
+  assert.equal(twin.data.ok, false);
+  assert.equal(twin.data.error.code, 'branch_exists');
+
+  const short = await rpc('api_add_branch', { p_org: org, p_name: 'H', p_phone: null, p_key: key() }, ownerToken);
+  assert.equal(short.data.error.code, 'name_too_short');
+
+  const coach = await rpc('api_add_branch',
+    { p_org: org, p_name: 'Maadi', p_phone: null, p_key: key() }, coachToken);
+  assert.equal(coach.data.error.code, 'not_allowed');
+});
+
 test('the operation list ends at ten', async (t) => {
   if (need(t)) return;
   const res = await rpc('api_operations', {}, ownerToken);
   const rows = Array.isArray(res.data) ? res.data : [];
   const byName = Object.fromEntries(rows.map((o) => [o.operation, o.implemented]));
-  for (const name of ['update_settings', 'record_sale']) {
+  for (const name of ['update_settings', 'record_sale', 'add_branch']) {
     assert.equal(byName[name], true, `${name} missing from api_operations`);
   }
   assert.ok(rows.length >= 10, `expected at least ten operations, got ${rows.length}`);
