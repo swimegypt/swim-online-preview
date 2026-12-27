@@ -24,6 +24,7 @@ const App = (() => {
     { id: 'overview', icon: 'M3 12h4l2.5 6 3-12 2.5 6H21', staff: true },
     { id: 'groups', icon: 'M4 6h16M4 12h16M4 18h10', staff: true },
     { id: 'attendance', icon: 'M5 4h14v16H5zM8 2v4M16 2v4M8 12l2.5 2.5L16 9', staff: true },
+    { id: 'timer', icon: 'M9 2h6M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2', staff: true },
     { id: 'schedule', icon: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15h2M14 15h2', staff: true },
     { id: 'swimmers', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', staff: true },
     { id: 'assess', icon: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z', staff: true },
@@ -49,7 +50,7 @@ const App = (() => {
 
   // the rail and the phone menu read as three jobs: running the club, money, administration
   const NAV_GROUPS = [
-    { id: 'ops', ids: ['overview', 'schedule', 'groups', 'attendance', 'swimmers'] },
+    { id: 'ops', ids: ['overview', 'schedule', 'groups', 'attendance', 'timer', 'swimmers'] },
     { id: 'money', ids: ['packages', 'payments', 'expenses', 'store', 'renewals', 'reports', 'close'] },
     { id: 'admin', ids: ['inbox', 'audit', 'team', 'settings', 'children', 'me'] },
   ];
@@ -428,6 +429,11 @@ const App = (() => {
         const marks = await API.marks(param);
         return { swimmer, marks };
       }
+      case 'timer': {
+        // the coach's set: the swimmers who can be timed
+        const swimmers = await API.swimmers();
+        return { swimmers };
+      }
       case 'passport': {
         // ?design=card|dossier|certificate — three structures over the same rows
         const designParam = (location.hash.split('?')[1] || '');
@@ -738,13 +744,14 @@ const App = (() => {
     }
     if (name === 'swimmer') return API.isStaff();
     if (name === 'swimiq') return API.isStaff();
+    if (name === 'timer') return API.isStaff();
     if (name === 'passport') return !!S.hasSwimmer || API.isStaff() || API.roles().includes('parent');
     return false;
   }
 
   // a route that exists but is closed to this role is not the same as a route that does not exist
   function isKnownRoute(name) {
-    return NAV.some((n) => n.id === name) || name === 'swimmer' || name === 'passport' || name === 'swimiq';
+    return NAV.some((n) => n.id === name) || name === 'swimmer' || name === 'passport' || name === 'swimiq' || name === 'timer';
   }
 
   function notFoundCard() {
@@ -868,6 +875,15 @@ const App = (() => {
         return name2.includes(q) || String(p.reference || '').toLowerCase().includes(q);
       });
       view.innerHTML = Views2.payments(data);
+    }
+    else if (name === 'timer') {
+      // the clock keeps its own state, so coming back to the screen finds the set still running
+      if (typeof Timer === 'undefined') {
+        view.innerHTML = `<div class="empty"><h3>${esc(t('boot.failed'))}</h3></div>`;
+      } else {
+        view.innerHTML = Timer.render(data);
+        Timer.mount(view, data, { API, refresh: () => route() });
+      }
     }
     else if (name === 'swimiq') {
       // the filters live in the hash, so a narrowed screen can be sent to someone
