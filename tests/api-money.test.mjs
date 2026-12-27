@@ -161,11 +161,51 @@ test('a renewal creates one new subscription, once', async (t) => {
   assert.equal(missing.data.error.code, 'package_not_found');
 });
 
+test('deleting a payment and a refund goes through the layer and leaves an audit row', async (t) => {
+  if (need(t)) return;
+  const paymentId = await pay(750);
+
+  const k = key();
+  const removed = await rpc('api_delete_payment', { p_org: org, p_payment: paymentId, p_key: k }, ownerToken);
+  assert.equal(removed.data.ok, true, JSON.stringify(removed.data));
+  assert.equal(removed.data.data.amount, 750);
+
+  const left = await sql(`select count(*)::int n from public.payments where id = '${paymentId}'`);
+  assert.equal(left[0].n, 0);
+
+  const audit = await sql(`select count(*)::int n from public.audit_events
+                            where org_id = '${org}' and action = 'payment_deleted' and entity_id = '${paymentId}'`);
+  assert.equal(audit[0].n, 1, 'a deleted payment must leave a record');
+
+  const again = await rpc('api_delete_payment', { p_org: org, p_payment: paymentId, p_key: k }, ownerToken);
+  assert.equal(again.data.data.duplicate, true);
+
+  const gone = await rpc('api_delete_payment', { p_org: org, p_payment: paymentId, p_key: key() }, ownerToken);
+  assert.equal(gone.data.error.code, 'payment_not_found');
+
+  // a refund, then its deletion
+  const pay2 = await pay(400);
+  const refund = await rpc('api_refund_payment',
+    { p_org: org, p_payment: pay2, p_amount: 100, p_reason: 'partial', p_key: key() }, ownerToken);
+  const refundId = refund.data.data.refund_id;
+  const refundGone = await rpc('api_delete_refund', { p_org: org, p_refund: refundId, p_key: key() }, ownerToken);
+  assert.equal(refundGone.data.ok, true, JSON.stringify(refundGone.data));
+  const refundLeft = await sql(`select count(*)::int n from public.payment_refunds where id = '${refundId}'`);
+  assert.equal(refundLeft[0].n, 0);
+  const refundAudit = await sql(`select count(*)::int n from public.audit_events
+                                  where org_id = '${org}' and action = 'refund_deleted' and entity_id = '${refundId}'`);
+  assert.equal(refundAudit[0].n, 1);
+
+  const coach = await rpc('api_delete_payment',
+    { p_org: org, p_payment: pay2, p_key: key() }, coachToken);
+  assert.notEqual(coach.data && coach.data.ok, true, 'a coach must not delete money');
+});
+
 test('the operation list shows the whole money layer', async (t) => {
   if (need(t)) return;
   const res = await rpc('api_operations', {}, ownerToken);
   const names = res.data.map((r) => r.operation);
-  for (const op of ['record_payment', 'refund_payment', 'record_expense', 'apply_discount', 'renew_subscription']) {
+  for (const op of ['record_payment', 'refund_payment', 'record_expense', 'apply_discount', 'renew_subscription', 'delete_payment', 'delete_refund']) {
     assert.ok(names.includes(op), `missing operation ${op}`);
     assert.ok(res.data.find((r) => r.operation === op).implemented, `${op} is not implemented`);
   }
