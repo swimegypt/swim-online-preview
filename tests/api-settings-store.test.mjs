@@ -198,12 +198,40 @@ test('the first branch is created once, and the same key does not create two', a
   assert.equal(coach.data.error.code, 'not_allowed');
 });
 
+test('a package is created once, and the refusals are coded', async (t) => {
+  if (need(t)) return;
+  const k = key();
+  const first = await rpc('api_add_package',
+    { p_org: org, p_name: 'Twelve Sessions', p_sessions: 12, p_price: 1500, p_validity_days: 45, p_key: k }, ownerToken);
+  assert.equal(first.data.ok, true, JSON.stringify(first.data));
+  assert.equal(first.data.data.sessions_count, 12);
+  assert.equal(first.data.data.duplicate, false);
+
+  const again = await rpc('api_add_package',
+    { p_org: org, p_name: 'Twelve Sessions', p_sessions: 12, p_price: 1500, p_validity_days: 45, p_key: k }, ownerToken);
+  assert.equal(again.data.data.duplicate, true);
+  const rows = await sql(`select count(*)::int n from public.packages where org_id = '${org}'`);
+  assert.equal(rows[0].n, 1, 'a retried tap must not add a second package');
+
+  const twin = await rpc('api_add_package',
+    { p_org: org, p_name: 'twelve sessions', p_sessions: 8, p_price: 900, p_validity_days: null, p_key: key() }, ownerToken);
+  assert.equal(twin.data.error.code, 'package_exists');
+
+  const zero = await rpc('api_add_package',
+    { p_org: org, p_name: 'Zero', p_sessions: 0, p_price: 100, p_validity_days: null, p_key: key() }, ownerToken);
+  assert.equal(zero.data.error.code, 'bad_sessions');
+
+  const coach = await rpc('api_add_package',
+    { p_org: org, p_name: 'Coach Pack', p_sessions: 4, p_price: 400, p_validity_days: null, p_key: key() }, coachToken);
+  assert.equal(coach.data.error.code, 'not_allowed');
+});
+
 test('the operation list ends at ten', async (t) => {
   if (need(t)) return;
   const res = await rpc('api_operations', {}, ownerToken);
   const rows = Array.isArray(res.data) ? res.data : [];
   const byName = Object.fromEntries(rows.map((o) => [o.operation, o.implemented]));
-  for (const name of ['update_settings', 'record_sale', 'add_branch']) {
+  for (const name of ['update_settings', 'record_sale', 'add_branch', 'add_package']) {
     assert.equal(byName[name], true, `${name} missing from api_operations`);
   }
   assert.ok(rows.length >= 10, `expected at least ten operations, got ${rows.length}`);

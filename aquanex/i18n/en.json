@@ -564,7 +564,11 @@
     "noMatch": "No screen by that name.",
     "account_suspended": "This account is suspended. Contact the academy.",
     "branch_exists": "A branch with that name already exists.",
-    "name_too_short": "That name is too short."
+    "name_too_short": "That name is too short.",
+    "package_exists": "A package with that name already exists.",
+    "bad_sessions": "Sessions must be more than zero.",
+    "bad_price": "That price is not valid.",
+    "bad_validity": "Validity must be more than zero days."
   },
   "audit": {
     "title": "Audit trail",
