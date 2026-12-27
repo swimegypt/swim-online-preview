@@ -3146,8 +3146,6 @@ const App = (() => {
           is_featured: !!modal.querySelector('[name="is_featured"]').checked,
         };
         try {
-          // if the old featured package cannot be cleared, stop: two featured packages is a lie
-          if (payload.is_featured) await API.clearFeaturedPackage();
           // write back into the column that matches the interface language
           const target = en
             ? { ...payload, name_en: payload.name, description_en: payload.description, features_en: payload.features }
