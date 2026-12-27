@@ -1886,7 +1886,7 @@ const Views2 = (() => {
           <button class="btn btn-primary" data-action="import-preview">${esc(t('import.preview'))}</button>
           ${prev ? `<button class="btn btn-ghost" data-action="import-clear">${esc(t('import.clear'))}</button>` : ''}
         </div>
-        <input type="file" accept=".csv,text/csv" data-role="import-file" class="input">
+        <input type="file" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-role="import-file" class="input">
       </div>
     </div>
 

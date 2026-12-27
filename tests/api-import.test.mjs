@@ -92,6 +92,35 @@ test('a clean file imports once, and the same key does not import it twice', asy
   assert.equal(afterThird[0].n, afterFirst[0].n);
 });
 
+test('a file with a package writes a subscription, and it records who imported it', async (t) => {
+  if (need(t)) return;
+  // the columns the file names have to exist: a group in the club, a package
+  await sql(`insert into public.packages (org_id, name, sessions_count, price)
+             select '${org}', 'Import Pack', 8, 0
+              where not exists (select 1 from public.packages where org_id = '${org}' and name = 'Import Pack')`);
+  // a group needs a branch, and a fresh org has none
+  await sql(`insert into public.branches (org_id, name)
+             select '${org}', 'Main'
+              where not exists (select 1 from public.branches where org_id = '${org}')`);
+  await sql(`insert into public.groups (org_id, branch_id, name, capacity)
+             select '${org}', b.id, 'Import Group', 20
+               from public.branches b
+              where b.org_id = '${org}'
+                and not exists (select 1 from public.groups where org_id = '${org}' and name = 'Import Group')
+              order by b.id
+              limit 1`);
+
+  const rows = [row('Nour Adel', 'Adel Sami', '01000000041', { group: 'Import Group', package: 'Import Pack' })];
+  const res = await rpc('api_import_families', { p_org: org, p_rows: rows, p_key: key() }, ownerToken);
+  assert.equal(res.data.ok, true, JSON.stringify(res.data));
+  assert.equal(res.data.data.subscriptions, 1);
+
+  const subs = await sql(`select count(*)::int n, count(created_by)::int with_actor
+                            from public.subscriptions where org_id = '${org}'`);
+  assert.equal(subs[0].n, 1, 'the package row became a subscription');
+  assert.equal(subs[0].with_actor, 1, 'the subscription records who imported it');
+});
+
 test('a coach cannot import', async (t) => {
   if (need(t)) return;
   const res = await rpc('api_import_preview',
