@@ -642,15 +642,26 @@ const API = (() => {
     return data;
   }
 
+  // the subscription goes through the API layer: one call, one key derived from
+  // what is being started, and the club's own swimmer and package checked on the server
   async function startSubscription({ swimmerId, packageId, sessionsTotal, discountAmount = 0, discountReason = null }) {
-    const { data, error } = await sb.from('subscriptions').insert({
-      org_id: orgId(), swimmer_id: swimmerId, package_id: packageId,
-      sessions_total: sessionsTotal, created_by: state.session.user.id,
-      discount_amount: Number(discountAmount) || 0,
-      discount_reason: (Number(discountAmount) || 0) > 0 ? (discountReason || null) : null,
-    }).select().single();
+    const seed = [swimmerId, packageId, sessionsTotal, Number(discountAmount) || 0, discountReason || ''].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_create_subscription', {
+      p_org: orgId(), p_swimmer: swimmerId, p_package: packageId,
+      p_sessions: sessionsTotal, p_key: `sub-${(h >>> 0).toString(36)}`,
+      p_discount: Number(discountAmount) || 0,
+      p_discount_reason: (Number(discountAmount) || 0) > 0 ? (discountReason || null) : null,
+    });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'subscription_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data;
   }
 
   async function updateSubscription(id, patch) {
@@ -775,11 +786,21 @@ const API = (() => {
   }
 
   async function subscriptionAction(id, action, { days = null, endsOn = null, reason } = {}) {
-    const { data, error } = await sb.rpc('subscription_action', {
-      p_id: id, p_action: action, p_days: days, p_ends_on: endsOn, p_reason: reason,
+    const seed = [id, action, days || '', endsOn || '', reason || ''].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_subscription_action', {
+      p_org: orgId(), p_subscription: id, p_action: action, p_reason: reason,
+      p_key: `act-${(h >>> 0).toString(36)}`, p_days: days, p_ends_on: endsOn,
     });
     if (error) throw error;
-    return data;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'action_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data;
   }
 
   async function sweepSubscriptions() {
@@ -917,11 +938,22 @@ const API = (() => {
 
   // ---- parent portal: the family's own receipts, messages ----
   async function adjustSubscription(payload) {
-    const { error } = await sb.rpc('adjust_subscription', {
-      p_id: payload.id, p_total: payload.sessions_total, p_used: payload.sessions_used,
-      p_status: payload.status, p_ends_on: payload.ends_on || null, p_reason: payload.reason || '',
+    const seed = [payload.id, payload.sessions_total, payload.sessions_used, payload.status, payload.ends_on || '', payload.reason || ''].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await sb.rpc('api_adjust_subscription', {
+      p_org: orgId(), p_subscription: payload.id, p_total: payload.sessions_total,
+      p_used: payload.sessions_used, p_status: payload.status, p_reason: payload.reason || '',
+      p_key: `adj-${(h >>> 0).toString(36)}`, p_ends_on: payload.ends_on || null,
     });
     if (error) throw error;
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'adjust_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data;
   }
 
   async function balanceDiff() {

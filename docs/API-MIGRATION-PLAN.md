@@ -56,9 +56,11 @@ attendance (sheet, clear day) and the team (invite, activate, capability).
 | Payments — refund | `api_refund_payment` | same key twice returned the same refund; an over-refund was refused |
 | Parent portal — send a message | `api_send_message` | tests on staging |
 | Parent portal — reply | `api_reply_message` | tests on staging |
+| Subscriptions — start | `api_create_subscription` | tests on staging |
+| Subscriptions — adjust the balance | `api_adjust_subscription` | tests on staging |
+| Subscriptions — freeze / resume / cancel | `api_subscription_action` | tests on staging |
 
 **Still on their tables** (each moves only when its operation exists and its own
-tests pass): subscriptions (needs `api_create_subscription` /
-`api_adjust_subscription`), team screens (operations exist, screen not moved
-yet), settings (operation exists, screen not moved yet), store (operation
-exists, screen not moved yet), swimmer and group screens, reports and export.
+tests pass): team screens (operations exist, screen not moved yet), settings
+(operation exists, screen not moved yet), store (operation exists, screen not
+moved yet), swimmer and group screens, reports and export.
