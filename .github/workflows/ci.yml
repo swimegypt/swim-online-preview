@@ -58,8 +58,17 @@ jobs:
       - name: Take the staging lock
         id: lock
         run: |
-          node scripts/db-lock.mjs acquire "$SUPABASE_TEST_PROJECT_REF" staging "ci-${{ github.run_id }}" 45 \
-            || { echo "::error::staging is locked by another job (restore or another run) — not writing to it"; exit 1; }
+          # wait for a restore or another run to finish instead of failing on the
+          # first look; give up only after a few minutes, and say who holds it
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if node scripts/db-lock.mjs acquire "$SUPABASE_TEST_PROJECT_REF" staging "ci-${{ github.run_id }}" 15; then
+              exit 0
+            fi
+            echo "attempt $i: staging is busy, waiting 20s"
+            sleep 20
+          done
+          echo "::error::staging stayed locked by another job — not writing to it"
+          exit 1
       - name: Isolation and journey tests
         run: npm run test:db
       - name: Release the staging lock
