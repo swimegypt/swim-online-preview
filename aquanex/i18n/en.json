@@ -1729,5 +1729,44 @@
       "not_allowed": "Not allowed",
       "not_authenticated": "Not signed in"
     }
-  }
+  },
+  "timer": {
+      "title": "Smart Timer — the coach clock",
+      "subtitle": "One clock for the set, and every time lands in its own swimmer passport",
+      "stroke": {
+        "free": "Freestyle",
+        "back": "Backstroke",
+        "breast": "Breaststroke",
+        "fly": "Butterfly",
+        "im": "Medley"
+      },
+      "distance": "Distance",
+      "pool": "Pool length",
+      "poolUnknown": "Not specified",
+      "m": "m",
+      "date": "Date",
+      "start": "Start",
+      "stop": "Stop",
+      "reset": "Reset",
+      "saveAll": "Save all",
+      "save": "Save",
+      "clock": "Time",
+      "swimmer": "Swimmer",
+      "pick": "Pick the swimmers in this set",
+      "search": "Search a name",
+      "running": "Running",
+      "stopped": "Stopped",
+      "empty": "No swimmers in the set yet",
+      "draft": "Ready to save",
+      "saved": "Saved",
+      "duplicate": "Already on record",
+      "failed": "Failed",
+      "tooShort": "That is too short — start the clock first",
+      "capped": "A set takes 12 swimmers at most",
+      "passport": "Passport",
+      "resetAsk": "Some times are not saved yet. Reset anyway?",
+      "already": "This swimmer is already in this set",
+      "nothing": "No times ready to save",
+      "noSwimmer": "Pick at least one swimmer"
+    }
 }
