@@ -21,7 +21,7 @@ const Timer = (() => {
   const words = () => ({
     title: t('title', 'Smart Timer — ساعة المدرب'),
     subtitle: t('subtitle', 'ساعة واحدة للسِت، وكل زمن بيتحفظ في جواز صاحبه'),
-    stroke: t('stroke', 'النوع'), distance: t('distance', 'المسافة'),
+    stroke: t('strokeLabel', 'النوع'), distance: t('distance', 'المسافة'),
     pool: t('pool', 'طول الحمام'), poolUnknown: t('poolUnknown', 'غير محدد'),
     m: t('m', 'م'), date: t('date', 'التاريخ'),
     start: t('start', 'ابدأ'), stop: t('stop', 'وقف'), reset: t('reset', 'تصفير'),
@@ -108,6 +108,12 @@ const Timer = (() => {
          page sideways in English, where the overflow lands on the right */
       .tm { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
       .tm > * { min-width: 0; }
+      /* the English title is longer than the Arabic one: let it wrap instead of
+         running off a phone screen */
+      .tm .between { min-width: 0; }
+      .tm .section-title { display: block; min-width: 0; width: 100%; }
+      .tm .section-title h1 { white-space: normal; overflow-wrap: anywhere; }
+      .tm .section-title .muted { display: block; white-space: normal; overflow-wrap: anywhere; }
       .tm-clock-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
       .tm-clock { font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
       .tm-state { font-size: 12px; }
