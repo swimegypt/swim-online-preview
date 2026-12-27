@@ -72,6 +72,8 @@ const ParentApp = (() => {
 
   const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const DAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  // the day name follows the language, the Arabic stays as the fallback
+  const dayName = (i) => t(`day${i}`, DAYS_AR[i]);
 
   const dmy = (iso) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -91,7 +93,7 @@ const ParentApp = (() => {
   };
   const ampm = (time) => {
     const m = /^(\d{1,2}):/.exec(String(time || ''));
-    return m && Number(m[1]) >= 12 ? 'م' : 'ص';
+    return m && Number(m[1]) >= 12 ? t('pm', 'م') : t('am', 'ص');
   };
   const clock = (seconds) => {
     const s = Number(seconds);
@@ -188,12 +190,15 @@ const ParentApp = (() => {
   .pa .time { display:flex; align-items:center; gap:16px; margin:2px 0 6px; }
   .pa .time bdi { font:600 144px/1.05 "El Messiri", serif; letter-spacing:-.02em; font-variant-numeric:lining-nums; }
   .pa .time span { font:600 48px/1 "El Messiri", serif; color:#C9A227; position:relative; top:-26px; }
+  /* "PM" is two wide letters where the design has one: it needs its own scale to stay on the line */
+  html[lang="en"] .pa .time bdi { font-size:118px; }
+  html[lang="en"] .pa .time span { font-size:26px; top:-34px; letter-spacing:.06em; }
   .pa .alert { display:flex; justify-content:space-between; align-items:center; gap:12px; }
   .pa .alert p { font-weight:500; margin:0; }
   .pa .duo { display:flex; align-items:center; }
   .pa .duo > div { flex:1; display:flex; align-items:center; gap:18px; }
   .pa .duo > div:first-child { flex:1.1; }
-  .pa .duo > div + div { flex:.9; border-right:1px solid rgba(255,255,255,.13); padding-right:20px; display:block; }
+  .pa .duo > div + div { flex:.9; border-inline-start:1px solid rgba(255,255,255,.13); padding-inline-start:20px; display:block; }
   .pa .big { font:600 32px/1.2 "El Messiri", serif; margin:0; }
   .pa .note { display:flex; gap:12px; border-top:1px solid rgba(255,255,255,.13); padding:19px 0; }
   .pa .dot { flex:none; width:7px; height:7px; border-radius:50%; margin-top:9px; background:transparent; }
@@ -273,7 +278,7 @@ const ParentApp = (() => {
       <div class="hero">
         <p class="sm">${esc(w.nextSession)}</p>
         ${next ? `<div class="time"><bdi dir="ltr">${esc(hhmm(next.slot.starts_at))}</bdi><span>${esc(ampm(next.slot.starts_at))}</span></div>
-          <h2>${esc(DAYS_AR[new Date(`${next.date}T12:00:00`).getDay()])} <bdi>${esc(dmy(next.date))}</bdi></h2>
+          <h2>${esc(dayName(new Date(`${next.date}T12:00:00`).getDay()))} <bdi>${esc(dmy(next.date))}</bdi></h2>
           <p class="sm">${esc(next.group.name || '')}${next.group.branch ? ` · ${esc(next.group.branch)}` : ''}${next.group.coach ? ` · ${esc(w.coach)} ${esc(next.group.coach)}` : ''}</p>`
     : `<p class="sm">${esc(spent ? w.noNext : w.noTimes)}</p>`}
       </div>
