@@ -45,6 +45,7 @@ const Quest = (() => {
     strokeBreast: t('stroke.breast', 'صدر'), strokeFly: t('stroke.fly', 'فراشة'),
     m: t('m', 'م'),
     progressCount: t('progressCount', '{done} من {total}'),
+    certLocked: t('certLocked', 'الشهادة بتفتح لما الأربعة يوصلوا ٤ نجوم'),
   });
 
   // the fraction is a phrase, not a fraction: «٢ من ٤» reads right in Arabic,
@@ -95,6 +96,8 @@ const Quest = (() => {
     };
   }
 
+  const strokeName = (code, label) => label['stroke' + code[0].toUpperCase() + code.slice(1)] || code;
+
   const stars = (n) => {
     let out = '';
     for (let i = 1; i <= 5; i += 1) out += `<span class="q-star ${i <= n ? 'on' : ''}">★</span>`;
@@ -110,7 +113,7 @@ const Quest = (() => {
     const steps = a.steps.map((st) => `<div class="card card-pad q-step ${st.done ? 'q-done' : ''}">
         <div class="between wrap">
           <div>
-            <div class="q-step-name">${esc(label['stroke' + st.stroke[0].toUpperCase() + st.stroke.slice(1)])}</div>
+            <div class="q-step-name">${esc(strokeName(st.stroke, label))}</div>
             <div class="q-stars">${stars(st.stars)}</div>
             <div class="muted small">${st.rated
     ? `${esc(label.assessedOn)}: ${esc(st.assessedOn)}`
@@ -175,7 +178,7 @@ const Quest = (() => {
       <div class="card card-pad">
         <h3>${esc(a.complete ? label.allDone : label.next)}</h3>
         ${a.missing.length
-    ? `<div class="q-miss">${a.missing.map((m) => `<span class="q-chip q-chip-missing">${esc(label['stroke' + m.stroke[0].toUpperCase() + m.stroke.slice(1)])} · ${m.stars}/5</span>`).join('')}</div>`
+    ? `<div class="q-miss">${a.missing.map((m) => `<span class="q-chip q-chip-missing">${esc(strokeName(m.stroke, label))} · ${m.rated ? `${m.stars}/5` : esc(label.notRated)}</span>`).join('')}</div>`
     : `<p class="muted">${esc(label.nothingMissing)}</p>`}
       </div>
     </div>`;
@@ -202,7 +205,10 @@ const Quest = (() => {
           </div>
         </div>
       </div>`
-      : `<div class="empty"><p class="muted">${esc(label.next)}: ${esc(a.missing.map((m) => m.stroke).join(' · '))}</p></div>`;
+      : `<div class="card card-pad">
+          <h3>${esc(label.certLocked)}</h3>
+          <div class="q-miss" style="margin-top:10px">${a.missing.map((m) => `<span class="q-chip q-chip-missing">${esc(strokeName(m.stroke, label))} · ${m.rated ? `${m.stars}/5` : esc(label.notRated)}</span>`).join('')}</div>
+        </div>`;
 
     return `<div class="q">
       <div class="between wrap q-no-print">
