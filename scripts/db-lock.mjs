@@ -21,8 +21,8 @@ if (!token || !mode || !ref || !name || !holder) {
 const q = (text) => text.replace(/'/g, "''");
 const sql =
   mode === 'acquire'
-    ? `select public.ops_lock_acquire('${q(name)}', '${q(holder)}', ${ttl}) as held;`
-    : `select public.ops_lock_release('${q(name)}', '${q(holder)}') as released;`;
+    ? `select ops.lock_acquire('${q(name)}', '${q(holder)}', ${ttl}) as held;`
+    : `select ops.lock_release('${q(name)}', '${q(holder)}') as released;`;
 
 const res = await fetch(`${API}/projects/${ref}/database/query`, {
   method: 'POST',
