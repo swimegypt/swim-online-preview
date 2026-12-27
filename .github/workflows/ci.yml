@@ -13,6 +13,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # so the suite can be run by hand when a pull_request event does not fire,
+  # for example on a PR whose branch went dirty after a squash merge
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
