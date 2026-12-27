@@ -63,6 +63,7 @@ attendance (sheet, clear day) and the team (invite, activate, capability).
 | Team — switch a member on or off | `api_set_member_active` | tests on staging |
 | Team — what a role may do | `api_set_capability` | tests on staging |
 | Settings — name, slug, locale, timezone, invoice and tax settings | `api_update_settings` | browser click-through on staging: tax 0 → 14 with its label persisted after a reload, repeated saves left one set of requests |
+| Store — a sale | `api_record_sale` | tests on staging |
 
 **Still on their tables** (each moves only when its operation exists and its own
 tests pass): store (operation exists, screen not moved yet), the member's phone

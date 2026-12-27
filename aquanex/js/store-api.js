@@ -48,20 +48,31 @@ const StoreAPI = (() => {
     if (error) throw error;
   }
 
-  // the sale: one row in store_sales, one payment, one stock move
+  // the sale: one row in store_sales, one payment, one stock move — now through
+  // the API layer, with a key derived from the sale so a double tap sells once
   async function sell({ productId, qty, method, soldOn, swimmerId, memberId, note }) {
-    const { data, error } = await API.sb.rpc('store_sell', {
+    const seed = [productId, Number(qty) || 1, method || 'cash', soldOn || '', swimmerId || '', memberId || '', note || ''].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const { data, error } = await API.sb.rpc('api_record_sale', {
       p_org: orgId(),
       p_product: productId,
       p_qty: Number(qty) || 1,
       p_method: method || 'cash',
+      p_key: `sale-${(h >>> 0).toString(36)}`,
       p_sold_on: soldOn || null,
       p_swimmer: swimmerId || null,
       p_member: memberId || null,
       p_note: note || null,
     });
     if (error) throw error;
-    return data || {};
+    if (!data || data.ok !== true) {
+      const code = (data && data.error && data.error.code) || 'sale_failed';
+      const refused = new Error(code);
+      refused.code = code;
+      throw refused;
+    }
+    return data.data || {};
   }
 
   // adding stock or correcting the count: the reason is kept, the number is explained
