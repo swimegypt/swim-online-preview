@@ -55,5 +55,13 @@ jobs:
             echo "::error::staging secrets missing:$missing — the database tests cannot run"
             exit 1
           fi
+      - name: Take the staging lock
+        id: lock
+        run: |
+          node scripts/db-lock.mjs acquire "$SUPABASE_TEST_PROJECT_REF" staging "ci-${{ github.run_id }}" 45 \
+            || { echo "::error::staging is locked by another job (restore or another run) — not writing to it"; exit 1; }
       - name: Isolation and journey tests
         run: npm run test:db
+      - name: Release the staging lock
+        if: always()
+        run: node scripts/db-lock.mjs release "$SUPABASE_TEST_PROJECT_REF" staging "ci-${{ github.run_id }}" || true

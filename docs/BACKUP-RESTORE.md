@@ -64,7 +64,9 @@ select public.ops_lock_acquire('staging', 'restore-2026-12-27d', 45);  -- false 
 select public.ops_lock_release('staging', 'restore-2026-12-27d');
 ```
 
-- `scripts/db-restore.mjs` takes it for the whole replay and releases it at the end.
+- A restore job takes it before the first replay step and releases it after the
+  last: `node scripts/db-lock.mjs acquire <ref> staging restore-<tag>`, and the
+  same command with `release` at the end. Exit code 1 means busy — do not write.
 - CI takes it before the database step and releases it after; if it is busy the
   job says so and stops instead of writing on top of the other job.
 - A lock expires on its own, so a crashed job cannot block the project.
