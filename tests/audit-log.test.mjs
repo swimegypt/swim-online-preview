@@ -64,6 +64,10 @@ test('the tables left out on purpose are the harmless ones', async (t) => {
   const allowed = new Set([
     'audit_events', 'assessment_scores', 'level_skills', 'family_contacts',
     'member_contacts', 'renewal_items', 'subscription_events',
+    // the idempotency store: it records the operation it guards, and the
+    // operation itself is already in the audit log — auditing both would
+    // write the same payment twice
+    'api_requests',
   ]);
   for (const table of notAudited) {
     assert.ok(allowed.has(table), `${table} is neither audited nor on the deliberate exception list`);
