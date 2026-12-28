@@ -505,13 +505,31 @@ const ParentApp = (() => {
     return String(w.daysAgo).replace('{n}', String(diff));
   }
 
-  // a row is the kind's icon, the words the club wrote, and how long ago it arrived.
-  // English reads the English words the same row carries; a real message keeps the
-  // club's own text, because that is what the club actually said.
+  // A row is the kind's icon, the words the club wrote, and how long ago it arrived.
+  //
+  // Two different things sit in a row and only one of them is translated. The label
+  // and the description are the app's own text, so they follow the language the parent
+  // is reading. What the club actually wrote (a message's subject and its body) stays
+  // in the club's words: an English screen showing an Arabic sentence the academy sent
+  // is honest; an English screen showing an Arabic label is a bug.
   function notifRow(n, w, now) {
     const en = EN();
-    const title = (en && n.title_en) || n.title || kindLabel(n.kind, w);
-    const body = (en && n.body_en) || n.body || '';
+    const label = kindLabel(n.kind, w);
+    let title;
+    let body;
+    if (n.kind === 'message') {
+      title = label;
+      const subject = n.title || '';
+      // the trigger writes a placeholder subject when the academy left it empty;
+      // that placeholder is our text, so it never stands in for the message itself
+      const placeholder = subject === 'رسالة من الأكاديمية' || subject === 'Message from the academy';
+      body = placeholder ? (n.body || '') : subject;
+    } else {
+      // a kind whose English words are missing still gets an English label, never
+      // the Arabic title: the label is ours, the title is data
+      title = en ? (n.title_en || label) : (n.title || label);
+      body = (en ? (n.body_en || '') : (n.body || ''));
+    }
     return `<button class="nitem ${n.read_at ? 'read' : ''}" data-id="${esc(n.id)}" data-route="${esc(n.route || '#/notif')}">
       ${svg(KIND_ICON[n.kind] || 'bell')}
       <span class="txt"><b>${esc(title)}</b>${body ? `<small>${esc(body)}</small>` : ''}</span>
