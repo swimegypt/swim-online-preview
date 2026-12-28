@@ -314,15 +314,16 @@ const ParentApp = (() => {
     color:#071D35; font:inherit; font-weight:700; border:0; border-radius:10px; min-height:50px; cursor:pointer; }
   html body .pa .gold.wide { align-self:stretch; margin:16px 20px 0; }
   .pa .scrim { position:fixed; inset:0; z-index:40; background:rgba(2,9,18,.62);
-    display:flex; align-items:flex-end; }
-  .pa .sheet { width:100%; background:#0B2946; border-radius:24px 24px 0 0; padding:24px 20px 14px;
-    display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; }
+    display:flex; align-items:flex-end; overflow-y:auto; }
+  .pa .sheet { width:100%; background:#0B2946; border-radius:24px 24px 0 0;
+    padding:18px 20px calc(10px + env(safe-area-inset-bottom, 0px));
+    display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; }
   .pa .sheet .circle { width:60px; height:60px; border-radius:50%; background:#C9A227; color:#071D35;
     display:grid; place-items:center; }
   .pa .sheet .circle svg { width:28px; height:28px; fill:none; stroke:#071D35; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .pa .sheet h2 { font-size:22px; margin:8px 0 0; }
-  .pa .sheet p { color:#AEBBCC; font-size:14px; max-width:330px; margin:0; }
-  .pa .sheet .gold { width:100%; margin-top:12px; }
+  .pa .sheet p { color:#AEBBCC; font-size:13.5px; line-height:1.5; max-width:330px; margin:0; }
+  .pa .sheet .gold { width:100%; margin-top:8px; }
   .pa .sheet .ghost { background:none; border:0; color:#AEBBCC; min-height:44px; font:inherit; cursor:pointer; padding:0 10px; }
   .pa .banner { display:flex; align-items:center; gap:10px; padding:12px 20px; background:#0B2946;
     border-top:1px solid rgba(244,248,252,.16); }
