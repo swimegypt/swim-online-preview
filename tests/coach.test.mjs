@@ -19,6 +19,10 @@ const Coach = (await import(join(app, 'js', 'coach.js'))).default || globalThis.
 new Function(readFileSync(join(app, 'js', 'coach-app.js'), 'utf8'))();
 const CoachApp = globalThis.window.CoachApp;
 const KB = globalThis.window.COACH_KB;
+// the English guide is the same ten pages in English, and the coach answers from
+// whichever language the question was asked in
+new Function(readFileSync(join(app, 'js', 'coach-kb-en.js'), 'utf8'))();
+const KB_EN = globalThis.window.COACH_KB_EN;
 
 const guideAnswer = (r) => r.kind === 'kb' && r.source && r.source.page;
 
@@ -174,4 +178,66 @@ test('every chip the screen offers has an answer', () => {
 test('there is no daily limit: nothing costs anything, so nothing caps the questions', () => {
   const html = CoachApp.render({}, {});
   assert.ok(!html.includes('انتهى حد الأسئلة'), 'no limit screen in the code');
+});
+
+test('the English guide is the Arabic guide page for page', () => {
+  assert.equal(KB_EN.pages.length, 10);
+  assert.equal(KB_EN.version, KB.version);
+  assert.equal(KB_EN.updated, KB.updated);
+  for (let n = 1; n <= 10; n += 1) {
+    const en = KB_EN.pages.find((p) => p.n === n);
+    const ar = KB.pages.find((p) => p.n === n);
+    assert.ok(en && ar, `page ${n} exists in both guides`);
+    assert.equal(en.updated, ar.updated, `page ${n} carries the same date in both`);
+    assert.ok(en.text.length > 100, `page ${n} has English text`);
+    assert.ok(!/[\u0600-\u06FF]/.test(en.text), `page ${n} is English, not Arabic left in place`);
+  }
+});
+
+test('an English question is answered from the English guide, with its page and date', () => {
+  for (const q of ['How does my child learn to breathe in freestyle?', 'What gear does my child need?',
+    'How do I read my child\'s times?', 'What should my child eat before training?']) {
+    const r = Coach.answer(q, { lang: 'en' });
+    assert.equal(r.kind, 'kb', q);
+    assert.ok(r.source && r.source.page >= 3, q);
+    assert.match(r.source.updated, /^\d{4}-\d{2}-\d{2}$/, q);
+    assert.ok(!/[\u0600-\u06FF]/.test(r.text), `${q} answers in English`);
+    assert.match(r.source.doc, /Academy guide/);
+  }
+});
+
+test('the six rules hold in English too: no medical answer, no price, no promise', () => {
+  const med = Coach.answer('My child feels pain in his shoulder', { lang: 'en' });
+  assert.equal(med.kind, 'medical');
+  assert.equal(med.askCoach, true);
+  assert.match(med.text, /doctor/i);
+
+  const money = Coach.answer('How much does a session cost?', { lang: 'en' });
+  assert.equal(money.kind, 'refuse');
+  assert.match(money.text, /academy office/i);
+
+  const promise = Coach.answer('How long until my child moves up a level?', { lang: 'en' });
+  assert.equal(promise.kind, 'refuse');
+  assert.match(promise.text, /timeframe/i);
+
+  const missing = Coach.answer('Which bus goes to the pool?', { lang: 'en' });
+  assert.equal(missing.kind, 'notfound');
+  assert.equal(missing.askCoach, true);
+});
+
+test('an English question with no club figure behind it shows no number', () => {
+  const r = Coach.answer('How many sessions this month?', { lang: 'en', attendance: [], now: new Date('2026-12-28T12:00:00') });
+  assert.equal(r.kind, 'club');
+  assert.equal(r.figure, null);
+  assert.match(r.text, /will not estimate/i);
+});
+
+test('every English chip has an answer', () => {
+  const ctx = { lang: 'en', attendance: [{ session_date: '2026-12-23', status: 'present' }], now: new Date('2026-12-28T12:00:00'), marks: [] };
+  for (const role of ['parent', 'coach']) {
+    for (const chip of Coach.suggestions(role, 'en')) {
+      const r = Coach.answer(chip, { ...ctx, role });
+      assert.notEqual(r.kind, 'notfound', `${role}: ${chip} -> notfound`);
+    }
+  }
 });
