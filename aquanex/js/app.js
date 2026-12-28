@@ -47,13 +47,14 @@ const App = (() => {
     { id: 'team', icon: 'M8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-2.8 2.7-5 6-5s6 2.2 6 5M17 11a3 3 0 100-6 3 3 0 000 6zM22 20c0-2.2-1.6-4-3.8-4.7', staff: true, cap: 'team' },
     { id: 'me', icon: 'M12 4a3 3 0 100 6 3 3 0 000-6zM5 20c0-3.3 3.1-6 7-6s7 2.7 7 6', self: true },
     { id: 'children', icon: 'M12 3l8 4v6c0 4.4-3.4 7.4-8 8-4.6-.6-8-3.6-8-8V7l8-4z', parent: true },
+    { id: 'linkrequests', icon: 'M9 12l2 2 4-4M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z', staff: true, manage: true },
   ];
 
   // the rail and the phone menu read as three jobs: running the club, money, administration
   const NAV_GROUPS = [
     { id: 'ops', ids: ['overview', 'schedule', 'groups', 'attendance', 'timer', 'quest', 'swimmers'] },
     { id: 'money', ids: ['packages', 'payments', 'expenses', 'store', 'renewals', 'reports', 'close'] },
-    { id: 'admin', ids: ['inbox', 'audit', 'team', 'settings', 'children', 'me'] },
+    { id: 'admin', ids: ['inbox', 'linkrequests', 'audit', 'team', 'settings', 'children', 'me'] },
   ];
 
   function svg(path) {
@@ -93,6 +94,10 @@ const App = (() => {
     const rest = items.filter((n) => !placed.has(n.id));
     if (rest.length) railHtml += rest.map(railButton).join('');
     document.getElementById('rail-nav').innerHTML = railHtml;
+    // the rail is longer than a laptop screen: bring the current screen's row into view
+    // instead of leaving the reader on a list that looks like it ends early
+    const here = document.querySelector('#rail-nav .nav-item.active');
+    if (here) here.scrollIntoView({ block: 'nearest' });
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = `#/${btn.dataset.route}`;
@@ -321,6 +326,10 @@ const App = (() => {
     document.querySelectorAll('.nav-item').forEach((el) => {
       el.classList.toggle('active', el.dataset.route === route);
     });
+    // the rail scrolls on a laptop, so the current screen's row has to be brought into view;
+    // otherwise the reader sees the top of a list that looks like it ends at the store
+    const here = document.querySelector('#rail-nav .nav-item.active');
+    if (here && here.scrollIntoView) here.scrollIntoView({ block: 'nearest' });
     setActiveBottom(route);
   }
 
@@ -653,12 +662,15 @@ const App = (() => {
       }
       case 'perf':
       case 'notif':
+      case 'coach':
       case 'children': {
         // the parent app: one swimmer card, their times, their notifications
         // mySwimmer() hands back the swimmer row itself; the screens want card.swimmer
-        const [raw, messages] = await Promise.all([
+        const [raw, messages, link] = await Promise.all([
           API.mySwimmer().catch(() => null), API.myMessages().catch(() => []),
+          API.myLinkState().catch(() => ({ state: 'none', requests: [] })),
         ]);
+        if (!raw) return { card: null, messages, marks: [], assessments: [], link };
         const card = raw ? { ...raw, swimmer: raw } : null;
         // the card only lists a live package. A parent still needs the one that just ended:
         // its remaining sessions and end date are what the home screen says out loud.
@@ -679,7 +691,11 @@ const App = (() => {
         const payload = card && card.swimmer
           ? (await API.assessmentPayload(card.swimmer.id).catch(() => null)) || {}
           : {};
-        return { card, messages, marks, assessments: payload.history || [], levels: payload.levels || [] };
+        return { card, messages, marks, assessments: payload.history || [], levels: payload.levels || [], link };
+      }
+      case 'linkrequests': {
+        const requests = await API.linkRequests().catch(() => []);
+        return { requests };
       }
       case 'inbox': {
         // expiry is a date passing, so the box catches up on it once per visit
@@ -790,13 +806,15 @@ const App = (() => {
     if (name === 'timer') return API.isStaff();
     if (name === 'quest') return API.isStaff();
     if (name === 'perf' || name === 'notif') return API.roles().includes('parent');
+  if (name === 'coach') return API.roles().includes('parent') || API.isStaff();
+  if (name === 'linkrequests') return API.canManage();
     if (name === 'passport') return !!S.hasSwimmer || API.isStaff() || API.roles().includes('parent');
     return false;
   }
 
   // a route that exists but is closed to this role is not the same as a route that does not exist
   function isKnownRoute(name) {
-    return NAV.some((n) => n.id === name) || name === 'swimmer' || name === 'passport' || name === 'swimiq' || name === 'timer' || name === 'quest' || name === 'perf' || name === 'notif';
+    return NAV.some((n) => n.id === name) || name === 'swimmer' || name === 'passport' || name === 'swimiq' || name === 'timer' || name === 'quest' || name === 'perf' || name === 'notif' || name === 'coach' || name === 'linkrequests';
   }
 
   function notFoundCard() {
@@ -988,6 +1006,16 @@ const App = (() => {
     else if (name === 'reports') view.innerHTML = Views2.reports(data) + ViewsAdmin.branchCompareCard(data);
     else if (name === 'close') view.innerHTML = ViewsAdmin.closeMonth(data);
     else if (name === 'me') view.innerHTML = Views2.me(data);
+    else if (name === 'coach') {
+      // the coach: the design's chat screen, answering from the guide and the club's rows
+      if (typeof CoachApp === 'undefined') {
+        view.innerHTML = `<div class="empty"><h3>${esc(t('boot.failed'))}</h3></div>`;
+      } else {
+        document.body.classList.add('pa-mode');
+        view.innerHTML = CoachApp.render(data, { role: API.roles().includes('parent') ? 'parent' : 'coach' });
+        CoachApp.mount(view, data, { API, refresh: () => route() });
+      }
+    }
     else if (name === 'children' || name === 'perf' || name === 'notif') {
       // the parent app, in the design Claude made: navy and gold, the time is the hero
       if (typeof ParentApp === 'undefined') {
@@ -996,8 +1024,40 @@ const App = (() => {
         const screen = name === 'perf' ? 'perf' : (name === 'notif' ? 'notif' : 'home');
         // the design is the whole screen: no rail, no top bar, its own bottom nav
         document.body.classList.add('pa-mode');
-        view.innerHTML = ParentApp.render(data, { screen });
-        ParentApp.mount(view, data, { API, refresh: () => route() });
+        // no swimmer yet: the waiting screen or the code field, never an empty home
+        const link = data.link || { state: 'none' };
+        if (!data.card && typeof ParentSignup !== 'undefined' && name === 'children' && link.state !== 'linked') {
+          const state = link.state === 'pending' ? 'pending' : 'none';
+          view.innerHTML = ParentSignup.render(state, { requests: link.requests || [] });
+          ParentSignup.mount(view, state, {
+            link: async (code) => { await API.requestGuardianLink(code); route(); },
+            refresh: () => route(),
+            signOut: () => API.signOut().then(() => location.replace('index.html')),
+          });
+        } else if (name === 'children' && link.state === 'linked' && !localStorage.getItem('aquanex.linkSeen') && typeof ParentSignup !== 'undefined') {
+          // the approval just landed: say so once, with the swimmer's name, then the home
+          const s0 = data.card && data.card.swimmer;
+          const g0 = data.card && (data.card.groups || [])[0];
+          view.innerHTML = ParentSignup.render('linked', {
+            swimmer: s0, group: g0 ? [g0.name, g0.level].filter(Boolean).join(' · ') : (s0 && s0.level) || '',
+          });
+          ParentSignup.mount(view, 'linked', {});
+          const go = view.querySelector('a.btn');
+          if (go) go.addEventListener('click', () => {
+            try { localStorage.setItem('aquanex.linkSeen', '1'); } catch (e) { /* private mode */ }
+          });
+        } else {
+          view.innerHTML = ParentApp.render(data, { screen });
+          ParentApp.mount(view, data, { API, refresh: () => route() });
+        }
+      }
+    }
+    else if (name === 'linkrequests') {
+      if (typeof ViewsLinkRequests === 'undefined') {
+        view.innerHTML = `<div class="empty"><h3>${esc(t('boot.failed'))}</h3></div>`;
+      } else {
+        view.innerHTML = ViewsLinkRequests.page(data);
+        ViewsLinkRequests.bind(view, data, { API, refresh: () => route() });
       }
     }
     else if (name === 'inbox') view.innerHTML = Views2.inbox(data);
@@ -3669,6 +3729,25 @@ const App = (() => {
     S.hasSwimmer = !!selfSwimmer;
 
     if (!memberships.length && !selfSwimmer) {
+      // a parent who signed up has no academy yet: the academy arrives with the approval.
+      // Show the link screens, not «أنشئ مؤسستك» — that question is not theirs to answer.
+      const link = await API.myLinkState().catch(() => ({ state: 'none', requests: [] }));
+      if (typeof ParentSignup !== 'undefined' && (link.state === 'pending' || link.state === 'none')) {
+        const onb = document.getElementById('onboard');
+        if (onb) onb.classList.add('hidden');
+        // #view lives inside the shell: keep the shell, hide its chrome (pa-mode does that)
+        document.getElementById('shell').classList.remove('hidden');
+        document.body.classList.add('pa-mode');
+        const view = document.getElementById('view');
+        const state = link.state === 'pending' ? 'pending' : 'none';
+        view.innerHTML = ParentSignup.render(state, { requests: link.requests || [] });
+        ParentSignup.mount(view, state, {
+          link: async (code) => { await API.requestGuardianLink(code); location.reload(); },
+          refresh: () => location.reload(),
+          signOut: () => API.signOut().then(() => location.replace('index.html')),
+        });
+        return;
+      }
       const onb = document.getElementById('onboard');
       if (!onb) { bootFailed(new Error(t('boot.noMembership'))); return; }
       onb.classList.remove('hidden');

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AQUANEX — حساب ولي الأمر</title>
+  <link href="css/fonts.css?v=pa1" rel="stylesheet">
+  <link href="css/aquanex.css?v=8b3d0640db" rel="stylesheet">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <style>body { background:#071D35; margin:0; }</style>
+</head>
+<body>
+  <div id="view"></div>
+  <script src="vendor/supabase.js?v=57ae09c690"></script>
+  <script src="js/i18n.js?v=ef9f97f06e"></script>
+  <script src="js/ui.js?v=ca2203c076"></script>
+  <script src="js/api.js?v=572efcb14f"></script>
+  <script src="js/parent-signup.js?v=1"></script>
+  <script>
+    (async () => {
+      // the signup is its own page: a parent with no account should not meet the staff form
+      try {
+        const locale = localStorage.getItem('aquanex.locale') || 'ar';
+        if (typeof I18n !== 'undefined') { await I18n.load(locale); I18n.apply(); }
+      } catch (e) { /* the Arabic fallbacks stand on their own */ }
+      const view = document.getElementById('view');
+      view.innerHTML = ParentSignup.render('signup');
+      ParentSignup.mount(view, 'signup', {
+        signup: async ({ name, phone, password, code }) => {
+          const res = await API.signUpParent({ fullName: name, phone, password });
+          if (!res || !res.session) {
+            // email confirmation is off on this project, so no session means the account
+            // already existed — say so instead of leaving the button dead
+            throw new Error('already registered');
+          }
+          if (code) {
+            try { await API.requestGuardianLink(code); } catch (e) { /* the app shows the state */ }
+          }
+          location.replace('app.html');
+        },
+      });
+    })();
+  </script>
+</body>
+</html>
