@@ -48,7 +48,8 @@ const Coach = (() => {
   const EN_STOP = new Set(('the a an of in on for to is are was were be been being do does did my our his her their '
     + 'child kid son daughter how what when why can could should would will shall may might i we you he she it they them '
     + 'and or but if then than that this these those with without about into from at by as not no yes please tell me '
-    + 'give show there here much many some any also just need needs needed want wants like').split(/\s+/));
+    + 'give show there here much many some any also just need needs needed want wants like '
+    + 'before after during until within from than up down out off over under between per').split(/\s+/));
   const STOP_ALL = new Set([...STOP, ...EN_STOP]);
 
   const toks = (s) => norm(s).split(' ').filter((w) => w.length > 1 && !STOP_ALL.has(w));
@@ -85,7 +86,7 @@ const Coach = (() => {
       'payment', 'pay', 'invoice', 'subscription', 'expensive', 'cheap'],
     WHEN_WORD: ['time', 'times', 'schedule', 'hour', 'hours', 'slot'],
     SESSION_WORD: ['session', 'sessions', 'practice', 'training', 'class', 'classes', 'club'],
-    PROMISE_STEM: ['improve', 'improves', 'improved', 'better', 'faster', 'advance', 'advances', 'progress', 'ready', 'move', 'moves'],
+    PROMISE_STEM: ['improve', 'improves', 'improved', 'better', 'faster', 'advance', 'advances', 'progress', 'ready'],
     PROMISE_WORD: ['month', 'months', 'week', 'weeks', 'soon'],
     CLUB_ATT: ['attended', 'attendance', 'attend', 'present', 'absent', 'missed', 'session', 'sessions'],
     CLUB_TIME: ['record', 'recorded', 'best', 'pb'],
@@ -171,10 +172,26 @@ const Coach = (() => {
       if (score > bestScore) { bestScore = score; best = b; }
     }
     if (!best) return p.text.slice(0, 300);
+    // a page that lists the gear leads with the list, not with the note under it
+    const leadList = cands.find((b) => /^(الاساسيات|the basics)/.test(norm(b)));
+    if (leadList && leadList !== best && /^(ملاحظات|notes)/.test(norm(best))) return leadList;
     // a page that states a rule leads with it, then the block that answers the question
     const rule = cands.find((b) => /^(القاعده|the basic rule|basic rule)/.test(norm(b)));
     if (rule && rule !== best && !/^(القاعده|the basic rule|basic rule)/.test(norm(best))) return `${rule}\n\n${best}`;
     return best;
+  }
+
+  // a guide answer on the screen is a few sentences, not a page: the rest stays in
+  // the source sheet, one tap away, so the screen stays readable and nothing is lost
+  function shorten(text) {
+    const sentences = String(text || '').replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+/g) || [String(text || '')];
+    let out = '';
+    for (const s of sentences) {
+      if (out && (out.length + s.length) > 240) break;
+      out += s;
+      if (out.length >= 240) break;
+    }
+    return out.trim() || String(text || '');
   }
 
   function bestPage(qTokens, lang) {
@@ -322,8 +339,9 @@ const Coach = (() => {
     // «when will it happen» is a promise question; a bare «how» is not, or a parent
     // asking how many sessions they attended would be refused
     const asksWhen = (en
-      ? /how long|how soon|when (will|does|can|should|is|do)/.test(norm(q))
-      : hasWord(allT, ['كام', 'بعد'])) && hasWord(allT, LEX.PROMISE_WORD);
+      ? (/how long|how soon|when (will|does|can|should|is|do)/.test(norm(q))
+        || (/how many (sessions|weeks|months)/.test(norm(q)) && /until|before|to (improve|move|reach|advance|get)/.test(norm(q))))
+      : hasWord(allT, ['كام', 'بعد']) && hasWord(allT, LEX.PROMISE_WORD));
     if (hasStem(allT, LEX.PROMISE_STEM) || asksWhen) {
       const p7 = page(7, lang);
       const line = p7 ? (p7.text.match(en ? /[^\n]*does not promise a timeframe[^\n]*/i : /[^\n]*لا يَعِد[^\n]*/) || [''])[0] : '';
@@ -393,10 +411,11 @@ const Coach = (() => {
       const drill = drillBlock ? drillBlock.replace(/^[^:]{0,40}:\s*/, '').trim() : '';
       // a sentence, not a fragment: the guide's own line starts lower-case in English
       const drillLine = drill ? drill.charAt(0).toUpperCase() + drill.slice(1) : '';
+      const short = shorten(quote);
       return {
         kind: 'kb',
         tag: KBTAG,
-        text: quote,
+        text: short,
         drill: drillLine && !quote.includes(drillLine) ? drillLine : '',
         source: sourceOf(found.page, quote, lang),
         askCoach: false,
@@ -420,8 +439,8 @@ const Coach = (() => {
   // design but the guide has no such drill, so the coach answered "not in the guide".
   const suggestions = (role, lang) => (lang === 'en'
     ? (role === 'coach'
-      ? ['Attendance over the last 30 days', 'Best time 100 m freestyle', 'Eating before and after training', 'A drill for breathing in freestyle']
-      : ['How many sessions this month?', 'What is the best time for 100 m freestyle?', 'How does my child breathe in freestyle?'])
+      ? ['Breathing in freestyle', 'Eating before and after practice', 'Required gear', 'Moving up to the next level']
+      : ['Breathing in freestyle', 'Eating before and after practice', 'Required gear', 'Moving up to the next level'])
     : (role === 'coach'
       ? ['حضور آخر 30 يومًا', 'أفضل زمن 100 م حرة', 'الأكل قبل التمرين وبعده', 'تمرين للتنفس في الحرة']
       : ['كم حضر هذا الشهر؟', 'ما أفضل زمن 100 م حرة؟', 'كيف يتنفس في الحرة؟']));

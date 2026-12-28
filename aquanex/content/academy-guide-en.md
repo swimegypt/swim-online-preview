@@ -224,7 +224,7 @@ There is no fixed number. Progress differs from one child to another, and the le
 That question goes to the academy's management. This guide does not set the photography policy.
 
 **My child complains of pain in the shoulder or the ear.**
-This is a medical question. The app does not answer it: training stops, the doctor is seen, and the coach is told.
+This is a medical question. The app does not answer it: this needs a doctor. Stop the training until your child is cleared by a doctor, and tell the coach.
 
 **Why does my child show no time?**
 No time has been recorded for them over that distance yet. The coach records it when the distance is timed.

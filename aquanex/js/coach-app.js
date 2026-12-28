@@ -90,7 +90,9 @@ const CoachApp = (() => {
   .coach .row { width:100%; min-height:60px; border-top:1px solid var(--line); display:flex;
     justify-content:space-between; align-items:center; text-align:start; font-size:16px; gap:10px; }
   .coach .row i, .coach .src i { font-style:normal; color:var(--gold); font-size:24px; }
-  .coach .q { font:600 21px/1.6 "El Messiri", serif; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  /* the question stays at the top of the screen while its answer scrolls under it */
+  .coach .q { font:600 21px/1.6 "El Messiri", serif; padding:6px 0 14px; border-bottom:1px solid var(--line);
+    position:sticky; top:0; background:var(--n); z-index:3; }
   .coach .ans { line-height:1.9; font-size:16px; }
   .coach .ans h3 { font:600 18px/1.5 "El Messiri", serif; margin:14px 0 4px; }
   .coach .src { display:grid; grid-template-columns:1fr auto; text-align:start;
@@ -108,14 +110,18 @@ const CoachApp = (() => {
   .coach .lanes b:nth-child(2) { width:80%; } .coach .lanes b:nth-child(3) { width:55%; }
   @keyframes m { to { opacity:.3; } }
   @media (prefers-reduced-motion: reduce) { .coach .lanes b { animation:none; } }
-  .coach .gold { border:1px solid var(--gold); color:#fff; font-weight:600; min-height:52px; border-radius:8px; width:100%; }
+  /* the design's primary button: gold filled, navy text. A secondary one is the outline. */
+  .coach .gold { background:var(--gold); border:1px solid var(--gold); color:#071D35; font-weight:700;
+    min-height:52px; border-radius:8px; width:100%; }
   .coach .link { min-height:44px; text-decoration:underline; align-self:center; }
   .coach .comp { display:flex; gap:10px; padding:8px 24px 2px; }
   .coach .field { flex:1; min-width:0; border:0; border-bottom:1px solid var(--field); background:none;
     color:#fff; line-height:46px; font:15px/46px inherit; font-family:inherit; outline:none; }
   .coach .field::placeholder { color:var(--mut); }
+  /* a filled gold circle with the arrow in navy, as the design draws it */
   .coach .comp button { width:48px; height:48px; border:1px solid var(--gold); border-radius:50%;
-    display:grid; place-items:center; color:var(--gold); flex:none; }
+    background:var(--gold); display:grid; place-items:center; color:#071D35; flex:none; }
+  .coach .comp button svg { stroke:#071D35; stroke-width:2; }
   .coach .priv { font-size:11.5px; color:var(--mut); padding:0 24px 8px; }
   .coach svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   .coach nav { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line);
