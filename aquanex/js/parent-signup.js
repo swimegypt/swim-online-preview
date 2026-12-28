@@ -127,8 +127,11 @@ const ParentSignup = (() => {
     padding:2px 14px; font-size:13px; margin-bottom:14px; }
   /* the shell's .card is a white surface; these screens are navy, so the card is too,
      or the code and the swimmer line land white on white */
-  .psu .card { background:transparent; box-shadow:none; color:inherit; border:1px solid var(--line);
-    border-radius:12px; padding:4px 20px; margin-top:36px; }
+  /* the shell's .card is a white surface and the theme's rule outranks a two-class one,
+     so the override names the body too: on the pending screen the code and the swimmer
+     line were white on white */
+  body .psu .card, .psu .card { background:transparent; box-shadow:none; color:inherit;
+    border:1px solid var(--line); border-radius:12px; padding:4px 20px; margin-top:36px; }
   .psu .card .row span { color:var(--mut); }
   .psu .row { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:54px;
     border-bottom:1px solid var(--line); }
