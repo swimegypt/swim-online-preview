@@ -87,9 +87,13 @@ async function vapidHeaders(endpoint) {
 
 function localized(n, locale) {
   const en = locale === 'en';
+  // the club's name is the title of every push, the way the live system sends it; the news
+  // itself (who, which session, what it cost) is the line underneath
+  const line = (en && n.title_en) || n.title || '';
+  const detail = (en && n.body_en) || n.body || '';
   return {
-    title: (en && n.title_en) || n.title || 'AQUANEX',
-    body: (en && n.body_en) || n.body || '',
+    title: n.org_name || 'Swim Egypt Academy',
+    body: [line, detail].filter(Boolean).join(' — '),
     lang: en ? 'en' : 'ar',
     dir: en ? 'ltr' : 'rtl',
     route: n.route || '#/notif',
