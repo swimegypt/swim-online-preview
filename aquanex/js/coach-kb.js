@@ -1,8 +1,9 @@
-// generated from content/academy-guide.md by tools/build-coach-kb.mjs — do not edit by hand
+// generated from academy-guide.md by tools/build-coach-kb.mjs — do not edit by hand
 window.COACH_KB = {
  "doc": "دليل الأكاديمية — AQUANEX",
  "version": "1.1",
  "updated": "2026-12-28",
+ "lang": "ar",
  "pages": [
   {
    "n": 1,

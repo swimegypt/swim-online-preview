@@ -18,11 +18,21 @@ const CoachApp = (() => {
     return fallback;
   };
 
+  // the screen speaks the app's language, and so does the guide it answers from
+  const locale = () => {
+    try {
+      if (typeof I18n !== 'undefined' && I18n && typeof I18n.locale === 'function') return I18n.locale() || 'ar';
+    } catch (e) { /* no i18n: Arabic */ }
+    return 'ar';
+  };
+  const isEn = () => locale() === 'en';
+
   const W = () => ({
     title: t('title', 'المدرب الذكي'),
     sub: t('sub', 'يجيب من دليل الأكاديمية فقط'),
     headline: t('headline', 'ماذا تريد أن تعرف عن تمرين ابنك؟'),
-    intro: t('intro', 'كل إجابة معها مصدرها. وإذا لم نجد مصدرًا، نخبرك بذلك.'),
+    // the English design's start screen has no second paragraph, so the line is empty there
+    intro: t('intro', isEn() ? '' : 'كل إجابة معها مصدرها. وإذا لم نجد مصدرًا، نخبرك بذلك.'),
     placeholder: t('placeholder', 'اكتب سؤالك عن السباحة'),
     privacy: t('privacy', 'لا تكتب اسم السبّاح أو أي معلومات صحية'),
     searching: t('searching', 'نبحث في دليل الأكاديمية'),
@@ -78,12 +88,12 @@ const CoachApp = (() => {
   .coach button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
   .coach .lst { margin-top:auto; }
   .coach .row { width:100%; min-height:60px; border-top:1px solid var(--line); display:flex;
-    justify-content:space-between; align-items:center; text-align:right; font-size:16px; gap:10px; }
+    justify-content:space-between; align-items:center; text-align:start; font-size:16px; gap:10px; }
   .coach .row i, .coach .src i { font-style:normal; color:var(--gold); font-size:24px; }
   .coach .q { font:600 21px/1.6 "El Messiri", serif; padding-bottom:14px; border-bottom:1px solid var(--line); }
   .coach .ans { line-height:1.9; font-size:16px; }
   .coach .ans h3 { font:600 18px/1.5 "El Messiri", serif; margin:14px 0 4px; }
-  .coach .src { display:grid; grid-template-columns:1fr auto; text-align:right;
+  .coach .src { display:grid; grid-template-columns:1fr auto; text-align:start;
     border-block:1px solid var(--gold); padding:12px 0; gap:2px; width:100%; }
   .coach .src small { color:var(--gold); grid-column:1; font-size:13px; }
   .coach .src strong { grid-column:1; font-weight:600; }
@@ -127,6 +137,8 @@ const CoachApp = (() => {
     up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   };
   const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ''}</svg>`;
+  // the chevron points the way the language reads
+  const chev = () => (isEn() ? '›' : '‹');
 
   // the four tabs. The design shows «التمرين» where the app has «الإشعارات»;
   // the parent asked for الرئيسية · الأداء · المدرب · الإشعارات, so that is what runs.
@@ -151,10 +163,12 @@ const CoachApp = (() => {
     return [String(s.full_name || '').split(' ')[0], g && g.name, g && g.branch].filter(Boolean).join(' · ');
   };
 
-  function header() {
+  // the design puts «Answers from the academy guide only» under the title on the
+  // start screen only; on an answer the title stands alone
+  function header(withSub) {
     const w = W();
     return `<header><div class="hd"><h1>${esc(w.title)}</h1><span class="brand">AQUANEX</span></div>
-      <span class="sub">${esc(w.sub)}</span></header>`;
+      ${withSub && w.sub ? `<span class="sub">${esc(w.sub)}</span>` : ''}</header>`;
   }
 
   function composer() {
@@ -167,10 +181,10 @@ const CoachApp = (() => {
 
   function start() {
     const w = W();
-    const chips = typeof Coach !== 'undefined' ? Coach.suggestions('parent') : [];
+    const chips = typeof Coach !== 'undefined' ? Coach.suggestions('parent', locale()) : [];
     return `<h2 class="big">${esc(w.headline)}</h2>
-      <p class="mut">${esc(w.intro)}</p>
-      <div class="lst">${chips.map((c) => `<button class="row" data-chip="${esc(c)}"><span>${esc(c)}</span><i>‹</i></button>`).join('')}</div>`;
+      ${w.intro ? `<p class="mut">${esc(w.intro)}</p>` : ''}
+      <div class="lst">${chips.map((c) => `<button class="row" data-chip="${esc(c)}"><span>${esc(c)}</span><i>${chev()}</i></button>`).join('')}</div>`;
   }
 
   function searching(last) {
@@ -188,7 +202,7 @@ const CoachApp = (() => {
         <small>${esc(w.source)}</small>
         <strong>${esc(String(w.guideChapter).replace('{chapter}', a.source.title || ''))}</strong>
         <span>${esc(String(w.pageUpdated).replace('{page}', String(a.source.page)).replace('{date}', dmy(a.source.updated)))}</span>
-        <i>‹</i></button>` : '';
+        <i>${chev()}</i></button>` : '';
     return `<p class="q">${esc(last.q)}</p>
       <div class="ans">${a.figure ? `<p class="big" dir="${figureDir(a.figure)}">${esc(a.figure)}</p>` : ''}
         ${esc(a.text).replace(/\n/g, '<br>')}
@@ -242,7 +256,7 @@ const CoachApp = (() => {
     if (ctx.reset) { log = []; sheetOpen = false; if (!ctx.state) state = 'empty'; }
     const who = swimmerLine(data_);
     return `<div class="coach${sheetOpen ? ' dim' : ''}"><style>${css}</style><div class="app">
-      ${header()}
+      ${header(state === 'empty')}
       <main id="coach-main">${who ? `<p class="who"><bdi>${esc(who)}</bdi></p>` : ''}${body()}</main>
       ${composer()}
       ${nav()}
@@ -267,6 +281,7 @@ const CoachApp = (() => {
       const s = swimmerOf(data_);
       const a = Coach.answer(q, {
         role: 'parent',
+        lang: locale(),
         swimmer: s ? { name: String(s.full_name || '').split(' ')[0] } : null,
         attendance: (data_ && data_.card && data_.card.attendance) || [],
         marks: (data_ && data_.marks) || [],
