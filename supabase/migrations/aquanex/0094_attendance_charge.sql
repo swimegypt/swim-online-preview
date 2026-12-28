@@ -68,7 +68,7 @@ alter table public.attendance enable trigger user;
 
 -- ٤) which statuses cost a session
 create or replace function public.attendance_costs_session(p_status public.attendance_status)
-returns boolean language sql immutable as $$
+returns boolean language sql immutable set search_path = public as $$
   select p_status in ('present', 'absent');
 $$;
 
