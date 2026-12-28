@@ -61,6 +61,7 @@ const ParentSignup = (() => {
     badCodeUsed: t('badCodeUsed', 'الكود ده مستخدم قبل كده.'),
     badCodeExpired: t('badCodeExpired', 'الكود ده انتهت صلاحيته.'),
     tooMany: t('tooMany', 'محاولات كثيرة. استنى ربع ساعة وجرّب تاني.'),
+    noPhone: t('noPhone', 'الحساب ده مش مربوط برقم موبايل. اعمل حساب جديد برقمك عشان الأكاديمية تقدر تتواصل معاك.'),
     phoneTaken: t('phoneTaken', 'الرقم ده متسجل قبل كده — سجّل الدخول أو كلّم النادي'),
     weakPass: t('weakPass', 'كلمة السر ٨ حروف على الأقل.'),
     needPhone: t('needPhone', 'اكتب رقم موبايل صح.'),
@@ -124,7 +125,11 @@ const ParentSignup = (() => {
   .psu .btn:disabled { opacity:.55; }
   .psu .chip { align-self:flex-start; border:1px solid var(--gold); color:var(--gold); border-radius:20px;
     padding:2px 14px; font-size:13px; margin-bottom:14px; }
-  .psu .card { border:1px solid var(--line); border-radius:12px; padding:4px 20px; margin-top:36px; }
+  /* the shell's .card is a white surface; these screens are navy, so the card is too,
+     or the code and the swimmer line land white on white */
+  .psu .card { background:transparent; box-shadow:none; color:inherit; border:1px solid var(--line);
+    border-radius:12px; padding:4px 20px; margin-top:36px; }
+  .psu .card .row span { color:var(--mut); }
   .psu .row { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:54px;
     border-bottom:1px solid var(--line); }
   .psu .row:last-child { border-bottom:0; }
@@ -301,6 +306,8 @@ const ParentSignup = (() => {
     if (/code_used/.test(msg)) return w.badCodeUsed;
     if (/code_expired/.test(msg)) return w.badCodeExpired;
     if (/too_many_attempts/.test(msg)) return w.tooMany;
+    // the phone is the parent's identifier: a request without one is refused, not queued
+    if (/phone_required/.test(msg)) return w.noPhone;
     if (/already registered|already exists|duplicate/i.test(msg)) return w.phoneTaken;
     if (/password/i.test(msg)) return w.weakPass;
     return msg || 'حصلت مشكلة. جرّب تاني.';
