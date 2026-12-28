@@ -69,7 +69,7 @@ const ParentApp = (() => {
     permissionBody: t('permissionBody', 'هتوصلك رسائل الأكاديمية والحضور ومواعيد التمرين. وتقدر تقفل أي نوع منها وقت ما تحب.'),
     turnOn: t('turnOn', 'شغّل الإشعارات'), notNow: t('notNow', 'مش دلوقتي'),
     installBannerTitle: t('installBannerTitle', 'ثبّت التطبيق على الشاشة الرئيسية'),
-    installBannerSub: t('installBannerSub', 'أسرع، وبيشتغل من غير نت'),
+    installBannerSub: t('installBannerSub', 'أسرع، ومكانه مع تطبيقاتك'),
     installCta: t('installCta', 'ثبّت'),
     installScreen: t('installScreen', 'ثبّت التطبيق'),
     iphoneOnly: t('iphoneOnly', 'على الآيفون، التثبيت بيتم من سفاري'),
@@ -325,8 +325,11 @@ const ParentApp = (() => {
   .pa .sheet p { color:#AEBBCC; font-size:13.5px; line-height:1.5; max-width:330px; margin:0; }
   .pa .sheet .gold { width:100%; margin-top:8px; }
   .pa .sheet .ghost { background:none; border:0; color:#AEBBCC; min-height:44px; font:inherit; cursor:pointer; padding:0 10px; }
-  .pa .banner { display:flex; align-items:center; gap:10px; padding:12px 20px; background:#0B2946;
+  /* the design pins the install banner above the bottom nav: it is not a row in the list */
+  .pa .banner { position:fixed; inset-inline:0; bottom:76px; z-index:15;
+    display:flex; align-items:center; gap:10px; padding:12px 20px; background:#0B2946;
     border-top:1px solid rgba(244,248,252,.16); }
+  .pa .screen.with-banner .nlist, .pa .screen.with-banner .nempty, .pa .screen.with-banner .markall { padding-bottom:72px; }
   .pa .banner .logo { width:38px; height:38px; flex:none; border-radius:9px; background:#071D35;
     border:1px solid rgba(244,248,252,.16); color:#C9A227; display:grid; place-items:center;
     font:800 20px Manrope, sans-serif; }
@@ -587,7 +590,7 @@ const ParentApp = (() => {
          <div class="markall"><button id="pa-readall" ${unread ? '' : 'disabled'}>${esc(w.markAll)}</button></div>`
       : `<div class="nempty">${svg('bell')}<h2>${esc(w.notifEmpty)}</h2><p>${esc(w.notifEmptySub)}</p>
          <button class="btn" id="pa-refresh" style="min-height:44px">${esc(w.refresh)}</button></div>`;
-    return `<div class="pa"><style>${css}</style><div class="screen">
+    return `<div class="pa"><style>${css}</style><div class="screen${showBanner ? ' with-banner' : ''}">
       <header class="phead"><h1>${esc(w.notifTitle)}</h1>
         <button class="pib" id="pa-open-prefs" aria-label="${esc(w.notifSettings)}">${svg('gear')}</button></header>
       <div class="filter">
