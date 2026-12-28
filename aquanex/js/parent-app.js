@@ -272,7 +272,9 @@ const ParentApp = (() => {
   .pa .filter button { padding:9px 0 11px; color:#AEBBCC; background:none; border:0; border-bottom:2px solid transparent;
     font:inherit; cursor:pointer; margin-bottom:-1px; }
   .pa .filter button.sel { color:#C9A227; border-color:#C9A227; font-weight:600; }
-  .pa .nlist { flex:1; }
+  /* the rows sit under the filter and the "mark all" follows them; the empty space
+     belongs to the screen, not to the list, or "mark all" drifts to the middle */
+  .pa .nlist { flex:none; }
   .pa .nitem { display:flex; align-items:center; gap:14px; width:100%; padding:15px 20px; border:0;
     border-bottom:1px solid rgba(244,248,252,.16); background:none; color:inherit; font:inherit; text-align:start; cursor:pointer; }
   .pa .nitem > svg { width:22px; height:22px; flex:none; fill:none; stroke:#C9A227; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
@@ -329,7 +331,7 @@ const ParentApp = (() => {
   .pa .banner { position:fixed; inset-inline:0; bottom:76px; z-index:15;
     display:flex; align-items:center; gap:10px; padding:12px 20px; background:#0B2946;
     border-top:1px solid rgba(244,248,252,.16); }
-  .pa .screen.with-banner .nlist, .pa .screen.with-banner .nempty, .pa .screen.with-banner .markall { padding-bottom:72px; }
+  .pa .screen.with-banner { padding-bottom:72px; }
   .pa .banner .logo { width:38px; height:38px; flex:none; border-radius:9px; background:#071D35;
     border:1px solid rgba(244,248,252,.16); color:#C9A227; display:grid; place-items:center;
     font:800 20px Manrope, sans-serif; }
