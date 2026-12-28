@@ -37,11 +37,11 @@ export async function sql(query, attempt = 0) {
   return text ? JSON.parse(text) : [];
 }
 
-export async function createUser(email, password) {
+export async function createUser(email, password, metadata) {
   const res = await fetch(`${baseUrl}/auth/v1/admin/users`, {
     method: 'POST',
     headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password, email_confirm: true }),
+    body: JSON.stringify({ email, password, email_confirm: true, ...(metadata ? { user_metadata: metadata } : {}) }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(`createUser ${email}: ${res.status} ${JSON.stringify(data).slice(0, 200)}`);

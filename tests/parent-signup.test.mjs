@@ -26,7 +26,9 @@ test('a parent registers, redeems a code, and sees nothing until an admin approv
   const pretty = `${code.slice(0, 4)}-${code.slice(4)}`;
   const parentEmail = `signup-${stamp}@aquanex.test`;
   const ownerEmail = `owner-${stamp}@aquanex.test`;
-  const parentId = await createUser(parentEmail, 'Signup-Check-2026!');
+  // a parent who registers through the app carries the phone it asked for: it is the
+  // parent's identifier and the number the admin calls back on
+  const parentId = await createUser(parentEmail, 'Signup-Check-2026!', { full_name: 'Parent Check', phone: '0100 555 7788' });
   const ownerId = await createUser(ownerEmail, 'Signup-Check-2026!');
 
   try {
@@ -42,6 +44,10 @@ test('a parent registers, redeems a code, and sees nothing until an admin approv
     const reply = JSON.stringify(asked.body);
     assert.ok(!reply.includes(s.id), 'no swimmer id in the reply');
     assert.ok(!reply.includes(s.full_name), 'no swimmer name in the reply');
+
+    // the queue is read by an admin who has to be able to call the parent back
+    const queued = await sql(`select phone from guardian_requests where user_id = '${parentId}' and status = 'pending'`);
+    assert.equal(queued[0].phone, '0100 555 7788', 'the request carries the phone the parent signed up with');
 
     const state = await rpc(parent, 'my_link_state', {});
     assert.equal(state.body.state, 'pending');
@@ -87,6 +93,31 @@ test('a code that is not eight characters is refused before anything is written'
     const n = await sql(`select count(*)::int as n from guardian_requests where user_id = '${id}'`);
     assert.equal(n[0].n, 0);
   } finally {
+    await sql(`delete from guardian_link_attempts where user_id = '${id}'`);
+    await sql(`delete from auth.users where id = '${id}'`);
+  }
+});
+
+test('a request without a phone number is refused, not queued for the admin', { skip: !configured && 'staging not configured' }, async () => {
+  const o = await org();
+  const s = await swimmer();
+  const stamp = Date.now();
+  const code = 'NOP' + String(stamp).slice(-5);
+  const pretty = `${code.slice(0, 4)}-${code.slice(4)}`;
+  const email = `nophone-${stamp}@example.com`;
+  const id = await createUser(email, 'Signup-Check-2026!');
+  try {
+    await sql(`insert into swimmer_link_codes(org_id, swimmer_id, code, expires_at)
+               values ('${o}','${s.id}','${pretty}', now() + interval '30 days')`);
+    const token = await signIn(email, 'Signup-Check-2026!');
+    const r = await rpc(token, 'request_guardian_link', { p_code: code });
+    assert.equal(r.status, 400);
+    assert.match(String(r.body.message || ''), /phone_required/);
+    const n = await sql(`select count(*)::int as n from guardian_requests where user_id = '${id}'`);
+    assert.equal(n[0].n, 0, 'nothing reached the queue without a number');
+  } finally {
+    await sql(`delete from guardian_requests where user_id = '${id}'`);
+    await sql(`delete from swimmer_link_codes where code = '${pretty}'`);
     await sql(`delete from guardian_link_attempts where user_id = '${id}'`);
     await sql(`delete from auth.users where id = '${id}'`);
   }
