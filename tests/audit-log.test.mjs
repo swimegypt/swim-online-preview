@@ -72,6 +72,14 @@ test('the tables left out on purpose are the harmless ones', async (t) => {
     // exists, so there is no org_id for an audit row to hang on, and the attempt
     // table is itself the history. Approvals and codes are audited (0087).
     'guardian_link_attempts',
+    // a notification is the delivery record of an event that is audited at its
+    // source (a payment, a session marked, a message), so auditing the row as well
+    // would write the same fact twice. The academy's policy per kind IS audited (0091).
+    'notifications',
+    // the parent's own switches, one row per person and no org_id to hang an audit on
+    'notification_prefs',
+    // a device address: the endpoint, its keys, and the language that phone reads
+    'push_subscriptions',
   ]);
   for (const table of notAudited) {
     assert.ok(allowed.has(table), `${table} is neither audited nor on the deliberate exception list`);

@@ -15,6 +15,13 @@
     body.pa-mode { background: #071D35; }
   </style>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <!-- the app on the home screen: standalone, navy, the mark as its icon -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#071D35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AQUANEX">
+  <link rel="apple-touch-icon" href="assets/apple-touch-180.png">
 </head>
 <body class="theme-performance">
   <!-- first-run: no organization yet -->
@@ -134,14 +141,15 @@
   <script src="js/swimiq.js?v=1"></script>
   <script src="js/timer.js?v=1"></script>
   <script src="js/quest.js?v=1"></script>
-  <script src="js/parent-app.js?v=1"></script>
+  <script src="js/push.js?v=1"></script>
+  <script src="js/parent-app.js?v=notif1"></script>
   <script src="js/coach-kb.js?v=1"></script>
   <script src="js/coach-kb-en.js?v=1"></script>
   <script src="js/coach.js?v=1"></script>
   <script src="js/coach-app.js?v=1"></script>
   <script src="js/parent-signup.js?v=1"></script>
   <script src="js/views-link-requests.js?v=1"></script>
-  <script src="js/app.js?v=8a63810cdf"></script>
+  <script src="js/app.js?v=notif1"></script>
   <script>
     (async () => {
       App.bindChrome();
