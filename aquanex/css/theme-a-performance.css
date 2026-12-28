@@ -32,6 +32,12 @@ body.theme-performance .att-btn[data-status="excused"] { border-color: rgba(255,
 body.theme-performance .att-btn.on-present { background: #35E39B; border-color: #35E39B; color: #04251A; }
 body.theme-performance .att-btn.on-absent { background: #FF5C7A; border-color: #FF5C7A; color: #2A0409; }
 body.theme-performance .att-btn.on-excused { background: #FFC44D; border-color: #FFC44D; color: #2A1B00; }
+body.theme-performance .att-btn[data-status="sick"] { border-color: rgba(139, 92, 246, 0.45); color: #B69CFF; }
+body.theme-performance .att-btn.on-sick { background: #8B5CF6; border-color: #8B5CF6; color: #150B2E; }
+body.theme-performance .att-btn.on-present, body.theme-performance .att-btn.on-absent,
+body.theme-performance .att-btn.on-excused, body.theme-performance .att-btn.on-sick {
+  box-shadow: 0 0 0 2px #05080F inset, 0 0 0 2px currentColor; font-weight: 800;
+}
 body.theme-performance .trend.up { color: #35E39B; }
 body.theme-performance .trend.down { color: #FF5C7A; }
 body.theme-performance .empty h3 { color: var(--ink); }

@@ -298,6 +298,9 @@
     "noGroupsYet": "لسه مفيش مجموعات — ابدأ بمجموعة جديدة."
   },
   "attendance": {
+    "reportScope": "(النادي كله النهاردة)",
+    "dayUnmarked": "مش متسجل {n}",
+    "dayOwedOf": "منهم مستحق {n}",
     "reportTitle": "تقرير اليوم",
     "reportAbsent": "غياب النهاردة",
     "reportEnding": "اشتراكات قربت تخلص",

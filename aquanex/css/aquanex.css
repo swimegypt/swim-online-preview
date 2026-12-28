@@ -264,6 +264,13 @@ textarea.input { height: auto; padding: 11px 13px; resize: vertical; }
 .att-btn.on-present { background: var(--ok); border-color: transparent; color: #fff; }
 .att-btn.on-absent { background: var(--danger); border-color: transparent; color: #fff; }
 .att-btn.on-excused { background: var(--warn); border-color: transparent; color: #fff; }
+.att-btn.on-sick { background: #8B5CF6; border-color: transparent; color: #fff; }
+/* the mark a finger chose has to be readable at a glance: a tick and a ring, not only a tint */
+.att-btn.on-present::before, .att-btn.on-absent::before,
+.att-btn.on-excused::before, .att-btn.on-sick::before { content: '✓'; margin-inline-end: 5px; font-weight: 900; }
+.att-btn.on-present, .att-btn.on-absent, .att-btn.on-excused, .att-btn.on-sick {
+  box-shadow: 0 0 0 2px var(--surface) inset, 0 0 0 1px currentColor; font-weight: 800;
+}
 
 .avatar {
   width: 34px; height: 34px; border-radius: 50%; flex: none;

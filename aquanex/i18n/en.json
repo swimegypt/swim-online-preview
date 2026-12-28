@@ -298,6 +298,9 @@
     "noGroupsYet": "No groups yet — start with a new one."
   },
   "attendance": {
+    "reportScope": "(the whole club today)",
+    "dayUnmarked": "Unmarked {n}",
+    "dayOwedOf": "of which owed {n}",
     "reportTitle": "Today's report",
     "reportAbsent": "Out today",
     "reportEnding": "Subscriptions ending soon",
