@@ -27,6 +27,7 @@ const ParentApp = (() => {
     lastNote: t('lastNote', 'آخر إشعار'),
     home: t('home', 'الرئيسية'), perf: t('perf', 'الأداء'), notif: t('notif', 'الإشعارات'),
     perfTitle: t('perfTitle', 'الأداء'),
+    coachTab: t('coachTab', 'المدرب'),
     from: t('from', 'من'), to: t('to', 'إلى'),
     compareNote: t('compareNote', 'مقارنة بالأشهر الستة السابقة'),
     fasterIn: t('fasterIn', '{name} أسرع في {n} من {m} سباقات'),
@@ -230,6 +231,7 @@ const ParentApp = (() => {
     home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
     perf: '<path d="M4 4v16h16M7 15l4-4 3 2 5-6"/>',
     bell: '<path d="M6 17V11a6 6 0 0112 0v6l2 1H4zM10 21h4"/>',
+    coach: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     warn: '<path d="M12 3l10 18H2zM12 10v5M12 18v.1"/>',
@@ -242,6 +244,7 @@ const ParentApp = (() => {
   const nav = (cur) => `<nav class="pa-nav" aria-label="التنقّل">
     <a href="#/children" class="${cur === 'home' ? 'cur' : ''}">${svg('home')}${esc(W().home)}</a>
     <a href="#/perf" class="${cur === 'perf' ? 'cur' : ''}">${svg('perf')}${esc(W().perf)}</a>
+    <a href="#/coach" class="${cur === 'coach' ? 'cur' : ''}">${svg('coach')}${esc(W().coachTab)}</a>
     <a href="#/notif" class="${cur === 'notif' ? 'cur' : ''}">${svg('bell')}${esc(W().notif)}</a>
   </nav>`;
 
