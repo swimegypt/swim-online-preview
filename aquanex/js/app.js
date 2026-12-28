@@ -94,6 +94,10 @@ const App = (() => {
     const rest = items.filter((n) => !placed.has(n.id));
     if (rest.length) railHtml += rest.map(railButton).join('');
     document.getElementById('rail-nav').innerHTML = railHtml;
+    // the rail is longer than a laptop screen: bring the current screen's row into view
+    // instead of leaving the reader on a list that looks like it ends early
+    const here = document.querySelector('#rail-nav .nav-item.active');
+    if (here) here.scrollIntoView({ block: 'nearest' });
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = `#/${btn.dataset.route}`;
@@ -322,6 +326,10 @@ const App = (() => {
     document.querySelectorAll('.nav-item').forEach((el) => {
       el.classList.toggle('active', el.dataset.route === route);
     });
+    // the rail scrolls on a laptop, so the current screen's row has to be brought into view;
+    // otherwise the reader sees the top of a list that looks like it ends at the store
+    const here = document.querySelector('#rail-nav .nav-item.active');
+    if (here && here.scrollIntoView) here.scrollIntoView({ block: 'nearest' });
     setActiveBottom(route);
   }
 

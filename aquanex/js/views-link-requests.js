@@ -97,8 +97,9 @@ const ViewsLinkRequests = (() => {
   .lr .name { font-weight:600; font-size:16px; }
   .lr .muted { color:var(--muted, #A9BACD); }
   .lr .code { letter-spacing:.08em; font-weight:500; }
-  .lr .chip { display:inline-block; border:1px solid #C9A227; color:#C9A227; border-radius:20px; padding:2px 10px;
-    font-size:12px; white-space:nowrap; }
+  /* a status label, not a tap target: the shell's 44px chip minimum does not apply here */
+  .lr .chip { display:inline-block; height:auto; min-height:0; border:1px solid #C9A227; color:#C9A227;
+    border-radius:20px; padding:2px 10px; font-size:12px; white-space:nowrap; }
   .lr .chip.quiet { border-color:rgba(255,255,255,.25); color:var(--muted, #A9BACD); }
   .lr .foot { margin-top:18px; font-size:13px; color:var(--muted, #A9BACD); }
   .lr .empty { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
@@ -148,6 +149,9 @@ const ViewsLinkRequests = (() => {
     .lr td[data-k]::before { content:attr(data-k) " "; color:var(--muted, #A9BACD); font-size:12px; }
     .lr .split { flex-direction:column; gap:18px; }
     .lr .panel { width:100%; }
+    /* the 44px touch minimum belongs to a tappable chip, not a status label */
+    .lr .chip { min-height:0; height:auto; padding:2px 10px; }
+    .lr { padding-bottom:28px; }
     .lr .panel h2 { font-size:26px; }
   }
   `;
