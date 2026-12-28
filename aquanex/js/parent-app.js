@@ -487,11 +487,11 @@ const ParentApp = (() => {
 
   // ---- the notification screens: the list, its switches, the permission, the install ----
   const EN = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en');
-  const KIND_ICON = { message:'mail', subscription:'card', payment:'card', attendance:'check',
+  const KIND_ICON = { message:'mail', subscription:'card', payment:'card', attendance:'check', attendance_makeup:'check',
     reminder:'cal', link:'link', news:'news' };
   const kindLabel = (k, w) => ({
     message: w.kMessage, subscription: w.kSubscription, payment: w.kSubscription,
-    attendance: w.kAttendance, reminder: w.kReminder, link: w.kLink, news: w.kNews,
+    attendance: w.kAttendance, attendance_makeup: w.kAttendance, reminder: w.kReminder, link: w.kLink, news: w.kNews,
   }[k] || '');
 
   function relDay(at, now) {
