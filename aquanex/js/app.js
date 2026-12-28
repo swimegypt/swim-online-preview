@@ -2262,6 +2262,8 @@ const App = (() => {
           // "save as PDF" is the download. No library ships Arabic shaping better than it.
           const p = (currentInvoices || []).find((x) => x.id === el.dataset.id);
           if (p) UI.doPrint(invoiceHtml(p));
+        } else if (action === 'settle-owed') {
+          openSettleOwed(el.dataset.swimmer, data);
         } else if (action === 'add-substitute') {
           openAddSubstitute(data);
         } else if (action === 'save-attendance') {
@@ -2364,6 +2366,48 @@ const App = (() => {
       }
     };
     view.addEventListener('click', view._clickHandler);
+  }
+
+  // an owed session closes only on the office's word, only as far as there is balance,
+  // and never beyond what is owed. What is left stays owed and stays on the sheet.
+  function openSettleOwed(swimmerId, data) {
+    const day = (data && data.day) || null;
+    const owedRow = ((day && day.owed) || []).find((o) => o.swimmer_id === swimmerId);
+    const swimmer = ((data && data.swimmers) || []).find((s) => s.id === swimmerId);
+    if (!owedRow || !swimmer) return;
+    const sub = (swimmer.subscriptions || []).find((x) => x.status === 'active') || swimmer.subscription || null;
+    const left = sub ? Math.max(0, Number(sub.sessions_total) - Number(sub.sessions_used)) : 0;
+    const willSettle = Math.min(Number(owedRow.owed), left);
+    const stays = Number(owedRow.owed) - willSettle;
+    if (!left) {
+      UI.toast(t('attendance.settleNoBalance', { name: swimmer.full_name }), 'error');
+      return;
+    }
+    UI.openModal({
+      title: t('attendance.settleTitle'),
+      confirmLabel: t('attendance.settleConfirm'),
+      body: `<div class="stack">
+        <p style="margin:0"><b>${esc(swimmer.full_name)}</b> — ${esc(t('attendance.settleOwedLine', { n: UI.num(owedRow.owed) }))}</p>
+        <div class="card" style="padding:10px;margin:0">
+          <div class="between small"><span>${esc(t('attendance.settleBalance'))}</span><b>${esc(UI.num(left))}</b></div>
+          <div class="between small"><span>${esc(t('attendance.settleNow'))}</span><b>${esc(UI.num(willSettle))}</b></div>
+          <div class="between small"><span>${esc(t('attendance.settleAfter'))}</span><b>${esc(UI.num(left - willSettle))}</b></div>
+          ${stays ? `<div class="between small"><span style="color:var(--danger)">${esc(t('attendance.settleStays'))}</span><b style="color:var(--danger)">${esc(UI.num(stays))}</b></div>` : ''}
+        </div>
+        <p class="small muted" style="margin:0">${esc(t('attendance.settleHint'))}</p>
+      </div>`,
+      onConfirm: async (root) => {
+        root.querySelectorAll('[data-confirm]').forEach((b) => { b.disabled = true; });
+        try {
+          const res = await API.settleOwed(swimmerId);
+          UI.closeModal();
+          UI.toast(res && res.remaining_owed
+            ? t('attendance.settlePartial', { n: UI.num(res.settled || 0), left: UI.num(res.remaining_owed) })
+            : t('attendance.settleDone', { n: UI.num((res && res.settled) || 0) }), 'ok');
+          route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+      },
+    });
   }
 
   // a seat freed by today's absence can be taken by a substitute the same day. He is
