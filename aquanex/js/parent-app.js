@@ -15,6 +15,14 @@ const ParentApp = (() => {
     return fallback;
   };
 
+  // the club names its branch in Arabic; an English screen shows the English name
+  const isEn = () => {
+    try {
+      if (typeof I18n !== 'undefined' && I18n && typeof I18n.locale === 'function') return I18n.locale() === 'en';
+    } catch (e) { /* no i18n: Arabic */ }
+    return false;
+  };
+
   const W = () => ({
     nextSession: t('nextSession', 'التمرين القادم'),
     renew: t('renew', 'جدّد الاشتراك'),
@@ -282,7 +290,7 @@ const ParentApp = (() => {
         <p class="sm">${esc(w.nextSession)}</p>
         ${next ? `<div class="time"><bdi dir="ltr">${esc(hhmm(next.slot.starts_at))}</bdi><span>${esc(ampm(next.slot.starts_at))}</span></div>
           <h2>${esc(dayName(new Date(`${next.date}T12:00:00`).getDay()))} <bdi>${esc(dmy(next.date))}</bdi></h2>
-          <p class="sm">${esc(next.group.name || '')}${next.group.branch ? ` · ${esc(next.group.branch)}` : ''}${next.group.coach ? ` · ${esc(w.coach)} ${esc(next.group.coach)}` : ''}</p>`
+          <p class="sm">${esc(next.group.name || '')}${(next.group.branch || next.group.branch_en) ? ` · ${esc(isEn() ? (next.group.branch_en || next.group.branch) : next.group.branch)}` : ''}${next.group.coach ? ` · ${esc(w.coach)} ${esc(next.group.coach)}` : ''}</p>`
     : `<p class="sm">${esc(spent ? w.noNext : w.noTimes)}</p>`}
       </div>
       ${sub ? `<div class="sec alert">

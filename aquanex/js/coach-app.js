@@ -173,7 +173,9 @@ const CoachApp = (() => {
     const s = swimmerOf(d);
     if (!s) return '';
     const g = (d.card.groups || [])[0];
-    return [String(s.full_name || '').split(' ')[0], g && g.name, g && g.branch].filter(Boolean).join(' · ');
+    // the club names its branch in Arabic; an English screen shows the English name
+    const branch = g && (isEn() ? (g.branch_en || g.branch) : g.branch);
+    return [String(s.full_name || '').split(' ')[0], g && g.name, branch].filter(Boolean).join(' · ');
   };
 
   // the design puts «Answers from the academy guide only» under the title on the
