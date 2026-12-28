@@ -298,6 +298,16 @@
     "noGroupsYet": "No groups yet — start with a new one."
   },
   "attendance": {
+    "subAdd": "+ Substitute today",
+    "subBadge": "Substitute",
+    "subTitle": "A substitute today",
+    "subHint": "The seat freed in {group} on {date}. The substitute is charged from his own subscription; with no balance the session stands as owed.",
+    "subFor": "The freed seat (optional)",
+    "subForNone": "Not linked",
+    "subWho": "Substitute swimmer",
+    "subAdded": "The substitute is marked present",
+    "subOwed": "Marked present — no balance left, so the session is owed",
+    "subNone": "No swimmer is free to take the seat",
     "reportScope": "(the whole club today)",
     "dayUnmarked": "Unmarked {n}",
     "dayOwedOf": "of which owed {n}",

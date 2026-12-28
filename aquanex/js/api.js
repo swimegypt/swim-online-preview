@@ -284,6 +284,23 @@ const API = (() => {
     return data.data;
   }
 
+  // a seat that frees up today can be taken today: the substitute pays from his own
+  // subscription like any swimmer, and the row remembers the session it stands in for
+  async function addSubstitute({ groupId, swimmerId, date, makeupFor }) {
+    const key = `sub-${groupId}-${swimmerId}-${date}-${Date.now().toString(36)}`;
+    const { data, error } = await sb.rpc('api_add_substitute', {
+      p_org: orgId(), p_group: groupId, p_swimmer: swimmerId,
+      p_date: date || null, p_makeup_for: makeupFor || null, p_key: key,
+    });
+    if (error) throw error;
+    if (!data || data.ok !== true) {
+      const refused = new Error((data && data.error && data.error.code) || 'substitute_failed');
+      refused.code = refused.message;
+      throw refused;
+    }
+    return data.data;
+  }
+
   // owed sessions close only when the office confirms them, and only as far as there is balance
   async function settleOwed(swimmerId) {
     const key = `owed-${swimmerId}-${Date.now().toString(36)}`;
@@ -1610,7 +1627,7 @@ const API = (() => {
     coachAbsences, logCoachAbsence, deleteCoachAbsence, auditActorSummary,
     coachHours, saveCoachHours, approveCoachHours, payrollReport, setCoachRate, addPayrollAdjustment,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
-    currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, dailyReport, sessionRoster, settleOwed, packages, payments, members,
+    currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, dailyReport, sessionRoster, settleOwed, addSubstitute, packages, payments, members,
     addSwimmer, addGroup, addGroupWithSlot, addSlots, replaceSlots, addPackage, updatePackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, questCertificate, verifyCertificate, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
     reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, updateSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, expenses, addExpense, deleteExpense, refunds, addRefund, deleteRefund, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateMemberPhone, updateSlot, deleteSlot, syncSlots, memberContacts, saveContact, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     exportRows, backupOrganization, importPreview, importFamilies, unknownLevels, mapLegacyLevels, assignLevelName,

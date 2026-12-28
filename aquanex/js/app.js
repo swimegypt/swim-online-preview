@@ -2262,6 +2262,8 @@ const App = (() => {
           // "save as PDF" is the download. No library ships Arabic shaping better than it.
           const p = (currentInvoices || []).find((x) => x.id === el.dataset.id);
           if (p) UI.doPrint(invoiceHtml(p));
+        } else if (action === 'add-substitute') {
+          openAddSubstitute(data);
         } else if (action === 'save-attendance') {
           await saveAttendance();
         } else if (action === 'bulk-add') {
@@ -2362,6 +2364,49 @@ const App = (() => {
       }
     };
     view.addEventListener('click', view._clickHandler);
+  }
+
+  // a seat freed by today's absence can be taken by a substitute the same day. He is
+  // charged from his own subscription like any swimmer; with nothing left the session
+  // stands as owed, because there is no free session.
+  function openAddSubstitute(data) {
+    const st = attendanceState();
+    const group = (data.groups || []).find((g) => g.id === st.group);
+    if (!group) return;
+    const date = st.date;
+    const out = (data.attendance || []).filter((a) => a.group_id === group.id && a.session_date === date && a.status !== 'present');
+    const members = new Set((data.swimmers || []).filter((s) => (s.groups || []).some((g) => g.id === group.id)).map((s) => s.id));
+    const here = new Set((data.attendance || []).filter((a) => a.group_id === group.id && a.session_date === date).map((a) => a.swimmer_id));
+    const pickable = (data.swimmers || []).filter((s) => s.is_active !== false && !members.has(s.id) && !here.has(s.id));
+    const nameOf = (id) => ((data.swimmers || []).find((s) => s.id === id) || {}).full_name || '—';
+    if (!pickable.length) { UI.toast(t('attendance.subNone'), 'error'); return; }
+    UI.openModal({
+      title: t('attendance.subTitle'),
+      confirmLabel: t('attendance.subAdd'),
+      body: `<div class="stack">
+        <p class="small muted" style="margin:0">${esc(t('attendance.subHint', { group: group.name, date: UI.date(date) }))}</p>
+        <div class="field"><label for="sub-for">${esc(t('attendance.subFor'))}</label>
+          <select class="select" id="sub-for" data-sub-for>
+            <option value="">${esc(t('attendance.subForNone'))}</option>
+            ${out.map((a) => `<option value="${esc(a.id)}">${esc(nameOf(a.swimmer_id))} · ${esc(t('attendance.' + a.status))}</option>`).join('')}
+          </select></div>
+        <div class="field"><label for="sub-who">${esc(t('attendance.subWho'))}</label>
+          <select class="select" id="sub-who" data-sub-swimmer>
+            ${pickable.map((s) => `<option value="${esc(s.id)}">${esc(s.full_name)}</option>`).join('')}
+          </select></div>
+      </div>`,
+      onConfirm: async (root) => {
+        const swimmer = root.querySelector('[data-sub-swimmer]').value;
+        const makeup = root.querySelector('[data-sub-for]').value || null;
+        if (!swimmer) return;
+        try {
+          const res = await API.addSubstitute({ groupId: group.id, swimmerId: swimmer, date, makeupFor: makeup });
+          UI.closeModal();
+          UI.toast(res && res.owed ? t('attendance.subOwed') : t('attendance.subAdded'), res && res.owed ? 'error' : 'ok');
+          route();
+        } catch (err) { UI.toast(UI.errorText(err), 'error'); }
+      },
+    });
   }
 
   async function saveAttendance() {
