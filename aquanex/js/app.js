@@ -364,7 +364,9 @@ const App = (() => {
         ]);
         const state = attendanceState();
         if (!state.group && groups.length) state.group = groups[0].id;
-        return { groups, swimmers, attendance, members, selectedGroup: state.group, selectedDate: state.date };
+        // the day's own numbers ride along with the sheet: the office marks and reads in one place
+        const day = await API.dailyReport(state.date).catch(() => null);
+        return { groups, swimmers, attendance, members, day, selectedGroup: state.group, selectedDate: state.date };
       }
       case 'assess': {
         const [swimmers, members] = await Promise.all([API.swimmers(), API.members()]);

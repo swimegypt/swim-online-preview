@@ -218,7 +218,7 @@ const API = (() => {
 
   async function attendanceFor(swimmerId) {
     const { data, error } = await sb.from('attendance')
-      .select('id,group_id,swimmer_id,session_date,status,note,recorded_by,recorded_at,updated_at')
+      .select('id,group_id,swimmer_id,session_date,status,note,recorded_by,recorded_at,updated_at,subscription_id,owed,makeup_for')
       .eq('org_id', orgId()).eq('swimmer_id', swimmerId)
       .order('session_date', { ascending: false }).limit(600);
     if (error) throw error;
@@ -227,7 +227,7 @@ const API = (() => {
 
   async function attendance({ groupId, from, to } = {}) {
     let q = sb.from('attendance')
-      .select('id,group_id,swimmer_id,session_date,status,note,recorded_by,recorded_at,updated_at')
+      .select('id,group_id,swimmer_id,session_date,status,note,recorded_by,recorded_at,updated_at,subscription_id,owed,makeup_for')
       .eq('org_id', orgId()).order('session_date', { ascending: false }).limit(600);
     if (groupId) q = q.eq('group_id', groupId);
     if (from) q = q.gte('session_date', from);
@@ -263,6 +263,33 @@ const API = (() => {
       refused.code = code;
       throw refused;
     }
+    return data.data;
+  }
+
+  // the day in one read: who came, who did not, who is running out, what came in.
+  // the office reads this instead of adding up three screens by hand.
+  async function dailyReport(date) {
+    const { data, error } = await sb.rpc('api_daily_report', { p_org: orgId(), p_date: date || null });
+    if (error) throw error;
+    if (!data || data.ok !== true) throw new Error((data && data.error && data.error.code) || 'report_failed');
+    return data.data;
+  }
+
+  // one group, one day: its seats and the swimmers already marked for it, so a freed
+  // seat shows as free instead of the group reading full
+  async function sessionRoster(groupId, date) {
+    const { data, error } = await sb.rpc('api_session_roster', { p_org: orgId(), p_group: groupId, p_date: date || null });
+    if (error) throw error;
+    if (!data || data.ok !== true) throw new Error((data && data.error && data.error.code) || 'roster_failed');
+    return data.data;
+  }
+
+  // owed sessions close only when the office confirms them, and only as far as there is balance
+  async function settleOwed(swimmerId) {
+    const key = `owed-${swimmerId}-${Date.now().toString(36)}`;
+    const { data, error } = await sb.rpc('api_settle_owed', { p_org: orgId(), p_swimmer: swimmerId, p_key: key });
+    if (error) throw error;
+    if (!data || data.ok !== true) throw new Error((data && data.error && data.error.code) || 'settle_failed');
     return data.data;
   }
 
@@ -1583,7 +1610,7 @@ const API = (() => {
     coachAbsences, logCoachAbsence, deleteCoachAbsence, auditActorSummary,
     coachHours, saveCoachHours, approveCoachHours, payrollReport, setCoachRate, addPayrollAdjustment,
     resetPassword, signIn, signUp, signOut, session, claimInvitations, loadMemberships, selectOrg, createOrganization,
-    currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, packages, payments, members,
+    currentOrg, updateOrg, uploadLogo, branches, groups, swimmers, attendance, saveAttendance, dailyReport, sessionRoster, settleOwed, packages, payments, members,
     addSwimmer, addGroup, addGroupWithSlot, addSlots, replaceSlots, addPackage, updatePackage, clearAttendanceDay, marks, addMark, skills, addSkillRating, assessmentPayload, saveAssessment, myPassport, coachName, questCertificate, verifyCertificate, addBranch, updateBranch, startSubscription, updateSubscription, recordPayment,
     reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, updateSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, expenses, addExpense, deleteExpense, refunds, addRefund, deleteRefund, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateMemberPhone, updateSlot, deleteSlot, syncSlots, memberContacts, saveContact, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     exportRows, backupOrganization, importPreview, importFamilies, unknownLevels, mapLegacyLevels, assignLevelName,

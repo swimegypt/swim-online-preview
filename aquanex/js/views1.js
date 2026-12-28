@@ -558,6 +558,33 @@ const Views1 = (() => {
     const presentCount = roster.filter((s) => statusOf(s) === 'present').length;
     // a day outside the group's own days still takes a mark (make-up sessions exist), but
     // the screen says so instead of leaving the office to wonder
+    // what the mark cost: the subscription it came off, or nothing left to take it from.
+    // This is the question the office used to answer by opening three other screens.
+    const balanceCell = (rec, s) => {
+      if (!rec) return '<span class="muted">—</span>';
+      if (rec.owed) return `<span class="badge badge-absent">${esc(t('attendance.owedBadge'))}</span>`;
+      if (!rec.subscription_id) return '<span class="muted">—</span>';
+      const sub = ((s && s.subscriptions) || []).find((x) => x.id === rec.subscription_id);
+      if (!sub) return `<span class="badge badge-neutral">${esc(t('attendance.chargedShort'))}</span>`;
+      const left = Math.max(0, Number(sub.sessions_total) - Number(sub.sessions_used));
+      return `<span class="badge ${left === 0 ? 'badge-absent' : left <= 2 ? 'badge-excused' : 'badge-present'}">${esc(t('attendance.chargedLeft', { left: UI.num(left), total: UI.num(sub.sessions_total) }))}</span>`;
+    };
+    const day = d.day || null;
+    const dayStrip = day ? `<div class="card"><div class="card-body" style="padding:12px 16px">
+        <div class="between wrap" style="gap:10px;align-items:center">
+          <div class="row wrap" style="gap:8px">
+            <span class="badge badge-present">${esc(t('attendance.dayPresent', { n: UI.num((day.totals || {}).present || 0) }))}</span>
+            <span class="badge badge-absent">${esc(t('attendance.dayAbsent', { n: UI.num((day.totals || {}).absent || 0) }))}</span>
+            <span class="badge badge-excused">${esc(t('attendance.dayExcused', { n: UI.num((day.totals || {}).excused || 0) }))}</span>
+            <span class="badge badge-neutral">${esc(t('attendance.daySick', { n: UI.num((day.totals || {}).sick || 0) }))}</span>
+            ${Number((day.totals || {}).owed || 0) ? `<span class="badge badge-absent">${esc(t('attendance.dayOwed', { n: UI.num((day.totals || {}).owed || 0) }))}</span>` : ''}
+          </div>
+          <div class="row wrap" style="gap:8px">
+            <span class="badge badge-neutral">${esc(t('attendance.dayIncome', { v: `${UI.money((day.income || {}).total || 0)} ${t('common.egp')}` }))}</span>
+            <span class="badge badge-excused">${esc(t('attendance.dayEnding', { n: UI.num((day.ending_soon || []).length) }))}</span>
+          </div>
+        </div>
+      </div></div>` : '';
     const slotDays = ((group && group.slots) || []).map((x) => Number(x.day_of_week));
     const weekday = selectedDate ? new Date(`${selectedDate}T12:00:00`).getDay() : null;
     const offDay = !!group && slotDays.length > 0 && !slotDays.includes(weekday);
@@ -573,11 +600,37 @@ const Views1 = (() => {
       return `<tr data-row="${s.id}"${tap ? ` class="row-tap" data-action="row-present" data-swimmer="${s.id}"` : ''}>
         <td><div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
           <div><div style="font-weight:650">${esc(s.full_name)}${s.medical_flag ? ` <span class="badge badge-absent">${esc(t('medical.' + s.medical_flag))}</span>` : ''}</div><div class="small muted">${s.level ? `${esc(t('swimmers.level'))} · ${esc(s.level)}` : ''}</div></div></div></td>
-        <td><div class="row" style="gap:6px">${btn('present')}${btn('absent')}${btn('excused')}</div>
+        <td><div class="row" style="gap:6px">${btn('present')}${btn('absent')}${btn('excused')}${btn('sick')}</div>
           ${tap ? `<div class="tap-hint">${esc(t('attendance.tapPresent'))}</div>` : ''}</td>
+        <td>${balanceCell(rec, s)}</td>
         <td class="small muted">${rec ? esc(UI.time(UI.localClock(rec.recorded_at))) : '—'}</td>
       </tr>`;
     }).join('');
+
+    // the day's three lists, by name: who was out, whose package is nearly done, and
+    // what the family still owes. The office reads this once instead of opening three screens.
+    const dayLists = day ? (() => {
+      const outToday = (attendance || []).filter((a) => a.session_date === selectedDate
+        && (a.status === 'absent' || a.status === 'excused' || a.status === 'sick'));
+      const ending = day.ending_soon || [];
+      const owed = day.owed || [];
+      const who = (id) => (swimmers.find((x) => x.id === id) || {}).full_name || '—';
+      const line = (left, right) => `<div class="between" style="gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
+        <span>${left}</span><span class="small">${right}</span></div>`;
+      const empty = `<div class="small muted" style="padding:6px 0">${esc(t('attendance.reportEmpty'))}</div>`;
+      const col = (title, body) => `<div style="flex:1;min-width:220px">
+        <div class="small muted" style="margin-bottom:4px">${esc(title)}</div>${body}</div>`;
+      return `<div class="card"><div class="card-head"><h2>${esc(t('attendance.reportTitle'))}</h2>
+          <div class="spacer"></div><span class="badge badge-neutral">${esc(UI.date(selectedDate))}</span></div>
+        <div class="card-body"><div class="row wrap" style="gap:24px;align-items:flex-start">
+          ${col(t('attendance.reportAbsent'), outToday.length
+            ? outToday.map((a) => line(esc(who(a.swimmer_id)), esc(t('attendance.' + a.status)))).join('') : empty)}
+          ${col(t('attendance.reportEnding'), ending.length
+            ? ending.map((e) => line(esc(e.swimmer), esc(t('attendance.reportLeft', { n: UI.num(e.remaining), total: UI.num(e.sessions_total) })))).join('') : empty)}
+          ${col(t('attendance.reportOwed'), owed.length
+            ? owed.map((o) => line(esc(o.swimmer), `<span class="badge badge-absent">${esc(t('attendance.dayOwed', { n: UI.num(o.owed) }))}</span>`)).join('') : empty)}
+        </div></div></div>`;
+    })() : '';
 
     const recent = attendance.slice(0, 12);
 
@@ -593,6 +646,7 @@ const Views1 = (() => {
         </div>
       </div>
 
+      ${dayStrip}
       <div class="card">
         <div class="card-head">
           <h2>${group ? `<span class="group-dot" style="background:${UI.groupColor(group.id)}"></span>${esc(group.name)}` : esc(t('attendance.pickGroup'))}</h2>
@@ -620,7 +674,7 @@ const Views1 = (() => {
             </div>
           </div>` : ''}
           ${group ? (roster.length ? `<table class="table">
-            <thead><tr><th>${esc(t('swimmers.fullName'))}</th><th>${esc(t('common.status'))}</th><th>${esc(t('attendance.savedAt'))}</th></tr></thead>
+            <thead><tr><th>${esc(t('swimmers.fullName'))}</th><th>${esc(t('common.status'))}</th><th>${esc(t('attendance.balance'))}</th><th>${esc(t('attendance.savedAt'))}</th></tr></thead>
             <tbody>${rows}</tbody></table>` : `<div class="empty"><h3>${esc(t('attendance.noSwimmers'))}</h3></div>`)
             : `<div class="empty"><h3>${esc(t('attendance.pickGroup'))}</h3></div>`}
           ${strayRows.length ? `<div style="border-top:1px solid var(--line);padding:10px 16px">
@@ -630,6 +684,7 @@ const Views1 = (() => {
         </div>
       </div>
 
+      ${dayLists}
       ${recent.length ? `<div class="card">
         <div class="card-head"><h2>${esc(t('attendance.recent'))}</h2></div>
         <div class="card-body" style="padding:0">
