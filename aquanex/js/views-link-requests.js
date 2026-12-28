@@ -50,6 +50,21 @@ const ViewsLinkRequests = (() => {
   const esc = (s) => String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const bdi = (s) => `<bdi dir="ltr">${esc(s)}</bdi>`;
+  // a number a manager reads aloud or dials: 4-3-4 for a local Egyptian line, and the
+  // same grouping behind the country code for one written in full. Latin digits, LTR.
+  const fmtPhone = (value) => {
+    const d = String(value || '').replace(/[^0-9+]/g, '');
+    const digits = d.replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length === 11) return `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}`;
+    if (digits.length === 12 && digits.startsWith('20')) {
+      return `+20 ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
+    }
+    const tail = digits.slice(-8);
+    const head = digits.slice(0, digits.length - 8);
+    const grouped = `${tail.slice(0, 4)} ${tail.slice(4)}`;
+    return head ? `${head} ${grouped}` : grouped;
+  };
 
   // «اليوم ١:٢٤ ص» — the design's own wording for the queue's time column
   const AR_D = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -179,7 +194,7 @@ const ViewsLinkRequests = (() => {
         <th>${esc(w.thSwimmer)}</th><th>${esc(w.thWhen)}</th><th>${esc(w.thStatus)}</th></tr></thead>
       <tbody>${rows.map((r) => `<tr data-row="${esc(r.id)}">
         <td class="name">${esc(r.full_name || '—')}</td>
-        <td data-k="${esc(w.thPhone)}">${r.phone ? bdi(r.phone) : '—'}</td>
+        <td data-k="${esc(w.thPhone)}">${r.phone ? bdi(fmtPhone(r.phone)) : '—'}</td>
         <td data-k="${esc(w.thCode)}">${bdi((r.swimmer_link_codes && r.swimmer_link_codes.code) || '—')}</td>
         <td data-k="${esc(w.thSwimmer)}">${esc(swimmerLine(r))}</td>
         <td data-k="${esc(w.thWhen)}" class="muted">${whenText(r.created_at, now)}</td>
@@ -192,7 +207,7 @@ const ViewsLinkRequests = (() => {
         <h2>${esc(row.full_name || '—')}</h2>
         <p class="rel">${esc(row.relation === 'mother' ? 'أم' : 'أب')}</p>
         <dl>
-          <div><dt>${esc(w.mobile)}</dt><dd>${row.phone ? bdi(row.phone) : '—'}</dd></div>
+          <div><dt>${esc(w.mobile)}</dt><dd>${row.phone ? bdi(fmtPhone(row.phone)) : '—'}</dd></div>
           <div><dt>${esc(w.code)}</dt><dd>${bdi((row.swimmer_link_codes && row.swimmer_link_codes.code) || '—')}</dd></div>
           <div><dt>${esc(w.swimmer)}</dt><dd>${esc(swimmerLine(row))}</dd></div>
           <div><dt>${esc(w.when)}</dt><dd>${whenText(row.created_at, now)}</dd></div>
