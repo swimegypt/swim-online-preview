@@ -116,10 +116,11 @@ const ParentSignup = (() => {
   .psu .code input { width:100%; height:48px; text-align:center; background:none; border:0; border-bottom:3px solid var(--gold);
     color:var(--fg); font:600 20px/1 "IBM Plex Sans Arabic", sans-serif; outline:none; }
   .psu .code input:nth-child(5) { margin-inline-start:14px; }
-  .psu .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:54px; border-radius:8px;
-    border:1px solid var(--gold); background:var(--gold); color:var(--bg); font:700 17px "IBM Plex Sans Arabic", sans-serif;
-    cursor:pointer; }
-  .psu .btn.ghost { background:transparent; color:var(--gold); border-color:rgba(201,162,39,.55); }
+  /* the app's own .btn is white: this one is the design's gold, filled, navy text */
+  #view > .psu .btn, .psu .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:54px;
+    border-radius:8px; border:1px solid #C9A227 !important; background:#C9A227 !important; color:#071D35 !important;
+    font:700 17px "IBM Plex Sans Arabic", sans-serif; cursor:pointer; text-decoration:none; }
+  .psu .btn.ghost { background:transparent !important; color:#C9A227 !important; border-color:rgba(201,162,39,.55) !important; }
   .psu .btn:disabled { opacity:.55; }
   .psu .chip { align-self:flex-start; border:1px solid var(--gold); color:var(--gold); border-radius:20px;
     padding:2px 14px; font-size:13px; margin-bottom:14px; }

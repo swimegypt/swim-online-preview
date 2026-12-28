@@ -117,7 +117,7 @@ const ViewsLinkRequests = (() => {
   .lr .item strong { display:block; font-size:16px; }
   .lr .item small { display:block; color:var(--muted, #A9BACD); font-size:13px; }
   .lr .panel .chip { align-self:flex-start; }
-  .lr .panel { width:480px; flex:none; border:1px solid var(--line, rgba(255,255,255,.13)); border-radius:10px;
+  .lr .panel { width:400px; flex:none; border:1px solid var(--line, rgba(255,255,255,.13)); border-radius:10px;
     padding:24px 26px; display:flex; flex-direction:column; gap:2px; }
   .lr .panel h2 { font:600 32px/1.4 "El Messiri", serif; margin:12px 0 0; }
   .lr .panel .rel { color:var(--muted, #A9BACD); }
@@ -155,7 +155,8 @@ const ViewsLinkRequests = (() => {
   function page(data = {}) {
     const w = W();
     const rows = (data.requests || []).filter((r) => r.status === 'pending');
-    const selected = data.selected || (rows[0] && rows[0].id) || null;
+    // the design's first screen is the table on its own: the panel opens on a pick
+    const selected = data.selected || null;
     const rejectMode = Boolean(data.rejectMode);
     const row = rows.find((r) => r.id === selected) || null;
     const now = data.now || new Date();
@@ -169,7 +170,7 @@ const ViewsLinkRequests = (() => {
           <a class="btn line" href="#/swimmers">${esc(w.issue)}</a></div></div>`;
     }
 
-    const table = `<table><thead><tr>
+    const table = `<table data-table><thead><tr>
         <th>${esc(w.thParent)}</th><th>${esc(w.thPhone)}</th><th>${esc(w.thCode)}</th>
         <th>${esc(w.thSwimmer)}</th><th>${esc(w.thWhen)}</th><th>${esc(w.thStatus)}</th></tr></thead>
       <tbody>${rows.map((r) => `<tr data-row="${esc(r.id)}">
@@ -207,6 +208,10 @@ const ViewsLinkRequests = (() => {
         <p class="err" id="lr-err"></p>
       </section>` : '';
 
+    if (!row) {
+      // nothing picked: the queue alone, exactly as the design's first screen
+      return `<div class="lr"><style>${css}</style>${head}${table.replace('<tr data-row', '<tr data-pick').replace(/data-row=/g, 'data-pick=')}</div>`;
+    }
     return `<div class="lr"><style>${css}</style>
       <div class="split"><section class="list">${head.replace(/<p class="eye">.*?<\/p>/, '')}
         ${rows.map((r) => `<div class="item ${r.id === selected ? 'sel' : ''}" data-pick="${esc(r.id)}">
@@ -219,20 +224,24 @@ const ViewsLinkRequests = (() => {
 
   function bind(view, data, ctx = {}) {
     const API = ctx.API || (typeof window !== 'undefined' && window.API);
-    const state = { selected: data.selected, rejectMode: Boolean(data.rejectMode) };
+    const state = { selected: data.selected || null, rejectMode: Boolean(data.rejectMode) };
     const err = (m) => { const el = view.querySelector('#lr-err'); if (el) el.textContent = m; };
-    const rerender = () => { if (ctx.refresh) ctx.refresh(); };
+    // the panel opens in place: the queue is already on screen, no need to reload it
+    const rerender = () => {
+      view.innerHTML = page({ ...data, selected: state.selected, rejectMode: state.rejectMode });
+      bind(view, { ...data, selected: state.selected, rejectMode: state.rejectMode }, ctx);
+    };
 
     view.addEventListener('click', async (e) => {
       const pick = e.target.closest('[data-pick]');
       if (pick) {
         state.selected = pick.dataset.pick;
         state.rejectMode = false;
-        if (ctx.select) ctx.select(state.selected); else rerender();
+        rerender();
         return;
       }
       const reject = e.target.closest('[data-reject]');
-      if (reject) { state.rejectMode = true; if (ctx.select) ctx.select(state.selected, true); else rerender(); return; }
+      if (reject) { state.rejectMode = true; rerender(); return; }
       const confirm = e.target.closest('[data-confirm-reject]');
       if (confirm) {
         const why = (view.querySelector('input[name="lr-why"]:checked') || {}).value || 'other';
@@ -241,7 +250,8 @@ const ViewsLinkRequests = (() => {
         confirm.disabled = true;
         try {
           await API.decideLinkRequest(state.selected, false, note ? `${label} — ${note}` : label);
-          rerender();
+          state.selected = null; state.rejectMode = false;
+          if (ctx.refresh) ctx.refresh(); else rerender();
         } catch (ex) { err(String(ex.message || ex)); confirm.disabled = false; }
         return;
       }
@@ -250,7 +260,8 @@ const ViewsLinkRequests = (() => {
         approve.disabled = true;
         try {
           await API.decideLinkRequest(state.selected, true, null);
-          rerender();
+          state.selected = null; state.rejectMode = false;
+          if (ctx.refresh) ctx.refresh(); else rerender();
         } catch (ex) { err(String(ex.message || ex)); approve.disabled = false; }
       }
     });

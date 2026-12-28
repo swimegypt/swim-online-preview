@@ -54,7 +54,7 @@ const App = (() => {
   const NAV_GROUPS = [
     { id: 'ops', ids: ['overview', 'schedule', 'groups', 'attendance', 'timer', 'quest', 'swimmers'] },
     { id: 'money', ids: ['packages', 'payments', 'expenses', 'store', 'renewals', 'reports', 'close'] },
-    { id: 'admin', ids: ['inbox', 'audit', 'team', 'settings', 'children', 'linkrequests', 'me'] },
+    { id: 'admin', ids: ['inbox', 'linkrequests', 'audit', 'team', 'settings', 'children', 'me'] },
   ];
 
   function svg(path) {
