@@ -2,8 +2,8 @@
 // authority on permissions, so a failure here is shown to the user, not hidden.
 
 const API = (() => {
-  const URL_BASE = 'https://iaubyfalsafnyvbctsfd.supabase.co';
-  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlhdWJ5ZmFsc2Fmbnl2YmN0c2ZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMTkxMTksImV4cCI6MjExMzg5NTExOX0.kE7dJiI1IE6R7VSJUM65WGH04SITulg0HCwh9NIuysQ';
+  const URL_BASE = 'https://sxznuhmkcndifpktwlho.supabase.co';
+  const KEY = 'sb_publishable_uHLU-2QHm2AgPldu0IuhAw_2Mzls6vQ';
   // "remember me" off keeps the session in sessionStorage: it dies with the tab.
   const remember = () => localStorage.getItem('aquanex.remember') !== '0';
   const authStorage = {
