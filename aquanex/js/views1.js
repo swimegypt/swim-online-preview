@@ -541,7 +541,15 @@ const Views1 = (() => {
     const selectedGroup = groups.some((g) => g.id === d.selectedGroup) ? d.selectedGroup : (groups[0] || {}).id;
     const group = groups.find((g) => g.id === selectedGroup);
     const archivedGroup = !!group && group.is_active === false;
-    const roster = group ? swimmers.filter((s) => (s.groups || []).some((x) => x.id === group.id)) : [];
+    const inGroup = group ? swimmers.filter((s) => (s.groups || []).some((x) => x.id === group.id)) : [];
+    // a substitute is here for today only: he is on the sheet because he has a mark,
+    // not because he joined the group
+    const memberIds = new Set(inGroup.map((s) => s.id));
+    const substituteIds = new Set(attendance
+      .filter((a) => a.group_id === selectedGroup && a.session_date === selectedDate && !memberIds.has(a.swimmer_id))
+      .map((a) => a.swimmer_id));
+    const substitutes = swimmers.filter((s) => substituteIds.has(s.id));
+    const roster = inGroup.concat(substitutes);
     // a swimmer who left the group keeps the marks already recorded for it; hiding them
     // made the day's sheet disagree with the database
     const rosterIds = new Set(roster.map((s) => s.id));
@@ -609,7 +617,7 @@ const Views1 = (() => {
       const tap = canRecord && !status;
       return `<tr data-row="${s.id}"${tap ? ` class="row-tap" data-action="row-present" data-swimmer="${s.id}"` : ''}>
         <td><div class="row"><div class="avatar">${esc(UI.initials(s.full_name))}</div>
-          <div><div style="font-weight:650">${esc(s.full_name)}${s.medical_flag ? ` <span class="badge badge-absent">${esc(t('medical.' + s.medical_flag))}</span>` : ''}</div><div class="small muted">${s.level ? esc(s.level) : ''}</div></div></div></td>
+          <div><div style="font-weight:650">${esc(s.full_name)}${s.medical_flag ? ` <span class="badge badge-absent">${esc(t('medical.' + s.medical_flag))}</span>` : ''}${substituteIds.has(s.id) ? ` <span class="badge badge-neutral">${esc(t('attendance.subBadge'))}</span>` : ''}</div><div class="small muted">${s.level ? esc(s.level) : ''}</div></div></div></td>
         <td><div class="row" style="gap:6px">${btn('present')}${btn('absent')}${btn('excused')}${btn('sick')}</div>
           ${tap ? `<div class="tap-hint">${esc(t('attendance.tapPresent'))}</div>` : ''}</td>
         <td>${balanceCell(rec, s)}</td>
@@ -662,7 +670,8 @@ const Views1 = (() => {
           <h2>${group ? `<span class="group-dot" style="background:${UI.groupColor(group.id)}"></span>${esc(group.name)}` : esc(t('attendance.pickGroup'))}</h2>
           <div class="spacer"></div>
           <div class="att-actions">
-          ${canRecord && roster.length ? `<button class="btn btn-sm att-mark-all" data-action="mark-all">${esc(t('attendance.markAll'))}</button>
+          ${canRecord && roster.length ? `<button class="btn btn-sm" data-action="add-substitute">${esc(t('attendance.subAdd'))}</button>
+          <button class="btn btn-sm att-mark-all" data-action="mark-all">${esc(t('attendance.markAll'))}</button>
           <button class="btn btn-sm btn-primary" data-action="save-attendance">${esc(t('attendance.saveAll'))}</button>` : ''}
           ${roster.length ? `<details class="row-menu att-more"><summary aria-label="${esc(t('common.more'))}">⋯</summary><div class="row-menu-body">
             ${canRecord ? `<button class="btn btn-sm btn-ghost" data-action="mark-range">${esc(t('attendance.markRange'))}</button>` : ''}
