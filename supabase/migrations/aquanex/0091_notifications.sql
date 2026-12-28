@@ -109,6 +109,16 @@ grant select, insert, delete on public.push_subscriptions to authenticated;
 grant select on public.org_notification_policy to authenticated;
 
 -- the parent's own preferences, created on first use
+-- an owner switching a kind off for the whole academy is a decision about what the
+-- club tells its families: it goes in the audit log with the actor, like a payment.
+-- The other three tables stay out on purpose: notifications is the delivery record of
+-- events already audited at their source (a payment, a session marked), prefs is the
+-- parent's own switch and carries no org_id, and push_subscriptions is a device address.
+drop trigger if exists trg_audit_org_notification_policy on public.org_notification_policy;
+create trigger trg_audit_org_notification_policy
+  after insert or update or delete on public.org_notification_policy
+  for each row execute function public.write_audit();
+
 create or replace function public.my_notification_prefs()
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare v jsonb; v_uid uuid := auth.uid();
