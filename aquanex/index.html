@@ -54,7 +54,7 @@
         <form id="auth-form" class="stack" style="gap:16px">
           <div class="field">
             <label data-i18n="auth.email"></label>
-            <input class="input" type="email" name="email" autocomplete="email" required>
+            <input class="input" type="text" name="email" autocomplete="username" inputmode="email" required>
           </div>
           <div class="field">
             <label data-i18n="auth.password"></label>
@@ -71,6 +71,8 @@
           <button class="btn btn-primary" type="submit" style="height:44px" data-i18n="auth.signIn"></button>
         </form>
 
+        <p class="auth-note" style="margin-top:10px">ولي أمر جديد؟
+          <a class="link-btn" href="signup.html" style="display:inline">سجّل حسابك بكود من الأكاديمية</a></p>
         <p class="auth-note" data-i18n="auth.signupNext"></p>
         <p class="auth-note" id="auth-msg" style="color:var(--danger);font-weight:600"></p>
       </div>
@@ -78,6 +80,7 @@
   </div>
 
   <script src="vendor/supabase.js?v=57ae09c690"></script>
+  <script src="js/parent-signup.js?v=1"></script>
   <script src="js/i18n.js?v=ef9f97f06e"></script>
   <script src="js/ui.js?v=ca2203c076"></script>
   <script src="js/api.js?v=572efcb14f"></script>
@@ -135,7 +138,10 @@
       const forgot = document.getElementById('forgot');
       if (forgot) {
         forgot.addEventListener('click', async () => {
-          const email = form.querySelector('[name="email"]').value.trim();
+          const typed = form.querySelector('[name="email"]').value.trim();
+        // a parent registered with a phone number: the identifier is derived the same way
+        // the signup derived it. An email stays an email.
+        const email = (typeof ParentSignup !== 'undefined') ? ParentSignup.loginIdentifier(typed) : typed;
           if (!email) { msg.textContent = I18n.t('auth.emailFirst'); msg.style.color = 'var(--danger)'; return; }
           forgot.disabled = true;
           try {
@@ -181,7 +187,10 @@
         e.preventDefault();
         // never a silent click: a second press while one is running says so instead of doing nothing
         if (busy) { msg.textContent = I18n.t('auth.slowNetwork'); msg.style.color = 'var(--danger)'; return; }
-        const email = form.querySelector('[name="email"]').value.trim();
+        const typed = form.querySelector('[name="email"]').value.trim();
+        // a parent registered with a phone number: the identifier is derived the same way
+        // the signup derived it. An email stays an email.
+        const email = (typeof ParentSignup !== 'undefined') ? ParentSignup.loginIdentifier(typed) : typed;
         const password = form.querySelector('[name="password"]').value;
         const rememberBox = form.querySelector('[name="remember"]');
         localStorage.setItem('aquanex.remember', rememberBox && !rememberBox.checked ? '0' : '1');

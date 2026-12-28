@@ -2,8 +2,8 @@
 // authority on permissions, so a failure here is shown to the user, not hidden.
 
 const API = (() => {
-  const URL_BASE = 'https://sxznuhmkcndifpktwlho.supabase.co';
-  const KEY = 'sb_publishable_uHLU-2QHm2AgPldu0IuhAw_2Mzls6vQ';
+  const URL_BASE = 'https://iaubyfalsafnyvbctsfd.supabase.co';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlhdWJ5ZmFsc2Fmbnl2YmN0c2ZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMTkxMTksImV4cCI6MjExMzg5NTExOX0.kE7dJiI1IE6R7VSJUM65WGH04SITulg0HCwh9NIuysQ';
   // "remember me" off keeps the session in sessionStorage: it dies with the tab.
   const remember = () => localStorage.getItem('aquanex.remember') !== '0';
   const authStorage = {
@@ -1474,6 +1474,59 @@ const API = (() => {
     return data || [];
   }
 
+
+  // ---- parent signup and the academy's link queue (0085) ----
+  // The phone number is who a parent is: the email is derived from it and never shown.
+  async function signUpParent({ fullName, phone, password }) {
+    const email = (typeof ParentSignup !== 'undefined')
+      ? ParentSignup.phoneToEmail(phone)
+      : `p${String(phone).replace(/\D/g, '')}@parents.aquanex.app`;
+    const { data, error } = await sb.auth.signUp({
+      email, password,
+      options: { data: { full_name: fullName, phone, parent: true } },
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function requestGuardianLink(code) {
+    const { data, error } = await sb.rpc('request_guardian_link', { p_code: code });
+    if (error) throw error;
+    return data;
+  }
+
+  async function myLinkState() {
+    const { data, error } = await sb.rpc('my_link_state');
+    if (error) return { state: 'none', requests: [] };
+    return data || { state: 'none', requests: [] };
+  }
+
+  async function issueLinkCode(swimmerId) {
+    const { data, error } = await sb.rpc('api_issue_link_code', {
+      p_org: orgId(), p_swimmer: swimmerId, p_days: 30,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function linkRequests() {
+    const { data, error } = await sb.from('guardian_requests')
+      .select('id,status,created_at,full_name,phone,relation,swimmer_id,code_id,swimmers(full_name,level),swimmer_link_codes(code,expires_at,used_at)')
+      .eq('org_id', orgId())
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function decideLinkRequest(requestId, approve, note) {
+    const { data, error } = await sb.rpc('approve_guardian_link', {
+      p_request: requestId, p_approve: Boolean(approve), p_note: note || null,
+    });
+    if (error) throw error;
+    return data;
+  }
+
   return {
     sb, state, roles, isStaff, canManage, isOwner, can,
     monthBounds, periodSummary, closePeriod, reopenPeriod, orgAlerts, branchCompare,
@@ -1485,5 +1538,6 @@ const API = (() => {
     reportPayload, mySubscriptionStates, balanceReport, subscriptionEvents, catchUpNotices, orgInvoiceSettings, updateSettings, saveOrgSettings, saveInvoiceFields, saveInvoiceNumbering, saveTax, changePassword, exportOrganization, deleteOrganization, deleteBranch, branchHours, saveBranchHours, expenses, addExpense, deleteExpense, refunds, addRefund, deleteRefund, rolePermissions, setRolePermission, myPermissions, swimmerOne, attendanceFor, passportPayload, subscriptionStates, subscriptionAction, sweepSubscriptions, setMemberActive, setMemberRole, updateMemberPhone, updateSlot, deleteSlot, syncSlots, memberContacts, saveContact, resetMemberPassword, slugAvailable, invites, cancelInvite, deletePayment, inviteMember, linkGuardian, joinGroup, addToGroup, removeFromGroup, groupAttendanceCount, updateSwimmer, deleteSwimmer, updateGroup, setActive, audit, auditFacets,
     exportRows, backupOrganization, importPreview, importFamilies, unknownLevels, mapLegacyLevels, assignLevelName,
     paymentsInRange, mySwimmer, adjustSubscription, balanceDiff, myPayments, myMessages, sendMessage, inbox, replyMessage,
+    signUpParent, requestGuardianLink, myLinkState, issueLinkCode, linkRequests, decideLinkRequest,
   };
 })();

@@ -194,6 +194,13 @@ returns json language sql security definer set search_path = public stable as $$
       where r.user_id = auth.uid() and r.status in ('pending','rejected')), '[]'::json));
 $$;
 
+-- the app reads the queue and the codes as a signed-in member; RLS decides which rows.
+-- The tables were made here, so the grants are made here too: a table with no grant
+-- answers 403 before RLS is even consulted.
+grant select on public.guardian_requests to authenticated;
+grant select on public.swimmer_link_codes to authenticated;
+grant select, insert, update on public.guardian_link_attempts to authenticated;
+
 revoke all on function api_issue_link_code(uuid, uuid, integer) from public, anon;
 revoke all on function request_guardian_link(text) from public, anon;
 revoke all on function approve_guardian_link(uuid, boolean, text) from public, anon;
