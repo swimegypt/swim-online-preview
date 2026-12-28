@@ -68,6 +68,10 @@ test('the tables left out on purpose are the harmless ones', async (t) => {
     // operation itself is already in the audit log — auditing both would
     // write the same payment twice
     'api_requests',
+    // the record of refused link attempts: it is written before any org-scoped row
+    // exists, so there is no org_id for an audit row to hang on, and the attempt
+    // table is itself the history. Approvals and codes are audited (0087).
+    'guardian_link_attempts',
   ]);
   for (const table of notAudited) {
     assert.ok(allowed.has(table), `${table} is neither audited nor on the deliberate exception list`);
