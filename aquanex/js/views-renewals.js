@@ -223,16 +223,26 @@ const ViewsRenewals = (() => {
             ${chosen.map((r) => `<tr><td>${esc(r.swimmerName)}</td><td class="small muted">${esc(r.packageName)}</td>
               <td class="num">${esc(money(amountOf(r)))}</td></tr>`).join('')}
           </tbody></table></div>
+          <div class="row" style="gap:8px;align-items:center">
+            <label class="small muted" for="renew-method">${esc(t('payments.method'))}</label>
+            <select class="select" id="renew-method" data-renew-method style="max-width:170px">
+              <option value="cash">${esc(t('payments.cash'))}</option>
+              <option value="transfer">${esc(t('payments.transfer'))}</option>
+            </select>
+          </div>
           <p class="small muted" style="margin:0">${esc(t('renew.confirmNote'))}</p>
         </div>`,
         confirmLabel: t('renew.confirm'),
         onConfirm: async (root) => {
           root.querySelectorAll('[data-confirm]').forEach((b) => { b.disabled = true; });
+          // the payment is recorded in this same step, so the office picks how the family paid
+          const methodEl = root.querySelector('[data-renew-method]');
+          const method = (methodEl && methodEl.value) || 'cash';
           const res = await RenewalsAPI.renew(chosen.map((r) => ({
             subscriptionId: r.subscriptionId,
             amount: amountOf(r),
             startsOn: null,
-            method: 'cash',
+            method,
           })));
           picked.clear();
           UI.closeModal();
