@@ -51,6 +51,31 @@ const ParentApp = (() => {
     nextStep: t('nextStep', 'الخطوة القادمة'),
     coach: t('coach', 'المدرب'),
     enableNotif: t('enableNotif', 'فعّل إشعارات الهاتف'),
+    notifTitle: t('notifTitle', 'الإشعارات'),
+    filterAll: t('filterAll', 'الكل'), filterUnread: t('filterUnread', 'غير مقروء'),
+    notifEmpty: t('notifEmpty', 'مفيش إشعارات جديدة'),
+    notifEmptySub: t('notifEmptySub', 'لما يحصل جديد في حساب ابنك هيظهر هنا'),
+    today: t('today', 'النهارده'), yesterday: t('yesterday', 'أمس'),
+    daysAgo: t('daysAgo', 'من {n} أيام'),
+    kindsLabel: t('kindsLabel', 'الأنواع'),
+    pushBrowser: t('pushBrowser', 'إشعارات المتصفح'),
+    savesInstantly: t('savesInstantly', 'أي تغيير بيتحفظ على طول'),
+    quiet: t('quiet', 'ساعات الهدوء'), quietLine: t('quietLine', 'من ٩ م إلى ٨ ص'),
+    kMessage: t('kMessage', 'رسائل الأكاديمية'), kSubscription: t('kSubscription', 'الاشتراك والدفع'),
+    kAttendance: t('kAttendance', 'تسجيل الحضور'), kReminder: t('kReminder', 'تذكير التمرين'),
+    kLink: t('kLink', 'ربط الحساب'), kNews: t('kNews', 'أخبار الأكاديمية'),
+    notifSettings: t('notifSettings', 'إعدادات الإشعارات'),
+    stayInLoop: t('stayInLoop', 'خلّي الأكاديمية توصلك'),
+    permissionBody: t('permissionBody', 'هتوصلك رسائل الأكاديمية والحضور ومواعيد التمرين. وتقدر تقفل أي نوع منها وقت ما تحب.'),
+    turnOn: t('turnOn', 'شغّل الإشعارات'), notNow: t('notNow', 'مش دلوقتي'),
+    installBannerTitle: t('installBannerTitle', 'ثبّت التطبيق على الشاشة الرئيسية'),
+    installBannerSub: t('installBannerSub', 'أسرع، وبيشتغل من غير نت'),
+    installCta: t('installCta', 'ثبّت'),
+    installScreen: t('installScreen', 'ثبّت التطبيق'),
+    iphoneOnly: t('iphoneOnly', 'على الآيفون، التثبيت بيتم من سفاري'),
+    step1: t('step1', 'دوس على زر المشاركة'), step2: t('step2', 'اختار إضافة إلى الشاشة الرئيسية'),
+    iosNote: t('iosNote', 'الإشعارات على الآيفون بتشتغل بعد التثبيت بس.'),
+    doneBtn: t('doneBtn', 'تم'),
     markAll: t('markAll', 'تعليم الكل كمقروء'),
     noSwimmer: t('noSwimmer', 'لم يُربط أي سبّاح بحسابك بعد'),
     contactClub: t('contactClub', 'تواصل مع النادي'),
@@ -233,6 +258,88 @@ const ParentApp = (() => {
     color:#AEBBCC; text-decoration:none; font-size:12px; }
   .pa-nav a.cur { color:#C9A227; }
   .pa-nav svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+  /* English is Manrope; the Arabic faces stay for the Arabic app */
+  html[lang="en"] .pa { font-family: Manrope, "IBM Plex Sans Arabic", Tahoma, sans-serif; }
+  html[lang="en"] .pa h1, html[lang="en"] .pa h2 { font-family: Manrope, serif; letter-spacing:-.01em; }
+
+  .pa .screen { min-height:100%; display:flex; flex-direction:column; }
+  .pa .phead { display:flex; align-items:center; gap:10px; padding:18px 20px 6px; }
+  .pa .phead h1 { flex:1; margin:0; }
+  .pa .pib { width:44px; height:44px; display:grid; place-items:center; color:#AEBBCC; background:none; border:0; cursor:pointer; padding:0; }
+  .pa .pib svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  html[dir="rtl"] .pa .pib.back svg { transform: scaleX(-1); }
+  .pa .filter { display:flex; gap:24px; padding:0 20px; border-bottom:1px solid rgba(244,248,252,.16); }
+  .pa .filter button { padding:9px 0 11px; color:#AEBBCC; background:none; border:0; border-bottom:2px solid transparent;
+    font:inherit; cursor:pointer; margin-bottom:-1px; }
+  .pa .filter button.sel { color:#C9A227; border-color:#C9A227; font-weight:600; }
+  .pa .nlist { flex:1; }
+  .pa .nitem { display:flex; align-items:center; gap:14px; width:100%; padding:15px 20px; border:0;
+    border-bottom:1px solid rgba(244,248,252,.16); background:none; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+  .pa .nitem > svg { width:22px; height:22px; flex:none; fill:none; stroke:#C9A227; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .pa .nitem .txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .pa .nitem .txt b { font-size:15px; font-weight:600; }
+  .pa .nitem .txt small { font-size:13px; color:#AEBBCC; }
+  .pa .nitem.read .txt b { font-weight:500; color:#D7E1EC; }
+  .pa .nitem .meta { display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex:none; }
+  .pa .nitem .meta small { font-size:12px; color:#AEBBCC; white-space:nowrap; }
+  .pa .nitem .udot { width:7px; height:7px; border-radius:50%; background:#C9A227; }
+  .pa .nitem.read .udot { background:transparent; }
+  .pa .markall { text-align:center; padding:6px 20px 2px; }
+  .pa .markall button { background:none; border:0; color:#C9A227; font:inherit; font-weight:600;
+    min-height:44px; padding:0 8px; cursor:pointer; }
+  .pa .markall button:disabled { color:#7C8CA1; cursor:default; }
+  .pa .nempty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:12px; padding:40px 24px; text-align:center; }
+  .pa .nempty > svg { width:52px; height:52px; fill:none; stroke:#C9A227; stroke-width:1.2; stroke-linecap:round; stroke-linejoin:round; }
+  .pa .nempty p { color:#AEBBCC; max-width:290px; margin:0; }
+
+  /* the hidden attribute has to win over the display below, or a closed panel covers the list */
+  .pa .panel[hidden], .pa .scrim[hidden] { display:none; }
+  .pa .panel { position:fixed; inset:0; z-index:30; background:#071D35; color:#fff;
+    display:flex; flex-direction:column; overflow-y:auto; padding-bottom:96px; }
+  .pa .set { display:flex; align-items:center; gap:12px; min-height:52px; padding:0 20px;
+    border-bottom:1px solid rgba(244,248,252,.16); }
+  .pa .set .lbl { flex:1; min-width:0; }
+  .pa .set .lbl small { display:block; font-size:12px; color:#AEBBCC; }
+  .pa .set.master { min-height:74px; }
+  .pa .set.master .lbl { font-weight:700; }
+  .pa .psec { padding:22px 20px 4px; color:#AEBBCC; font-size:16px; }
+  .pa .quiet { display:flex; align-items:center; gap:10px; padding:12px 20px 18px; color:#AEBBCC; }
+  .pa .quiet b { color:#F4F8FC; font-weight:600; }
+  .pa .sw { width:44px; height:26px; border-radius:13px; padding:3px; display:flex; flex:none;
+    background:#3A4C63; border:0; cursor:pointer; }
+  .pa .sw i { width:20px; height:20px; border-radius:50%; background:#F4F8FC; display:block; }
+  .pa .sw.on { background:#C9A227; justify-content:flex-end; }
+  html body .pa .gold { display:inline-flex; align-items:center; justify-content:center; background:#C9A227;
+    color:#071D35; font:inherit; font-weight:700; border:0; border-radius:10px; min-height:50px; cursor:pointer; }
+  html body .pa .gold.wide { align-self:stretch; margin:16px 20px 0; }
+  .pa .scrim { position:fixed; inset:0; z-index:40; background:rgba(2,9,18,.62);
+    display:flex; align-items:flex-end; }
+  .pa .sheet { width:100%; background:#0B2946; border-radius:24px 24px 0 0; padding:24px 20px 14px;
+    display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; }
+  .pa .sheet .circle { width:60px; height:60px; border-radius:50%; background:#C9A227; color:#071D35;
+    display:grid; place-items:center; }
+  .pa .sheet .circle svg { width:28px; height:28px; fill:none; stroke:#071D35; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .pa .sheet h2 { font-size:22px; margin:8px 0 0; }
+  .pa .sheet p { color:#AEBBCC; font-size:14px; max-width:330px; margin:0; }
+  .pa .sheet .gold { width:100%; margin-top:12px; }
+  .pa .sheet .ghost { background:none; border:0; color:#AEBBCC; min-height:44px; font:inherit; cursor:pointer; padding:0 10px; }
+  .pa .banner { display:flex; align-items:center; gap:10px; padding:12px 20px; background:#0B2946;
+    border-top:1px solid rgba(244,248,252,.16); }
+  .pa .banner .logo { width:38px; height:38px; flex:none; border-radius:9px; background:#071D35;
+    border:1px solid rgba(244,248,252,.16); color:#C9A227; display:grid; place-items:center;
+    font:800 20px Manrope, sans-serif; }
+  .pa .banner .bt { flex:1; min-width:0; }
+  .pa .banner b { display:block; font-size:13px; font-weight:600; }
+  .pa .banner small { font-size:12px; color:#AEBBCC; }
+  .pa .banner .go { background:none; border:0; color:#C9A227; font:inherit; font-weight:700;
+    min-height:44px; padding:0 4px; cursor:pointer; }
+  .pa .iosline { padding:16px 20px 6px; color:#AEBBCC; }
+  .pa .pstep { display:flex; align-items:center; gap:14px; padding:20px; border-top:1px solid rgba(244,248,252,.16); }
+  .pa .pstep .no { color:#C9A227; font-weight:700; font-size:20px; width:18px; flex:none; }
+  .pa .pstep b { flex:1; font-weight:600; }
+  .pa .pstep svg { width:22px; height:22px; flex:none; fill:none; stroke:#AEBBCC; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .pa .pnote { margin:20px; padding:14px 16px; background:#0B2946; border-inline-start:3px solid #C9A227; font-size:14px; }
   `;
 
   const ICON = {
@@ -246,6 +353,14 @@ const ParentApp = (() => {
     off: '<path d="M3 9c5-5 13-5 18 0M7 13c3-3 7-3 10 0M12 18v.1M4 3l16 18"/>',
     share: '<path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/>',
     add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    mail: '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
+    card: '<path d="M3 6h18v12H3zM3 10h18M6 15h4"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    cal: '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>',
+    news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 8h3v9a2 2 0 0 1-2 2M7 9h7M7 13h7"/>',
+    gear: '<path d="M4 7h7M15 7h5M4 17h5M13 17h7M13 4v6M9 14v6"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
   };
   const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ''}</svg>`;
 
@@ -364,20 +479,122 @@ const ParentApp = (() => {
     </div>${nav('perf')}</div>`;
   }
 
+  // ---- the notification screens: the list, its switches, the permission, the install ----
+  const EN = () => (typeof document !== 'undefined' && document.documentElement.lang === 'en');
+  const KIND_ICON = { message:'mail', subscription:'card', payment:'card', attendance:'check',
+    reminder:'cal', link:'link', news:'news' };
+  const kindLabel = (k, w) => ({
+    message: w.kMessage, subscription: w.kSubscription, payment: w.kSubscription,
+    attendance: w.kAttendance, reminder: w.kReminder, link: w.kLink, news: w.kNews,
+  }[k] || '');
+
+  function relDay(at, now) {
+    const w = W();
+    const d = new Date(at);
+    const n = now || new Date();
+    const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(n) - day(d)) / 86400000);
+    if (!isFinite(diff) || diff <= 0) return w.today;
+    if (diff === 1) return w.yesterday;
+    return String(w.daysAgo).replace('{n}', String(diff));
+  }
+
+  // a row is the kind's icon, the words the club wrote, and how long ago it arrived.
+  // English reads the English words the same row carries; a real message keeps the
+  // club's own text, because that is what the club actually said.
+  function notifRow(n, w, now) {
+    const en = EN();
+    const title = (en && n.title_en) || n.title || kindLabel(n.kind, w);
+    const body = (en && n.body_en) || n.body || '';
+    return `<button class="nitem ${n.read_at ? 'read' : ''}" data-id="${esc(n.id)}" data-route="${esc(n.route || '#/notif')}">
+      ${svg(KIND_ICON[n.kind] || 'bell')}
+      <span class="txt"><b>${esc(title)}</b>${body ? `<small>${esc(body)}</small>` : ''}</span>
+      <span class="meta"><small>${esc(relDay(n.created_at, now))}</small><span class="udot"></span></span>
+    </button>`;
+  }
+
+  const pushReady = () => typeof Push !== 'undefined' && Push.supported();
+  const installed = () => typeof Push !== 'undefined' && Push.isStandalone();
+  const installSeen = () => { try { return localStorage.getItem('aquanex.installSeen') === '1'; } catch (e) { return false; } };
+
+  function prefsPanel(data, w) {
+    const p = data.prefs || { push_enabled: true, kinds: {} };
+    const kinds = p.kinds || {};
+    const on = (k) => kinds[k] !== false;
+    const rows = [
+      ['message', w.kMessage],
+      ['subscription,payment', w.kSubscription],
+      ['attendance', w.kAttendance],
+      ['reminder', w.kReminder],
+      ['link', w.kLink],
+      ['news', w.kNews],
+    ];
+    return `<div class="panel" id="pa-prefs" hidden>
+      <header class="phead"><button class="pib back" id="pa-prefs-back" aria-label="${esc(w.backHome)}">${svg('back')}</button>
+        <h1>${esc(w.notifSettings)}</h1></header>
+      <div class="set master"><span class="lbl">${esc(w.pushBrowser)}<small>${esc(w.savesInstantly)}</small></span>
+        <button class="sw ${p.push_enabled === false ? '' : 'on'}" id="pa-push" data-push="1" role="switch"
+          aria-checked="${p.push_enabled === false ? 'false' : 'true'}"><i></i></button></div>
+      <div class="psec">${esc(w.kindsLabel)}</div>
+      ${rows.map(([ks, label]) => {
+        const yes = ks.split(',').every(on);
+        return `<div class="set"><span class="lbl">${esc(label)}</span>
+          <button class="sw ${yes ? 'on' : ''}" data-kinds="${ks}" role="switch" aria-checked="${yes ? 'true' : 'false'}"><i></i></button></div>`;
+      }).join('')}
+      <div class="psec">${esc(w.quiet)}</div>
+      <div class="quiet"><span>${esc(w.quietLine)}</span></div>
+    </div>`;
+  }
+
+  function askSheet(w) {
+    return `<div class="scrim" id="pa-ask" hidden><div class="sheet">
+      <div class="circle">${svg('bell')}</div>
+      <h2>${esc(w.stayInLoop)}</h2>
+      <p>${esc(w.permissionBody)}</p>
+      <button class="gold" id="pa-ask-on">${esc(w.turnOn)}</button>
+      <button class="ghost" id="pa-ask-off">${esc(w.notNow)}</button>
+    </div></div>`;
+  }
+
+  function installPanel(w) {
+    const one = EN() ? '1' : '١';
+    const two = EN() ? '2' : '٢';
+    return `<div class="panel" id="pa-install" hidden>
+      <header class="phead"><button class="pib back" id="pa-install-back" aria-label="${esc(w.backHome)}">${svg('back')}</button>
+        <h1>${esc(w.installScreen)}</h1></header>
+      <p class="iosline">${esc(w.iphoneOnly)}</p>
+      <div class="pstep"><span class="no">${one}</span><b>${esc(w.step1)}</b>${svg('share')}</div>
+      <div class="pstep"><span class="no">${two}</span><b>${esc(w.step2)}</b>${svg('add')}</div>
+      <p class="pnote">${esc(w.iosNote)}</p>
+      <button class="gold wide" id="pa-install-done">${esc(w.doneBtn)}</button>
+    </div>`;
+  }
+
   function renderNotif(data, ctx = {}) {
     const w = W();
-    const rows = data.messages || [];
-    if (!rows.length) return state('bell', w.noNotif, `<a class="btn" href="#/notif">${esc(w.refresh)}</a>`) + nav('notif');
-    return `<div class="pa"><style>${css}</style><div class="body">
-      <header class="top"><h1>${esc(w.notif)}</h1></header>
-      <button class="btn" id="pa-enable" style="margin-bottom:18px;min-height:48px;width:100%">${esc(w.enableNotif)}</button>
-      ${rows.map((m) => `<article class="note ${m.status !== 'closed' ? 'unread' : ''}">
-        <i class="dot"></i>
-        <div><p>${esc(m.subject || m.body || '')}</p>
-        <span class="sm">${esc(String(m.body || '').slice(0, 90) || dmy(m.created_at))}${m.reply_body ? ` · ${esc(String(m.reply_body).slice(0, 60))}` : ''}</span></div>
-      </article>`).join('')}
-      <div class="sec" style="text-align:center"><button class="btn" id="pa-readall" style="border:0">${esc(w.markAll)}</button></div>
-    </div>${nav('notif')}</div>`;
+    const now = ctx.now || new Date();
+    const rows = data.notifications || [];
+    const unread = rows.filter((n) => !n.read_at).length;
+    const showBanner = pushReady() && !installed() && !installSeen();
+    const banner = showBanner ? `<div class="banner">
+      <span class="logo">A</span>
+      <span class="bt"><b>${esc(w.installBannerTitle)}</b><small>${esc(w.installBannerSub)}</small></span>
+      <button class="go" id="pa-install-open">${esc(w.installCta)}</button>
+    </div>` : '';
+    const body = rows.length
+      ? `<div class="nlist" id="pa-list">${rows.map((n) => notifRow(n, w, now)).join('')}</div>
+         <div class="markall"><button id="pa-readall" ${unread ? '' : 'disabled'}>${esc(w.markAll)}</button></div>`
+      : `<div class="nempty">${svg('bell')}<h2>${esc(w.notifEmpty)}</h2><p>${esc(w.notifEmptySub)}</p>
+         <button class="btn" id="pa-refresh" style="min-height:44px">${esc(w.refresh)}</button></div>`;
+    return `<div class="pa"><style>${css}</style><div class="screen">
+      <header class="phead"><h1>${esc(w.notifTitle)}</h1>
+        <button class="pib" id="pa-open-prefs" aria-label="${esc(w.notifSettings)}">${svg('gear')}</button></header>
+      <div class="filter">
+        <button class="sel" data-f="all">${esc(w.filterAll)}</button>
+        <button data-f="unread">${esc(w.filterUnread)}</button>
+      </div>
+      ${body}${banner}
+    </div>${nav('notif')}${prefsPanel(data, w)}${askSheet(w)}${installPanel(w)}</div>`;
   }
 
   function renderOffline() { return state('off', W().offline, `<p class="sm">${esc(W().lastUpdate)}: ${esc(dmy(iso(new Date())))}</p>`); }
@@ -385,14 +602,7 @@ const ParentApp = (() => {
 
   function renderInstall() {
     const w = W();
-    return `<div class="pa"><style>${css}</style><div class="body">
-      <header class="top" style="padding-top:48px"><span class="brand">AQUANEX</span></header>
-      <h1 style="font-size:30px;margin:20px 0 6px">${esc(w.installTitle)}</h1>
-      <p class="sm" style="margin-bottom:34px">${esc(w.installOnce)}</p>
-      <div class="step">${svg('share')}<div><h2>${esc(w.iphone)}</h2><p>${esc(w.iphoneHow)}</p></div></div>
-      <div class="step">${svg('add')}<div><h2>${esc(w.android)}</h2><p>${esc(w.androidHow)}</p></div></div>
-      <button class="btn" id="pa-install-done" style="margin-top:34px;min-height:52px;width:100%">${esc(w.enable)}</button>
-    </div></div>`;
+    return `<div class="pa"><style>${css}</style>${installPanel(w).replace(' hidden>', '>')}</div>`;
   }
 
   function render(data, ctx = {}) {
@@ -405,14 +615,139 @@ const ParentApp = (() => {
     return renderHome(data, ctx);
   }
 
-  function mount(view) {
-    const done = view.querySelector('#pa-install-done');
-    if (done) done.addEventListener('click', () => {
-      try { localStorage.setItem('aquanex.installSeen', '1'); } catch (e) { /* private mode */ }
-      location.hash = '#/children';
+  function mount(view, data, ctx = {}) {
+    const API = (ctx && ctx.API) || (typeof window !== 'undefined' ? window.API : null);
+    const refresh = (ctx && ctx.refresh) || (() => { location.hash = '#/notif'; });
+    const $ = (sel) => view.querySelector(sel);
+    const all = (sel) => Array.from(view.querySelectorAll(sel));
+
+    // the worker is what makes the app installable and what receives a push
+    if (typeof Push !== 'undefined') Push.register();
+
+    // the install screen
+    const install = $('#pa-install');
+    const openInstall = () => { if (install) install.hidden = false; };
+    const closeInstall = () => { if (install) install.hidden = true; };
+    const bannerGo = $('#pa-install-open');
+    if (bannerGo) bannerGo.addEventListener('click', async () => {
+      const done = typeof Push !== 'undefined' && Push.canInstall() ? await Push.install() : { ok: false };
+      // Android has its own prompt; the iPhone gets the steps, because Safari has none
+      if (!done.ok) openInstall();
+      else { try { localStorage.setItem('aquanex.installSeen', '1'); } catch (e) { /* private */ } refresh(); }
     });
-    const all = view.querySelector('#pa-readall');
-    if (all) all.addEventListener('click', () => { location.hash = '#/notif'; });
+    const installBack = $('#pa-install-back');
+    if (installBack) installBack.addEventListener('click', closeInstall);
+    const installDone = $('#pa-install-done');
+    if (installDone) installDone.addEventListener('click', () => {
+      try { localStorage.setItem('aquanex.installSeen', '1'); } catch (e) { /* private mode */ }
+      closeInstall();
+      refresh();
+    });
+
+    // the switches
+    const prefs = $('#pa-prefs');
+    const openPrefs = () => { if (prefs) prefs.hidden = false; };
+    const closePrefs = () => { if (prefs) prefs.hidden = true; };
+    const gear = $('#pa-open-prefs');
+    if (gear) gear.addEventListener('click', openPrefs);
+    const back = $('#pa-prefs-back');
+    if (back) back.addEventListener('click', closePrefs);
+
+    all('#pa-prefs [data-kinds]').forEach((btn) => btn.addEventListener('click', async () => {
+      if (!API || !API.saveNotificationPrefs) return;
+      const keys = String(btn.getAttribute('data-kinds')).split(',');
+      const next = !btn.classList.contains('on');
+      btn.classList.toggle('on', next);
+      btn.setAttribute('aria-checked', next ? 'true' : 'false');
+      const kinds = {};
+      keys.forEach((k) => { kinds[k] = next; });
+      try { await API.saveNotificationPrefs({ kinds }); }
+      catch (e) { btn.classList.toggle('on', !next); btn.setAttribute('aria-checked', next ? 'false' : 'true'); }
+    }));
+    const master = $('#pa-push');
+    if (master) master.addEventListener('click', async () => {
+      if (!API || !API.saveNotificationPrefs) return;
+      const next = !master.classList.contains('on');
+      master.classList.toggle('on', next);
+      master.setAttribute('aria-checked', next ? 'true' : 'false');
+      try {
+        await API.saveNotificationPrefs({ push_enabled: next });
+        if (next && typeof Push !== 'undefined' && Push.permission() !== 'granted') {
+          const r = await Push.enable(API);
+          if (!r.ok) {
+            master.classList.remove('on');
+            master.setAttribute('aria-checked', 'false');
+            await API.saveNotificationPrefs({ push_enabled: false });
+            if (r.reason === 'install-first') openInstall();
+            else if (r.reason !== 'granted') openAsk();
+          }
+        } else if (!next && typeof Push !== 'undefined') {
+          await Push.disable(API);
+        }
+      } catch (e) { /* the switch keeps the state the server has */ }
+    });
+
+    // the permission sheet: only while the phone has never been asked
+    const ask = $('#pa-ask');
+    function openAsk() { if (ask) ask.hidden = false; }
+    function closeAsk() { if (ask) ask.hidden = true; }
+    const askOn = $('#pa-ask-on');
+    if (askOn) askOn.addEventListener('click', async () => {
+      if (typeof Push === 'undefined') return closeAsk();
+      const r = await Push.enable(API);
+      closeAsk();
+      try { localStorage.setItem('aquanex.pushAsked', '1'); } catch (e) { /* private */ }
+      if (r.reason === 'install-first') openInstall();
+      else if (r.ok) refresh();
+    });
+    const askOff = $('#pa-ask-off');
+    if (askOff) askOff.addEventListener('click', () => {
+      closeAsk();
+      try { localStorage.setItem('aquanex.pushAsked', '1'); } catch (e) { /* private */ }
+    });
+    if (pushReady() && Push.canReceive() && Push.permission() === 'default') {
+      let asked = false;
+      try { asked = localStorage.getItem('aquanex.pushAsked') === '1'; } catch (e) { asked = false; }
+      if (!asked) openAsk();
+    }
+    // already allowed on this phone: make sure the club's server has the endpoint
+    if (pushReady() && API) Push.sync(API);
+
+    // the filter: both tabs are the same rows, the unread one hides the read ones
+    const items = () => all('.nitem');
+    all('.filter button').forEach((btn) => btn.addEventListener('click', () => {
+      all('.filter button').forEach((b) => b.classList.toggle('sel', b === btn));
+      const want = btn.getAttribute('data-f');
+      items().forEach((row) => { row.style.display = want === 'unread' && row.classList.contains('read') ? 'none' : ''; });
+    }));
+
+    // a row opens the screen it is about, and is read from then on
+    items().forEach((row) => row.addEventListener('click', async () => {
+      const id = row.getAttribute('data-id');
+      const route = row.getAttribute('data-route') || '#/notif';
+      row.classList.add('read');
+      if (API && API.markNotificationsRead) API.markNotificationsRead([id]).catch(() => null);
+      if (route && route !== location.hash) location.hash = route; else refresh();
+    }));
+
+    const readAll = $('#pa-readall');
+    if (readAll) readAll.addEventListener('click', async () => {
+      if (!API || !API.markNotificationsRead) return;
+      readAll.disabled = true;
+      await API.markNotificationsRead().catch(() => null);
+      items().forEach((row) => row.classList.add('read'));
+    });
+    const again = $('#pa-refresh');
+    if (again) again.addEventListener('click', refresh);
+
+    // a notification tapped while the app was open: the worker asks for that screen
+    if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', (e) => {
+        const d = e.data || {};
+        if (d.type === 'aquanex-route' && typeof d.route === 'string') location.hash = d.route;
+        if (d.type === 'aquanex-resubscribe' && API) Push.enable(API).catch(() => null);
+      });
+    }
   }
 
   return { render, mount, nextSession, attendanceSplit, bestTimes, _clock: clock };

@@ -666,11 +666,12 @@ const App = (() => {
       case 'children': {
         // the parent app: one swimmer card, their times, their notifications
         // mySwimmer() hands back the swimmer row itself; the screens want card.swimmer
-        const [raw, messages, link] = await Promise.all([
+        const [raw, messages, link, notifications, prefs] = await Promise.all([
           API.mySwimmer().catch(() => null), API.myMessages().catch(() => []),
           API.myLinkState().catch(() => ({ state: 'none', requests: [] })),
+          API.myNotifications().catch(() => []), API.notificationPrefs().catch(() => null),
         ]);
-        if (!raw) return { card: null, messages, marks: [], assessments: [], link };
+        if (!raw) return { card: null, messages, notifications, prefs, marks: [], assessments: [], link };
         const card = raw ? { ...raw, swimmer: raw } : null;
         // the card only lists a live package. A parent still needs the one that just ended:
         // its remaining sessions and end date are what the home screen says out loud.
@@ -691,7 +692,8 @@ const App = (() => {
         const payload = card && card.swimmer
           ? (await API.assessmentPayload(card.swimmer.id).catch(() => null)) || {}
           : {};
-        return { card, messages, marks, assessments: payload.history || [], levels: payload.levels || [], link };
+        return { card, messages, notifications, prefs, marks, assessments: payload.history || [],
+          levels: payload.levels || [], link };
       }
       case 'linkrequests': {
         const requests = await API.linkRequests().catch(() => []);

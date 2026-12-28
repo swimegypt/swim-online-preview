@@ -1222,6 +1222,54 @@ const API = (() => {
     return data || [];
   }
 
+  // ---- notifications: the parent's own list, their switches, and their devices ----
+  async function myNotifications(unreadOnly = false) {
+    const { data, error } = await sb.rpc('my_notifications', { p_unread_only: !!unreadOnly });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function markNotificationsRead(ids) {
+    const { data, error } = await sb.rpc('mark_notifications_read', { p_ids: ids && ids.length ? ids : null });
+    if (error) throw error;
+    return data || 0;
+  }
+
+  async function notificationPrefs() {
+    const { data, error } = await sb.rpc('my_notification_prefs');
+    if (error) throw error;
+    return data || { push_enabled: true, kinds: {} };
+  }
+
+  async function saveNotificationPrefs(patch) {
+    const { data, error } = await sb.rpc('save_notification_prefs', {
+      p_push: patch && typeof patch.push_enabled === 'boolean' ? patch.push_enabled : null,
+      p_kinds: (patch && patch.kinds) || null,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function registerPushSubscription(sub) {
+    const json = typeof sub.toJSON === 'function' ? sub.toJSON() : sub;
+    const { data, error } = await sb.rpc('register_push_subscription', {
+      p_endpoint: json.endpoint,
+      p_p256dh: (json.keys && json.keys.p256dh) || '',
+      p_auth: (json.keys && json.keys.auth) || '',
+      p_user_agent: navigator.userAgent.slice(0, 200),
+      // the language the phone reads: the push itself is written in it
+      p_locale: document.documentElement.lang === 'en' ? 'en' : 'ar',
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function removePushSubscription(endpoint) {
+    const { data, error } = await sb.rpc('remove_push_subscription', { p_endpoint: endpoint });
+    if (error) throw error;
+    return data;
+  }
+
   async function myMessages() {
     const { data, error } = await sb.from('parent_messages')
       .select('id,subject,body,status,reply_body,replied_at,created_at,swimmer_id')
@@ -1528,6 +1576,8 @@ const API = (() => {
   }
 
   return {
+    myNotifications, markNotificationsRead, notificationPrefs, saveNotificationPrefs,
+    registerPushSubscription, removePushSubscription,
     sb, state, roles, isStaff, canManage, isOwner, can,
     monthBounds, periodSummary, closePeriod, reopenPeriod, orgAlerts, branchCompare,
     coachAbsences, logCoachAbsence, deleteCoachAbsence, auditActorSummary,
