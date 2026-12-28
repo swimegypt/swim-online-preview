@@ -559,6 +559,7 @@ const Views1 = (() => {
     const nameById = (id) => (swimmers.find((s) => s.id === id) || {}).full_name || '—';
     const byKey = new Map(attendance.map((a) => [`${a.group_id}|${a.swimmer_id}|${a.session_date}`, a]));
     const canRecord = API.isStaff() && !archivedGroup;
+    const canManage = API.canManage();
     const canClear = API.canManage() && !archivedGroup;
 
     const statusOf = (s) => (byKey.get(`${selectedGroup}|${s.id}|${selectedDate}`) || {}).status || '';
@@ -644,9 +645,15 @@ const Views1 = (() => {
           ${col(t('attendance.reportAbsent'), outToday.length
             ? outToday.map((a) => line(esc(who(a.swimmer_id)), esc(t('attendance.' + a.status)))).join('') : empty)}
           ${col(t('attendance.reportEnding'), ending.length
-            ? ending.map((e) => line(esc(e.swimmer), esc(t('attendance.reportLeft', { n: UI.num(e.remaining), total: UI.num(e.sessions_total) })))).join('') : empty)}
+            ? ending.slice(0, 6).map((e) => line(esc(e.swimmer), esc(t('attendance.reportLeft', { n: UI.num(e.remaining), total: UI.num(e.sessions_total) })))).join('')
+              + (ending.length > 6 ? `<div class="small muted" style="padding:6px 0">${esc(t('attendance.reportMore', { n: UI.num(ending.length - 6) }))}</div>` : '')
+            : empty)}
           ${col(t('attendance.reportOwed'), owed.length
-            ? owed.map((o) => line(esc(o.swimmer), `<span class="badge badge-absent">${esc(t('attendance.dayOwed', { n: UI.num(o.owed) }))}</span>`)).join('') : empty)}
+            ? owed.map((o) => line(
+              esc(o.swimmer),
+              `<span class="badge badge-absent">${esc(t('attendance.dayOwed', { n: UI.num(o.owed) }))}</span>`
+              + (canManage ? ` <button class="btn btn-sm btn-ghost" data-action="settle-owed" data-swimmer="${esc(o.swimmer_id)}">${esc(t('attendance.settleBtn'))}</button>` : '')
+            )).join('') : empty)}
         </div></div></div>`;
     })() : '';
 
