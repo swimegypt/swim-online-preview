@@ -133,6 +133,13 @@ const CoachApp = (() => {
     padding:24px 24px 30px; display:grid; gap:14px; z-index:5; }
   .coach .sheet h2 { font:600 22px/1.4 "El Messiri", serif; }
   .coach blockquote { font-size:16px; line-height:2; border-block:1px solid var(--line); padding:14px 0; }
+  /* English screens read in the app's Latin face. El Messiri's Latin capital «I» is drawn
+     as a bare stroke, so the product name in the header read «Al Coach». */
+  .coach.en, .coach.en * {
+    font-family: "Manrope", "IBM Plex Sans Arabic", -apple-system, system-ui, sans-serif;
+  }
+  /* the source line under a refusal belongs to the answer, not to the bottom of the screen */
+  .coach .note.tight { margin-top:14px; }
   `;
 
   const ICON = {
@@ -225,7 +232,7 @@ const CoachApp = (() => {
       <div class="ans">${esc(a.text).replace(/\n/g, '<br>')}</div>
       ${a.askCoach ? `<button class="gold" data-ask-coach>${esc(w.askCoach)}</button>` : ''}
       <button class="link" data-ask-another>${esc(w.askAnother)}</button>
-      <p class="note">${esc(a.source ? `${w.source}: ${a.source.doc}` : w.safetySource)}</p>`;
+      <p class="note tight">${esc(a.source ? `${w.source}: ${a.source.doc}` : w.safetySource)}</p>`;
   }
 
   function errorState(last) {
@@ -261,7 +268,7 @@ const CoachApp = (() => {
     if (ctx.state) state = ctx.state;
     if (ctx.reset) { log = []; sheetOpen = false; if (!ctx.state) state = 'empty'; }
     const who = swimmerLine(data_);
-    return `<div class="coach${sheetOpen ? ' dim' : ''}"><style>${css}</style><div class="app">
+    return `<div class="coach${isEn() ? ' en' : ''}${sheetOpen ? ' dim' : ''}"><style>${css}</style><div class="app">
       ${header(state === 'empty')}
       <main id="coach-main">${who ? `<p class="who"><bdi>${esc(who)}</bdi></p>` : ''}${body()}</main>
       ${composer()}
